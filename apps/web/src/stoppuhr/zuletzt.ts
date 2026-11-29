@@ -1,29 +1,17 @@
 import type { Wahl } from "./typen.ts";
 
-/** One order of the recent quick-start list with the activities booked on it, newest first */
-export type ZuletztGruppe = { projektId: string | null; taetigkeitIds: string[] };
-
 /**
- * Groups recent choices by order, keeping the order of first appearance (newest first), so each
- * order shows once with its activities beside it. Capped so the list keeps a predictable height.
+ * The orders booked last, newest first, each once (null for internal time without an order), and
+ * the activity booked last on each: the top of the order select and what it preselects.
  */
-export const zuletztGruppen = (
+export const zuletztAuftraege = (
   zuletzt: readonly Wahl[],
-  maxProjekte = 3,
-  maxTaetigkeiten = 3,
-): ZuletztGruppe[] => {
-  const gruppen: ZuletztGruppe[] = [];
+  anzahl = 3,
+): { projektId: string | null; taetigkeitId: string }[] => {
+  const auftraege: { projektId: string | null; taetigkeitId: string }[] = [];
   for (const wahl of zuletzt) {
-    const gruppe = gruppen.find((g) => g.projektId === wahl.projektId);
-    if (gruppe) {
-      if (
-        gruppe.taetigkeitIds.length < maxTaetigkeiten &&
-        !gruppe.taetigkeitIds.includes(wahl.taetigkeitId)
-      )
-        gruppe.taetigkeitIds.push(wahl.taetigkeitId);
-    } else if (gruppen.length < maxProjekte) {
-      gruppen.push({ projektId: wahl.projektId, taetigkeitIds: [wahl.taetigkeitId] });
-    }
+    if (auftraege.length >= anzahl) break;
+    if (!auftraege.some((a) => a.projektId === wahl.projektId)) auftraege.push({ ...wahl });
   }
-  return gruppen;
+  return auftraege;
 };

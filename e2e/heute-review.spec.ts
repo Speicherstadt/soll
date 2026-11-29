@@ -46,9 +46,10 @@ test.describe("touch targets and Solid 2.0 slot evaluation", () => {
   // Finding 2: DESIGN.md ("Handy (unter md): Berührungsziele mindestens 44 px") requires >= 44px
   // touch targets on phones. PR #102 shrank the Stoppuhr `Wechsel` one-tap buttons from `min-h-11`
   // (44px) to `min-h-10` (40px).
-  test("Stoppuhr one-tap switch buttons keep at least 44px touch target height @phone", async ({
+  test("Stoppuhr switch button keeps at least 44px touch target height @phone", async ({
     page,
   }) => {
+    await page.setViewportSize({ width: 412, height: 915 });
     await betriebAnlegen(page);
     const kunde = await senden(page, "POST", "/api/v1/projektzeit/kunden", { name: "Elbhof" });
     await senden(page, "POST", "/api/v1/projektzeit/projekte", {
@@ -64,12 +65,9 @@ test.describe("touch targets and Solid 2.0 slot evaluation", () => {
     await neu.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: "Bad Elbhof" });
     await neu.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: "Montage" });
     await neu.getByRole("button", { name: t("stoppuhr_starten") }).click();
+    await expect(stoppuhr.getByTestId("stoppuhr-laufend")).toBeVisible();
 
-    const wechselnBtn = stoppuhr.getByRole("button", {
-      name: t("stoppuhr_wechseln_zu", { name: "Bad Elbhof · Montage" }),
-    });
-    await expect(wechselnBtn).toBeVisible();
-    const box = await wechselnBtn.boundingBox();
+    const box = await neu.getByRole("button", { name: t("stoppuhr_wechseln") }).boundingBox();
     expect(box).not.toBeNull();
     expect(box?.height).toBeGreaterThanOrEqual(44);
   });

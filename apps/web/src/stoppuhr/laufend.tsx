@@ -1,7 +1,7 @@
 import { buchungsMinuten } from "@soll/arbeitszeit";
 import { Button, Icon } from "@soll/ui";
 import { Play, Square } from "lucide";
-import { For, Show } from "solid-js";
+import { Show } from "solid-js";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { uhrzeitText } from "../zeiten/text.ts";
@@ -94,12 +94,9 @@ export const LaufendKarte = (props: {
   );
 };
 
-const gleich = (a: Wahl, b: Wahl | null) =>
-  b !== null && a.projektId === b.projektId && a.taetigkeitId === b.taetigkeitId;
-
 /**
- * The switch in one tap: an inline single-row form in a subtle surface strip followed by recent
- * quick-start chips.
+ * Starting or switching: order and activity in an inline form, the orders booked last at the top of
+ * the order select, so nothing below the form grows with the number of orders.
  */
 export const Wechsel = (props: {
   quelle: StoppuhrQuelle;
@@ -108,53 +105,43 @@ export const Wechsel = (props: {
   arbeitet: boolean;
   onStarten: (wahl: Wahl) => void;
 }) => {
-  const zuletzt = () =>
-    props.zuletzt
-      .filter((wahl) => buchbar(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl))
-      .slice(0, 4);
-  const name = (wahl: Wahl) => wahlText(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl);
+  // what the form proposes: the choice booked last that is not the running one, so one tap on
+  // start resumes it, or switches back to what came before
+  const vorschlag = () =>
+    props.zuletzt.find(
+      (wahl) =>
+        buchbar(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl) &&
+        !(
+          props.laufend &&
+          wahl.projektId === props.laufend.projektId &&
+          wahl.taetigkeitId === props.laufend.taetigkeitId
+        ),
+    );
   return (
-    <div class="flex flex-col gap-3">
-      <form
-        aria-label={m.stoppuhr_neu()}
-        class="grid grid-cols-1 gap-3 rounded-lg bg-muted/25 p-3.5 sm:grid-cols-2 sm:items-end"
-        onSubmit={(event) => {
-          event.preventDefault();
-          props.onStarten(wahlAus(new FormData(event.currentTarget)));
-        }}
+    <form
+      aria-label={m.stoppuhr_neu()}
+      class="grid grid-cols-1 gap-3 rounded-lg bg-muted/25 p-3.5 sm:grid-cols-2 sm:items-end"
+      onSubmit={(event) => {
+        event.preventDefault();
+        props.onStarten(wahlAus(new FormData(event.currentTarget)));
+      }}
+    >
+      <Auswahl
+        projekte={props.quelle.projekte()}
+        taetigkeiten={props.quelle.taetigkeiten()}
+        zuletzt={props.zuletzt}
+        projektId={vorschlag()?.projektId ?? null}
+        taetigkeitId={vorschlag()?.taetigkeitId}
+      />
+      <Button
+        type="submit"
+        variant="outline"
+        class="min-h-11 w-full sm:col-span-2 sm:w-auto sm:justify-self-end sm:px-4 md:h-9 md:min-h-9"
+        disabled={props.arbeitet}
       >
-        <Auswahl projekte={props.quelle.projekte()} taetigkeiten={props.quelle.taetigkeiten()} />
-        <Button
-          type="submit"
-          variant="outline"
-          class="min-h-11 w-full sm:col-span-2 sm:w-auto sm:justify-self-end sm:px-4 md:h-9 md:min-h-9"
-          disabled={props.arbeitet}
-        >
-          <Icon icon={Play} size={15} />
-          {props.laufend ? m.stoppuhr_wechseln() : m.stoppuhr_starten()}
-        </Button>
-      </form>
-      <Show when={zuletzt().length > 0}>
-        <div class="flex flex-col gap-1.5">
-          <span class="font-medium text-[12px] text-muted-foreground">{m.stoppuhr_zuletzt()}</span>
-          <div class="flex flex-wrap items-center gap-2">
-            <For each={zuletzt()}>
-              {(wahl) => (
-                <Button
-                  variant="outline"
-                  class="min-h-11 px-3 text-[13px]"
-                  aria-pressed={gleich(wahl, props.laufend) ? "true" : "false"}
-                  aria-label={m.stoppuhr_wechseln_zu({ name: name(wahl) })}
-                  disabled={props.arbeitet}
-                  onClick={() => props.onStarten(wahl)}
-                >
-                  {name(wahl)}
-                </Button>
-              )}
-            </For>
-          </div>
-        </div>
-      </Show>
-    </div>
+        <Icon icon={Play} size={15} />
+        {props.laufend ? m.stoppuhr_wechseln() : m.stoppuhr_starten()}
+      </Button>
+    </form>
   );
 };

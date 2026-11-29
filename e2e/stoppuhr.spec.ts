@@ -72,22 +72,32 @@ test("books by hand, sees the hint, starts, switches in one tap and stops @phone
   await aendern.getByRole("button", { name: t("buchung_speichern") }).click();
   await expect(zeile).toContainText("2:00");
 
-  // the switch in one tap: what was booked last, then anything else, then back
-  await bereich.getByRole("button", { name: t("stoppuhr_wechseln_zu", { name: montage }) }).click();
+  // the form proposes what was booked last: one tap resumes it
+  const neu = bereich.getByRole("form", { name: t("stoppuhr_neu") });
+  const auftrag = neu.getByLabel(t("stoppuhr_auftrag"));
+  const taetigkeit = neu.getByLabel(t("stoppuhr_taetigkeit"));
+  await expect(auftrag.locator(`optgroup[label="${t("stoppuhr_zuletzt")}"] option`)).toHaveText([
+    "Bad Elbhof",
+  ]);
+  await expect(auftrag.locator("option:checked")).toHaveText("Bad Elbhof");
+  await expect(taetigkeit.locator("option:checked")).toHaveText("Montage");
+  await neu.getByRole("button", { name: t("stoppuhr_starten") }).click();
   await expect(bereich.getByTestId("stoppuhr-laufend")).toBeVisible();
   await expect(bereich.getByText(montage, { exact: true }).first()).toBeVisible();
-  const neu = bereich.getByRole("form", { name: t("stoppuhr_neu") });
-  await neu.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: t("stoppuhr_ohne_auftrag") });
-  await neu.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: t("taetigkeit_fahrt") });
+
+  // anything else from the selects, then the form proposes switching back
+  await auftrag.selectOption({ label: t("stoppuhr_ohne_auftrag") });
+  await taetigkeit.selectOption({ label: t("taetigkeit_fahrt") });
   await neu.getByRole("button", { name: t("stoppuhr_wechseln") }).click();
-  const zuFahrt = bereich.getByRole("button", { name: t("stoppuhr_wechseln_zu", { name: fahrt }) });
-  await expect(zuFahrt).toHaveAttribute("aria-pressed", "true");
-  const zuMontage = bereich.getByRole("button", {
-    name: t("stoppuhr_wechseln_zu", { name: montage }),
-  });
-  await expect(zuMontage).toHaveAttribute("aria-pressed", "false");
-  await zuMontage.click();
-  await expect(zuMontage).toHaveAttribute("aria-pressed", "true");
+  await expect(bereich.getByText(fahrt, { exact: true }).first()).toBeVisible();
+  await expect(auftrag.locator("option:checked")).toHaveText("Bad Elbhof");
+  await expect(taetigkeit.locator("option:checked")).toHaveText("Montage");
+  // choosing an order booked last picks the activity booked last on it
+  await auftrag.selectOption({ label: t("stoppuhr_ohne_auftrag") });
+  await auftrag.selectOption({ label: "Bad Elbhof" });
+  await expect(taetigkeit.locator("option:checked")).toHaveText("Montage");
+  await neu.getByRole("button", { name: t("stoppuhr_wechseln") }).click();
+  await expect(bereich.getByText(montage, { exact: true }).first()).toBeVisible();
 
   await bereich.getByRole("button", { name: t("stoppuhr_stoppen") }).click();
   await expect(bereich.getByText(t("stoppuhr_steht"))).toBeVisible();

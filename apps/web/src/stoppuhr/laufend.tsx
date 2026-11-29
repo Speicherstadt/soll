@@ -4,11 +4,13 @@ import { Play, Square } from "lucide";
 import { For, Show } from "solid-js";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import { taetigkeitName } from "../projekte/werte.ts";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
 import type { StoppuhrQuelle } from "./quelle.ts";
-import { buchbar, wahlText } from "./text.ts";
+import { buchbar, projektText, wahlText } from "./text.ts";
 import type { Buchung, Wahl } from "./typen.ts";
+import { zuletztGruppen } from "./zuletzt.ts";
 
 /**
  * Fixed-height stopwatch hero card: identical layout in idle and running states so starting or
@@ -98,8 +100,8 @@ const gleich = (a: Wahl, b: Wahl | null) =>
   b !== null && a.projektId === b.projektId && a.taetigkeitId === b.taetigkeitId;
 
 /**
- * The switch in one tap: an inline single-row form in a subtle surface strip followed by recent
- * quick-start chips.
+ * The switch in one tap: an inline single-row form in a subtle surface strip followed by the recent
+ * choices, one row per order with its activities beside it, so the list stays short.
  */
 export const Wechsel = (props: {
   quelle: StoppuhrQuelle;
@@ -108,10 +110,16 @@ export const Wechsel = (props: {
   arbeitet: boolean;
   onStarten: (wahl: Wahl) => void;
 }) => {
-  const zuletzt = () =>
-    props.zuletzt
-      .filter((wahl) => buchbar(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl))
-      .slice(0, 4);
+  const gruppen = () =>
+    zuletztGruppen(
+      props.zuletzt.filter((wahl) =>
+        buchbar(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl),
+      ),
+    );
+  const taetigkeit = (taetigkeitId: string) => {
+    const gefunden = props.quelle.taetigkeiten().find((t) => t.taetigkeitId === taetigkeitId);
+    return gefunden ? taetigkeitName(gefunden) : "";
+  };
   const name = (wahl: Wahl) => wahlText(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl);
   return (
     <div class="flex flex-col gap-3">
@@ -134,25 +142,39 @@ export const Wechsel = (props: {
           {props.laufend ? m.stoppuhr_wechseln() : m.stoppuhr_starten()}
         </Button>
       </form>
-      <Show when={zuletzt().length > 0}>
-        <div class="flex flex-col gap-1.5">
+      <Show when={gruppen().length > 0}>
+        <div class="flex flex-col gap-1">
           <span class="font-medium text-[12px] text-muted-foreground">{m.stoppuhr_zuletzt()}</span>
-          <div class="flex flex-wrap items-center gap-2">
-            <For each={zuletzt()}>
-              {(wahl) => (
-                <Button
-                  variant="outline"
-                  class="min-h-11 px-3 text-[13px]"
-                  aria-pressed={gleich(wahl, props.laufend) ? "true" : "false"}
-                  aria-label={m.stoppuhr_wechseln_zu({ name: name(wahl) })}
-                  disabled={props.arbeitet}
-                  onClick={() => props.onStarten(wahl)}
-                >
-                  {name(wahl)}
-                </Button>
+          <ul class="flex flex-col divide-y divide-border">
+            <For each={gruppen()}>
+              {(gruppe) => (
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-1.5">
+                  <span class="min-w-0 flex-1 basis-32 truncate font-medium text-[13px]">
+                    {projektText(props.quelle.projekte(), gruppe.projektId)}
+                  </span>
+                  <div class="flex flex-wrap gap-1.5">
+                    <For each={gruppe.taetigkeitIds}>
+                      {(taetigkeitId) => {
+                        const wahl: Wahl = { projektId: gruppe.projektId, taetigkeitId };
+                        return (
+                          <Button
+                            variant="outline"
+                            class="min-h-11 px-3 text-[13px] aria-pressed:border-foreground aria-pressed:bg-muted"
+                            aria-pressed={gleich(wahl, props.laufend) ? "true" : "false"}
+                            aria-label={m.stoppuhr_wechseln_zu({ name: name(wahl) })}
+                            disabled={props.arbeitet}
+                            onClick={() => props.onStarten(wahl)}
+                          >
+                            {taetigkeit(taetigkeitId)}
+                          </Button>
+                        );
+                      }}
+                    </For>
+                  </div>
+                </li>
               )}
             </For>
-          </div>
+          </ul>
         </div>
       </Show>
     </div>

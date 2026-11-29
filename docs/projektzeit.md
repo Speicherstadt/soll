@@ -105,11 +105,13 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
 - **Eine je Person.** Je Person läuft höchstens eine Stoppuhr. Der Server erzwingt das, auch bei zwei
   Tipps zugleich: Ein eindeutiger Index über die laufenden Buchungen einer Person lässt keine zweite
   zu.
-- **Wechsel mit einem Tipp.** Die zuletzt gebuchten Kombinationen aus Auftrag und Tätigkeit stehen als
-  Knöpfe da, die laufende gedrückt (`aria-pressed`). Ein Tipp auf eine andere beendet die laufende
-  Buchung und startet die nächste in derselben Transaktion: Die eine endet in der Minute, in der die
-  nächste beginnt, ohne Lücke und ohne Überschneidung. Darunter startet ein Formular jede andere
-  Kombination; „Ohne Auftrag (intern)“ bucht interne Zeit, etwa Werkstatt oder Lager.
+- **Wechsel mit einem Tipp.** Unter „Zuletzt gebucht“ steht jeder der zuletzt gebuchten Aufträge
+  einmal in einer Zeile, daneben seine Tätigkeiten als Knöpfe, die laufende gedrückt (`aria-pressed`).
+  Höchstens drei Aufträge mit je drei Tätigkeiten, damit die Liste die Seite nicht nach unten schiebt.
+  Ein Tipp auf eine andere beendet die laufende Buchung und startet die nächste in derselben
+  Transaktion: Die eine endet in der Minute, in der die nächste beginnt, ohne Lücke und ohne
+  Überschneidung. Darüber startet ein Formular jede andere Kombination; „Ohne Auftrag (intern)“ bucht
+  interne Zeit, etwa Werkstatt oder Lager.
 - **Ganze Minuten.** Beginn und Ende gelten auf die volle Minute (die Sekunden fallen weg), die Dauer
   hat ganze Minuten. Eine Buchung, die in ihrer ersten Minute gestoppt oder gewechselt wird, hat keine
   Minute und wird nicht gebucht. Die Nacht der Zeitumstellung zählt ihre echten Minuten.

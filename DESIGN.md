@@ -66,7 +66,10 @@ Bereich.
 ein Modul, rücken die nächsten Bereiche nach (Projekte, Zeiten): Heute, höchstens zwei Bereiche,
 Mehr.
 „Heute“ zeigt den Stempelknopf, die laufende Zeit, Soll und Ist des Tages und den nächsten Befund.
-Berührungsziele mindestens 44 px.
+Berührungsziele: die Hauptaktionen eines Screens (etwa Kommen, Gehen, Starten, Wechseln, Stoppen)
+und die Einträge einer Auswahlliste (Combobox) mindestens 44 px. Übrige Knöpfe und Formularfelder
+(Eingabe, Select, Datum, Uhrzeit) sind wie am Desktop 36 px hoch; ein Select öffnet die Auswahl des
+Handys. Die Tage und Zeitschritte in den Pickern sind am Handy 40 px hoch, am Desktop 28 px.
 
 **Terminal (Tablet quer, 1280 × 800)**: links die Uhr und „Karte auflegen oder PIN eingeben“, rechts
 das Ziffernfeld; nach dem Erkennen Name, Kommen oder Gehen, Saldo des Tages und der nächste Befund,

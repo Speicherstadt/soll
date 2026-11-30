@@ -48,6 +48,9 @@ theme:
       toggle: { icon: material/weather-sunny, name: Hell }
 plugins:
   - search
+# start page as a tour in pictures (index.md)
+extra_css:
+  - assets/startseite.css
 markdown_extensions:
   - admonition
   - attr_list
@@ -60,6 +63,7 @@ markdown_extensions:
       custom_checkbox: true
 nav:
   - Soll: index.md
+  - Alle Funktionen: ueberblick.md
   - Installation: installation.md
   - Einrichtung: einrichtung.md
   - Anmeldung, Rollen und Module: anmeldung.md

@@ -7,39 +7,51 @@
   <img src="docs/assets/screenshots/heute-light-desktop.png" alt="Soll auf dem Desktop: Stempeln mit laufender Arbeitszeit, Pausenhinweis nach § 4 ArbZG und Projekt-Stoppuhr" width="900">
 </picture>
 
-**Selbst gehostete Zeiterfassung mit Dienstplan für kleine Betriebe: Stempeln im Web, am Handy und am Tablet, Prüfung nach Arbeitszeitgesetz mit Paragraph, Monatsabschluss mit Prüfwert und DATEV-Export – ohne Kosten pro Kopf.**
+**Open-Source-Zeiterfassung mit Dienstplan, selbst gehostet: für kleine Betriebe.**
 
+Stempeln im Web, am Handy und am Tablet, Prüfung nach Arbeitszeitgesetz mit Paragraph, Monatsabschluss mit Prüfwert
+und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
+
+![Status: noch nicht veröffentlicht](https://img.shields.io/badge/Status-noch%20nicht%20ver%C3%B6ffentlicht-orange)
 [![CI](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml)
 [![Lizenz: AGPL-3.0](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 [![Doku](https://img.shields.io/badge/Doku-soll.work-4f46e5?logo=zensical&logoColor=white)](https://soll.work/)
-[![Demo](https://img.shields.io/badge/Demo-soll.work%2Fdemo-16a34a)](https://soll.work/demo/)
-[![Docker](https://img.shields.io/badge/Container-amd64%20%7C%20arm64-2496ed?logo=docker&logoColor=white)](https://soll.work/installation.html)
 
 [Warum?](#warum-soll) •
 [Funktionen](#funktionen) •
-[Screenshots](#screenshots) •
-[Live-Demo](https://soll.work/demo/) •
-[Umzug](#umzug-aus-anderen-tools) •
 [Schnellstart](#schnellstart) •
 [FAQ](#faq) •
 [Dokumentation](https://soll.work/) •
 [Entwicklung](#entwicklung)
 
+🖱️ **[Demo ausprobieren](https://soll.work/demo/)**: mit Beispieldaten, im Browser, ohne Installation •
+🖼️ **[Rundgang in Bildern](https://soll.work/)**
+
 <sub>English: self-hosted open-source time tracking and shift planning for small businesses in Germany, built around the BAG ruling (1 ABR 22/21) and German labour law (ArbZG, MiLoG, JArbSchG, MuSchG, BUrlG). Clock in via web, offline-capable PWA, or a shared tablet terminal, close months with a tamper-evident hash chain, and export payroll data to DATEV. The app supports German, English, Turkish, Polish, Ukrainian and Arabic (RTL); the [documentation](https://soll.work/) is in German.</sub>
 
 </div>
+
+> [!WARNING]
+> **Noch nicht veröffentlicht:** Ein Release von Soll gibt es noch nicht. Das Image erscheint mit dem ersten Release
+> auf Docker Hub (`tristanteu/soll`) und unter `ghcr.io/speicherstadt/soll`; bis dahin baust du es selbst aus dem
+> Repository, siehe [Installation](https://soll.work/installation.html). Was bis Soll 1.0 noch offen ist, steht in der
+> [Bauliste](BAULISTE.md).
 
 ## Warum Soll?
 
 **Arbeitszeit erfassen, wie es das Gesetz verlangt – auf deinem eigenen Server.** 🇩🇪 🇪🇺
 
-Seit dem Beschluss des Bundesarbeitsgerichts (BAG, 13.09.2022, 1 ABR 22/21) müssen Betriebe Beginn, Ende und Dauer der Arbeitszeit erfassen. Soll ist die selbst gehostete Open-Source-Lösung dafür: ein Container mit SQLite auf deinem eigenen Server oder NAS, ohne laufende Kosten pro Person.
+Seit dem Beschluss des Bundesarbeitsgerichts (BAG, 13.09.2022, 1 ABR 22/21) müssen Betriebe Beginn, Ende und Dauer
+der Arbeitszeit erfassen. Soll ist die Open-Source-Lösung dafür: eine Web-App, die du auf deinem eigenen Server oder
+NAS betreibst.
+
+**Für wen?** Kleine Betriebe mit 2 bis 50 Beschäftigten, mit oder ohne Schichtplan, auch mit Minijobs, Jugendlichen
+und Projektarbeit für Kunden.
 
 - **Prüfung nach Paragraph statt Rätselraten:** Höchstarbeitszeit (§ 3 ArbZG), Pausen (§ 4 ArbZG), Ruhezeit (§ 5 ArbZG), Nacht-, Sonn- und Feiertage, Mindestlohn, Minijob-Grenze, Jugendschutz und Mutterschutz – jeder Befund nennt die konkrete Norm ([Regelwerk](https://soll.work/regeln.html)).
 - **Unveränderlicher Monatsabschluss (GoBD):** Jede Schreiboperation hängt an der [Audit-Kette](https://soll.work/audit-kette.html); Beschäftigte bestätigen ihren Monat und erhalten auf dem Stundenzettel einen Prüfwert, der nachträgliche Änderungen aufdeckt.
 - **Modular für jeden Betrieb:** Arbeitszeit, Dienstplan, Projektzeit und Terminal lassen sich einzeln ein- und ausschalten; wer nur Projektzeit oder nur Stempeln braucht, sieht auch nur das.
 - **Keine Kosten pro Kopf:** 2 oder 50 Beschäftigte laufen auf derselben Instanz; bezahlt wird nur der eigene Server.
-- **Reibungsloser Umzug:** Zeiten, Abwesenheiten, Kunden, Aufträge, Tätigkeiten, Schichten und Salden zum Stichtag aus anderen Werkzeugen oder Excel/CSV übernehmen ([Umzug](https://soll.work/umzug.html)).
 
 ## Funktionen
 
@@ -55,21 +67,25 @@ Kurz je Bereich; alle Details stehen auf der verlinkten Seite der [Dokumentation
 | 💼 [Projektzeit](https://soll.work/projektzeit.html) | Kunden, Aufträge mit Budgetwarnung, Tätigkeiten, Stundensätze, Stoppuhr, Auslastung, Stundennachweis-PDF mit Unterschrift und Übergabe an [Haben](https://github.com/Speicherstadt/haben) |
 | 🔒 [Monatsabschluss](https://soll.work/monatsabschluss.html) · [Prüfexport](https://soll.work/pruefexport.html) | Bestätigung durch Beschäftigte, Abschluss durch den Betrieb, Stundenzettel-PDF mit Prüfwert und Prüfseite, [Verfahrensdokumentation](https://soll.work/verfahrensdokumentation.html) nach GoBD |
 | 💶 [DATEV-Lohnexport](https://soll.work/datev.html) | Bewegungsdaten für LODAS und Lohn und Gehalt mit [steuerfreien Zuschlägen nach § 3b EStG](https://soll.work/zuschlaege.html) aus abgeschlossenen Monaten |
-| 🔔 [Erinnerungen](https://soll.work/erinnerungen.html) | Hinweise per Web Push und E-Mail bei fehlender Stempelung, fälliger Pause, offenem Monat oder fehlender Bescheinigung |
-| 🔐 [Anmeldung](https://soll.work/anmeldung.html) · [Einrichtung](https://soll.work/einrichtung.html) | Passkeys, Passwort, OpenID Connect, Einladungslinks; 6 Sprachen (`de`, `en`, `tr`, `pl`, `uk`, `ar` RTL) |
 | 🛡️ [Datenschutz](https://soll.work/loeschkonzept.html) | [Infoblatt für Beschäftigte](https://soll.work/infoblatt.html), [Vorlage Betriebsvereinbarung](https://soll.work/betriebsvereinbarung.html), automatische Aussonderung abgelaufener Monate und DSGVO-Auskunft |
-| 🔌 [REST-API & MCP](https://soll.work/api.html) | Versionierte Schnittstelle mit OpenAPI und schreibgeschützter MCP-Server für KI-Assistenten |
+
+Außerdem: [Erinnerungen](https://soll.work/erinnerungen.html) per Web Push und E-Mail bei fehlender Stempelung,
+fälliger Pause, offenem Monat oder fehlender Bescheinigung;
+[Anmeldung](https://soll.work/anmeldung.html) mit Passkey, Passwort oder OpenID Connect und Einladungslinks;
+[Einrichtung](https://soll.work/einrichtung.html) in sechs Sprachen (`de`, `en`, `tr`, `pl`, `uk`, `ar` von rechts
+nach links); versionierte [REST-API](https://soll.work/api.html) mit OpenAPI und schreibgeschützter MCP-Server für
+KI-Assistenten.
 
 ## Screenshots
 
 <table>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dienstplan-dark-desktop.png"><img src="docs/assets/screenshots/dienstplan-light-desktop.png" alt="Dienstplan mit Schichten je Person und Wochentag sowie Arbeitszeitprüfung"></picture><br><sub><b>Dienstplan</b>: Schichten planen mit Prüfung nach ArbZG</sub></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/projekte-dark-desktop.png"><img src="docs/assets/screenshots/projekte-light-desktop.png" alt="Projekte mit Aufträgen, Budgetanzeige und Verbrauchsstatus"></picture><br><sub><b>Projekte</b>: Aufträge, Budgets, Stundennachweise und Übergabe</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/dienstplan-light-desktop.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/dienstplan-dark-desktop.png"><img src="docs/assets/screenshots/dienstplan-light-desktop.png" alt="Dienstplan mit Schichten je Person und Wochentag sowie Arbeitszeitprüfung"></picture></a><br><sub><b>Dienstplan</b>: Schichten planen mit Prüfung nach ArbZG</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/projekte-light-desktop.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/projekte-dark-desktop.png"><img src="docs/assets/screenshots/projekte-light-desktop.png" alt="Projekte mit Aufträgen, Budgetanzeige und Verbrauchsstatus"></picture></a><br><sub><b>Projekte</b>: Aufträge, Budgets, Stundennachweise und Übergabe</sub></td>
   </tr>
   <tr>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/monat-dark-desktop.png"><img src="docs/assets/screenshots/monat-light-desktop.png" alt="Monatsabschluss mit Soll, Ist, Saldo, Bestätigung, Stundenzettel-PDF und Prüfwert"></picture><br><sub><b>Monatsabschluss</b>: Soll, Ist, Saldo, PDF und Prüfwert</sub></td>
-    <td width="50%"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/abwesenheiten-dark-desktop.png"><img src="docs/assets/screenshots/abwesenheiten-light-desktop.png" alt="Abwesenheiten mit Resturlaub, Überstunden, Kinderkrankentagen, Antrag und Teamkalender"></picture><br><sub><b>Abwesenheiten</b>: Konten, Urlaubsantrag, Krankmeldung und Teamkalender</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/monat-light-desktop.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/monat-dark-desktop.png"><img src="docs/assets/screenshots/monat-light-desktop.png" alt="Monatsabschluss mit Soll, Ist, Saldo, Bestätigung, Stundenzettel-PDF und Prüfwert"></picture></a><br><sub><b>Monatsabschluss</b>: Soll, Ist, Saldo, PDF und Prüfwert</sub></td>
+    <td width="50%"><a href="docs/assets/screenshots/abwesenheiten-light-desktop.png?raw=true"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/screenshots/abwesenheiten-dark-desktop.png"><img src="docs/assets/screenshots/abwesenheiten-light-desktop.png" alt="Abwesenheiten mit Resturlaub, Überstunden, Kinderkrankentagen, Antrag und Teamkalender"></picture></a><br><sub><b>Abwesenheiten</b>: Konten, Urlaubsantrag, Krankmeldung und Teamkalender</sub></td>
   </tr>
 </table>
 
@@ -88,18 +104,26 @@ Alle Daten werden in einem geführten [Umzugs-Assistenten](https://soll.work/umz
 
 ## Schnellstart
 
-Soll läuft als einzelner Container mit SQLite (ohne Datenbankserver) für `amd64` und `arm64`:
+Soll läuft als ein Container mit SQLite, ohne Datenbankserver, für `amd64` und `arm64`. Du brauchst einen Rechner mit
+Docker (mit Compose) oder Podman ab 4.4, eine Adresse mit HTTPS davor, denn Passkeys und die Offline-App funktionieren
+nur über HTTPS, und einen Schlüssel (`openssl rand -base64 32`).
 
-```sh
-mkdir soll && cd soll
-curl -fsSLO https://raw.githubusercontent.com/Speicherstadt/soll/main/deploy/compose.yaml
-curl -fsSL -o soll.env https://raw.githubusercontent.com/Speicherstadt/soll/main/deploy/soll.env.example
-# in soll.env: SOLL_SECRET_KEY (openssl rand -base64 32) und SOLL_URL eintragen
-docker compose up -d
-docker compose exec soll soll backup   # Sicherung im laufenden Betrieb
-```
+- **Docker Compose:** `compose.yaml` und `soll.env.example` (als `soll.env`) aus `deploy/` holen, `SOLL_SECRET_KEY` und
+  `SOLL_URL` eintragen, dann `docker compose up -d`. Die Befehle stehen unter
+  [Docker Compose](https://soll.work/installation.html#docker-compose).
+- **Podman Quadlet:** Container, Volume und tägliche Sicherung als systemd-Timer unter
+  [Podman Quadlet](https://soll.work/installation.html#podman-quadlet).
+- **Ohne Container:** mit Bun aus dem Repository gebaut,
+  [als einzelne Datei](https://soll.work/installation.html#als-einzelne-datei).
 
-Podman Quadlet, Sicherung & Wiederherstellung, Updates und alle Umgebungsvariablen stehen in der [Installationsanleitung](https://soll.work/installation.html). Zum lokalen Ausprobieren mit zwei Musterbetrieben gibt es [Demo-Daten](https://soll.work/demo.html) (`bun run demo`).
+Danach führt die App beim ersten Aufruf durch die [Einrichtung](https://soll.work/einrichtung.html). Sicherung
+(`docker compose exec soll soll backup`, im laufenden Betrieb), Wiederherstellung, Updates und alle
+Umgebungsvariablen stehen in der [Installationsanleitung](https://soll.work/installation.html). Zum lokalen
+Ausprobieren mit zwei Musterbetrieben gibt es [Demo-Daten](https://soll.work/demo.html) (`bun run demo`).
+
+> [!IMPORTANT]
+> Bewahre den Schlüssel (`SOLL_SECRET_KEY`) getrennt von der Datenbank auf, etwa im Passwortmanager. Ohne ihn startet
+> Soll nicht, und eine Sicherung startet nur mit demselben Schlüssel wieder.
 
 ## FAQ
 
@@ -135,7 +159,10 @@ Ja. Abgerechnete Projektzeiten lassen sich als Leistungspositionen an [Haben](ht
 
 ## Dokumentation
 
-Alles im Detail, mit Suche: **https://soll.work/**.
+Alles im Detail, mit Suche: **https://soll.work/**. Zum Hintergrund der Prüfung: wie aus Stempelungen ein
+[Arbeitstag](https://soll.work/arbeitstag.html) wird, die [Jahreswerte](https://soll.work/jahreswerte.html) mit
+Gültigkeit und der [Gesetzeswächter](https://soll.work/gesetzeswaechter.html), der die Normen hinter den Regeln
+beobachtet.
 
 ## Entwicklung
 
@@ -145,14 +172,15 @@ Alles im Detail, mit Suche: **https://soll.work/**.
 [![SolidJS](https://img.shields.io/badge/Solid%202-2c4f7c?logo=solid&logoColor=white)](https://www.solidjs.com)
 [![SQLite](https://img.shields.io/badge/SQLite-Drizzle-003b57?logo=sqlite&logoColor=white)](https://orm.drizzle.team)
 
-Wie du mitwirkst, steht unter [Mitwirken](https://soll.work/mitwirken.html), Hinweise für Agenten in [AGENTS.md](AGENTS.md), offene Punkte in [BAULISTE.md](BAULISTE.md), Aufbau und Befehle unter [Entwicklung](https://soll.work/entwicklung.html).
-
-```sh
+```bash
 bun install
 bun run check        # Typen, Lint, Solid-2-Prüfung, Tests, Build
 bun run e2e          # Playwright: desktop, phone, terminal
 bun run demo         # Demo-Daten: Weber Haustechnik & Café Elbblick
 ```
+
+Aufbau, Befehle und Konventionen stehen unter [Entwicklung](https://soll.work/entwicklung.html), Hinweise für Agenten
+in [AGENTS.md](AGENTS.md).
 
 | Paket | Inhalt |
 |---|---|
@@ -163,9 +191,12 @@ bun run demo         # Demo-Daten: Weber Haustechnik & Café Elbblick
 | `apps/server` | Hono-API, Drizzle mit SQLite (WAL), Better Auth, Audit-Kette |
 | `apps/web` | Solid-2-SPA/PWA, Terminal-Ansicht, Offline-Warteschlange |
 
-## Mehr von uns
+## Mitwirken
 
-Weitere Open-Source-Apps für deinen eigenen Server: **[speicherstadt.org](https://speicherstadt.org)**
+Fehler und Ideen gern als [Issue](https://github.com/Speicherstadt/soll/issues). Programmieren musst du dafür nicht:
+Fehler melden, die Doku korrigieren und neue Versionen testen hilft genauso. Wer mitbauen will, sucht sich eine Aufgabe
+in den offenen Issues oder in der [Bauliste](BAULISTE.md), ein Punkt je Pull Request. Was vor einem Pull Request laufen
+muss und was er enthält, steht unter [Mitwirken](https://soll.work/mitwirken.html).
 
 ---
 
@@ -173,7 +204,11 @@ Weitere Open-Source-Apps für deinen eigenen Server: **[speicherstadt.org](https
 
 ⭐ **Gefällt dir Soll?** Ein [Stern auf GitHub](https://github.com/Speicherstadt/soll) hilft anderen, es zu finden.
 
-<sub>Lizenz: <a href="LICENSE">AGPL-3.0</a><br>
+[Fehler melden](https://github.com/Speicherstadt/soll/issues/new)
+
+Weitere Open-Source-Apps für deinen eigenen Server: **[speicherstadt.org](https://speicherstadt.org)**
+
+<sub>Lizenz: <a href="LICENSE">AGPL-3.0</a> · © Tristan Teufel und Mitwirkende<br>
 Soll ist keine Rechtsberatung. Einstellungen nach Arbeitszeitgesetz, Zuschläge und Aufbewahrungsfristen vor dem Echtbetrieb prüfen.<br>
 DATEV, Clockodo, Kimai, Personio, Papershift, Planday, Crewmeister, Toggl und Clockify sind Marken ihrer jeweiligen Inhaber; Soll steht in keiner Verbindung zu diesen Unternehmen.</sub>
 

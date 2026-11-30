@@ -1,8 +1,14 @@
+import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import {
+  csvVerschoben,
+  tageBisVor,
+} from "../packages/import/src/zeiterfasser/fixtures/verschoben.ts";
 import { betriebAnlegen } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
+import { heute } from "./plan.ts";
 import { thema } from "./thema.ts";
 
 /*
@@ -10,6 +16,8 @@ import { thema } from "./thema.ts";
  * fetches Toggl from the stand-in (apps/server/src/zeiterfasser-ersatz-dienst.ts), maps Lina
  * Petersen and "ohne Tätigkeit", runs dry run and takes over, then uploads Clockify CSV and shows
  * that the second run creates nothing new; axe green in light and dark.
+ * The server runs on the real clock: Toggl's API reaches 89 days back, so its stand-in serves the
+ * week near today and the CSV export moves with it; Clockify's fetch names the fixtures' month.
  */
 
 test.use({ locale: "de" });
@@ -103,7 +111,11 @@ test("solo business imports from Toggl API and Toggl CSV without duplicates", as
   await weiter(page);
 
   await page.getByRole("radio", { name: t("umzug_weg_datei") }).check();
-  await page.getByLabel(t("umzug_datei_waehlen")).setInputFiles(TOGGL_CSV);
+  await page.getByLabel(t("umzug_datei_waehlen")).setInputFiles({
+    name: "toggl-detailed.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csvVerschoben(await readFile(TOGGL_CSV, "utf8"), tageBisVor(heute()))),
+  });
   await expect(page.getByRole("status")).toContainText("2");
   await weiter(page);
 
@@ -159,6 +171,8 @@ test("solo business imports from Clockify CSV and Clockify API without duplicate
 
   await page.getByRole("radio", { name: t("umzug_weg_api") }).check();
   await page.getByLabel(t("umzug_abruf_schluessel")).fill("clockify-e2e");
+  await page.getByLabel(t("umzug_abruf_von"), { exact: true }).fill("2026-09-01");
+  await page.getByLabel(t("umzug_abruf_bis"), { exact: true }).fill("2026-09-30");
   await axe(page);
   await page.getByRole("button", { name: t("umzug_abruf_los") }).click();
   await expect(page.getByText(`Zeile 16: ${t("umzug_lese_laeuft_noch")}`)).toBeVisible();

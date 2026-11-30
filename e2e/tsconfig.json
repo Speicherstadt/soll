@@ -5,10 +5,7 @@
     "rootDir": "..",
     "types": ["node"]
   },
-  "include": [
-    "*.ts",
-    "**/*.ts",
-    "../playwright.config.ts",
-    "../packages/import/src/xlsx-schreiben.ts"
-  ]
+  "include": ["*.ts", "**/*.ts", "../playwright.config.ts"],
+  // the specs build files with the import package's writers and fixtures
+  "references": [{ "path": "../packages/import" }]
 }

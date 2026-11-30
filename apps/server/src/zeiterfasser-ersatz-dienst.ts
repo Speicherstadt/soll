@@ -1,16 +1,25 @@
-import { PETERSEN } from "@soll/import/zeiterfasser-fixtures";
+import { tagInBerlin } from "@soll/arbeitszeit";
+import { PETERSEN, tageBisVor, togglEintraegeVerschoben } from "@soll/import/zeiterfasser-fixtures";
 import { clockifyErsatz } from "./clockify-ersatz.ts";
 import { togglErsatz } from "./toggl-ersatz.ts";
 
 /**
  * Stand-in server for Toggl Track and Clockify (BAULISTE.md S-707) for Playwright
  * (scripts/e2e-server.ts, SOLL_TOGGL_API / SOLL_CLOCKIFY_API). Never started outside tests.
+ * The server under test runs on the real clock and fetches at most 89 days back from Toggl, so
+ * Toggl's week lies near today (fixtures/verschoben.ts); the test moves its CSV export the same way.
  */
 const PORT = 28216;
 
 const toggl = togglErsatz({
   token: "toggl-e2e",
-  daten: PETERSEN.toggl,
+  daten: {
+    ...PETERSEN.toggl,
+    time_entries: togglEintraegeVerschoben(
+      PETERSEN.toggl.time_entries,
+      tageBisVor(tagInBerlin(Date.now())),
+    ),
+  },
 });
 
 const clockify = clockifyErsatz({

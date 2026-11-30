@@ -24,7 +24,8 @@ und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
 [Dokumentation](https://soll.work/) •
 [Entwicklung](#entwicklung)
 
-🖱️ **[Demo ausprobieren](https://soll.work/demo/)**: mit Beispieldaten, im Browser, ohne Installation
+🖱️ **[Demo ausprobieren](https://soll.work/demo/)**: mit Beispieldaten, im Browser, ohne Installation •
+🖼️ **[Rundgang in Bildern](https://soll.work/)**
 
 <sub>English: self-hosted open-source time tracking and shift planning for small businesses in Germany, built around the BAG ruling (1 ABR 22/21) and German labour law (ArbZG, MiLoG, JArbSchG, MuSchG, BUrlG). Clock in via web, offline-capable PWA, or a shared tablet terminal, close months with a tamper-evident hash chain, and export payroll data to DATEV. The app supports German, English, Turkish, Polish, Ukrainian and Arabic (RTL); the [documentation](https://soll.work/) is in German.</sub>
 

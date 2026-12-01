@@ -9,6 +9,7 @@
     "*.ts",
     "**/*.ts",
     "../playwright.config.ts",
-    "../packages/import/src/xlsx-schreiben.ts"
+    "../packages/import/src/xlsx-schreiben.ts",
+    "../packages/import/src/zeiterfasser/fixtures/versatz.ts"
   ]
 }

@@ -1,4 +1,5 @@
-import { PETERSEN } from "@soll/import/zeiterfasser-fixtures";
+import { beginnInBerlin, plusTage, tagInBerlin } from "@soll/arbeitszeit";
+import { heuteInBerlin, PETERSEN, togglVersatzTage } from "@soll/import/zeiterfasser-fixtures";
 import { clockifyErsatz } from "./clockify-ersatz.ts";
 import { togglErsatz } from "./toggl-ersatz.ts";
 
@@ -8,9 +9,29 @@ import { togglErsatz } from "./toggl-ersatz.ts";
  */
 const PORT = 28216;
 
+/** Moves an instant by whole days, keeping its wall-clock time in Berlin */
+const verschieben = (iso: unknown, tage: number) => {
+  if (typeof iso !== "string") return iso;
+  const ms = Date.parse(iso);
+  const tag = tagInBerlin(ms);
+  const neu = beginnInBerlin(plusTage(tag, tage)) + (ms - beginnInBerlin(tag));
+  return new Date(neu).toISOString().replace(".000Z", "+00:00");
+};
+
+// Toggl reaches only 89 days back: the fixture weeks move into that window (versatz.ts)
+const versatz = togglVersatzTage(heuteInBerlin());
+
 const toggl = togglErsatz({
   token: "toggl-e2e",
-  daten: PETERSEN.toggl,
+  daten: {
+    ...PETERSEN.toggl,
+    time_entries: PETERSEN.toggl.time_entries.map((e) => ({
+      ...e,
+      start: verschieben(e.start, versatz),
+      stop: verschieben(e.stop, versatz),
+      at: verschieben(e.at, versatz),
+    })),
+  },
 });
 
 const clockify = clockifyErsatz({

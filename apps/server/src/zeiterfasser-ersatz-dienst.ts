@@ -45,6 +45,8 @@ Bun.serve({
   hostname: "127.0.0.1",
   fetch: (anfrage) => {
     const pfad = new URL(anfrage.url).pathname;
+    // the spec moves its Toggl CSV by the same days (one source, even across a week boundary)
+    if (pfad === "/e2e/toggl-versatz") return Response.json({ tage: versatz });
     if (pfad === "/me" || pfad.startsWith("/me/")) return toggl.fetch(anfrage);
     return clockify.fetch(anfrage);
   },

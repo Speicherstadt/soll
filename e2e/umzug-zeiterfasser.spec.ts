@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { csvVerschieben } from "../packages/import/src/zeiterfasser/fixtures/versatz.ts";
 import { betriebAnlegen } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
@@ -16,10 +18,22 @@ test.use({ locale: "de" });
 const de = messagesOf("de");
 const t = (key: string) => de[key] ?? key;
 
-const TOGGL_CSV = resolve(
-  import.meta.dirname,
-  "../packages/import/src/zeiterfasser/fixtures/toggl-detailed.csv",
-);
+// Toggl reaches only 89 days back: the stand-in moves the fixture weeks into that window and says
+// by how many days, the CSV export moves along so both describe the same bookings (versatz.ts)
+const togglCsv = async () => {
+  const { tage } = (await (await fetch("http://127.0.0.1:28216/e2e/toggl-versatz")).json()) as {
+    tage: number;
+  };
+  const csv = readFileSync(
+    resolve(import.meta.dirname, "../packages/import/src/zeiterfasser/fixtures/toggl-detailed.csv"),
+    "utf8",
+  );
+  return {
+    name: "toggl-detailed.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csvVerschieben(csv, tage)),
+  };
+};
 const CLOCKIFY_CSV = resolve(
   import.meta.dirname,
   "../packages/import/src/zeiterfasser/fixtures/clockify-detailed.csv",
@@ -103,7 +117,7 @@ test("solo business imports from Toggl API and Toggl CSV without duplicates", as
   await weiter(page);
 
   await page.getByRole("radio", { name: t("umzug_weg_datei") }).check();
-  await page.getByLabel(t("umzug_datei_waehlen")).setInputFiles(TOGGL_CSV);
+  await page.getByLabel(t("umzug_datei_waehlen")).setInputFiles(await togglCsv());
   await expect(page.getByRole("status")).toContainText("2");
   await weiter(page);
 
@@ -159,6 +173,9 @@ test("solo business imports from Clockify CSV and Clockify API without duplicate
 
   await page.getByRole("radio", { name: t("umzug_weg_api") }).check();
   await page.getByLabel(t("umzug_abruf_schluessel")).fill("clockify-e2e");
+  // Fixed range around the fixtures (September 2026), so the test does not depend on today
+  await page.getByLabel(t("umzug_abruf_von"), { exact: true }).fill("2026-09-01");
+  await page.getByLabel(t("umzug_abruf_bis"), { exact: true }).fill("2026-09-30");
   await axe(page);
   await page.getByRole("button", { name: t("umzug_abruf_los") }).click();
   await expect(page.getByText(`Zeile 16: ${t("umzug_lese_laeuft_noch")}`)).toBeVisible();

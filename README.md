@@ -208,7 +208,7 @@ muss und was er enthält, steht unter [Mitwirken](https://soll.work/mitwirken.ht
 
 Weitere Open-Source-Apps für deinen eigenen Server: **[speicherstadt.org](https://speicherstadt.org)**
 
-<sub>Lizenz: <a href="LICENSE">AGPL-3.0</a> · © Tristan Teufel und Mitwirkende<br>
+<sub>Lizenz: <a href="LICENSE">AGPL-3.0</a> · © Tristan Teufel und Mitwirkende · Spiegel: <a href="https://git.speicherstadt.org/speicherstadt/soll">git.speicherstadt.org</a><br>
 Soll ist keine Rechtsberatung. Einstellungen nach Arbeitszeitgesetz, Zuschläge und Aufbewahrungsfristen vor dem Echtbetrieb prüfen.<br>
 DATEV, Clockodo, Kimai, Personio, Papershift, Planday, Crewmeister, Toggl und Clockify sind Marken ihrer jeweiligen Inhaber; Soll steht in keiner Verbindung zu diesen Unternehmen.</sub>
 

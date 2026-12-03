@@ -12,5 +12,6 @@
     "^apps/server/src/modules/arbeitszeit/(abschluss|monatsabschluss|aussonderung[^/]*|aufbewahrung)\\.ts$",
     "^packages/arbeitszeit/src/(pruefung[^/]*|planpruefung|jahreswerte)/",
     "^packages/export/src/datev/"
-  ]
+  ],
+  "sicherheit": ["^apps/server/src/modules/geheim/"]
 }

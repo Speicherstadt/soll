@@ -1187,6 +1187,24 @@ Für S-703 bis S-707 gilt: Fertig, wenn Fixtures nach der Exportbeschreibung des
 (Quelle im Test) und ein Playwright-Test den ganzen Ablauf zeigt. Echte, anonymisierte Dateien
 ergänzen Menschen (siehe unten).
 
+- [x] **S-709 MOCO** – API v1: Mitarbeiter, Arbeitszeiten, Abwesenheiten mit halben Tagen.
+  nach: S-701, S-704. Fertig, wenn: Fixtures nach MOCOs API-Doku bestehen (Quelle im Test), ein
+  zweiter Abruf nichts anlegt und ein Playwright-Test den Weg gegen einen Ersatz von MOCO geht.
+  - **Quellen**: MOCOs OpenAPI-Beschreibung docs.mocoapp.com/api/docs/v1.yaml („MOCO API v1
+    (beta)“). Gebaut nach dem Vorbild Personio (S-704): gleiche Datei, gleiche Stücke.
+  - **Zugang**: Adresse `https://<firma>.mocoapp.com/api/v1`, nur die Subdomain kommt vom Inhaber;
+    `Authorization: Token token=…`; Seiten über den `Link`-Kopf (rel="next"), nur auf dieselbe Liste.
+  - **Daten**: `/users?include_archived=true`, `/users/presences?from&to` (Tag, `from`, `to` als
+    „HH:MM“ ohne Zeitzone, gelesen in Europe/Berlin), `/schedules?from&to&absence_code=1,3,4,5`
+    (je Tag `am`/`pm`; ein halber belegter Tag wird ein halber Tag; Feiertage, Code 2, rechnet Soll
+    selbst). Kein Kommentar, keine E-Mail, keine IBAN in der Datei.
+  - **Offen**: Projektzeit (MOCO führt nur Stunden je Tag, keine Zeitpunkte), Kunden, Projekte,
+    Leistungen, Urlaubsanspruch (`/users/holidays`) und Überstunden (`performance_report`,
+    `work_time_adjustments`) als Salden; je Tag eine Abwesenheit statt zusammengefasster Zeiträume;
+    ob ein Schlüssel die Arbeitszeiten aller sieht, sagt auch die OpenAPI nicht
+    („scoped to the authenticated user“; `GET /users/presences` hat dennoch `user_id`): am echten
+    Konto prüfen. Offene Anträge (`/users/absence_requests`) kommen nicht mit.
+
 ## Phase 8 – Tablet-Terminal
 
 Alle Punkte: nach S-305.

@@ -66,6 +66,15 @@ export const WERKZEUGE: readonly Werkzeug[] = [
     endungen: [".jsonl"],
     vorlagen: [],
   },
+  {
+    // MOCO's API v1 at the account's own subdomain of mocoapp.com: presences and absences
+    id: "moco",
+    name: "MOCO",
+    wege: ["api"],
+    felder: [],
+    endungen: [".jsonl"],
+    vorlagen: [],
+  },
   // the shift planners (S-706): only the API, each fetch a file of the same kind for one reader
   ...(["papershift", "planday", "crewmeister"] as const).map((id) => ({
     id,

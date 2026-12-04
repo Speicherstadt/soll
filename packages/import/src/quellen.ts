@@ -1,5 +1,6 @@
 import { clockodoLesen } from "./clockodo/index.ts";
 import { kimaiLesen } from "./kimai/index.ts";
+import { mocoLesen } from "./moco/index.ts";
 import type { Gelesen } from "./modell.ts";
 import { personioLesen } from "./personio/index.ts";
 import { schichtplanerLesen } from "./schichtplaner/index.ts";
@@ -43,6 +44,7 @@ const LESER: Record<string, Quelle["lesen"]> = {
   clockodo: (bytes) => clockodoLesen(textAusBytes(bytes)),
   kimai: (bytes) => kimaiLesen(bytes),
   personio: (bytes) => personioLesen(bytes),
+  moco: (bytes) => mocoLesen(bytes),
   papershift: schichtplanerLesen("papershift"),
   planday: schichtplanerLesen("planday"),
   crewmeister: schichtplanerLesen("crewmeister"),

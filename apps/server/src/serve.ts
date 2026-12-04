@@ -16,6 +16,7 @@ import { DATENBANK } from "./modules/sicherung/index.ts";
 import {
   CLOCKODO_API,
   dateispeicher,
+  MOCO_API,
   PERSONIO_API,
   SCHICHTPLANER_ADRESSEN,
   type SchichtplanerAdressen,
@@ -91,6 +92,8 @@ export const serverStarten = () => {
     kimai: { holen: sicherHolen(), erlaubt: env.importErlaubt },
     // Personio's API for imports (S-704) at its fixed address; another only for the e2e stand-in
     personio: { holen: sicherHolen(), basis: env.personioApi ?? PERSONIO_API },
+    // MOCO's API at the account's subdomain of mocoapp.com; another only for the e2e stand-in
+    moco: { holen: sicherHolen(), basis: env.mocoApi ?? MOCO_API },
     // Papershift, Planday and Crewmeister at their own addresses (S-706); a stand-in only in e2e
     schichtplaner: { holen: sicherHolen(), adressen: adressenVon(env.schichtplanerApi) },
     // Toggl Track and Clockify at their fixed addresses (S-707); stand-ins only in e2e

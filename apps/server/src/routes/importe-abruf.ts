@@ -3,6 +3,7 @@ import {
   abzugText,
   clockifyAbzugText,
   kimaiAbzugText,
+  mocoAbzugText,
   personioAbzugText,
   schichtplanerAbzugText,
   togglAbzugText,
@@ -19,6 +20,8 @@ import {
   type KimaiFehler,
   kimaiAbrufen,
   MAX_BYTES,
+  type MocoDeps,
+  mocoAbrufen,
   type PersonioDeps,
   papershiftAbrufen,
   personioAbrufen,
@@ -84,6 +87,20 @@ export const abrufSchema = z.discriminatedUnion("quelle", [
       ...zeitraum,
     })
     .strict(),
+  z
+    .object({
+      quelle: z.literal("moco"),
+      zugang: z
+        .object({
+          // the account's subdomain, or its address; moco-abruf.ts keeps only the subdomain
+          domain: z.string().trim().min(1).max(300),
+          // a line break pasted with the key is dropped; moco-abruf.ts refuses what cannot be sent
+          schluessel: z.string().trim().min(1).max(500),
+        })
+        .strict(),
+      ...zeitraum,
+    })
+    .strict(),
   // S-706: the shift planners, each at its own address
   z
     .object({
@@ -143,6 +160,7 @@ export type AbrufDeps = {
   clockodo: ClockodoDeps;
   kimai: KimaiDeps;
   personio: PersonioDeps;
+  moco: MocoDeps;
   schichtplaner: SchichtplanerDeps;
   toggl: TogglDeps;
   clockify: ClockifyDeps;
@@ -192,6 +210,8 @@ const abrufen = async (deps: AbrufDeps, eingabe: Eingabe, heute: string) => {
         await personioAbrufen(deps.personio, eingabe.zugang, zeitraum),
         personioAbzugText,
       );
+    case "moco":
+      return alsDatei(await mocoAbrufen(deps.moco, eingabe.zugang, zeitraum), mocoAbzugText);
     case "papershift":
       return alsDatei(
         await papershiftAbrufen(deps.schichtplaner, eingabe.zugang, bisHeute),

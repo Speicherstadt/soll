@@ -13,6 +13,8 @@ import {
   type ClockodoDeps,
   type Dateispeicher,
   type KimaiDeps,
+  MOCO_API,
+  type MocoDeps,
   PERSONIO_API,
   type PersonioDeps,
   SCHICHTPLANER_ADRESSEN,
@@ -97,6 +99,8 @@ export type AppDeps = {
   kimai?: KimaiDeps;
   /** How the server calls Personio's API for an import (S-704); a stand-in in tests */
   personio?: PersonioDeps;
+  /** How the server calls MOCO's API for an import; a stand-in in tests */
+  moco?: MocoDeps;
   /** How the server calls Papershift, Planday and Crewmeister for an import (S-706) */
   schichtplaner?: SchichtplanerDeps;
   /** How the server calls Toggl Track and Clockify for an import (S-707) */
@@ -192,6 +196,7 @@ export const createApp = (deps: AppDeps) => {
     clockodo = { fetch, basis: CLOCKODO_API },
     kimai = { holen: sicherHolen(), erlaubt: new Set() },
     personio = { holen: sicherHolen(), basis: PERSONIO_API },
+    moco = { holen: sicherHolen(), basis: MOCO_API },
     schichtplaner = { holen: sicherHolen(), adressen: SCHICHTPLANER_ADRESSEN },
     toggl = { holen: sicherHolen(), basis: TOGGL_API },
     clockify = { holen: sicherHolen(), basis: null },
@@ -246,6 +251,7 @@ export const createApp = (deps: AppDeps) => {
         clockodo,
         kimai,
         personio,
+        moco,
         schichtplaner,
         toggl,
         clockify,

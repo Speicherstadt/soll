@@ -98,6 +98,7 @@ Alle Daten werden in einem geführten [Umzugs-Assistenten](https://soll.work/umz
 | **Clockodo** | API & CSV | Mitarbeiter, Zeiten, Abwesenheiten, Kunden, Projekte und Leistungen |
 | **Kimai** | REST-API | Kunden, Projekte, Tätigkeiten und Zeitbuchungen als Zeiten & Projektzeit |
 | **Personio** | API v2 & Excel/CSV | Mitarbeiter, Anwesenheiten mit Pausen, Abwesenheiten mit halben Tagen |
+| **MOCO** | API | Mitarbeiter, Arbeitszeiten mit Pausen, Abwesenheiten mit halben Tagen |
 | **Papershift · Planday · Crewmeister** | API & Excel/CSV | Mitarbeiter, Zeiten, Abwesenheiten und geplante Schichten (Planday, Crewmeister) |
 | **Toggl Track · Clockify** | API & CSV | Kunden, Projekte und Zeiten (Solo-Modus) |
 | **Excel / CSV & Soll-CSV** | Datei | Freie Spaltenzuordnung (`.xlsx`/`.csv`) sowie Vorlagen für Salden zum Stichtag |
@@ -185,7 +186,7 @@ in [AGENTS.md](AGENTS.md).
 | Paket | Inhalt |
 |---|---|
 | `packages/arbeitszeit` | Prüfregeln, Feiertage, Jahreswerte, Soll/Ist, Konten, Zuschläge (reine Funktionen) |
-| `packages/import` | Parser für Soll-CSV, Excel/CSV, Clockodo, Kimai, Personio, Papershift, Planday, Crewmeister, Toggl, Clockify |
+| `packages/import` | Parser für Soll-CSV, Excel/CSV, Clockodo, Kimai, Personio, MOCO, Papershift, Planday, Crewmeister, Toggl, Clockify |
 | `packages/export` | DATEV-ASCII, CSV, PDF (Stundenzettel, Prüfexport, Stundennachweis, Verfahrensdokumentation) |
 | `packages/ui` | UI-Komponenten nach `DESIGN.md` (Solid 2, Tailwind 4) |
 | `apps/server` | Hono-API, Drizzle mit SQLite (WAL), Better Auth, Audit-Kette |
@@ -210,6 +211,6 @@ Weitere Open-Source-Apps für deinen eigenen Server: **[speicherstadt.org](https
 
 <sub>Lizenz: <a href="LICENSE">AGPL-3.0</a> · © Tristan Teufel und Mitwirkende · Spiegel: <a href="https://git.speicherstadt.org/speicherstadt/soll">git.speicherstadt.org</a><br>
 Soll ist keine Rechtsberatung. Einstellungen nach Arbeitszeitgesetz, Zuschläge und Aufbewahrungsfristen vor dem Echtbetrieb prüfen.<br>
-DATEV, Clockodo, Kimai, Personio, Papershift, Planday, Crewmeister, Toggl und Clockify sind Marken ihrer jeweiligen Inhaber; Soll steht in keiner Verbindung zu diesen Unternehmen.</sub>
+DATEV, Clockodo, Kimai, Personio, MOCO, Papershift, Planday, Crewmeister, Toggl und Clockify sind Marken ihrer jeweiligen Inhaber; Soll steht in keiner Verbindung zu diesen Unternehmen.</sub>
 
 </div>

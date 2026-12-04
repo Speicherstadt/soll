@@ -3,6 +3,7 @@ import { createUniqueId, For, Match, Show, Switch } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import { AbrufFormular } from "./abruf.tsx";
 import { KimaiAbrufFormular } from "./abruf-kimai.tsx";
+import { MocoAbrufFormular } from "./abruf-moco.tsx";
 import { PersonioAbrufFormular } from "./abruf-personio.tsx";
 import { SchichtplanerAbrufFormular } from "./abruf-schichtplaner.tsx";
 import { ClockifyAbrufFormular, TogglAbrufFormular } from "./abruf-zeiterfasser.tsx";
@@ -60,7 +61,7 @@ type Weg = "datei" | "api";
 /** The shift planners, which share one form (S-706) */
 const SCHICHTPLANER = ["papershift", "planday", "crewmeister"] as const;
 
-/** File or API, for a tool that offers both (S-703); Kimai, Personio and the shift planners have only the API */
+/** File or API, for a tool that offers both (S-703); Kimai, Personio, MOCO and the shift planners have only the API */
 const Wegwahl = (props: { weg: Weg; setWeg: (weg: Weg) => void }) => (
   <fieldset class="flex flex-wrap gap-2">
     <legend class="mb-2 font-medium">{m.umzug_weg_frage()}</legend>
@@ -110,6 +111,9 @@ export const DateiSchritt = (props: {
           </Match>
           <Match when={props.quelle === "personio"}>
             <PersonioAbrufFormular arbeitet={props.arbeitet} abrufen={props.abrufen} />
+          </Match>
+          <Match when={props.quelle === "moco"}>
+            <MocoAbrufFormular arbeitet={props.arbeitet} abrufen={props.abrufen} />
           </Match>
           <Match when={SCHICHTPLANER.find((id) => id === props.quelle)}>
             {(werkzeug) => (

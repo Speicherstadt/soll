@@ -26,6 +26,8 @@ type Optionen = {
   kimaiFetch?: (anfrage: Request) => Promise<Response> | Response;
   /** The stand-in for Personio's API an import fetches from (S-704) */
   personioFetch?: (anfrage: Request) => Promise<Response> | Response;
+  /** The stand-in for MOCO's API an import fetches from */
+  mocoFetch?: (anfrage: Request) => Promise<Response> | Response;
   /** The stand-ins for Papershift, Planday and Crewmeister, by the host asked (S-706) */
   schichtplanerFetch?: (anfrage: Request) => Promise<Response> | Response;
   /** The stand-ins for Toggl Track and Clockify (S-707) */
@@ -98,6 +100,13 @@ const testApp = (optionen: Optionen, jetzt: () => number) => {
         optionen.personioFetch ?? (() => Promise.reject(new TypeError("no network in tests"))),
       ),
       basis: "https://personio.test",
+    },
+    // never the network: without a stand-in, MOCO does not answer
+    moco: {
+      holen: ersatzHolen(
+        optionen.mocoFetch ?? (() => Promise.reject(new TypeError("no network in tests"))),
+      ),
+      basis: "https://{domain}.moco.test",
     },
     // never the network: without the stand-ins, no shift planner answers
     schichtplaner: {

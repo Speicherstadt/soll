@@ -34,6 +34,7 @@ export {
   sicherHolen,
 } from "./kimai-holen.ts";
 export { type DateiErgebnis, type ImportEintrag, importDatei, importeLesen } from "./liste.ts";
+export { MOCO_API, type MocoDeps, type MocoZugang, mocoAbrufen, mocoDomain } from "./moco-abruf.ts";
 export { type PapershiftZugang, papershiftAbrufen } from "./papershift-abruf.ts";
 export {
   PERSONIO_API,

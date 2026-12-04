@@ -126,6 +126,8 @@ export type Abruf = {
     | { nutzer: string; schluessel: string }
     | { instanz: string; token: string; benutzer: string | null }
     | { clientId: string; clientSecret: string }
+    // MOCO: the account's subdomain and an API key
+    | { domain: string; schluessel: string }
     // the shift planners (S-706): Papershift's token, Planday's app, a Crewmeister account
     | { token: string }
     | { appId: string; token: string }

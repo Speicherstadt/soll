@@ -1194,8 +1194,8 @@ ergänzen Menschen (siehe unten).
     (beta)“). Gebaut nach dem Vorbild Personio (S-704): gleiche Datei, gleiche Stücke.
   - **Zugang**: Adresse `https://<firma>.mocoapp.com/api/v1`, nur die Subdomain kommt vom Inhaber;
     `Authorization: Token token=…`; Seiten über den `Link`-Kopf (rel="next"), nur auf dieselbe Liste.
-  - **Daten**: `/users?include_archived=true`, `/users/presences?from&to` (Tag, `from`, `to` als
-    „HH:MM“ ohne Zeitzone, gelesen in Europe/Berlin), `/schedules?from&to&absence_code=1,3,4,5`
+  - **Daten**: `/users?include_archived=true`, `/users/presences?from&to` (Tag, `from`, `to`; die
+    OpenAPI nennt nur `string`, „HH:MM“ ohne Zeitzone in Europe/Berlin ist Annahme), `/schedules?from&to&absence_code=1,3,4,5`
     (je Tag `am`/`pm`; ein halber belegter Tag wird ein halber Tag; Feiertage, Code 2, rechnet Soll
     selbst). Kein Kommentar, keine E-Mail, keine IBAN in der Datei.
   - **Offen**: Projektzeit (MOCO führt nur Stunden je Tag, keine Zeitpunkte), Kunden, Projekte,

@@ -401,9 +401,8 @@ nicht in der Zukunft). Gebaut nach MOCOs OpenAPI-Beschreibung (`docs.mocoapp.com
 „MOCO API v1 (beta)“: `GET /users`, `/users/presences`, `/schedules`).
 
 **Zugang**: In MOCO unter *Einstellungen → Erweiterungen → API & Webhooks* einen
-Account-API-Schlüssel mit Leserecht anlegen. Ein persönlicher Schlüssel aus dem eigenen Profil sieht
-oft nur die eigenen Zeiten. Im Schritt **Datei** gibst du die MOCO-Adresse (`firma.mocoapp.com` oder
-nur `firma`), den Schlüssel und den Zeitraum ein und rufst ab. Soll ruft nur
+Account-API-Schlüssel mit Leserecht anlegen. Im Schritt **Datei** gibst du die MOCO-Adresse
+(`firma.mocoapp.com` oder nur `firma`), den Schlüssel und den Zeitraum ein und rufst ab. Soll ruft nur
 `https://<firma>.mocoapp.com/api/v1` ab, nie eine andere Adresse, und folgt Seite für Seite dem
 `Link`-Kopf, solange er auf dieselbe Liste zeigt. Den Schlüssel speichert Soll nicht, er steht in
 keinem Protokoll, keiner Antwort und nicht in der Datei (`moco-<von>-<bis>.jsonl`). Die Datei enthält
@@ -429,9 +428,11 @@ Salden kommen mit den [Salden zum Stichtag](#salden-zum-stichtag).
 
 **Annahmen**, die keine Quelle belegt: MOCO schreibt Uhrzeiten ohne Zeitzone, Soll liest sie in
 Europe/Berlin; eine eingetragene Absenz hat stattgefunden. Offene Anträge führt MOCO getrennt
-(`/users/absence_requests`), sie kommen nicht mit. MOCO beschränkt Anfragen auf den angemeldeten
-Benutzer, wo es keine `user_id` gibt; ob ein Schlüssel die Arbeitszeiten aller sieht, sagt die
-Beschreibung nicht. Fehlen nach dem Abruf Personen, einen Account-API-Schlüssel nehmen.
+(`/users/absence_requests`), sie kommen nicht mit. Arbeitszeiten („User Presences“) gibt MOCO laut
+Beschreibung (Abschnitt „Impersonation“) nur für den angemeldeten Benutzer heraus, die Liste
+`GET /users/presences` nimmt aber eine `user_id`; ob ein Schlüssel die Arbeitszeiten aller sieht, ist
+nicht belegt. Fehlen nach dem Abruf Arbeitszeiten anderer Personen, einen Account-API-Schlüssel statt
+eines persönlichen aus dem eigenen Profil nehmen.
 
 **Wiederholbar**: Kennungen sind MOCOs ids (eine Zeit trägt die ihrer ersten Arbeitszeit). Ein
 zweiter Abruf desselben Zeitraums legt nichts an; ein Monat, der in Soll abgeschlossen ist, nimmt

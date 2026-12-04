@@ -1,20 +1,8 @@
-import { PROJEKT_FARBEN, type ProjektFarbe } from "@soll/arbeitszeit";
+import { FARBWERTE, PROJEKT_FARBEN, type ProjektFarbe } from "@soll/arbeitszeit";
 import { For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import type { Projekt } from "./typen.ts";
-
-/** One shade per color, at least 3:1 against the surface in light and dark (#156) */
-const PUNKT: Record<ProjektFarbe, string> = {
-  blau: "bg-blue-500",
-  tuerkis: "bg-teal-600",
-  gruen: "bg-lime-600",
-  indigo: "bg-indigo-500",
-  violett: "bg-violet-500",
-  pink: "bg-pink-600",
-  orange: "bg-orange-600",
-  grau: "bg-stone-500",
-};
 
 const NAME: Record<ProjektFarbe, () => string> = {
   blau: m.farbe_blau,
@@ -37,7 +25,8 @@ export const FarbPunkt = (props: { farbe: ProjektFarbe | null | undefined }) => 
     {(farbe) => (
       <span
         aria-hidden="true"
-        class={`inline-block size-2.5 shrink-0 rounded-full ${PUNKT[farbe()]}`}
+        class="inline-block size-2.5 shrink-0 rounded-full"
+        style={{ "background-color": FARBWERTE[farbe()] }}
       />
     )}
   </Show>

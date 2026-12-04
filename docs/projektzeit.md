@@ -35,8 +35,9 @@ eines Auftrags ändert man nicht; für einen anderen Kunden legt man einen neuen
 
 Die Farbe macht Aufträge auf einen Blick unterscheidbar: als Punkt vor dem Namen in der Liste der
 Aufträge, in der Stoppuhr und in den Buchungen. Inhaber und Planer wählen sie beim Anlegen oder in
-der Liste aus einer festen Palette (Blau, Türkis, Grün, Indigo, Violett, Pink, Orange, Grau), die
-hell und dunkel genug Kontrast hat; ein freier Farbwert geht nicht. Ohne Farbe sieht ein Auftrag aus
+der Liste aus einer festen Palette (Blau, Türkis, Grün, Indigo, Violett, Pink, Orange, Grau). Jede
+Farbe hat einen festen Wert mit mindestens 3:1 Kontrast zu jeder Fläche, hell und dunkel; ein freier
+Farbwert geht nicht. Ohne Farbe sieht ein Auftrag aus
 wie bisher. Die Farbe steht nie allein: Der Name des Auftrags steht immer daneben.
 
 Kunde, Auftrag und eigene Tätigkeit können eine **Kennung in einer anderen Quelle** tragen
@@ -356,9 +357,15 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /haben/buchungen?projektId=&von=&bis=` | Inhaber, Planer | `kontaktId` des Kunden (`null`: nicht verbunden) und `buchungen` mit `stand` (`offen`, `wartet`, `gesendet`, `abgerechnet`), `fehler`, `meldung`, `leistungId` |
 | `POST /haben/uebergabe` | Inhaber, Planer | `{ buchungIds }` (1 bis 100): rechnet ab und übergibt; Antwort `buchungen` mit dem Stand jeder |
 
-`GET /projekte` nennt je Auftrag `farbe`, den Namen der Palettenfarbe (`blau`, `tuerkis`, `gruen`,
-`indigo`, `violett`, `pink`, `orange`, `grau`) oder `null` für keine; `POST` und `PATCH` nehmen
-dieselben Werte. Dazu nennt es je Auftrag `budget`: eine Zeile je gesetztem Budget mit `verbraucht`, `rest`
+`GET /projekte` nennt je Auftrag `farbe`, den Namen der Palettenfarbe, oder `null` für keine, und
+`farbwert`, den festen Wert als `#rrggbb`, den auch die App zeichnet (sonst `null`). `POST` und
+`PATCH` nehmen den Namen.
+
+| `farbe` | `blau` | `tuerkis` | `gruen` | `indigo` | `violett` | `pink` | `orange` | `grau` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `farbwert` | `#3b82f6` | `#0d9488` | `#5d960b` | `#6366f1` | `#8b5cf6` | `#db2777` | `#ea580c` | `#78716c` |
+
+Dazu nennt `GET /projekte` je Auftrag `budget`: eine Zeile je gesetztem Budget mit `verbraucht`, `rest`
 und `stufe` (`ok`, `warnung`, `aufgebraucht`), die Zeile in Cent nur für Inhaber und Planer.
 
 Die Werte der Auslastung heißen `anwesendMinuten`, `abrechenbarMinuten`, `internMinuten`,

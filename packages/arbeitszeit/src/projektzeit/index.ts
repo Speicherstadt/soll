@@ -15,7 +15,7 @@ export {
   betragCent,
   budgetStand,
 } from "./budget.ts";
-export { PROJEKT_FARBEN, type ProjektFarbe } from "./farben.ts";
+export { FARBWERTE, farbwert, PROJEKT_FARBEN, type ProjektFarbe } from "./farben.ts";
 export {
   type Buchung,
   type Satz,

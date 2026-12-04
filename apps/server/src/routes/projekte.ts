@@ -1,4 +1,4 @@
-import { budgetStand, PROJEKT_FARBEN } from "@soll/arbeitszeit";
+import { budgetStand, farbwert, PROJEKT_FARBEN } from "@soll/arbeitszeit";
 import { Hono } from "hono";
 import { z } from "zod";
 import { darf } from "../auth/rollen.ts";
@@ -56,9 +56,13 @@ export const aenderungSchema = z
   .strict()
   .refine(nichtLeer);
 
-/** An order with what its bookings used of its budget (S-602), a line per budget that is set */
+/**
+ * An order with what its bookings used of its budget (S-602), a line per budget that is set, and the
+ * value of its color (#156)
+ */
 const mitBudget = (projekt: Projekt, verbrauch: Verbrauch | undefined) => ({
   ...projekt,
+  farbwert: farbwert(projekt.farbe),
   budget: budgetStand(projekt, verbrauch ?? { minuten: 0, cent: 0 }),
 });
 

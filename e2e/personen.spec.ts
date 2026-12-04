@@ -20,7 +20,7 @@ const einladen = async (page: Page, name: string, rolle: string) => {
   await page.getByRole("button", { name: t("personen_einladen") }).click();
 };
 
-test("the owner invites someone after the setup, who then is on the list", async ({
+test("the owner invites someone after the setup, who then is on the list @phone", async ({
   page,
   browser,
 }, info) => {

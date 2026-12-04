@@ -1448,7 +1448,7 @@ Stand für den nächsten Agenten, der den Loop aufnimmt. Erledigtes hier streich
   API und Sitzungen bleiben als Zeile (`docs/loeschkonzept.md`, „Offene Punkte“)
 - [x] Importe: Originaldateien unter `dateien/` und Zeilen in `importe` entfernen, wenn der letzte
   Monat ausgesondert ist, in den ihre Zeiten fallen; ebenso Fristen für `schichttausche`
-- [ ] Solo-Betrieb: Oberfläche für „später einladen“ fehlt
+- [x] Später einladen: *Einstellungen › Personen* für Inhaber und Planer, für jeden Betrieb (#152)
 - [ ] Projektzeit über MCP buchen
 - [ ] Inhaber kann API-Zugänge anderer nicht widerrufen
 - [ ] OpenAPI-Dokument durch einen externen Validator prüfen

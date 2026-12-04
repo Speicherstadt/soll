@@ -101,8 +101,10 @@ alle mit einem Klick (eine längere Liste als 200 Personen geht in Teilen an den
 ihn öffnet, wählt Benutzernamen und Passwort und ist danach im Betrieb. Die Links siehst du nur in
 diesem Moment, denn Soll speichert nur ihren Hash; jeder gilt sieben Tage und einmal. Die Liste
 aus Schritt 4 und die Links hält nur diese Seite: Wer sie neu lädt oder schließt, solange Leute auf
-der Liste stehen oder Links zu sehen sind, wird vom Browser vorher gefragt. Kommt die
-erste beschäftigte Person dazu, bleibt Arbeitszeit an.
+der Liste stehen oder Links zu sehen sind, wird vom Browser vorher gefragt. Stehen beim Abschließen
+noch Personen ohne Link auf der Liste, fragt Soll nach: Links erstellen oder ohne sie abschließen.
+Kommt die erste beschäftigte Person dazu, bleibt Arbeitszeit an. Wer später dazukommt, lädst du unter
+**Einstellungen › Personen** ein ([Anmeldung](anmeldung.md#einladung-ohne-e-mail)).
 
 ## Danach
 

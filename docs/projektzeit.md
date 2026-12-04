@@ -37,8 +37,8 @@ Die Farbe macht Aufträge auf einen Blick unterscheidbar: als Punkt vor dem Name
 Aufträge, in der Stoppuhr und in den Buchungen. Inhaber und Planer wählen sie beim Anlegen oder in
 der Liste aus einer festen Palette (Blau, Türkis, Grün, Indigo, Violett, Pink, Orange, Grau). Jede
 Farbe hat einen festen Wert mit mindestens 3:1 Kontrast zu jeder Fläche, hell und dunkel; ein freier
-Farbwert geht nicht. Ohne Farbe sieht ein Auftrag aus
-wie bisher. Die Farbe steht nie allein: Der Name des Auftrags steht immer daneben.
+Farbwert geht nicht. Ohne Farbe steht kein Punkt vor dem Namen. Die Farbe steht nie allein: Der
+Name des Auftrags steht immer daneben.
 
 Kunde, Auftrag und eigene Tätigkeit können eine **Kennung in einer anderen Quelle** tragen
 (`externQuelle` und `externId`, nur zusammen): den Kontakt in [Haben](https://haben.app/) oder die

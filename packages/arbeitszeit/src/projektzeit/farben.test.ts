@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FARBWERTE, PROJEKT_FARBEN } from "./farben.ts";
+import { FARBWERTE, farbwert, PROJEKT_FARBEN } from "./farben.ts";
 
 /** Relative luminance and contrast ratio after WCAG 2.2 */
 const leuchtdichte = (hex: string) => {
@@ -23,9 +23,14 @@ describe("the palette of orders (#156)", () => {
     for (const wert of Object.values(FARBWERTE)) expect(wert).toMatch(/^#[0-9a-f]{6}$/);
   });
 
+  it("gives the value of a name of the palette, and null for none or any other name", () => {
+    expect(farbwert("tuerkis")).toBe("#0d9488");
+    for (const name of [null, "rot", "constructor", "toString"]) expect(farbwert(name)).toBeNull();
+  });
+
   it("keeps at least 3:1 against the surfaces of light and dark (DESIGN.md)", () => {
     for (const [farbe, wert] of Object.entries(FARBWERTE))
-      for (const flaeche of ["#ffffff", "#fafafa", "#09090b", "#18181b"])
+      for (const flaeche of ["#ffffff", "#fafafa", "#f4f4f5", "#09090b", "#18181b", "#27272a"])
         expect(kontrast(wert, flaeche), `${farbe} on ${flaeche}`).toBeGreaterThanOrEqual(3);
   });
 });

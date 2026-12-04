@@ -30,4 +30,4 @@ export const FARBWERTE: Record<ProjektFarbe, string> = {
 
 /** The value of an order's color, or null for none (and for a name the palette no longer has) */
 export const farbwert = (farbe: string | null): string | null =>
-  (farbe !== null && FARBWERTE[farbe as ProjektFarbe]) || null;
+  farbe !== null && Object.hasOwn(FARBWERTE, farbe) ? FARBWERTE[farbe as ProjektFarbe] : null;

@@ -151,6 +151,12 @@ export const ALLGEMEIN: readonly Operation[] = [
   },
   {
     methode: "get",
+    pfad: `${V1}/mitglieder`,
+    zusammenfassung: "Die Personen des Betriebs mit Name und Rolle, ohne E-Mail-Adresse",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "get",
     pfad: `${V1}/zugaenge`,
     zusammenfassung: "Die eigenen Zugänge zur API (nur mit Sitzung)",
     bereich: "Zugänge",

@@ -12,7 +12,7 @@ import { ROLLEN_NAMEN } from "./namen.ts";
 export type Einladung = { einladungId: string; name: string; rolle: Person["rolle"]; link: string };
 
 /** A link to pass on; selecting the field or the button copies it */
-const LinkZeile = (props: { einladung: Einladung }) => {
+export const LinkZeile = (props: { einladung: Einladung }) => {
   const [kopiert, setKopiert] = createSignal(false);
   const kopieren = async () => {
     try {
@@ -67,6 +67,13 @@ export const EinladungenSchritt = (props: {
   const einladungen = () => props.einladungen;
   const [fehler, setFehler] = createSignal("");
   const [arbeitet, setArbeitet] = createSignal(false);
+  // the list lives only in this page (#152): finishing with people still on it asks first
+  const [nachfrage, setNachfrage] = createSignal(false);
+  const weiter = () => (props.personen.length > 0 ? setNachfrage(true) : props.weiter());
+  const ohneLinks = () => {
+    props.setzePersonen([]);
+    props.weiter();
+  };
   const erstellen = async () => {
     // a second click while the first is on its way would invite everyone twice
     if (arbeitet()) return;
@@ -113,12 +120,21 @@ export const EinladungenSchritt = (props: {
           <For each={einladungen()}>{(einladung) => <LinkZeile einladung={einladung} />}</For>
         </ul>
       </Show>
+      <Show when={nachfrage() && props.personen.length > 0}>
+        <div class="flex flex-col items-start gap-2 rounded-lg border border-border p-3">
+          {/* only the question is announced, not the button with it */}
+          <p role="alert">{m.einladungen_nachfrage({ anzahl: props.personen.length })}</p>
+          <Button variant="outline" onClick={ohneLinks}>
+            {m.einladungen_ohne_abschliessen()}
+          </Button>
+        </div>
+      </Show>
       <Fehler text={fehler()} />
       <Fuss
         nummer={props.nummer}
         anzahl={props.anzahl}
         zurueck={props.zurueck}
-        weiter={props.weiter}
+        weiter={weiter}
         // leaving while parts are on their way would lose their links or whoever joins the list meanwhile
         arbeitet={arbeitet()}
       />

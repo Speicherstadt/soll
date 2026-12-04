@@ -40,6 +40,10 @@ Kennwort.
 | `--warning-surface` | `#fef3c7` | `#422006` | Badge „Hinweis“ |
 | `--danger` | `#b91c1c` | `#f87171` | Verstoß, Löschen, Fehler |
 
+**Farbe eines Auftrags**: acht feste Werte aus `packages/arbeitszeit/src/projektzeit/farben.ts`,
+ein Wert für hell und dunkel mit mindestens 3:1 zu jeder Fläche (dort getestet), als Punkt vor dem
+Namen, nie ohne den Namen; kein freier Farbwert, kein Rot und kein Bernstein (Verstoß, Hinweis).
+
 Kein Rot/Grün als einziges Merkmal: dazu immer Text oder Icon. Text auf `--warning-surface` steht in `--foreground`, auch der Nebentext: `--muted-foreground` erreicht dort keine 4,5:1.
 
 ## Schrift und Maße

@@ -21,6 +21,7 @@ export const ANLEITUNG: Record<string, () => string> = {
   tabelle: () => m.umzug_anleitung_tabelle(),
   kimai: () => m.umzug_anleitung_kimai(),
   personio: () => m.umzug_anleitung_personio(),
+  moco: () => m.umzug_anleitung_moco(),
   papershift: () => m.umzug_anleitung_papershift(),
   planday: () => m.umzug_anleitung_planday(),
   crewmeister: () => m.umzug_anleitung_crewmeister(),
@@ -137,7 +138,9 @@ export const ABRUF_FEHLER: Record<string, (werkzeug: string) => string> = {
   rechte_fehlen: (werkzeug) =>
     werkzeug === "Personio"
       ? m.umzug_abruf_rechte_fehlen_personio()
-      : m.umzug_abruf_rechte_fehlen(),
+      : werkzeug === "MOCO"
+        ? m.umzug_abruf_rechte_fehlen_moco()
+        : m.umzug_abruf_rechte_fehlen(),
   zu_viele_anfragen: (werkzeug) => m.umzug_abruf_zu_viele_anfragen({ werkzeug }),
   nicht_erreichbar: (werkzeug) => m.umzug_abruf_nicht_erreichbar({ werkzeug }),
   antwort_ungueltig: (werkzeug) => m.umzug_abruf_antwort_ungueltig({ werkzeug }),

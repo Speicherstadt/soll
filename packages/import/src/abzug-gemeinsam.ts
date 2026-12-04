@@ -79,3 +79,61 @@ export const personen = (nutzer: readonly { id: string; name: string }[]) => {
   );
   return (id: string): string => namen.get(id) ?? `#${id}`;
 };
+
+type Wert = string | number | boolean | null;
+const istWert = (wert: unknown): wert is Wert =>
+  wert === null || ["string", "number", "boolean"].includes(typeof wert);
+
+const istObjekt = (wert: unknown): wert is Record<string, unknown> =>
+  typeof wert === "object" && wert !== null && !Array.isArray(wert);
+
+/** The value at a path; undefined where the record has none */
+const anPfad = (satz: Record<string, unknown>, pfad: string): unknown =>
+  pfad.split(".").reduce<unknown>((wert, teil) => (istObjekt(wert) ? wert[teil] : undefined), satz);
+
+/** A record of the API, flat, with only the fields of its kind; anything but a plain value is null */
+const auszug = (
+  art: string,
+  felder: readonly string[],
+  satz: unknown,
+): Record<string, Wert> | null => {
+  if (!istObjekt(satz)) return null;
+  const flach: Record<string, Wert> = { kind: art };
+  for (const pfad of felder) {
+    const wert = anPfad(satz, pfad);
+    if (wert !== undefined) flach[pfad] = istWert(wert) ? wert : null;
+  }
+  return flach;
+};
+
+/** Ids that are numbers by value (shorter first), the rest as text */
+const nachId = (a: Record<string, Wert>, b: Record<string, Wert>): number => {
+  const x = String(a.id);
+  const y = String(b.id);
+  return /^\d+$/.test(x) && /^\d+$/.test(y) && x.length !== y.length
+    ? x.length - y.length
+    : x < y
+      ? -1
+      : x > y
+        ? 1
+        : 0;
+};
+
+/**
+ * The file of a fetch (Personio S-704, MOCO): the head line, then each kind's records flat, with
+ * only the fields kept (a nested one by its path), sorted by id, each line ending in LF; the same
+ * data gives the same file and the same SHA-256
+ */
+export const jsonlText = <A extends string>(
+  kopf: Record<string, unknown>,
+  felder: Record<A, readonly string[]>,
+  saetze: Record<NoInfer<A>, readonly unknown[]>,
+): string => {
+  const zeilen = (Object.keys(felder) as A[]).flatMap((art) =>
+    saetze[art]
+      .map((satz) => auszug(art, felder[art], satz))
+      .filter((satz): satz is Record<string, Wert> => satz !== null)
+      .sort(nachId),
+  );
+  return [kopf, ...zeilen].map((zeile) => `${JSON.stringify(zeile)}\n`).join("");
+};

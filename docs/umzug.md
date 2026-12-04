@@ -3,7 +3,7 @@ title: Umzug aus anderen Tools
 description: >-
   Wie Soll Zeiten, Abwesenheiten, Schichten, Salden zum Stichtag, Kunden, Aufträge und Tätigkeiten
   aus einem anderen Tool oder einer Excel-Tabelle übernimmt – als Datei oder über die API (Clockodo,
-  Kimai, Personio, Papershift, Planday, Crewmeister), mit Vorschau, Probelauf, aufbewahrter
+  Kimai, Personio, MOCO, Papershift, Planday, Crewmeister), mit Vorschau, Probelauf, aufbewahrter
   Originaldatei, ohne Dubletten und mit den im alten Tool abgeschlossenen Monaten.
 ---
 
@@ -15,7 +15,8 @@ Aus anderem Tool übernehmen** (`/umzug`). Jeder Import läuft gleich ab, egal a
 1. **Werkzeug**: das bisherige Tool wählen; Soll sagt, wie man dort die Daten exportiert.
 2. **Datei**: die Exportdatei hochladen (höchstens 5 MB und 20.000 Datensätze, die Kopfzeile
    höchstens 200 Spalten), oder bei einem Werkzeug mit API die Daten eines Zeitraums **über die API
-   abrufen** (siehe [Clockodo](#clockodo), [Kimai](#kimai), [Personio](#personio)). Soll liest sie und
+   abrufen** (siehe [Clockodo](#clockodo), [Kimai](#kimai), [Personio](#personio), [MOCO](#moco)).
+   Soll liest sie und
    nennt jede Zeile, die es nicht lesen kann, mit dem Grund.
 3. **Zuordnung**: welche Spalte welche Angabe enthält, welche Person der Datei welche Person in
    Soll ist, welche Abwesenheitsart welcher Art in Soll entspricht, ob Kunden und Aufträge neu
@@ -39,7 +40,7 @@ wurde; die Originaldatei lässt sich dort wieder herunterladen.
 | Kunde, Auftrag | Kunde und Auftrag des Moduls Projektzeit, mit Name und Nummer |
 | Projekt und Tätigkeit einer Zeit (Excel und CSV) | Buchungen der Projektzeit auf einem vorhandenen Auftrag und einer Tätigkeit, je Arbeitsstück vor und nach der Pause |
 | Tätigkeit (bei Clockodo: Leistung) | Tätigkeit des Moduls Projektzeit, nicht abrechenbar, bis der Inhaber es ändert |
-| Anwesenheit (Personio) | Stempelungen wie eine Zeit, die Pausen dazwischen wie gebucht (siehe [Personio](#personio)) |
+| Anwesenheit (Personio), Arbeitszeit (MOCO) | Stempelungen wie eine Zeit, die Pausen dazwischen wie gebucht (siehe [Personio](#personio), [MOCO](#moco)) |
 | Zeitbuchung (Kimai) | Stempelungen wie eine Zeit und eine Buchung der Projektzeit je Arbeitsstück auf das übernommene Projekt und die Tätigkeit (siehe [Kimai](#kimai)) |
 | Geplante Schicht (Planday, Crewmeister) | Schicht im Dienstplan als Entwurf, an dem Standort, den du wählst (siehe [Papershift, Planday und Crewmeister](#papershift-planday-und-crewmeister)) |
 
@@ -136,6 +137,7 @@ in einer Antwort oder in der Datei.
 | Clockodo | Datei und API | verfügbar |
 | Kimai | API | verfügbar |
 | Personio | API (Berichte über Excel/CSV) | verfügbar |
+| MOCO | API | verfügbar |
 | Papershift, Planday, Crewmeister | API (Exporte über Excel/CSV) | verfügbar |
 | Toggl, Clockify | Datei und API | verfügbar |
 
@@ -390,6 +392,60 @@ nichts an.
 **Fehler** sagt Soll mit Grund: Zugang abgelehnt, Rechte der Integration fehlen, zu viele Anfragen,
 nicht erreichbar, Weiterleitung, keine Antwort der Personio-API, mehr als 20.000 Datensätze (dann
 einen kürzeren Zeitraum wählen). Einen Abruf wiederholt Soll nicht von selbst.
+
+### MOCO
+
+Soll holt die Daten selbst über die API v1 von [MOCO](https://www.mocoapp.com/): Personen (auch
+archivierte), die Arbeitszeiten und die Abwesenheiten des gewählten Zeitraums (höchstens ein Jahr,
+nicht in der Zukunft). Gebaut nach MOCOs OpenAPI-Beschreibung (`docs.mocoapp.com/api/docs/v1`,
+„MOCO API v1 (beta)“: `GET /users`, `/users/presences`, `/schedules`).
+
+**Zugang**: In MOCO unter *Einstellungen → Erweiterungen → API & Webhooks* einen
+Account-API-Schlüssel mit Leserecht anlegen. Im Schritt **Datei** gibst du die MOCO-Adresse
+(`firma.mocoapp.com` oder nur `firma`), den Schlüssel und den Zeitraum ein und rufst ab. Soll ruft nur
+`https://<firma>.mocoapp.com/api/v1` ab, nie eine andere Adresse, und folgt Seite für Seite dem
+`Link`-Kopf, solange er auf dieselbe Liste zeigt. Den Schlüssel speichert Soll nicht, er steht in
+keinem Protokoll, keiner Antwort und nicht in der Datei (`moco-<von>-<bis>.jsonl`). Die Datei enthält
+nur, was Soll liest: keine E-Mail, keine Adresse, keine Bankverbindung, keinen Kommentar einer
+Abwesenheit.
+
+**Was daraus wird**:
+
+| In MOCO | In Soll |
+| --- | --- |
+| Benutzer | Person der Zuordnung mit Vor- und Nachnamen; zwei gleiche Namen mit der Kennung in Klammern |
+| Arbeitszeit (Tag, von, bis) | Arbeitsstücke in Europe/Berlin; Stücke einer Person, die sich berühren oder überschneiden, werden eine Zeit mit Kommen und Gehen, die Lücke dazwischen ist die Pause |
+| Absenz (Urlaub, Krankheit, Abwesenheit, nicht planbar) | Abwesenheit mit der zugeordneten Art, genehmigt, je Tag eine; ist nur der Vormittag oder nur der Nachmittag belegt, ein halber Tag. Die Art heißt wie in MOCO |
+| Feiertag | nicht übernommen: Soll rechnet [Feiertage](feiertage.md) selbst |
+
+Abgelehnt mit Zeile werden eine laufende Arbeitszeit ohne Ende, ein Ende, das nicht nach dem Beginn liegt, eine
+Uhrzeit, die es wegen der Zeitumstellung nicht oder zweimal gibt, und eine Zeit ab 24 Stunden. Von
+einer Krankheit übernimmt Soll nur die Art, keinen Kommentar (Art. 9 DSGVO).
+
+**Nicht übernommen** werden die Zeiteinträge auf Projekte (MOCO führt sie nur als Stunden je Tag,
+ohne Beginn und Ende), Kunden, Projekte und Leistungen, der Urlaubsanspruch und Überstunden; die
+Salden kommen mit den [Salden zum Stichtag](#salden-zum-stichtag).
+
+**Annahmen**, die keine Quelle belegt: MOCO schreibt Uhrzeiten ohne Zeitzone, Soll liest sie in
+Europe/Berlin; eine eingetragene Absenz hat stattgefunden. Offene Anträge führt MOCO getrennt
+(`/users/absence_requests`), sie kommen nicht mit. Arbeitszeiten („User Presences“) gibt MOCO laut
+Beschreibung (Abschnitt „Impersonation“) nur für den angemeldeten Benutzer heraus, die Liste
+`GET /users/presences` nimmt aber eine `user_id`. Am echten Konto (8 Personen, ein Jahr) lieferte ein
+Account-API-Schlüssel mit Leserecht die Arbeitszeiten aller; für einen persönlichen Schlüssel aus dem
+eigenen Profil ist das nicht geprüft. Fehlen nach dem Abruf Arbeitszeiten anderer Personen, einen
+Account-API-Schlüssel nehmen.
+
+**Wiederholbar**: Kennungen sind MOCOs ids (eine Zeit trägt die ihrer ersten Arbeitszeit). Ein
+zweiter Abruf desselben Zeitraums legt nichts an; ein Monat, der in Soll abgeschlossen ist, nimmt
+nichts an.
+
+**Dauer**: MOCO erlaubt 120 Anfragen in 2 Minuten. Soll schickt höchstens eine je Sekunde, je 100
+Datensätze eine; ein Jahr mit vielen Personen dauert so einige Minuten (höchstens zehn).
+
+**Fehler** sagt Soll mit Grund: Adresse ungültig, Schlüssel abgelehnt, Rechte fehlen, zu viele
+Anfragen (dann zwei Minuten warten), nicht erreichbar, Weiterleitung, unlesbare
+Antwort, mehr als 20.000 Datensätze (dann einen kürzeren Zeitraum wählen). Einen Abruf wiederholt
+Soll nicht von selbst.
 
 ### Papershift, Planday und Crewmeister
 

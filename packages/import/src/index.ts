@@ -29,6 +29,13 @@ export {
   mitarbeiterAusCsv,
 } from "./mitarbeiter-csv.ts";
 export {
+  MOCO_FELDER,
+  MOCO_FORMAT,
+  type MocoAbzug,
+  mocoAbzugText,
+  mocoLesen,
+} from "./moco/index.ts";
+export {
   type ArtZuordnung,
   type Gelesen,
   type ImportAbwesenheit,

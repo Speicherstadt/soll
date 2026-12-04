@@ -24,6 +24,8 @@ const server = Bun.spawn(["bun", "apps/server/src/main.ts"], {
     SOLL_IMPORT_ALLOWED_ORIGINS: "http://127.0.0.1:28213",
     // imports from Personio fetch from its stand-in (S-704), never from api.personio.de
     SOLL_PERSONIO_API: "http://127.0.0.1:28214",
+    // imports from MOCO fetch from its stand-in, never from mocoapp.com
+    SOLL_MOCO_API: "http://127.0.0.1:28217",
     // imports from Papershift, Planday and Crewmeister fetch from one stand-in (S-706)
     SOLL_SCHICHTPLANER_API: "http://127.0.0.1:28215",
     // imports from Toggl Track and Clockify fetch from one stand-in (S-707)
@@ -34,12 +36,13 @@ const server = Bun.spawn(["bun", "apps/server/src/main.ts"], {
   stderr: "inherit",
 });
 // the stand-ins the tests connect to, each on its own port: Haben (S-606), Clockodo (S-703), Kimai
-// (S-705), Personio (S-704), the shift planners (S-706) and Toggl/Clockify (S-707)
+// (S-705), Personio (S-704), MOCO, the shift planners (S-706) and Toggl/Clockify (S-707)
 const ersatz = [
   "apps/server/src/haben-ersatz-dienst.ts",
   "apps/server/src/clockodo-ersatz-dienst.ts",
   "apps/server/src/kimai-ersatz-dienst.ts",
   "apps/server/src/personio-ersatz-dienst.ts",
+  "apps/server/src/moco-ersatz-dienst.ts",
   "apps/server/src/schichtplaner-ersatz-dienst.ts",
   "apps/server/src/zeiterfasser-ersatz-dienst.ts",
 ].map((datei) => Bun.spawn(["bun", datei], { stdout: "inherit", stderr: "inherit" }));

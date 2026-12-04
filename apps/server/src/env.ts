@@ -45,6 +45,11 @@ const envSchema = betriebsSchema
       .url({ protocol: /^https?$/ })
       .optional()
       .transform((url) => url?.replace(/\/+$/, "")),
+    // MOCO's API for imports; set only to point the tests at a stand-in
+    SOLL_MOCO_API: z
+      .url({ protocol: /^https?$/ })
+      .optional()
+      .transform((url) => url?.replace(/\/+$/, "")),
     // one stand-in for Papershift, Planday and Crewmeister (S-706); set only in the e2e tests
     SOLL_SCHICHTPLANER_API: z
       .url({ protocol: /^https?$/ })
@@ -83,6 +88,8 @@ export type Env = {
   clockodoApi: string | null;
   /** Personio's API for imports, or null for its real address (S-704) */
   personioApi: string | null;
+  /** MOCO's API for imports, or null for its real address */
+  mocoApi: string | null;
   /** One stand-in for the shift planners' APIs, or null for their real addresses (S-706) */
   schichtplanerApi: string | null;
   /** Stand-ins for Toggl Track and Clockify, or null for their real addresses (S-707) */
@@ -109,6 +116,7 @@ export const parseEnv = (source: Record<string, string | undefined>): Env => {
         : null,
     clockodoApi: parsed.SOLL_CLOCKODO_API ?? null,
     personioApi: parsed.SOLL_PERSONIO_API ?? null,
+    mocoApi: parsed.SOLL_MOCO_API ?? null,
     schichtplanerApi: parsed.SOLL_SCHICHTPLANER_API ?? null,
     togglApi: parsed.SOLL_TOGGL_API ?? null,
     clockifyApi: parsed.SOLL_CLOCKIFY_API ?? null,

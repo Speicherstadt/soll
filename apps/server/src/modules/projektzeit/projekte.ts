@@ -23,6 +23,8 @@ type Budgetfelder = {
   budgetMinuten?: number | null | undefined;
   budgetCent?: number | null | undefined;
   warnungProzent?: number | undefined;
+  /** a name of the palette, null for none */
+  farbe?: string | null | undefined;
 };
 
 export type NeuesProjekt = Extern & Budgetfelder & { kundeId: string; name: string };
@@ -64,6 +66,7 @@ export const projektAnlegen = (
         budgetMinuten: neu.budgetMinuten ?? null,
         budgetCent: neu.budgetCent ?? null,
         warnungProzent: neu.warnungProzent ?? 80,
+        farbe: neu.farbe ?? null,
         ...externWerte(neu),
         angelegtAm: kontext.jetzt,
       }),
@@ -72,8 +75,8 @@ export const projektAnlegen = (
 };
 
 /**
- * Changes name, number, budget, threshold or the archive; the customer of an order stays, and an
- * order of an archived customer is restored only after its customer
+ * Changes name, number, budget, threshold, color or the archive; the customer of an order stays, and
+ * an order of an archived customer is restored only after its customer
  */
 export const projektAendern = (
   db: Db,

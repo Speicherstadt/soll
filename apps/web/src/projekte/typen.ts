@@ -1,4 +1,4 @@
-import type { BudgetZeile } from "@soll/arbeitszeit";
+import type { BudgetZeile, ProjektFarbe } from "@soll/arbeitszeit";
 
 /** The rows of the module Projektzeit as /api/v1/projektzeit returns them (S-601) */
 export type Kunde = {
@@ -19,6 +19,8 @@ export type Projekt = {
   /** missing for whoever does not keep the orders: money is theirs only */
   budgetCent?: number | null;
   warnungProzent: number;
+  /** a color of the palette, null for none (#156) */
+  farbe: ProjektFarbe | null;
   archiviertAm: number | null;
   /** what the bookings used, a line per budget set (S-602); euros only for whoever keeps orders */
   budget?: BudgetZeile[];

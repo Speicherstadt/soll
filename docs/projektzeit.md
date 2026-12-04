@@ -30,8 +30,14 @@ die Aufträge führt.
 ## Kunden und Aufträge
 
 Ein **Kunde** hat einen Namen und optional eine Kundennummer. Ein **Auftrag** gehört zu genau einem
-Kunden, hat einen Namen, optional eine Auftragsnummer und ein Budget. Den Kunden eines Auftrags
-ändert man nicht; für einen anderen Kunden legt man einen neuen Auftrag an.
+Kunden, hat einen Namen, optional eine Auftragsnummer, ein Budget und eine **Farbe**. Den Kunden
+eines Auftrags ändert man nicht; für einen anderen Kunden legt man einen neuen Auftrag an.
+
+Die Farbe macht Aufträge auf einen Blick unterscheidbar: als Punkt vor dem Namen in der Liste der
+Aufträge, in der Stoppuhr und in den Buchungen. Inhaber und Planer wählen sie beim Anlegen oder in
+der Liste aus einer festen Palette (Blau, Türkis, Grün, Indigo, Violett, Pink, Orange, Grau), die
+hell und dunkel genug Kontrast hat; ein freier Farbwert geht nicht. Ohne Farbe sieht ein Auftrag aus
+wie bisher. Die Farbe steht nie allein: Der Name des Auftrags steht immer daneben.
 
 Kunde, Auftrag und eigene Tätigkeit können eine **Kennung in einer anderen Quelle** tragen
 (`externQuelle` und `externId`, nur zusammen): den Kontakt in [Haben](https://haben.app/) oder die
@@ -350,7 +356,9 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /haben/buchungen?projektId=&von=&bis=` | Inhaber, Planer | `kontaktId` des Kunden (`null`: nicht verbunden) und `buchungen` mit `stand` (`offen`, `wartet`, `gesendet`, `abgerechnet`), `fehler`, `meldung`, `leistungId` |
 | `POST /haben/uebergabe` | Inhaber, Planer | `{ buchungIds }` (1 bis 100): rechnet ab und übergibt; Antwort `buchungen` mit dem Stand jeder |
 
-`GET /projekte` nennt je Auftrag `budget`: eine Zeile je gesetztem Budget mit `verbraucht`, `rest`
+`GET /projekte` nennt je Auftrag `farbe`, den Namen der Palettenfarbe (`blau`, `tuerkis`, `gruen`,
+`indigo`, `violett`, `pink`, `orange`, `grau`) oder `null` für keine; `POST` und `PATCH` nehmen
+dieselben Werte. Dazu nennt es je Auftrag `budget`: eine Zeile je gesetztem Budget mit `verbraucht`, `rest`
 und `stufe` (`ok`, `warnung`, `aufgebraucht`), die Zeile in Cent nur für Inhaber und Planer.
 
 Die Werte der Auslastung heißen `anwesendMinuten`, `abrechenbarMinuten`, `internMinuten`,

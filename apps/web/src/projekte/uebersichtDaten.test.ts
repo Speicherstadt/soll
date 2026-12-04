@@ -13,6 +13,7 @@ describe("projekteUebersichtDaten", () => {
           budgetMinuten: 600,
           budgetCent: null,
           warnungProzent: 80,
+          farbe: null,
           archiviertAm: null,
           budget: [{ art: "minuten", verbraucht: 500, budget: 600, rest: 100, stufe: "warnung" }],
         },
@@ -24,6 +25,7 @@ describe("projekteUebersichtDaten", () => {
           budgetMinuten: 600,
           budgetCent: null,
           warnungProzent: 80,
+          farbe: null,
           archiviertAm: 12345,
           budget: [
             { art: "minuten", verbraucht: 700, budget: 600, rest: -100, stufe: "aufgebraucht" },

@@ -239,6 +239,13 @@
       "when": 1795856330336,
       "tag": "0033_sollquellen",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "6",
+      "when": 1796389897355,
+      "tag": "0034_projekt_farbe",
+      "breakpoints": true
     }
   ]
 }

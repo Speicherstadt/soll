@@ -1,0 +1,1 @@
+ALTER TABLE `projekte` ADD `farbe` text;

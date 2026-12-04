@@ -7,6 +7,7 @@ import { getLocale } from "../paraglide/runtime.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { budgetMinutenAus } from "./budget.ts";
 import { BudgetVerbrauch } from "./budgetStand.tsx";
+import { FarbPunkt, FarbWahl } from "./farbe.tsx";
 import { type ProjektQuelle, zeilenAktionen } from "./quelle.ts";
 import { Aktionen, LeerText, NeuFormular, Stand } from "./teile.tsx";
 import type { Projekt } from "./typen.ts";
@@ -25,7 +26,7 @@ const budgetText = (projekt: Projekt): string => {
 const optional = (text: string, lesen: (text: string) => number | null) =>
   text.trim() === "" ? { wert: null } : { wert: lesen(text), ungueltig: lesen(text) === null };
 
-/** The new order: customer, name, number, budget in hours and euros, threshold of the warning */
+/** The new order: customer, name, number, budget in hours and euros, threshold, color */
 const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
   const id = createUniqueId();
   const [fehler, setFehler] = createSignal("");
@@ -46,6 +47,7 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
       budgetMinuten: minuten.wert,
       budgetCent: cent.wert,
       warnungProzent: Number(daten.get("warnung")),
+      farbe: String(daten.get("farbe")) || null,
     });
     if (ok) form.reset();
     return ok;
@@ -96,6 +98,12 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
           value="80"
           required
         />
+        <div class="flex flex-col gap-1.5">
+          <label for={`${id}-farbe`} class="font-medium">
+            {m.auftrag_farbe()}
+          </label>
+          <FarbWahl id={`${id}-farbe`} name="farbe" />
+        </div>
       </NeuFormular>
     </Show>
   );
@@ -119,6 +127,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
             <Th>{m.auftrag_name()}</Th>
             <Th>{m.spalte_budget()}</Th>
             <Show when={props.quelle.verwalten}>
+              <Th>{m.auftrag_farbe()}</Th>
               <Th>
                 <span class="sr-only">{m.spalte_aktionen()}</span>
               </Th>
@@ -131,6 +140,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
               <Tr>
                 <Td class="py-1.5">
                   <span class="flex flex-wrap items-center gap-2">
+                    <FarbPunkt farbe={projekt.farbe} />
                     <span class="font-medium">{projekt.name}</span>
                     <Stand archiviertAm={projekt.archiviertAm} />
                   </span>
@@ -148,6 +158,13 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                   <BudgetVerbrauch zeilen={projekt.budget ?? []} />
                 </Td>
                 <Show when={props.quelle.verwalten}>
+                  <Td class="py-1.5">
+                    <FarbWahl
+                      label={m.auftrag_farbe_fuer({ name: projekt.name })}
+                      wert={projekt.farbe}
+                      onChange={(farbe) => aktionen.aendern(projekt.projektId, { farbe })}
+                    />
+                  </Td>
                   <Td>
                     <Aktionen
                       name={projekt.name}

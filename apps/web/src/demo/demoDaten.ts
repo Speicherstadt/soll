@@ -181,6 +181,7 @@ export const DEMO_PROJEKTE = [
     budgetMinuten: 24000,
     budgetCent: null,
     warnungProzent: 80,
+    farbe: "blau",
     archiviertAm: null,
     budget: [
       {
@@ -200,6 +201,7 @@ export const DEMO_PROJEKTE = [
     budgetMinuten: 6000,
     budgetCent: null,
     warnungProzent: 80,
+    farbe: "orange",
     archiviertAm: null,
     budget: [
       {
@@ -219,6 +221,7 @@ export const DEMO_PROJEKTE = [
     budgetMinuten: null,
     budgetCent: null,
     warnungProzent: 80,
+    farbe: null,
     archiviertAm: null,
     budget: [],
   },

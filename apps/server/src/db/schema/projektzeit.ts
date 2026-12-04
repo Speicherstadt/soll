@@ -54,6 +54,8 @@ export const projekte = sqliteTable(
     budgetMinuten: integer("budget_minuten"),
     budgetCent: integer("budget_cent"),
     warnungProzent: integer("warnung_prozent").notNull().default(80),
+    // #156: a name of PROJEKT_FARBEN in packages/arbeitszeit, null for none
+    farbe: text("farbe"),
     externQuelle: text("extern_quelle"),
     externId: text("extern_id"),
     archiviertAm: integer("archiviert_am"),

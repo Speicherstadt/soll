@@ -1,3 +1,5 @@
+import { jsonlText } from "../abzug-gemeinsam.ts";
+
 /*
  * The file a fetch from Personio's API v2 becomes (BAULISTE.md S-704): JSON Lines, a head line and
  * one flat record per line, so every record has a line a finding can name (as Kimai's, S-705). It
@@ -33,54 +35,10 @@ export const PERSONIO_ARTEN = Object.keys(PERSONIO_FELDER) as PersonioArt[];
 /** What a fetch got: the period and the records of each kind as the API answered them */
 export type PersonioAbzug = { von: string; bis: string } & Record<PersonioArt, readonly unknown[]>;
 
-type Wert = string | number | boolean | null;
-const istWert = (wert: unknown): wert is Wert =>
-  wert === null || ["string", "number", "boolean"].includes(typeof wert);
-
-const istObjekt = (wert: unknown): wert is Record<string, unknown> =>
-  typeof wert === "object" && wert !== null && !Array.isArray(wert);
-
-/** The value at a path; undefined where the record has none */
-const anPfad = (satz: Record<string, unknown>, pfad: string): unknown =>
-  pfad.split(".").reduce<unknown>((wert, teil) => (istObjekt(wert) ? wert[teil] : undefined), satz);
-
-/** A record of the API, flat, with only the fields of its kind; anything but a plain value is null */
-const auszug = (art: PersonioArt, satz: unknown): Record<string, Wert> | null => {
-  if (!istObjekt(satz)) return null;
-  const felder: Record<string, Wert> = { kind: art };
-  for (const pfad of PERSONIO_FELDER[art]) {
-    const wert = anPfad(satz, pfad);
-    if (wert !== undefined) felder[pfad] = istWert(wert) ? wert : null;
-  }
-  return felder;
-};
-
-/** Persons have numbers as ids, periods UUIDs: numbers by value, the rest as text */
-const nachId = (a: Record<string, Wert>, b: Record<string, Wert>): number => {
-  const x = String(a.id);
-  const y = String(b.id);
-  return /^\d+$/.test(x) && /^\d+$/.test(y) && x.length !== y.length
-    ? x.length - y.length
-    : x < y
-      ? -1
-      : x > y
-        ? 1
-        : 0;
-};
-
 /** The text of the file: the head line, then each kind sorted by id, each line ending in LF */
-export const personioAbzugText = (abzug: PersonioAbzug): string => {
-  const kopf = {
-    format: PERSONIO_FORMAT,
-    version: PERSONIO_VERSION,
-    von: abzug.von,
-    bis: abzug.bis,
-  };
-  const zeilen = PERSONIO_ARTEN.flatMap((art) =>
-    abzug[art]
-      .map((satz) => auszug(art, satz))
-      .filter((satz): satz is Record<string, Wert> => satz !== null)
-      .sort(nachId),
+export const personioAbzugText = (abzug: PersonioAbzug): string =>
+  jsonlText(
+    { format: PERSONIO_FORMAT, version: PERSONIO_VERSION, von: abzug.von, bis: abzug.bis },
+    PERSONIO_FELDER,
+    abzug,
   );
-  return [kopf, ...zeilen].map((zeile) => `${JSON.stringify(zeile)}\n`).join("");
-};

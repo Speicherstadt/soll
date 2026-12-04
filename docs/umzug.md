@@ -40,7 +40,7 @@ wurde; die Originaldatei lässt sich dort wieder herunterladen.
 | Kunde, Auftrag | Kunde und Auftrag des Moduls Projektzeit, mit Name und Nummer |
 | Projekt und Tätigkeit einer Zeit (Excel und CSV) | Buchungen der Projektzeit auf einem vorhandenen Auftrag und einer Tätigkeit, je Arbeitsstück vor und nach der Pause |
 | Tätigkeit (bei Clockodo: Leistung) | Tätigkeit des Moduls Projektzeit, nicht abrechenbar, bis der Inhaber es ändert |
-| Anwesenheit (Personio) | Stempelungen wie eine Zeit, die Pausen dazwischen wie gebucht (siehe [Personio](#personio)) |
+| Anwesenheit (Personio), Arbeitszeit (MOCO) | Stempelungen wie eine Zeit, die Pausen dazwischen wie gebucht (siehe [Personio](#personio), [MOCO](#moco)) |
 | Zeitbuchung (Kimai) | Stempelungen wie eine Zeit und eine Buchung der Projektzeit je Arbeitsstück auf das übernommene Projekt und die Tätigkeit (siehe [Kimai](#kimai)) |
 | Geplante Schicht (Planday, Crewmeister) | Schicht im Dienstplan als Entwurf, an dem Standort, den du wählst (siehe [Papershift, Planday und Crewmeister](#papershift-planday-und-crewmeister)) |
 

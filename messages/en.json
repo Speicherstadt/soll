@@ -163,7 +163,7 @@
   "einladungen_text": "Each person gets a link. Pass it on, for example in a chat; no e-mail address is needed.",
   "einladungen_offen": "People on the list: {anzahl}",
   "einladungen_erstellen": "Create links",
-  "einladungen_leer": "Nobody on the list. You can invite later.",
+  "einladungen_leer": "Nobody on the list. You can also invite later, under Settings › People.",
   "einladungen_liste": "Invitation links",
   "hinweis_pflicht": "With employees, working time is required: working time must be recorded (BAG, 13.09.2022, 1 ABR 22/21).",
   "hinweis_solo": "Without employees you record project time only. If someone joins, Soll switches working time on.",
@@ -1357,5 +1357,12 @@
   "target_source_earliest": "Can only be changed from {date} (an earlier month is already closed).",
   "target_source_needs_plan": "The Shift plan module must be enabled for this.",
   "target_source_badge": "Plan",
-  "plan_fehler_abgeschlossen": "This month is already closed."
+  "plan_fehler_abgeschlossen": "This month is already closed.",
+  "einstellungen_tab_personen": "People",
+  "personen_titel": "People in the business",
+  "personen_text": "Whoever joins gets a link. Pass it on, for example in a chat; no e-mail address is needed. A link is valid for seven days and once only.",
+  "personen_einladen_titel": "Invite a person",
+  "personen_einladen": "Invite",
+  "einladungen_nachfrage": "{anzahl} people on the list have no link yet. Create the links or finish without them; the list is then lost. You can invite later under Settings › People.",
+  "einladungen_ohne_abschliessen": "Finish without links"
 }

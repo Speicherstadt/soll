@@ -6,6 +6,7 @@ import { DatevZuordnung } from "../datev/zuordnung.tsx";
 import { knopfLink } from "../einrichtung/stil.ts";
 import { BescheinigungEinstellung } from "../einstellungen/bescheinigung.tsx";
 import { ModuleSchalter } from "../einstellungen/moduleSchalter.tsx";
+import { Personen } from "../einstellungen/personen.tsx";
 import { PruefungEinstellungen } from "../einstellungen/pruefung.tsx";
 import { SollquelleEinstellung } from "../einstellungen/sollquelle.tsx";
 import { einstellungenTab, einstellungenTabSetzen } from "../einstellungen/tab.ts";
@@ -59,6 +60,8 @@ const Einstellungen = () => {
   const arbeitszeit = () => Boolean(aktuellerBetrieb()?.module.arbeitszeit);
   const erinnerungenSichtbar = () => arbeitszeit() && hatRolle("inhaber", "planer", "mitarbeiter");
   const datevSichtbar = () => hatRolle("inhaber", "lohnbuero");
+  // who may invite (mitglieder:einladen): the owner every role, the planner employees and externals
+  const personenSichtbar = () => hatRolle("inhaber", "planer");
 
   // Stable Tab object references so <For> in Tabs never remounts active tabpanels on session refresh
   const betriebTab: Tab = {
@@ -94,6 +97,16 @@ const Einstellungen = () => {
           </Show>
         </div>
       </div>
+    ),
+  };
+
+  const personenTab: Tab = {
+    id: "personen",
+    label: m.einstellungen_tab_personen(),
+    inhalt: () => (
+      <Karte>
+        <Personen inhaber={inhaber()} />
+      </Karte>
     ),
   };
 
@@ -190,6 +203,7 @@ const Einstellungen = () => {
 
   const tabs = createMemo<Tab[]>(() => {
     const liste: Tab[] = [betriebTab];
+    if (personenSichtbar()) liste.push(personenTab);
     if (terminal()) liste.push(terminalTab);
     if (datevSichtbar() || inhaber()) liste.push(exportTab);
     liste.push(kontoTab);

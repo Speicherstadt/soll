@@ -163,7 +163,7 @@
   "einladungen_text": "يحصل كل شخص على رابط. أرسله، مثلًا في الدردشة؛ لا حاجة إلى بريد إلكتروني.",
   "einladungen_offen": "الأشخاص في القائمة: {anzahl}",
   "einladungen_erstellen": "إنشاء الروابط",
-  "einladungen_leer": "لا أحد في القائمة. يمكنك الدعوة لاحقًا.",
+  "einladungen_leer": "لا أحد في القائمة. يمكنك الدعوة لاحقًا أيضًا من الإعدادات › الأشخاص.",
   "einladungen_liste": "روابط الدعوة",
   "hinweis_pflicht": "مع وجود موظفين يكون وقت العمل إلزاميًا: يجب تسجيل وقت العمل (BAG, 13.09.2022, 1 ABR 22/21).",
   "hinweis_solo": "بدون موظفين تسجّل وقت المشاريع فقط. إذا انضم أحد، يشغّل Soll وقت العمل.",
@@ -1357,5 +1357,12 @@
   "target_source_earliest": "يمكن التغيير اعتباراً من {date} فقط (شهر سابق مغلق بالفعل).",
   "target_source_needs_plan": "يجب تفعيل وحدة جدول المناوبات لهذا الغرض.",
   "target_source_badge": "جدول",
-  "plan_fehler_abgeschlossen": "هذا الشهر مغلق بالفعل."
+  "plan_fehler_abgeschlossen": "هذا الشهر مغلق بالفعل.",
+  "einstellungen_tab_personen": "الأشخاص",
+  "personen_titel": "الأشخاص في المنشأة",
+  "personen_text": "من ينضم يحصل على رابط. أرسله، مثلًا في الدردشة؛ لا حاجة إلى بريد إلكتروني. الرابط صالح سبعة أيام ولمرة واحدة فقط.",
+  "personen_einladen_titel": "دعوة شخص",
+  "personen_einladen": "دعوة",
+  "einladungen_nachfrage": "عدد الأشخاص في القائمة بلا رابط: {anzahl}. أنشئ الروابط أو أنهِ بدونها؛ وعندها تضيع القائمة. يمكنك الدعوة لاحقًا من الإعدادات › الأشخاص.",
+  "einladungen_ohne_abschliessen": "إنهاء بلا روابط"
 }

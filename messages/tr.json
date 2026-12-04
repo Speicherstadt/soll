@@ -163,7 +163,7 @@
   "einladungen_text": "Her kişi bir bağlantı alır. Örneğin sohbette ilet; e-posta adresine gerek yok.",
   "einladungen_offen": "Listedeki kişiler: {anzahl}",
   "einladungen_erstellen": "Bağlantıları oluştur",
-  "einladungen_leer": "Listede kimse yok. Daha sonra davet edebilirsin.",
+  "einladungen_leer": "Listede kimse yok. Daha sonra da Ayarlar › Kişiler altında davet edebilirsin.",
   "einladungen_liste": "Davet bağlantıları",
   "hinweis_pflicht": "Çalışan varsa çalışma süresi zorunludur: çalışma süresi kaydedilmelidir (BAG, 13.09.2022, 1 ABR 22/21).",
   "hinweis_solo": "Çalışan olmadan sadece proje süresini kaydedersin. Biri katılırsa Soll çalışma süresini açar.",
@@ -1357,5 +1357,12 @@
   "target_source_earliest": "Yalnızca {date} tarihinden itibaren değiştirilebilir (önceki bir ay kapatılmış).",
   "target_source_needs_plan": "Bunun için Vardiya planı modülü açık olmalıdır.",
   "target_source_badge": "Plan",
-  "plan_fehler_abgeschlossen": "Bu ay zaten kapatılmış."
+  "plan_fehler_abgeschlossen": "Bu ay zaten kapatılmış.",
+  "einstellungen_tab_personen": "Kişiler",
+  "personen_titel": "İşletmedeki kişiler",
+  "personen_text": "Yeni katılan kişi bir bağlantı alır. Örneğin sohbette ilet; e-posta adresine gerek yok. Bir bağlantı yedi gün ve yalnızca bir kez geçerlidir.",
+  "personen_einladen_titel": "Kişi davet et",
+  "personen_einladen": "Davet et",
+  "einladungen_nachfrage": "Listedeki {anzahl} kişinin henüz bağlantısı yok. Bağlantıları oluştur ya da onlarsız bitir; liste o zaman kaybolur. Daha sonra Ayarlar › Kişiler altında davet edebilirsin.",
+  "einladungen_ohne_abschliessen": "Bağlantılar olmadan bitir"
 }

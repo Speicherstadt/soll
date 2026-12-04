@@ -41,6 +41,7 @@ import { kontenRouten } from "./routes/konten.ts";
 import { type Anfrage, angemeldet } from "./routes/kontext.ts";
 import { kundenRouten } from "./routes/kunden.ts";
 import { mcpRouten } from "./routes/mcp.ts";
+import { mitgliederRouten } from "./routes/mitglieder.ts";
 import { modellRouten } from "./routes/modelle.ts";
 import { modulRouten } from "./routes/module.ts";
 import { monatRouten } from "./routes/monat.ts";
@@ -237,6 +238,7 @@ export const createApp = (deps: AppDeps) => {
     .route("/einrichtung", einrichtungRouten(db, schreibDb, now))
     .route("/standorte", standortRouten(db, schreibDb, now))
     .route("/einladungen", einladungRouten(schreibDb, url, now))
+    .route("/mitglieder", mitgliederRouten(db))
     .route("/personen", personenRouten(db, schreibDb, now))
     .route("/zugaenge", zugangRouten(db, schreibDb, now))
     .route("/verfahrensdoku", verfahrensdokuRouten(db, schreibDb, now, version))

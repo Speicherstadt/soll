@@ -1,0 +1,71 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./betrieb.ts";
+import { messagesOf } from "./locales.ts";
+import { thema } from "./thema.ts";
+
+// Inviting after the setup (#152): Einstellungen › Personen for owner and planner
+test.use({ locale: "de" });
+const de = messagesOf("de");
+const t = (key: string) => de[key] ?? key;
+
+const zumTab = async (page: Page) => {
+  await page.goto("/einstellungen");
+  await page.getByRole("tab", { name: t("einstellungen_tab_personen") }).click();
+};
+
+const einladen = async (page: Page, name: string, rolle: string) => {
+  await page.getByLabel(t("person_name")).fill(name);
+  await page.getByLabel(t("person_rolle")).selectOption({ label: rolle });
+  await page.getByRole("button", { name: t("personen_einladen") }).click();
+};
+
+test("the owner invites someone after the setup, who then is on the list", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page);
+  await zumTab(page);
+  const liste = page.getByRole("table", { name: t("personen_titel") });
+  await expect(liste).toContainText("Jonas Weber");
+  await expect(liste).toContainText(t("rolle_inhaber"));
+
+  await einladen(page, "Lea Hansen", t("rolle_mitarbeiter"));
+  const link = page.getByRole("textbox", { name: /Lea Hansen/ });
+  await expect(link).toHaveValue(/\/einladung\//);
+  for (const farben of ["light", "dark"] as const) {
+    await thema(page, farben);
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  }
+
+  const lea = await zweiterBrowser(browser, info);
+  const token = (await link.inputValue()).split("/einladung/")[1] ?? "";
+  await senden(lea, "POST", `/api/v1/einladung/${token}/annehmen`, {
+    benutzername: `lea${crypto.randomUUID().slice(0, 6)}`,
+    passwort: "lange-genug-123",
+  });
+  await page.reload();
+  await page.getByRole("tab", { name: t("einstellungen_tab_personen") }).click();
+  await expect(liste).toContainText("Lea Hansen");
+  await expect(liste).toContainText(t("rolle_mitarbeiter"));
+});
+
+test("a planner invites employees and external staff only; an employee sees no tab", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page);
+  const tom = await zweiterBrowser(browser, info);
+  await einladungAnnehmen(page, tom, "Tom", "planer");
+  await zumTab(tom);
+  const rollen = await tom.getByLabel(t("person_rolle")).locator("option").allTextContents();
+  expect(rollen).toEqual([t("rolle_mitarbeiter"), t("rolle_extern")]);
+  await einladen(tom, "Max Brandt", t("rolle_extern"));
+  await expect(tom.getByRole("textbox", { name: /Max Brandt/ })).toHaveValue(/\/einladung\//);
+
+  const lea = await zweiterBrowser(browser, info);
+  await einladungAnnehmen(page, lea, "Lea", "mitarbeiter");
+  await lea.goto("/einstellungen");
+  await expect(lea.getByRole("tab", { name: t("einstellungen_tab_konto") })).toBeVisible();
+  await expect(lea.getByRole("tab", { name: t("einstellungen_tab_personen") })).toHaveCount(0);
+});

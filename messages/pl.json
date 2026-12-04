@@ -163,7 +163,7 @@
   "einladungen_text": "Każda osoba dostaje link. Przekaż go, np. na czacie; adres e-mail nie jest potrzebny.",
   "einladungen_offen": "Osoby na liście: {anzahl}",
   "einladungen_erstellen": "Utwórz linki",
-  "einladungen_leer": "Nikogo nie ma na liście. Możesz zaprosić później.",
+  "einladungen_leer": "Nikogo nie ma na liście. Zaprosić możesz też później, w Ustawienia › Osoby.",
   "einladungen_liste": "Linki z zaproszeniami",
   "hinweis_pflicht": "Przy pracownikach czas pracy jest obowiązkowy: czas pracy trzeba ewidencjonować (BAG, 13.09.2022, 1 ABR 22/21).",
   "hinweis_solo": "Bez pracowników ewidencjonujesz tylko czas projektów. Gdy ktoś dołączy, Soll włączy czas pracy.",
@@ -1357,5 +1357,12 @@
   "target_source_earliest": "Zmiana możliwa dopiero od {date} (wcześniejszy miesiąc jest już zamknięty).",
   "target_source_needs_plan": "Do tego wymagane jest włączenie modułu Grafik.",
   "target_source_badge": "Grafik",
-  "plan_fehler_abgeschlossen": "Ten miesiąc jest już zamknięty."
+  "plan_fehler_abgeschlossen": "Ten miesiąc jest już zamknięty.",
+  "einstellungen_tab_personen": "Osoby",
+  "personen_titel": "Osoby w firmie",
+  "personen_text": "Kto dołącza, dostaje link. Przekaż go, np. na czacie; adres e-mail nie jest potrzebny. Link jest ważny siedem dni i tylko raz.",
+  "personen_einladen_titel": "Zaproś osobę",
+  "personen_einladen": "Zaproś",
+  "einladungen_nachfrage": "Osoby na liście bez linku: {anzahl}. Utwórz linki albo zakończ bez nich; lista zostanie wtedy utracona. Zaprosić możesz później w Ustawienia › Osoby.",
+  "einladungen_ohne_abschliessen": "Zakończ bez linków"
 }

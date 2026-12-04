@@ -39,6 +39,8 @@ export const PFAD = {
   saetze: `${PZ}/saetze`,
   satzPersonen: `${PZ}/saetze/personen`,
   zugaenge: "/api/v1/zugaenge",
+  // the business's people with name and role, for inviting after the setup (#152)
+  mitglieder: "/api/v1/mitglieder",
   terminalGeraete: `${TERMINAL}/geraete`,
   terminalPersonen: `${TERMINAL}/personen`,
   terminalKarten: `${TERMINAL}/karten`,
@@ -108,6 +110,7 @@ export const ressourcen = {
   saetze: () => einfach(PFAD.saetze),
   satzPersonen: () => einfach(PFAD.satzPersonen),
   zugaenge: () => einfach(PFAD.zugaenge),
+  mitglieder: () => einfach(PFAD.mitglieder),
   terminalGeraete: () => einfach(PFAD.terminalGeraete),
   terminalPersonen: () => einfach(PFAD.terminalPersonen),
   terminalKarten: () => einfach(PFAD.terminalKarten),

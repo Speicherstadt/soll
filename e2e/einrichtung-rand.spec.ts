@@ -56,6 +56,19 @@ test("the invitation links stay after going back a step and on again", async ({ 
   ).toEqual(vorher);
 });
 
+test("finishing with people still without a link asks first, and only then lets the list go", async ({
+  page,
+}) => {
+  await bisZuDenEinladungen(page, "Name\nSandra Kühn\nMax Brandt");
+  const abschliessen = page.getByRole("button", { name: t("einrichtung_abschliessen") });
+  await abschliessen.click();
+  // the list lives only in this page (#152): finished silently, the people were lost
+  await expect(page.getByRole("alert")).toContainText(t("einladungen_nachfrage", { anzahl: 2 }));
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("einladungen_titel"));
+  await page.getByRole("button", { name: t("einladungen_ohne_abschliessen") }).click();
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test("a double click on creating the links invites each person once", async ({ page }) => {
   await bisZuDenEinladungen(page, "Name\nSandra Kühn\nMax Brandt");
   let anfragen = 0;

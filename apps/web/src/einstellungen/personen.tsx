@@ -53,6 +53,8 @@ export const Personen = (props: { inhaber: boolean }) => {
     setFehler("");
     setEinladungen([{ ...antwort.daten, name, rolle }, ...einladungen()]);
     form.reset();
+    // reset() falls back to the first option, which for the owner is the owner role
+    (form.elements.namedItem("rolle") as HTMLSelectElement).value = "mitarbeiter";
   };
   return (
     <section class="flex flex-col gap-3">

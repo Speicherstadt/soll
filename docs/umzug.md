@@ -418,7 +418,7 @@ Abwesenheit.
 | Absenz (Urlaub, Krankheit, Abwesenheit, nicht planbar) | Abwesenheit mit der zugeordneten Art, genehmigt, je Tag eine; ist nur der Vormittag oder nur der Nachmittag belegt, ein halber Tag. Die Art heißt wie in MOCO |
 | Feiertag | nicht übernommen: Soll rechnet [Feiertage](feiertage.md) selbst |
 
-Abgelehnt mit Zeile werden eine laufende Arbeitszeit ohne Ende, ein Ende vor dem Beginn, eine
+Abgelehnt mit Zeile werden eine laufende Arbeitszeit ohne Ende, ein Ende, das nicht nach dem Beginn liegt, eine
 Uhrzeit, die es wegen der Zeitumstellung nicht oder zweimal gibt, und eine Zeit ab 24 Stunden. Von
 einer Krankheit übernimmt Soll nur die Art, keinen Kommentar (Art. 9 DSGVO).
 

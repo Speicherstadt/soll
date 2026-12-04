@@ -27,6 +27,8 @@ const OHNE_MODUL: readonly string[] = [
   "DELETE /api/v1/standorte/:standortId",
   "POST /api/v1/einladungen",
   "POST /api/v1/einladungen/liste",
+  // who belongs to the business, for inviting after the setup (#152)
+  "GET /api/v1/mitglieder",
   // a person's own tokens for the API serve every module (S-607)
   "GET /api/v1/zugaenge",
   "POST /api/v1/zugaenge",

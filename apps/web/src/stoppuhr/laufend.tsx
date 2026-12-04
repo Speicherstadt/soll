@@ -4,6 +4,7 @@ import { Play, Square } from "lucide";
 import { Show } from "solid-js";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
 import type { StoppuhrQuelle } from "./quelle.ts";
@@ -64,8 +65,11 @@ export const LaufendKarte = (props: {
           >
             {dauer()}
           </p>
-          <p class="truncate font-medium text-[13px] text-muted-foreground leading-5">
-            {beschreibung()}
+          <p class="flex min-w-0 items-center gap-1.5 font-medium text-[13px] text-muted-foreground leading-5">
+            <FarbPunkt
+              farbe={props.laufend && farbeVon(props.quelle.projekte(), props.laufend.projektId)}
+            />
+            <span class="truncate">{beschreibung()}</span>
           </p>
         </div>
         <Button

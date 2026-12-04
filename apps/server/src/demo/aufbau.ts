@@ -128,6 +128,7 @@ const auftraegeAnlegen = async (inhaber: Anfrage) => {
       kunde: "Elbhof Wohnungsbau",
       nummer: "K-1001",
       projekt: "Bäder Elbhof, 3. OG",
+      farbe: "blau",
       budget: 24_000,
     },
     {
@@ -135,6 +136,7 @@ const auftraegeAnlegen = async (inhaber: Anfrage) => {
       kunde: "Familie Petersen",
       nummer: "K-1002",
       projekt: "Heizungstausch Petersen",
+      farbe: "orange",
       budget: 6_000,
     },
     {
@@ -142,6 +144,7 @@ const auftraegeAnlegen = async (inhaber: Anfrage) => {
       kunde: "Hotel Speicherblick",
       nummer: "K-1003",
       projekt: "Wartung Speicherblick",
+      farbe: null,
       budget: null,
     },
   ];
@@ -151,7 +154,12 @@ const auftraegeAnlegen = async (inhaber: Anfrage) => {
       body: { name: k.kunde, nummer: k.nummer },
     });
     const { projektId } = await erwarten<{ projektId: string }>(inhaber, `${pz}/projekte`, {
-      body: { kundeId, name: k.projekt, ...(k.budget ? { budgetMinuten: k.budget } : {}) },
+      body: {
+        kundeId,
+        name: k.projekt,
+        farbe: k.farbe,
+        ...(k.budget ? { budgetMinuten: k.budget } : {}),
+      },
     });
     projekte.set(k.schluessel, projektId);
   }

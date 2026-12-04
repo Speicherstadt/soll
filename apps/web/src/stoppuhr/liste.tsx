@@ -3,6 +3,7 @@ import { Pencil, Trash2 } from "lucide";
 import { For, Show } from "solid-js";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import type { StoppuhrQuelle } from "./quelle.ts";
 import { wahlText } from "./text.ts";
@@ -51,7 +52,10 @@ export const BuchungListe = (props: {
             <Tr>
               <Td class="whitespace-nowrap py-1.5">{zeitText(buchung)}</Td>
               <Td class="py-1.5">
-                <span class="block">{name(buchung)}</span>
+                <span class="flex items-center gap-1.5">
+                  <FarbPunkt farbe={farbeVon(props.quelle.projekte(), buchung.projektId)} />
+                  {name(buchung)}
+                </span>
                 <span class="block text-[12px] text-muted-foreground">
                   {[buchung.notiz, props.mitSchicht ? schichtText(buchung) : ""]
                     .filter(Boolean)

@@ -7,6 +7,7 @@ import { getLocale } from "../paraglide/runtime.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { budgetMinutenAus } from "./budget.ts";
 import { BudgetVerbrauch } from "./budgetStand.tsx";
+import { FarbPunkt, FarbWahl } from "./farbe.tsx";
 import { type ProjektQuelle, zeilenAktionen } from "./quelle.ts";
 import { Aktionen, LeerText, NeuFormular, Stand } from "./teile.tsx";
 import type { Projekt } from "./typen.ts";
@@ -25,7 +26,7 @@ const budgetText = (projekt: Projekt): string => {
 const optional = (text: string, lesen: (text: string) => number | null) =>
   text.trim() === "" ? { wert: null } : { wert: lesen(text), ungueltig: lesen(text) === null };
 
-/** The new order: customer, name, number, budget in hours and euros, threshold of the warning */
+/** The new order: customer, name, number, budget in hours and euros, threshold, color */
 const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
   const id = createUniqueId();
   const [fehler, setFehler] = createSignal("");
@@ -46,6 +47,7 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
       budgetMinuten: minuten.wert,
       budgetCent: cent.wert,
       warnungProzent: Number(daten.get("warnung")),
+      farbe: String(daten.get("farbe")) || null,
     });
     if (ok) form.reset();
     return ok;
@@ -96,6 +98,12 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
           value="80"
           required
         />
+        <div class="flex flex-col gap-1.5">
+          <label for={`${id}-farbe`} class="font-medium">
+            {m.auftrag_farbe()}
+          </label>
+          <FarbWahl id={`${id}-farbe`} name="farbe" />
+        </div>
       </NeuFormular>
     </Show>
   );
@@ -105,6 +113,13 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
 export const Auftraege = (props: { quelle: ProjektQuelle }) => {
   const [fehler, setFehler] = createSignal("");
   const aktionen = zeilenAktionen("projekte", setFehler);
+  const farbWahl = (projekt: Projekt) => (
+    <FarbWahl
+      label={m.auftrag_farbe_fuer({ name: projekt.name })}
+      wert={projekt.farbe}
+      onChange={(farbe) => aktionen.aendern(projekt.projektId, { farbe })}
+    />
+  );
   const kundeName = (kundeId: string) =>
     props.quelle.kunden().find((kunde) => kunde.kundeId === kundeId)?.name ?? "";
   return (
@@ -119,6 +134,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
             <Th>{m.auftrag_name()}</Th>
             <Th>{m.spalte_budget()}</Th>
             <Show when={props.quelle.verwalten}>
+              <Th class="hidden sm:table-cell">{m.auftrag_farbe()}</Th>
               <Th>
                 <span class="sr-only">{m.spalte_aktionen()}</span>
               </Th>
@@ -131,12 +147,19 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
               <Tr>
                 <Td class="py-1.5">
                   <span class="flex flex-wrap items-center gap-2">
-                    <span class="font-medium">{projekt.name}</span>
+                    <span class="inline-flex items-center gap-2">
+                      <FarbPunkt farbe={projekt.farbe} />
+                      <span class="font-medium">{projekt.name}</span>
+                    </span>
                     <Stand archiviertAm={projekt.archiviertAm} />
                   </span>
                   <span class="block text-[12px] text-muted-foreground">
                     {[kundeName(projekt.kundeId), projekt.nummer].filter(Boolean).join(" · ")}
                   </span>
+                  {/* on the phone the color is chosen below the name: a column of its own is too narrow */}
+                  <Show when={props.quelle.verwalten}>
+                    <div class="mt-1.5 sm:hidden">{farbWahl(projekt)}</div>
+                  </Show>
                 </Td>
                 <Td class="py-1.5">
                   <span class="block">{budgetText(projekt)}</span>
@@ -148,6 +171,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                   <BudgetVerbrauch zeilen={projekt.budget ?? []} />
                 </Td>
                 <Show when={props.quelle.verwalten}>
+                  <Td class="hidden py-1.5 sm:table-cell">{farbWahl(projekt)}</Td>
                   <Td>
                     <Aktionen
                       name={projekt.name}

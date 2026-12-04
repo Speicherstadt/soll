@@ -116,6 +116,49 @@ describe("/api/v1/projektzeit/projekte", () => {
     expect(wechsel.status).toBe(400);
   });
 
+  it("keeps a color of the palette or none, gives out its value, and refuses any other", async () => {
+    const { weber, kunde, projekt } = await weberMitAuftrag();
+    expect(projekt.farbe).toBeNull();
+    const neu = await anlegen(weber, "/projekte", {
+      kundeId: kunde.kundeId,
+      name: "Küche",
+      farbe: "tuerkis",
+    });
+    expect(neu.farbe).toBe("tuerkis");
+    const geaendert = await weber.anfrage(`${PZ}/projekte/${neu.projektId}`, {
+      method: "PATCH",
+      body: { farbe: null },
+    });
+    expect(await json(geaendert)).toMatchObject({ farbe: null });
+    for (const farbe of ["#ff0000", "rot", ""])
+      expect(
+        (
+          await weber.anfrage(`${PZ}/projekte/${projekt.projektId}`, {
+            method: "PATCH",
+            body: { farbe },
+          })
+        ).status,
+      ).toBe(400);
+    const { projekte } = (await json(await weber.anfrage(`${PZ}/projekte`))) as {
+      projekte: { farbe: unknown; farbwert: unknown }[];
+    };
+    expect(projekte.map((p) => [p.farbe, p.farbwert])).toEqual([
+      [null, null],
+      [null, null],
+    ]);
+    await weber.anfrage(`${PZ}/projekte/${neu.projektId}`, {
+      method: "PATCH",
+      body: { farbe: "tuerkis" },
+    });
+    const nachher = (await json(await weber.anfrage(`${PZ}/projekte`))) as {
+      projekte: { name: string; farbe: unknown; farbwert: unknown }[];
+    };
+    expect(nachher.projekte.find((p) => p.name === "Küche")).toMatchObject({
+      farbe: "tuerkis",
+      farbwert: "#0d9488",
+    });
+  });
+
   it("needs a known customer that is not archived", async () => {
     const { weber, kunde } = await weberMitAuftrag();
     const unbekannt = await weber.anfrage(`${PZ}/projekte`, {

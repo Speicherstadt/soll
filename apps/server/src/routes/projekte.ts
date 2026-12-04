@@ -1,4 +1,4 @@
-import { budgetStand } from "@soll/arbeitszeit";
+import { budgetStand, farbwert, PROJEKT_FARBEN } from "@soll/arbeitszeit";
 import { Hono } from "hono";
 import { z } from "zod";
 import { darf } from "../auth/rollen.ts";
@@ -26,16 +26,26 @@ import {
   ungueltig,
 } from "./projektzeit-gemeinsam.ts";
 
-/** Whole minutes and whole cents above zero, or null for no budget (CLAUDE.md, "Never") */
+/**
+ * Whole minutes and whole cents above zero, or null for no budget (CLAUDE.md, "Never"); a color of
+ * the palette or null for none (#156)
+ */
 const budget = {
   budgetMinuten: z.number().int().min(1).max(10_000_000).nullable(),
   budgetCent: z.number().int().min(1).max(100_000_000_000).nullable(),
   warnungProzent: z.number().int().min(1).max(100),
+  farbe: z.enum(PROJEKT_FARBEN).nullable(),
 };
 
 export const neuSchema = z
   .object({ kundeId: z.string().min(1), name, nummer, ...budget })
-  .partial({ nummer: true, budgetMinuten: true, budgetCent: true, warnungProzent: true })
+  .partial({
+    nummer: true,
+    budgetMinuten: true,
+    budgetCent: true,
+    warnungProzent: true,
+    farbe: true,
+  })
   .extend(extern)
   .strict()
   .refine(beideOderKeins);
@@ -46,9 +56,13 @@ export const aenderungSchema = z
   .strict()
   .refine(nichtLeer);
 
-/** An order with what its bookings used of its budget (S-602), a line per budget that is set */
+/**
+ * An order with what its bookings used of its budget (S-602), a line per budget that is set, and the
+ * value of its color (#156)
+ */
 const mitBudget = (projekt: Projekt, verbrauch: Verbrauch | undefined) => ({
   ...projekt,
+  farbwert: farbwert(projekt.farbe),
   budget: budgetStand(projekt, verbrauch ?? { minuten: 0, cent: 0 }),
 });
 

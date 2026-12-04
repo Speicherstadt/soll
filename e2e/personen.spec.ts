@@ -69,3 +69,19 @@ test("a planner invites employees and external staff only; an employee sees no t
   await expect(lea.getByRole("tab", { name: t("einstellungen_tab_konto") })).toBeVisible();
   await expect(lea.getByRole("tab", { name: t("einstellungen_tab_personen") })).toHaveCount(0);
 });
+
+test("after one invitation the role falls back to employee, never to owner", async ({ page }) => {
+  await betriebAnlegen(page);
+  await zumTab(page);
+  const rolle = page.getByLabel(t("person_rolle"));
+  // nothing chosen yet: an employee, as the field shows
+  await expect(rolle).toHaveValue("mitarbeiter");
+  await einladen(page, "Lea Hansen", t("rolle_mitarbeiter"));
+  await expect(page.getByRole("textbox", { name: /Lea Hansen/ })).toHaveValue(/\/einladung\//);
+  // the form is reset for the next person: the owner's first option would make them an owner
+  await expect(rolle).toHaveValue("mitarbeiter");
+  const anfrage = page.waitForRequest((r) => r.url().endsWith("/api/v1/einladungen"));
+  await page.getByLabel(t("person_name")).fill("Max Brandt");
+  await page.getByRole("button", { name: t("personen_einladen") }).click();
+  expect((await anfrage).postDataJSON()).toEqual({ name: "Max Brandt", rolle: "mitarbeiter" });
+});

@@ -1201,9 +1201,11 @@ ergänzen Menschen (siehe unten).
   - **Offen**: Projektzeit (MOCO führt nur Stunden je Tag, keine Zeitpunkte), Kunden, Projekte,
     Leistungen, Urlaubsanspruch (`/users/holidays`) und Überstunden (`performance_report`,
     `work_time_adjustments`) als Salden; je Tag eine Abwesenheit statt zusammengefasster Zeiträume;
-    ob ein Schlüssel die Arbeitszeiten aller sieht, sagt auch die OpenAPI nicht
-    („scoped to the authenticated user“; `GET /users/presences` hat dennoch `user_id`): am echten
-    Konto prüfen. Offene Anträge (`/users/absence_requests`) kommen nicht mit.
+    ein persönlicher Schlüssel ist nicht geprüft (die OpenAPI sagt „scoped to the authenticated
+    user“; ein Account-API-Schlüssel lieferte am echten Konto die Arbeitszeiten aller). Offene
+    Anträge (`/users/absence_requests`) kommen nicht mit.
+  - **Rate Limit**: höchstens eine Anfrage je Sekunde (MOCO: 120 in 2 Minuten), der ganze Abruf
+    höchstens zehn Minuten.
 
 ## Phase 8 – Tablet-Terminal
 

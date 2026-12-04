@@ -16,11 +16,16 @@ import type { Holen, VerbindungsFehler } from "./kimai-holen.ts";
 /** Where MOCO's API is; `{domain}` is the account's subdomain. Tests point it at a stand-in */
 export const MOCO_API = "https://{domain}.mocoapp.com";
 
-export type MocoDeps = { holen: Holen; basis: string };
+/** MOCO allows 120 requests in 2 minutes (OpenAPI, "Rate Limiting"): one a second at most */
+export const MOCO_PAUSE_MS = 1000;
+
+/** `pauseMs` between two requests; MOCO_PAUSE_MS when missing, 0 only against a stand-in */
+export type MocoDeps = { holen: Holen; basis: string; pauseMs?: number };
 export type MocoZugang = { domain: string; schluessel: string };
 type Ergebnis<T> = { ok: true; wert: T } | ({ ok: false } & KimaiFehler);
 
-const GESAMT_MS = 5 * 60_000;
+/** The whole fetch: 20,000 records are 200 pages, a second apart, and their answers */
+const GESAMT_MS = 10 * 60_000;
 /** A subdomain: what DNS allows for one label */
 const SUBDOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 
@@ -53,7 +58,16 @@ const naechste = (
 const alsFehler = (grund: VerbindungsFehler) =>
   ({ ok: false, grund: grund === "zu_gross" ? "antwort_zu_gross" : grund }) as const;
 
-type Kontext = { deps: MocoDeps; basis: string; kopf: Record<string, string>; frist: number };
+type Kontext = {
+  deps: MocoDeps;
+  basis: string;
+  kopf: Record<string, string>;
+  frist: number;
+  /** whether a request was sent already: the pause comes between two, not before the first */
+  gesendet: boolean;
+};
+
+const warten = (ms: number) => new Promise((fertig) => setTimeout(fertig, ms));
 
 /** Every record of a list, page by page; `bisher` counts the records of the lists before */
 const liste = async (
@@ -69,6 +83,8 @@ const liste = async (
   for (let url: URL | null = erste; url !== null; ) {
     if (Date.now() > k.frist) return { ok: false, grund: "nicht_erreichbar" };
     gesehen.add(url.href);
+    if (k.gesendet) await warten(k.deps.pauseMs ?? MOCO_PAUSE_MS);
+    k.gesendet = true;
     const abgerufen = await k.deps.holen(url, k.kopf, k.deps.basis === MOCO_API);
     if (!abgerufen.ok) return alsFehler(abgerufen.grund);
     const fehler = statusFehler(abgerufen.wert);
@@ -108,6 +124,7 @@ export const mocoAbrufen = async (
       Authorization: `Token token=${zugang.schluessel}`,
     },
     frist: Date.now() + GESAMT_MS,
+    gesendet: false,
   };
   const zeit = { from: zeitraum.von, to: zeitraum.bis };
   const listen = [

@@ -107,6 +107,7 @@ const testApp = (optionen: Optionen, jetzt: () => number) => {
         optionen.mocoFetch ?? (() => Promise.reject(new TypeError("no network in tests"))),
       ),
       basis: "https://{domain}.moco.test",
+      pauseMs: 0,
     },
     // never the network: without the stand-ins, no shift planner answers
     schichtplaner: {

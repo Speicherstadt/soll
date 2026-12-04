@@ -430,16 +430,20 @@ Salden kommen mit den [Salden zum Stichtag](#salden-zum-stichtag).
 Europe/Berlin; eine eingetragene Absenz hat stattgefunden. Offene Anträge führt MOCO getrennt
 (`/users/absence_requests`), sie kommen nicht mit. Arbeitszeiten („User Presences“) gibt MOCO laut
 Beschreibung (Abschnitt „Impersonation“) nur für den angemeldeten Benutzer heraus, die Liste
-`GET /users/presences` nimmt aber eine `user_id`; ob ein Schlüssel die Arbeitszeiten aller sieht, ist
-nicht belegt. Fehlen nach dem Abruf Arbeitszeiten anderer Personen, einen Account-API-Schlüssel statt
-eines persönlichen aus dem eigenen Profil nehmen.
+`GET /users/presences` nimmt aber eine `user_id`. Am echten Konto (8 Personen, ein Jahr) lieferte ein
+Account-API-Schlüssel mit Leserecht die Arbeitszeiten aller; für einen persönlichen Schlüssel aus dem
+eigenen Profil ist das nicht geprüft. Fehlen nach dem Abruf Arbeitszeiten anderer Personen, einen
+Account-API-Schlüssel nehmen.
 
 **Wiederholbar**: Kennungen sind MOCOs ids (eine Zeit trägt die ihrer ersten Arbeitszeit). Ein
 zweiter Abruf desselben Zeitraums legt nichts an; ein Monat, der in Soll abgeschlossen ist, nimmt
 nichts an.
 
+**Dauer**: MOCO erlaubt 120 Anfragen in 2 Minuten. Soll schickt höchstens eine je Sekunde, je 100
+Datensätze eine; ein Jahr mit vielen Personen dauert so einige Minuten (höchstens zehn).
+
 **Fehler** sagt Soll mit Grund: Adresse ungültig, Schlüssel abgelehnt, Rechte fehlen, zu viele
-Anfragen (MOCO erlaubt 120 Anfragen in 2 Minuten), nicht erreichbar, Weiterleitung, unlesbare
+Anfragen (dann zwei Minuten warten), nicht erreichbar, Weiterleitung, unlesbare
 Antwort, mehr als 20.000 Datensätze (dann einen kürzeren Zeitraum wählen). Einen Abruf wiederholt
 Soll nicht von selbst.
 

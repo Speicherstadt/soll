@@ -1500,8 +1500,8 @@ Nicht auf dem Weg des Loops; alles erst nach der letzten Phase.
 - [ ] Übersetzungen Türkisch, Polnisch, Ukrainisch und Arabisch von Muttersprachlern prüfen lassen
 - [ ] Regelwerk von einer Fachanwältin oder einem Fachanwalt für Arbeitsrecht gegenlesen lassen
 - [ ] DATEV-Export bei einer Steuerberatung testweise importieren
-- [ ] Echte, anonymisierte Exporte aus Clockodo, Personio, Kimai, Papershift, Planday, Crewmeister,
-  Toggl und Clockify als Fixtures beisteuern
+- [ ] Echte, anonymisierte Exporte aus Clockodo, Personio, MOCO, Kimai, Papershift, Planday,
+  Crewmeister, Toggl und Clockify als Fixtures beisteuern
 - [ ] Vorlagen zum Datenschutz juristisch prüfen lassen: Betriebsvereinbarung, Infoblatt für
   Beschäftigte und Löschkonzept (`docs/betriebsvereinbarung.md`, `docs/infoblatt.md`,
   `docs/loeschkonzept.md`)

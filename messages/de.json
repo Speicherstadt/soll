@@ -1363,6 +1363,6 @@
   "personen_text": "Wer dazukommt, bekommt einen Link. Gib ihn weiter, etwa im Chat; eine E-Mail-Adresse braucht es nicht. Ein Link gilt sieben Tage und nur einmal.",
   "personen_einladen_titel": "Person einladen",
   "personen_einladen": "Einladen",
-  "einladungen_nachfrage": "{anzahl} Personen auf der Liste haben noch keinen Link. Erstelle die Links oder schließe ohne sie ab; die Liste geht dann verloren. Einladen kannst du später unter Einstellungen › Personen.",
+  "einladungen_nachfrage": "Personen auf der Liste ohne Link: {anzahl}. Erstelle die Links oder schließe ohne sie ab; die Liste geht dann verloren. Einladen kannst du später unter Einstellungen › Personen.",
   "einladungen_ohne_abschliessen": "Ohne Links abschließen"
 }

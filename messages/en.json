@@ -1363,6 +1363,6 @@
   "personen_text": "Whoever joins gets a link. Pass it on, for example in a chat; no e-mail address is needed. A link is valid for seven days and once only.",
   "personen_einladen_titel": "Invite a person",
   "personen_einladen": "Invite",
-  "einladungen_nachfrage": "{anzahl} people on the list have no link yet. Create the links or finish without them; the list is then lost. You can invite later under Settings › People.",
+  "einladungen_nachfrage": "People on the list without a link: {anzahl}. Create the links or finish without them; the list is then lost. You can invite later under Settings › People.",
   "einladungen_ohne_abschliessen": "Finish without links"
 }

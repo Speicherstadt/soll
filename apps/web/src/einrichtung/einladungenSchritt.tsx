@@ -121,11 +121,9 @@ export const EinladungenSchritt = (props: {
         </ul>
       </Show>
       <Show when={nachfrage() && props.personen.length > 0}>
-        <div
-          role="alert"
-          class="flex flex-col items-start gap-2 rounded-lg border border-border p-3"
-        >
-          <p>{m.einladungen_nachfrage({ anzahl: props.personen.length })}</p>
+        <div class="flex flex-col items-start gap-2 rounded-lg border border-border p-3">
+          {/* only the question is announced, not the button with it */}
+          <p role="alert">{m.einladungen_nachfrage({ anzahl: props.personen.length })}</p>
           <Button variant="outline" onClick={ohneLinks}>
             {m.einladungen_ohne_abschliessen()}
           </Button>

@@ -113,6 +113,13 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
 export const Auftraege = (props: { quelle: ProjektQuelle }) => {
   const [fehler, setFehler] = createSignal("");
   const aktionen = zeilenAktionen("projekte", setFehler);
+  const farbWahl = (projekt: Projekt) => (
+    <FarbWahl
+      label={m.auftrag_farbe_fuer({ name: projekt.name })}
+      wert={projekt.farbe}
+      onChange={(farbe) => aktionen.aendern(projekt.projektId, { farbe })}
+    />
+  );
   const kundeName = (kundeId: string) =>
     props.quelle.kunden().find((kunde) => kunde.kundeId === kundeId)?.name ?? "";
   return (
@@ -127,7 +134,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
             <Th>{m.auftrag_name()}</Th>
             <Th>{m.spalte_budget()}</Th>
             <Show when={props.quelle.verwalten}>
-              <Th>{m.auftrag_farbe()}</Th>
+              <Th class="hidden sm:table-cell">{m.auftrag_farbe()}</Th>
               <Th>
                 <span class="sr-only">{m.spalte_aktionen()}</span>
               </Th>
@@ -140,13 +147,19 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
               <Tr>
                 <Td class="py-1.5">
                   <span class="flex flex-wrap items-center gap-2">
-                    <FarbPunkt farbe={projekt.farbe} />
-                    <span class="font-medium">{projekt.name}</span>
+                    <span class="inline-flex items-center gap-2">
+                      <FarbPunkt farbe={projekt.farbe} />
+                      <span class="font-medium">{projekt.name}</span>
+                    </span>
                     <Stand archiviertAm={projekt.archiviertAm} />
                   </span>
                   <span class="block text-[12px] text-muted-foreground">
                     {[kundeName(projekt.kundeId), projekt.nummer].filter(Boolean).join(" · ")}
                   </span>
+                  {/* on the phone the color is chosen below the name: a column of its own is too narrow */}
+                  <Show when={props.quelle.verwalten}>
+                    <div class="mt-1.5 sm:hidden">{farbWahl(projekt)}</div>
+                  </Show>
                 </Td>
                 <Td class="py-1.5">
                   <span class="block">{budgetText(projekt)}</span>
@@ -158,13 +171,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                   <BudgetVerbrauch zeilen={projekt.budget ?? []} />
                 </Td>
                 <Show when={props.quelle.verwalten}>
-                  <Td class="py-1.5">
-                    <FarbWahl
-                      label={m.auftrag_farbe_fuer({ name: projekt.name })}
-                      wert={projekt.farbe}
-                      onChange={(farbe) => aktionen.aendern(projekt.projektId, { farbe })}
-                    />
-                  </Td>
+                  <Td class="hidden py-1.5 sm:table-cell">{farbWahl(projekt)}</Td>
                   <Td>
                     <Aktionen
                       name={projekt.name}

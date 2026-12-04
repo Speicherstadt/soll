@@ -47,7 +47,10 @@ test("the owner keeps customers, orders with a budget, activities and rates @pho
   await expect(auftrag).toContainText("4.000,00");
   await expect(auftrag).toContainText(t("budget_warnung_ab", { prozent: "80" }));
   // a color of the palette, changed in the row and kept
-  const farbe = page.getByLabel(t("auftrag_farbe_fuer", { name: "Bad Elbhof" }));
+  // the phone chooses it below the name, the desktop in a column of its own
+  const farbe = page
+    .getByLabel(t("auftrag_farbe_fuer", { name: "Bad Elbhof" }))
+    .filter({ visible: true });
   await expect(farbe).toHaveValue("tuerkis");
   await farbe.selectOption({ label: t("farbe_orange") });
   await page.reload();

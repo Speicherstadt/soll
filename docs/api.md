@@ -66,8 +66,8 @@ liest die Routen aus der App und schlägt fehl, wenn eine ohne Beschreibung blei
 
 Unter **`/mcp`** spricht Soll das [Model Context Protocol](https://modelcontextprotocol.io/) über
 Streamable HTTP, ohne Sitzung: Fassung 2026-07-28 mit `server/discover` und die Fassungen
-2025-03-26 bis 2025-11-25 mit `initialize`. Ein KI-Assistent bekommt die Adresse und das Token als
-Kopfzeile `Authorization: Bearer soll_…`; eine Sitzung der App gilt hier nicht.
+2024-10-07 bis 2025-11-25 mit `initialize`, alle als JSON. Ein KI-Assistent bekommt die Adresse und
+das Token als Kopfzeile `Authorization: Bearer soll_…`; eine Sitzung der App gilt hier nicht.
 
 | Werkzeug | Was es tut | Route |
 | --- | --- | --- |
@@ -82,11 +82,14 @@ Kopfzeile `Authorization: Bearer soll_…`; eine Sitzung der App gilt hier nicht
 Jedes Werkzeug ruft die REST-API mit demselben Token auf. Es darf also genau, was die Rolle darf,
 ein abgeschaltetes Modul antwortet mit `modul_aus`, und es erreicht keinen anderen Betrieb. Eine
 Ablehnung der API kommt als Fehler des Werkzeugs (`isError`) zurück, damit der Assistent sie lesen
-kann. Jede Anfrage an `/mcp` zählt einmal gegen die Grenze des Tokens.
+kann; unerwartete interne Fehler bleiben vor dem Assistenten verborgen (`Internal error`). Jede
+Anfrage an `/mcp` zählt einmal gegen die Grenze des Tokens; JSON-RPC-Stapel werden mit 400
+abgelehnt, Körper über 4 MiB mit 413.
 
 Der Server prüft, was die Spezifikation verlangt: eine fremde `Origin` bekommt 403; in der Fassung
 2026-07-28 müssen `MCP-Protocol-Version`, `Mcp-Method` und `Mcp-Name` zum Inhalt passen (sonst 400
-mit `-32020`), eine unbekannte Fassung bekommt 400 mit `-32022` und der Liste der Fassungen. `GET`
-und `DELETE` beantwortet er mit 405: Er hat keinen eigenen Strom und keine Sitzungen.
+mit `-32020`), eine unbekannte Fassung bekommt 400 (mit `-32022` im 2026-07-28-Pfad beziehungsweise
+`-32000` für ältere Fassungen) und nennt die unterstützten Fassungen. `GET` und `DELETE` beantwortet
+er mit 405: Er hat keinen eigenen Strom und keine Sitzungen.
 
 Projektzeit buchen kommt mit der Stoppuhr (S-602) als Werkzeug dazu.

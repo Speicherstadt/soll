@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { TEST_URL } from "../test-server.ts";
+import { mcpRouten } from "./mcp.ts";
 import { MODERN, mcp, rpc, werkzeug } from "./mcp-testhilfen.ts";
 import { tokenVon, weberMitSandra } from "./zugaenge-testhilfen.ts";
 
@@ -28,12 +29,22 @@ describe("POST /mcp, the transport", () => {
     expect(falsch.status).toBe(401);
   });
 
-  it("refuses a foreign Origin with 403 and lets its own through", async () => {
-    const { senden } = await mitToken();
+  it("attack: refuses foreign Origins (including null and wrong scheme/port) before auth with 403 and lets its own through", async () => {
+    const { server, senden } = await mitToken();
     const body = { jsonrpc: "2.0", id: 1, method: "tools/list" };
-    const fremd = await senden(body, { kopf: { origin: "http://boese.test" } });
-    expect(fremd.status).toBe(403);
-    expect((await rpc(fremd)).error?.code).toBe(-32600);
+    for (const origin of [
+      "http://boese.test",
+      "null",
+      "https://localhost:28200",
+      "http://localhost:9999",
+    ]) {
+      const fremd = await senden(body, { kopf: { origin } });
+      expect(fremd.status, origin).toBe(403);
+      expect((await rpc(fremd)).error?.code).toBe(-32000);
+    }
+    // Also rejected before auth when no token is present (no 401/403 auth oracle)
+    const ohneToken = await mcp(server, null)(body, { kopf: { origin: "http://boese.test" } });
+    expect(ohneToken.status).toBe(403);
     expect((await senden(body, { kopf: { origin: TEST_URL } })).status).toBe(200);
   });
 
@@ -58,20 +69,117 @@ describe("POST /mcp, the transport", () => {
     expect(await antwort.text()).toBe("");
   });
 
-  it("refuses what is no JSON-RPC request with 400", async () => {
+  it("refuses malformed JSON and JSON-RPC batches (rate-limit amplification attack) with 400", async () => {
     const { server, token, senden } = await mitToken();
     const kaputt = await server.app.request(`${TEST_URL}/mcp`, {
       method: "POST",
-      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      headers: {
+        accept: "application/json, text/event-stream",
+        authorization: `Bearer ${token}`,
+        "content-type": "application/json",
+      },
       body: "{",
     });
     expect(kaputt.status).toBe(400);
     expect((await rpc(kaputt)).error?.code).toBe(-32700);
-    const stapel = await senden([{ jsonrpc: "2.0", id: 1, method: "ping" }] as never, {
-      fassung: null,
-    });
+    const stapel = await senden(
+      [
+        { jsonrpc: "2.0", id: 1, method: "ping" },
+        { jsonrpc: "2.0", id: 2, method: "ping" },
+      ] as never,
+      { fassung: null },
+    );
     expect(stapel.status).toBe(400);
     expect((await rpc(stapel)).error?.code).toBe(-32600);
+  });
+
+  it("attack: refuses bodies over 4 MiB with 413, both declared and chunked streams", async () => {
+    const { server, token } = await mitToken();
+    const headers = {
+      accept: "application/json, text/event-stream",
+      authorization: `Bearer ${token}`,
+      "content-type": "application/json",
+    };
+    const angekuendigt = await server.app.request(`${TEST_URL}/mcp`, {
+      method: "POST",
+      headers: { ...headers, "content-length": String(5 * 1024 * 1024) },
+      body: "{}",
+    });
+    expect(angekuendigt.status).toBe(413);
+
+    const teil = new Uint8Array(1024 * 1024).fill(0x20);
+    let gesendet = 0;
+    const strom = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (gesendet < 5) {
+          gesendet++;
+          controller.enqueue(teil);
+        } else {
+          controller.close();
+        }
+      },
+    });
+    const chunked = await server.app.request(`${TEST_URL}/mcp`, {
+      method: "POST",
+      headers,
+      body: strom,
+    });
+    expect(chunked.status).toBe(413);
+  });
+
+  it("attack: hides unexpected internal errors from the model", async () => {
+    const { server, sandra } = await weberMitSandra();
+    const { token } = await tokenVon(sandra);
+    const app = mcpRouten({
+      db: server.db,
+      zugang: {
+        schreibDb: server.schreibDb,
+        jetzt: () => Date.now(),
+        grenze: () => ({ ok: true }),
+      },
+      version: "test",
+      url: TEST_URL,
+      fetch: () => {
+        throw new Error("SQLITE_CORRUPT: /var/lib/soll/geheim.sqlite");
+      },
+    });
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const antwort = await app.request(`${TEST_URL}/`, {
+        method: "POST",
+        headers: {
+          accept: "application/json, text/event-stream",
+          authorization: `Bearer ${token}`,
+          "content-type": "application/json",
+          "mcp-protocol-version": MODERN,
+          "mcp-method": "tools/call",
+          "mcp-name": "betrieb_lesen",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "tools/call",
+          params: {
+            name: "betrieb_lesen",
+            arguments: {},
+            _meta: {
+              "io.modelcontextprotocol/protocolVersion": MODERN,
+              "io.modelcontextprotocol/clientCapabilities": {},
+            },
+          },
+        }),
+      });
+      expect(antwort.status).toBe(200);
+      const { result } = await rpc(antwort);
+      expect(result).toMatchObject({
+        isError: true,
+        content: [{ type: "text", text: "Internal error" }],
+      });
+      expect(JSON.stringify(result)).not.toContain("SQLITE_CORRUPT");
+      expect(JSON.stringify(result)).not.toContain("geheim.sqlite");
+    } finally {
+      spy.mockRestore();
+    }
   });
 });
 
@@ -89,27 +197,43 @@ describe("POST /mcp, revision 2026-07-28", () => {
     expect(id).toBe("d");
     expect(result).toMatchObject({
       resultType: "complete",
-      supportedVersions: [MODERN, "2025-11-25", "2025-06-18", "2025-03-26"],
+      supportedVersions: [MODERN],
       capabilities: { tools: {} },
-      cacheScope: "public",
+      cacheScope: "private",
       _meta: { "io.modelcontextprotocol/serverInfo": { name: "soll", version: "test" } },
     });
   });
 
-  it("refuses a version it does not speak with 400 and -32022 naming its versions", async () => {
+  it("refuses versions it does not speak with 400 (modern -32022 and legacy -32000)", async () => {
     const { senden } = await mitToken();
-    const antwort = await senden(
-      { jsonrpc: "2.0", id: 1, method: "tools/list" },
+    const zukunft = await senden(
+      {
+        jsonrpc: "2.0",
+        id: 1,
+        method: "tools/list",
+        params: {
+          _meta: {
+            "io.modelcontextprotocol/protocolVersion": "2099-01-01",
+            "io.modelcontextprotocol/clientCapabilities": {},
+          },
+        },
+      },
+      { fassung: "2099-01-01", kopf: { "mcp-method": "tools/list" } },
+    );
+    expect(zukunft.status).toBe(400);
+    expect((await rpc(zukunft)).error).toMatchObject({
+      code: -32022,
+      data: { supported: [MODERN], requested: "2099-01-01" },
+    });
+
+    const alt = await senden(
+      { jsonrpc: "2.0", id: 2, method: "tools/list" },
       { fassung: "1900-01-01" },
     );
-    expect(antwort.status).toBe(400);
-    expect((await rpc(antwort)).error).toEqual({
-      code: -32022,
-      message: "Unsupported protocol version",
-      data: {
-        supported: [MODERN, "2025-11-25", "2025-06-18", "2025-03-26"],
-        requested: "1900-01-01",
-      },
+    expect(alt.status).toBe(400);
+    expect((await rpc(alt)).error).toMatchObject({
+      code: -32000,
+      message: expect.stringContaining("Unsupported protocol version: 1900-01-01"),
     });
   });
 
@@ -156,7 +280,7 @@ describe("POST /mcp, revision 2026-07-28", () => {
       inputSchema: { type: "object", required: ["art"], additionalProperties: false },
       annotations: { readOnlyHint: false, destructiveHint: false },
     });
-    expect(result).toMatchObject({ resultType: "complete", cacheScope: "public" });
+    expect(result).toMatchObject({ resultType: "complete", cacheScope: "private" });
   });
 });
 
@@ -181,7 +305,8 @@ describe("POST /mcp, earlier revisions", () => {
       capabilities: { tools: {} },
       serverInfo: { name: "soll" },
     });
-    expect((await rpc(await init("2024-11-05"))).result?.protocolVersion).toBe("2025-11-25");
+    expect((await rpc(await init("2024-11-05"))).result?.protocolVersion).toBe("2024-11-05");
+    expect((await rpc(await init("2024-01-01"))).result?.protocolVersion).toBe("2025-11-25");
   });
 
   it("answers ping, tools/list without resultType, and an unknown method with 200", async () => {

@@ -198,9 +198,25 @@ describe("POST /mcp, revision 2026-07-28", () => {
     expect(result).toMatchObject({
       resultType: "complete",
       supportedVersions: [MODERN],
-      capabilities: { tools: {} },
+      capabilities: { tools: { listChanged: false } },
       cacheScope: "private",
       _meta: { "io.modelcontextprotocol/serverInfo": { name: "soll", version: "test" } },
+    });
+  });
+
+  it("attack: refuses subscriptions/listen as JSON 404/-32601 instead of opening persistent SSE streams", async () => {
+    const { senden } = await mitToken();
+    const antwort = await senden({
+      jsonrpc: "2.0",
+      id: "sub-1",
+      method: "subscriptions/listen",
+      params: { notifications: { toolsListChanged: true } },
+    });
+    expect(antwort.status).toBe(404);
+    expect(antwort.headers.get("content-type")).toContain("application/json");
+    expect(await rpc(antwort)).toMatchObject({
+      id: "sub-1",
+      error: { code: -32601 },
     });
   });
 

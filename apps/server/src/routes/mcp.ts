@@ -73,13 +73,42 @@ const koerperLesen = async (
   return ausgabe;
 };
 
-/** Rejects JSON-RPC batch arrays so one HTTP request always stays one call against the rate limit. */
-const istStapel = (koerper: Uint8Array): boolean => {
+/**
+ * Rejects JSON-RPC batch arrays (so one HTTP request always stays one call against the rate limit)
+ * and `subscriptions/listen` (Soll is stateless JSON-only and never opens persistent SSE streams).
+ */
+const abgelehnteNachricht = (
+  koerper: Uint8Array,
+  fassung: string | undefined,
+): { status: 200 | 400 | 404; antwort: Record<string, unknown> } | null => {
+  let wert: unknown;
   try {
-    return Array.isArray(JSON.parse(new TextDecoder().decode(koerper)));
+    wert = JSON.parse(new TextDecoder().decode(koerper));
   } catch {
-    return false;
+    return null;
   }
+  if (Array.isArray(wert))
+    return {
+      status: 400,
+      antwort: rpcFehler(-32600, "Invalid Request: JSON-RPC batches are not supported"),
+    };
+  if (
+    typeof wert === "object" &&
+    wert !== null &&
+    (wert as { method?: unknown }).method === "subscriptions/listen"
+  ) {
+    const rohId = (wert as { id?: unknown }).id;
+    const id = typeof rohId === "string" || typeof rohId === "number" ? rohId : null;
+    return {
+      status: fassung === "2026-07-28" ? 404 : 200,
+      antwort: {
+        jsonrpc: "2.0",
+        id,
+        error: { code: -32601, message: "Method not found: subscriptions/listen" },
+      },
+    };
+  }
+  return null;
 };
 
 /**
@@ -115,15 +144,13 @@ export const mcpRouten = (angaben: McpAngaben) => {
         if (!anmeldung.ok) return abgelehnt(c, anmeldung);
         const koerper = await koerperLesen(c.req.raw, MAX_KOERPER_BYTES);
         if (koerper === "zu_gross") return c.json(rpcFehler(-32000, "Payload Too Large"), 413);
-        if (istStapel(koerper))
-          return c.json(
-            rpcFehler(-32600, "Invalid Request: JSON-RPC batches are not supported"),
-            400,
-          );
+        const abgewiesen = abgelehnteNachricht(koerper, c.req.header("mcp-protocol-version"));
+        if (abgewiesen) return c.json(abgewiesen.antwort, abgewiesen.status);
         const weiter = new Request(c.req.raw.url, {
           method: c.req.raw.method,
           headers: c.req.raw.headers,
           body: koerper,
+          signal: c.req.raw.signal,
         });
         return endpunkt(weiter, {
           authInfo: { token, clientId: anmeldung.zugangId ?? anmeldung.nutzerId, scopes: [] },

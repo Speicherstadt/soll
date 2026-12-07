@@ -22,7 +22,7 @@ const istObjekt = (wert: unknown): wert is Record<string, unknown> =>
 export const mcpServerFuer = ({ version, api }: ServerAngaben): McpServer => {
   const server = new McpServer(
     { name: "soll", title: "Soll", version },
-    { instructions: ANLEITUNG },
+    { capabilities: { tools: { listChanged: false } }, instructions: ANLEITUNG },
   );
   for (const werkzeug of WERKZEUGE) {
     server.registerTool(

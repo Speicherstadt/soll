@@ -1,3 +1,4 @@
+import { PASSWORD_MAX, PASSWORD_MIN } from "@speicherstadt/auth-baseline";
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.ts";
@@ -73,7 +74,7 @@ export const annehmenSchema = z
       .string()
       .trim()
       .regex(/^[a-zA-Z0-9_.]{3,30}$/),
-    passwort: z.string().min(10).max(128),
+    passwort: z.string().min(PASSWORD_MIN).max(PASSWORD_MAX),
   })
   .strict();
 

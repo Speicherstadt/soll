@@ -28,7 +28,7 @@
   "anmelden_fehler": "Не вдалося увійти. Перевір ім’я та пароль.",
   "anmelden_neu": "Уперше в Soll?",
   "passwort_label": "Пароль",
-  "passwort_hinweis": "Щонайменше 10 символів",
+  "passwort_hinweis": "Щонайменше 12 символів",
   "registrieren_titel": "Створити обліковий запис",
   "registrieren_name": "Твоє ім’я",
   "registrieren_email": "Е-пошта",

@@ -52,7 +52,7 @@ const adressenVon = (ersatz: string | null): SchichtplanerAdressen =>
         crewmeister: ersatz,
       };
 
-export const serverStarten = () => {
+export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   const env = lesen();
   mkdirSync(env.dataDir, { recursive: true });
   // Opening applies the migrations embedded in the binary (src/db/migrationen.gen.ts)
@@ -63,6 +63,7 @@ export const serverStarten = () => {
     geheimerSchluessel: env.geheimerSchluessel,
     url: env.url,
     jetzt: Date.now,
+    ratenGrenze: optionen.ratenGrenze ?? true,
   });
 
   // The instance creates its VAPID key pair on the first start (S-307)

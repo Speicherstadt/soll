@@ -37,18 +37,26 @@ if (belegt) {
 }
 
 const datenVerzeichnis = mkdtempSync(join(tmpdir(), "soll-lasttest-"));
-const server = Bun.spawn(["bun", join(import.meta.dir, "../main.ts")], {
-  env: {
-    ...process.env,
-    SOLL_PORT: values.port,
-    SOLL_HOST: "127.0.0.1",
-    SOLL_DATA_DIR: datenVerzeichnis,
-    SOLL_SECRET_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
-    SOLL_URL: url,
+const servePfad = join(import.meta.dir, "../serve.ts");
+const server = Bun.spawn(
+  [
+    "bun",
+    "-e",
+    `import { serverStarten } from ${JSON.stringify(servePfad)}; serverStarten({ ratenGrenze: false });`,
+  ],
+  {
+    env: {
+      ...process.env,
+      SOLL_PORT: values.port,
+      SOLL_HOST: "127.0.0.1",
+      SOLL_DATA_DIR: datenVerzeichnis,
+      SOLL_SECRET_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
+      SOLL_URL: url,
+    },
+    stdout: "ignore",
+    stderr: "inherit",
   },
-  stdout: "ignore",
-  stderr: "inherit",
-});
+);
 
 const bereit = async (versuch = 0): Promise<void> => {
   try {

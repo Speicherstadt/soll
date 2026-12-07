@@ -28,7 +28,7 @@
   "anmelden_fehler": "Sign-in failed. Check your name and password.",
   "anmelden_neu": "New to Soll?",
   "passwort_label": "Password",
-  "passwort_hinweis": "At least 10 characters",
+  "passwort_hinweis": "At least 12 characters",
   "registrieren_titel": "Create account",
   "registrieren_name": "Your name",
   "registrieren_email": "E-mail",

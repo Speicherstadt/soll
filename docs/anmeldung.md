@@ -35,16 +35,19 @@ der [Audit-Kette](audit-kette.md).
 ## Konto und Anmeldung
 
 Wer einen Betrieb einrichtet, legt ein Konto mit E-Mail-Adresse und einem Passwort von mindestens
-10 Zeichen an und wird Inhaber des Betriebs, den er in der [Einrichtung](einrichtung.md) anlegt.
+12 Zeichen an und wird Inhaber des Betriebs, den er in der [Einrichtung](einrichtung.md) anlegt.
 Angemeldet wird mit E-Mail-Adresse oder Benutzernamen. Gehört ein Konto zu einem Betrieb, wählt
-die App ihn bei der Anmeldung; ohne Betrieb führt sie in die Einrichtung.
+die App ihn bei der Anmeldung; ohne Betrieb führt sie in die Einrichtung. Aufrufe unter `/api/auth/*`
+(Anmeldung, Registrierung) begrenzt der Server je Client-IP (`SOLL_TRUSTED_PROXIES`, siehe
+[Einstellungen](installation.md#einstellungen)); die direkten Better-Auth-Routen zum Ändern von
+Benutzerdaten (`/update-user`, `/change-email`) sind gesperrt.
 
 ## Einladung ohne E-Mail
 
 Der Inhaber (oder für Mitarbeiter und Externe ein Planer) legt eine Einladung mit Name und Rolle an,
 unter **Einstellungen › Personen**, in der Einrichtung auch für eine ganze Liste auf einmal, und
 bekommt einen Link, den er weitergibt. Wer ihn öffnet, wählt einen
-Benutzernamen und ein Passwort (mindestens 10 Zeichen) und meldet sich danach damit an; eine
+Benutzernamen und ein Passwort (mindestens 12 Zeichen) und meldet sich danach damit an; eine
 E-Mail-Adresse braucht es nicht. Ein Link gilt sieben Tage und nur einmal. Gespeichert wird nur der
 Hash des Links, nicht der Link selbst. Passkeys lassen sich danach zum Konto hinzufügen. Unter
 **Einstellungen › Personen** steht auch, wer zum Betrieb gehört, mit Name und Rolle.

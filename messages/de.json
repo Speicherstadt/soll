@@ -28,7 +28,7 @@
   "anmelden_fehler": "Anmeldung fehlgeschlagen. Prüfe Name und Passwort.",
   "anmelden_neu": "Neu bei Soll?",
   "passwort_label": "Passwort",
-  "passwort_hinweis": "Mindestens 10 Zeichen",
+  "passwort_hinweis": "Mindestens 12 Zeichen",
   "registrieren_titel": "Konto anlegen",
   "registrieren_name": "Dein Name",
   "registrieren_email": "E-Mail",

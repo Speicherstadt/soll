@@ -86,7 +86,7 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 | --- | --- | --- |
 | `SOLL_SECRET_KEY` | – (Pflicht) | 32 Bytes in Base64; ohne startet Soll nicht |
 | `SOLL_URL` | `http://localhost:8200` | Adresse, unter der Soll erreichbar ist: Einladungslinks, Passkeys, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
-| `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:passwort@mail.example.de:465`; nur zusammen mit `SOLL_MAIL_VON` |
+| `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:passwort@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für ein unverschlüsseltes lokales Relay); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender, etwa `Soll <soll@example.de>` |
 | `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ursprünge, die ein [Umzug](umzug.md#kimai) abrufen darf, obwohl sie `http` sind oder im eigenen Netz liegen, etwa `https://kimai.intern`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze, z. B. `127.0.0.1, 10.0.0.0/8`), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |

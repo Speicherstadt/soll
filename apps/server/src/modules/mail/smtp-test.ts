@@ -37,5 +37,6 @@ export const smtpTestServer = async () => {
   const adresse = server.server.address();
   const port = typeof adresse === "object" && adresse ? adresse.port : 0;
   afterEach(() => new Promise<void>((zu) => server.close(() => zu())));
-  return { url: `smtp://127.0.0.1:${port}`, empfangen };
+  // Local test server runs without TLS (STARTTLS disabled), so tests opt out explicitly via ?tls=no
+  return { url: `smtp://127.0.0.1:${port}?tls=no`, port, empfangen };
 };

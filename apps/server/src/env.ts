@@ -1,3 +1,4 @@
+import { smtpAccessFromUrl } from "@speicherstadt/mail/smtp";
 import { z } from "zod";
 import { proxysLesen } from "./auth/client-ip.ts";
 import { erlaubteUrspruenge } from "./modules/umzug/kimai-adresse.ts";
@@ -34,7 +35,20 @@ const envSchema = betriebsSchema
       .default("http://localhost:8200")
       .transform((url) => url.replace(/\/+$/, "")),
     // mail over SMTP (S-306): both or neither; the password in the URL stays in the environment
-    SOLL_SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+    SOLL_SMTP_URL: z
+      .url({ protocol: /^smtps?$/ })
+      .refine(
+        (url) => {
+          try {
+            smtpAccessFromUrl(url);
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        { message: "SOLL_SMTP_URL is invalid (smtps:// cannot be combined with ?tls=no)" },
+      )
+      .optional(),
     SOLL_MAIL_VON: z.string().min(3).optional(),
     // Clockodo's API for imports (S-703); set only to point the tests at a stand-in
     SOLL_CLOCKODO_API: z

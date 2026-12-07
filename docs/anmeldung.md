@@ -37,9 +37,10 @@ der [Audit-Kette](audit-kette.md).
 Wer einen Betrieb einrichtet, legt ein Konto mit E-Mail-Adresse und einem Passwort von mindestens
 12 Zeichen an und wird Inhaber des Betriebs, den er in der [Einrichtung](einrichtung.md) anlegt.
 Angemeldet wird mit E-Mail-Adresse oder Benutzernamen. Gehört ein Konto zu einem Betrieb, wählt
-die App ihn bei der Anmeldung; ohne Betrieb führt sie in die Einrichtung. Anmelde- und
-Registrierungsversuche begrenzt der Server je Client-IP (`SOLL_TRUSTED_PROXIES`); die direkten
-Better-Auth-Routen zum Ändern von Benutzerdaten (`/update-user`, `/change-email`) sind gesperrt.
+die App ihn bei der Anmeldung; ohne Betrieb führt sie in die Einrichtung. Aufrufe unter `/api/auth/*`
+(Anmeldung, Registrierung) begrenzt der Server je Client-IP (`SOLL_TRUSTED_PROXIES`, siehe
+[Einstellungen](installation.md#einstellungen)); die direkten Better-Auth-Routen zum Ändern von
+Benutzerdaten (`/update-user`, `/change-email`) sind gesperrt.
 
 ## Einladung ohne E-Mail
 

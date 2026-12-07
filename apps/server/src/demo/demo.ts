@@ -65,7 +65,8 @@ export const demoApp = (
   const datenbank = oeffneDatenbank(join(ziel, DATENBANK), jetzt());
   const { db, schreibDb } = datenbank;
   const { geheimerSchluessel, url } = angaben;
-  const auth = createAuth({ db, schreibDb, geheimerSchluessel, url, jetzt });
+  // Demo seeding and the screenshot server sign in multiple demo accounts back-to-back without client IPs
+  const auth = createAuth({ db, schreibDb, geheimerSchluessel, url, jetzt, ratenGrenze: false });
   const vapid = vapidLaden(db, schreibDb, geheimerSchluessel, jetzt());
   const app = createApp({
     log: () => undefined,

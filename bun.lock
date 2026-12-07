@@ -21,12 +21,14 @@
       "version": "0.0.0",
       "dependencies": {
         "@better-auth/passkey": "1.7.28",
+        "@modelcontextprotocol/server": "2.4.0",
         "@soll/arbeitszeit": "workspace:*",
         "@soll/export": "workspace:*",
         "@soll/import": "workspace:*",
         "@speicherstadt/auth-baseline": "https://github.com/Speicherstadt/bausteine/releases/download/auth-baseline-v0.2.12/auth-baseline.tgz",
         "@speicherstadt/auth-security": "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz",
         "@speicherstadt/mail": "https://github.com/Speicherstadt/bausteine/releases/download/mail-v0.2.13/mail.tgz",
+        "@speicherstadt/mcp": "https://github.com/Speicherstadt/bausteine/releases/download/mcp-v0.1.15/mcp.tgz",
         "better-auth": "1.7.28",
         "drizzle-orm": "0.45.4",
         "hono": "4.13.23",
@@ -300,6 +302,10 @@
 
     "@lix-js/sdk": ["@lix-js/sdk@0.20.1", "", { "dependencies": { "@bytecodealliance/jco-transpile": "0.13.0", "binaryen": "130.0.0", "fflate": "^0.8.3" } }, "sha512-oscOFP8Cr1My6Wh2KVYC9+aJ1mHs+d7vnD+7PPJaA4L+Y1FR37Sm99SrFGfvUizaj/XtRi2GlDF2IOFt9iXMNQ=="],
 
+    "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.4.0", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q=="],
+
+    "@modelcontextprotocol/server": ["@modelcontextprotocol/server@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "zod": "^4.2.0" } }, "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="],
+
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.6", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2" } }, "sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw=="],
 
     "@noble/ciphers": ["@noble/ciphers@2.4.0", "", {}, "sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw=="],
@@ -491,6 +497,8 @@
     "@speicherstadt/auth-security": ["@speicherstadt/auth-security@https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz", {}, "sha512-pYKTZXe7YTIa8HgPcf07d2qc4PTIfbpFoQ6l209CED8QbAlXNP/ufBceNHksz5ZsWdcS/WZl50lpHbFytYko/Q=="],
 
     "@speicherstadt/mail": ["@speicherstadt/mail@https://github.com/Speicherstadt/bausteine/releases/download/mail-v0.2.13/mail.tgz", {}, "sha512-YSK34l9iJqvjO+z8bg3YcyDxQPcE6W1M7NbeW0x01CUrvsUDoCHTwFPf+wPAqwyn9hffsm3peTcfT6Q4WKt9hg=="],
+
+    "@speicherstadt/mcp": ["@speicherstadt/mcp@https://github.com/Speicherstadt/bausteine/releases/download/mcp-v0.1.15/mcp.tgz", { "dependencies": { "@modelcontextprotocol/server": "2.4.0" } }, "sha512-a79qlYejM64fRc0ByNfMtgr/Qa2F8f8awjn6mUCGnQDcs0SUwh0Ri8p3w0X90ygx32iYXoicYCZgxA49TqHskg=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

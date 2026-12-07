@@ -28,7 +28,10 @@ export const mcp =
             ...body,
             params: {
               ...(body.params as object),
-              _meta: { "io.modelcontextprotocol/protocolVersion": MODERN },
+              _meta: {
+                "io.modelcontextprotocol/protocolVersion": MODERN,
+                "io.modelcontextprotocol/clientCapabilities": {},
+              },
             },
           }
         : body;

@@ -140,24 +140,3 @@ export const WERKZEUGE: readonly Werkzeug[] = [
     aufruf: lesen("/arbeitszeit/tag"),
   },
 ];
-
-/** A tool as `tools/list` shows it (MCP 2026-07-28, server/tools.mdx, "Tool") */
-export const werkzeugBeschreibung = (werkzeug: Werkzeug) => {
-  const { $schema: _, ...inputSchema } = z.toJSONSchema(werkzeug.eingabe, {
-    target: "draft-2020-12",
-    io: "input",
-    unrepresentable: "any",
-  }) as Record<string, unknown>;
-  return {
-    name: werkzeug.name,
-    title: werkzeug.title,
-    description: werkzeug.description,
-    inputSchema,
-    annotations: {
-      readOnlyHint: werkzeug.lesend,
-      destructiveHint: false,
-      idempotentHint: werkzeug.lesend,
-      openWorldHint: false,
-    },
-  };
-};

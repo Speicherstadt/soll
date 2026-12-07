@@ -20,6 +20,7 @@ const mitToken = (page: Page, token: string) => ({
     page.request.post("/mcp", {
       data: body,
       headers: {
+        accept: "application/json, text/event-stream",
         authorization: `Bearer ${token}`,
         "mcp-protocol-version": "2026-07-28",
         "mcp-method": "tools/call",
@@ -64,7 +65,10 @@ test("a person creates a token, a program uses it, she revokes it @phone", async
     params: {
       name: "betrieb_lesen",
       arguments: {},
-      _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28" },
+      _meta: {
+        "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+        "io.modelcontextprotocol/clientCapabilities": {},
+      },
     },
   });
   expect(werkzeug.status()).toBe(200);

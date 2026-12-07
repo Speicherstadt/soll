@@ -74,7 +74,7 @@ describe("the MCP tools", () => {
     const { senden } = await mitToken();
     const falsch = await aufrufen(senden, "stempeln", { art: "feierabend" });
     expect(falsch.isError).toBe(true);
-    expect(falsch.content[0]?.text).toMatch(/^Ungültige Eingabe/);
+    expect(falsch.content[0]?.text).toMatch(/Invalid arguments for tool stempeln/);
     const zuViel = await aufrufen(senden, "tag_lesen", { datum: "2026-09-21", rolle: "inhaber" });
     expect(zuViel.isError).toBe(true);
     const unbekannt = await rpc(await senden(werkzeug("loeschen")));

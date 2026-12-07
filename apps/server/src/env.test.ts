@@ -63,6 +63,25 @@ describe("parseEnv", () => {
     expect(() =>
       parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_SMTP_URL: "http://x.test", SOLL_MAIL_VON: "a@b.test" }),
     ).toThrow();
+    expect(() =>
+      parseEnv({
+        SOLL_SECRET_KEY: KEY,
+        SOLL_SMTP_URL: "smtps://mail.betrieb.test:465?tls=no",
+        SOLL_MAIL_VON: "a@b.test",
+      }),
+    ).toThrow(/SOLL_SMTP_URL/);
+    for (const ohneHost of [
+      "smtp://",
+      "smtp:///pfad",
+      "smtp://?tls=no",
+      "smtp:mail.betrieb.test",
+    ]) {
+      expect(
+        () =>
+          parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_SMTP_URL: ohneHost, SOLL_MAIL_VON: "a@b.test" }),
+        ohneHost,
+      ).toThrow(/SOLL_SMTP_URL/);
+    }
   });
 });
 

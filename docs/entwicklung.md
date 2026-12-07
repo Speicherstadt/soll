@@ -225,7 +225,7 @@ Der Server liest seine Einstellungen aus der Umgebung:
 | `SOLL_WEB_DIR` | – | Build der App (`apps/web/dist`); gesetzt liefert der Server die App neben der API aus, sonst nur die API (in der Entwicklung liefert Vite die App) |
 | `SOLL_SECRET_KEY` | – (Pflicht) | 32 Bytes in Base64; ohne startet der Server nicht. Er verschlüsselt den VAPID-Schlüssel für Web Push, den die Instanz beim ersten Start erzeugt, und die Abos der Geräte: Ein anderer Schlüssel für eine bestehende Datenbank verhindert den Start ([Erinnerungen](erinnerungen.md)) |
 | `SOLL_URL` | `http://localhost:8200` | Adresse der Instanz, für Einladungslinks, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
-| `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:geheim@mail.example.de:465`; nur zusammen mit `SOLL_MAIL_VON` |
+| `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:geheim@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für unverschlüsselte lokale Relays); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender der Mails, etwa `Soll <soll@example.de>`; seine Adresse ist auch der Kontakt für die Push-Dienste ([Erinnerungen](erinnerungen.md)) |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IP-Adressen oder CIDR-Netze, mit Komma oder Leerzeichen getrennt), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |
 

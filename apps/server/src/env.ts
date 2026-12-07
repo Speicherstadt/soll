@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { proxysLesen } from "./auth/client-ip.ts";
+import { smtpTransportOptionen } from "./modules/mail/index.ts";
 import { erlaubteUrspruenge } from "./modules/umzug/kimai-adresse.ts";
 
 /** 32 random bytes in base64: the key of the encrypted columns and the secret of Better Auth */
@@ -34,7 +35,23 @@ const envSchema = betriebsSchema
       .default("http://localhost:8200")
       .transform((url) => url.replace(/\/+$/, "")),
     // mail over SMTP (S-306): both or neither; the password in the URL stays in the environment
-    SOLL_SMTP_URL: z.url({ protocol: /^smtps?$/ }).optional(),
+    SOLL_SMTP_URL: z
+      .url({ protocol: /^smtps?$/ })
+      .refine(
+        (url) => {
+          try {
+            smtpTransportOptionen(url);
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        {
+          message:
+            "SOLL_SMTP_URL is invalid (requires a host and valid encoding; smtps:// cannot use ?tls=no)",
+        },
+      )
+      .optional(),
     SOLL_MAIL_VON: z.string().min(3).optional(),
     // Clockodo's API for imports (S-703); set only to point the tests at a stand-in
     SOLL_CLOCKODO_API: z

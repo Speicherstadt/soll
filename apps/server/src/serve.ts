@@ -2,6 +2,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createApp } from "./app.ts";
 import { createAuth } from "./auth/auth.ts";
+import { clientIpErmittler, mitClientIp } from "./auth/client-ip.ts";
 import { oeffneDatenbank } from "./db/oeffnen.ts";
 import { parseEnv } from "./env.ts";
 import { aussonderungsSchleife } from "./modules/arbeitszeit/index.ts";
@@ -125,6 +126,12 @@ export const serverStarten = () => {
     dateiLoeschen: (sha) => void dateien.loeschen(sha),
   });
 
-  const server = Bun.serve({ port: env.port, hostname: env.host, fetch: app.fetch });
+  const clientIp = clientIpErmittler(env.trustedProxies);
+  const server = Bun.serve({
+    port: env.port,
+    hostname: env.host,
+    fetch: (request, srv) =>
+      app.fetch(mitClientIp(request, clientIp(request.headers, srv.requestIP(request)?.address))),
+  });
   console.log(JSON.stringify({ msg: "listening", url: server.url.href }));
 };

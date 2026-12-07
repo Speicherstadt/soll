@@ -1,3 +1,4 @@
+import { createOriginCheck } from "@speicherstadt/auth-security/origin";
 import type { Context, MiddlewareHandler } from "hono";
 import type { Auth } from "../auth/auth.ts";
 import { darf, type Recht } from "../auth/rollen.ts";
@@ -47,14 +48,24 @@ export const abgelehnt = (c: Context, anmeldung: Abgelehnt) => {
 
 /**
  * A signed-in member of the business chosen in the session, or the person of a personal access
- * token in the token's business. The role comes from Soll's mirror of the membership at every call,
+ * token in the token's business. State-changing cookie requests must pass the origin check
+ * (Sec-Fetch-Site: same-origin, or Origin/Referer matching the instance URL) to stop cross-site
+ * and sibling-subdomain CSRF. The role comes from Soll's mirror of the membership at every call,
  * so a member removed from the business loses access at once, and a token never carries more than
  * its person's role. A wrong token is refused, never answered from a session beside it.
  */
-export const angemeldet =
-  (auth: Auth, db: Db, zugang: ZugangDeps): MiddlewareHandler<Anfrage> =>
-  async (c, next) => {
+export const angemeldet = (
+  auth: Auth,
+  db: Db,
+  zugang: ZugangDeps,
+  url: string,
+): MiddlewareHandler<Anfrage> => {
+  const herkunftPruefen = createOriginCheck({ allowed: [url] });
+  return async (c, next) => {
     const token = bearer(c.req.header("authorization"));
+    if (token === null && !herkunftPruefen(c.req.raw).ok) {
+      return c.json({ fehler: "herkunft_verboten" }, 403);
+    }
     const intern = (c.env as Record<symbol, unknown> | undefined)?.[MCP_INTERN] === true;
     const anmeldung =
       token === null
@@ -67,6 +78,7 @@ export const angemeldet =
     c.set("zugangId", anmeldung.zugangId);
     await next();
   };
+};
 
 export const recht =
   (benoetigt: Recht): MiddlewareHandler<Anfrage> =>

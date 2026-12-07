@@ -1,9 +1,8 @@
-import { randomBytes } from "node:crypto";
 import { tagInBerlin } from "@soll/arbeitszeit";
+import { createApiToken, hashApiToken } from "@speicherstadt/auth-security/api-token";
 import { and, eq } from "drizzle-orm";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { apiZugaenge } from "../../db/schema.ts";
-import { sha256 } from "../audit/hash.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 
 export { AUFRUFE_JE_MINUTE, type GrenzErgebnis, type RatenGrenze, ratenGrenze } from "./grenze.ts";
@@ -16,8 +15,6 @@ export { AUFRUFE_JE_MINUTE, type GrenzErgebnis, type RatenGrenze, ratenGrenze } 
 
 /** Every token starts with this, so a secret scanner and a person recognise it */
 export const TOKEN_ANFANG = "soll_";
-/** The characters of a token shown in the list: the start and four random ones */
-const PRAEFIX_LAENGE = TOKEN_ANFANG.length + 4;
 /** The expiries a person can choose, in days; null for none */
 export const GUELTIGKEITEN = [30, 90, 365] as const;
 export type Gueltigkeit = (typeof GUELTIGKEITEN)[number] | null;
@@ -47,15 +44,15 @@ export const zugangAnlegen = (
   kontext: Kontext,
   angaben: { name: string; gueltigTage: Gueltigkeit },
 ): { zugang: ZugangAnsicht; token: string } => {
-  const token = `${TOKEN_ANFANG}${randomBytes(32).toString("base64url")}`;
+  const { token, hash, display } = createApiToken(TOKEN_ANFANG);
   const zeile = schreiben(schreibDb, kontext, (s) =>
     s.einfuegen("apiZugaenge", {
       betriebId: kontext.betriebId,
       zugangId: crypto.randomUUID(),
       nutzerId: kontext.akteur,
       name: angaben.name,
-      praefix: token.slice(0, PRAEFIX_LAENGE),
-      tokenHash: sha256(token),
+      praefix: display,
+      tokenHash: hash,
       angelegtAm: kontext.jetzt,
       gueltigBis:
         angaben.gueltigTage === null ? null : kontext.jetzt + angaben.gueltigTage * TAG_MS,
@@ -92,7 +89,7 @@ export const zugangFinden = (db: Db, token: string, jetzt: number): Gefunden => 
   const zugang = db
     .select()
     .from(apiZugaenge)
-    .where(eq(apiZugaenge.tokenHash, sha256(token)))
+    .where(eq(apiZugaenge.tokenHash, hashApiToken(token)))
     .get();
   if (!zugang) return { ok: false, grund: "ungueltig" };
   if (zugang.gueltigBis !== null && jetzt >= zugang.gueltigBis)

@@ -85,6 +85,19 @@ describe("SOLL_IMPORT_ALLOWED_ORIGINS", () => {
   });
 });
 
+describe("SOLL_TRUSTED_PROXIES", () => {
+  it("defaults to empty, parses valid entries, and refuses invalid ones", () => {
+    expect(parseEnv({ SOLL_SECRET_KEY: KEY }).trustedProxies).toEqual([]);
+    expect(
+      parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_TRUSTED_PROXIES: "127.0.0.1, 10.0.0.0/8" })
+        .trustedProxies,
+    ).toEqual(["127.0.0.1", "10.0.0.0/8"]);
+    expect(() => parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_TRUSTED_PROXIES: "invalid-proxy" })).toThrow(
+      /SOLL_TRUSTED_PROXIES/,
+    );
+  });
+});
+
 describe("parseBetriebsEnv", () => {
   it("reads port and data directory without SOLL_SECRET_KEY", () => {
     expect(parseBetriebsEnv({})).toEqual({ port: 8200, dataDir: "data" });

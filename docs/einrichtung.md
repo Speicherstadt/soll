@@ -19,7 +19,7 @@ wieder hierher.
 ## Konto
 
 Unter „Konto anlegen“ gibst du deinen Namen, deine E-Mail-Adresse und ein Passwort mit mindestens
-10 Zeichen an. Damit wirst du der **Inhaber** des Betriebs, den du im ersten Schritt anlegst.
+12 Zeichen an. Damit wirst du der **Inhaber** des Betriebs, den du im ersten Schritt anlegst.
 Später meldest du dich mit E-Mail oder Benutzernamen an.
 
 ## 1. Betrieb und vier Fragen

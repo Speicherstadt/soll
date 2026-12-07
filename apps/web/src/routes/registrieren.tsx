@@ -63,7 +63,7 @@ const Registrieren = () => {
           type="password"
           autocomplete="new-password"
           required
-          minlength={10}
+          minlength={12}
           maxlength={128}
         />
         <Fehler text={fehler()} />

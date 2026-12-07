@@ -28,7 +28,7 @@
   "anmelden_fehler": "Giriş başarısız. Adını ve şifreni kontrol et.",
   "anmelden_neu": "Soll'da yeni misin?",
   "passwort_label": "Şifre",
-  "passwort_hinweis": "En az 10 karakter",
+  "passwort_hinweis": "En az 12 karakter",
   "registrieren_titel": "Hesap oluştur",
   "registrieren_name": "Adın",
   "registrieren_email": "E-posta",

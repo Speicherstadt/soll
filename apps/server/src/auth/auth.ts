@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { passkey } from "@better-auth/passkey";
+import { withBaseline } from "@speicherstadt/auth-baseline";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
@@ -31,6 +32,8 @@ export type AuthDeps = {
     hash: (kennwort: string) => Promise<string>;
     verify: (daten: { hash: string; password: string }) => Promise<boolean>;
   };
+  /** Better Auth rate limiting; always on in production, only test harnesses may turn it off */
+  ratenGrenze?: boolean;
 };
 
 /**
@@ -76,13 +79,93 @@ const AKTEUR = "anmeldung";
  */
 const akteure = new AsyncLocalStorage<string>();
 
+type KontextFn = (betriebId: string) => { betriebId: string; akteur: string; jetzt: number };
+
+const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn) => ({
+  before: createAuthMiddleware(async (ctx) => {
+    if (!MITGLIEDER_LESEN.includes(ctx.path)) return;
+    const sitzung = await getSessionFromCtx(ctx);
+    if (!sitzung) return;
+    // the business as Better Auth picks it: slug, then id, then the active one (each if not empty)
+    const { organizationSlug, organizationId, userId } = (ctx.query ?? {}) as Record<
+      string,
+      string
+    >;
+    // one's own role is no one else's data
+    if (ctx.path === "/organization/get-active-member-role" && !userId) return;
+    const betriebId = organizationSlug
+      ? (
+          await ctx.context.adapter.findOne<{ id: string }>({
+            model: "organization",
+            where: [{ field: "slug", value: organizationSlug }],
+          })
+        )?.id
+      : organizationId ||
+        (sitzung.session as { activeOrganizationId?: string | null }).activeOrganizationId;
+    const mitglied = betriebId && mitgliedschaftVon(db, betriebId, sitzung.user.id);
+    if (mitglied && !darf(mitglied.rolle, "mitglieder:lesen"))
+      throw new APIError("FORBIDDEN", { message: "not allowed to read the members" });
+  }),
+  // Leaving a business has no organization hook in Better Auth (1.7.26, routes/crud-members
+  // leaveOrganization), so the mirror follows it here; otherwise the member's other sessions
+  // would keep the business
+  after: createAuthMiddleware(async (ctx) => {
+    if (ctx.path !== "/organization/leave") return;
+    const member = ctx.context.returned as { organizationId?: string; userId?: string } | null;
+    if (!member?.organizationId || !member.userId || member instanceof Error) return;
+    mitgliedschaftEntfernen(db, schreibDb, kontext(member.organizationId), member.userId);
+  }),
+});
+
+const organisationPlugin = (
+  db: Db,
+  schreibDb: SchreibDb,
+  kontext: KontextFn,
+  spiegeln: (member: { organizationId: string; userId: string; role: string }) => void,
+) =>
+  organization({
+    creatorRole: "inhaber",
+    // Better Auth's access types are invariant in the statements; the roles are built from them
+    ac: defaultAc as never,
+    roles: Object.fromEntries(
+      ROLLEN.map((rolle) => [
+        rolle,
+        defaultAc.newRole((RECHTE_IN_BETTER_AUTH[rolle] ?? KEINE_RECHTE) as never),
+      ]),
+    ) as never,
+    organizationHooks: {
+      afterCreateOrganization: async ({ organization: org, member }) => {
+        betriebAnlegen(schreibDb, kontext(org.id), org.name);
+        mitgliedschaftSpiegeln(db, schreibDb, kontext(org.id), member.userId, member.role);
+      },
+      afterAddMember: async ({ member }) => spiegeln(member),
+      // Better Auth also accepts its own default roles (owner, admin, member); Soll knows only its own
+      beforeUpdateMemberRole: async ({ newRole }) => {
+        if (!rollenVon(newRole).every(istRolle))
+          throw new APIError("BAD_REQUEST", { message: "unknown role" });
+      },
+      afterUpdateMemberRole: async ({ member }) => spiegeln(member),
+      afterRemoveMember: async ({ member }) => {
+        mitgliedschaftEntfernen(db, schreibDb, kontext(member.organizationId), member.userId);
+      },
+    },
+  });
+
 /**
  * Better Auth with one organization per business, passkeys and usernames for people without e-mail
  * (BAULISTE.md S-106). Its tables stay outside the audit chain; its hooks mirror every business,
  * membership and role into Soll's tables, so these changes stand in the chain (CLAUDE.md).
  */
-const betterAuthFuer = ({ db, schreibDb, geheimerSchluessel, url, jetzt, kennwort }: AuthDeps) => {
-  const kontext = (betriebId: string) => ({
+const betterAuthFuer = ({
+  db,
+  schreibDb,
+  geheimerSchluessel,
+  url,
+  jetzt,
+  kennwort,
+  ratenGrenze = true,
+}: AuthDeps) => {
+  const kontext: KontextFn = (betriebId) => ({
     betriebId,
     akteur: akteure.getStore() ?? AKTEUR,
     jetzt: jetzt(),
@@ -98,87 +181,30 @@ const betterAuthFuer = ({ db, schreibDb, geheimerSchluessel, url, jetzt, kennwor
     arbeitszeitPflichtWahren(db, schreibDb, kontext(member.organizationId));
   };
   return betterAuth({
-    baseURL: url,
-    secret: Buffer.from(geheimerSchluessel).toString("base64"),
-    // Better Auth owns its tables and writes them itself, on the writable connection
-    database: drizzleAdapter(schreibDb.verbindung, {
-      provider: "sqlite",
-      schema: authSchema,
-      transaction: false,
-    }),
-    // at least 10 characters, as for an account from an invitation (routes/einladungen.ts)
-    emailAndPassword: {
-      enabled: true,
-      minPasswordLength: 10,
-      ...(kennwort ? { password: kennwort } : {}),
-    },
-    telemetry: { enabled: false },
-    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
-    hooks: {
-      before: createAuthMiddleware(async (ctx) => {
-        if (!MITGLIEDER_LESEN.includes(ctx.path)) return;
-        const sitzung = await getSessionFromCtx(ctx);
-        if (!sitzung) return;
-        // the business as Better Auth picks it: slug, then id, then the active one (each if not empty)
-        const { organizationSlug, organizationId, userId } = (ctx.query ?? {}) as Record<
-          string,
-          string
-        >;
-        // one's own role is no one else's data
-        if (ctx.path === "/organization/get-active-member-role" && !userId) return;
-        const betriebId = organizationSlug
-          ? (
-              await ctx.context.adapter.findOne<{ id: string }>({
-                model: "organization",
-                where: [{ field: "slug", value: organizationSlug }],
-              })
-            )?.id
-          : organizationId ||
-            (sitzung.session as { activeOrganizationId?: string | null }).activeOrganizationId;
-        const mitglied = betriebId && mitgliedschaftVon(db, betriebId, sitzung.user.id);
-        if (mitglied && !darf(mitglied.rolle, "mitglieder:lesen"))
-          throw new APIError("FORBIDDEN", { message: "not allowed to read the members" });
-      }),
-      // Leaving a business has no organization hook in Better Auth (1.7.26, routes/crud-members
-      // leaveOrganization), so the mirror follows it here; otherwise the member's other sessions
-      // would keep the business
-      after: createAuthMiddleware(async (ctx) => {
-        if (ctx.path !== "/organization/leave") return;
-        const member = ctx.context.returned as { organizationId?: string; userId?: string } | null;
-        if (!member?.organizationId || !member.userId || member instanceof Error) return;
-        mitgliedschaftEntfernen(db, schreibDb, kontext(member.organizationId), member.userId);
-      }),
-    },
+    ...withBaseline(
+      {
+        baseURL: url,
+        secret: Buffer.from(geheimerSchluessel).toString("base64"),
+        // Better Auth owns its tables and writes them itself, on the writable connection
+        database: drizzleAdapter(schreibDb.verbindung, {
+          provider: "sqlite",
+          schema: authSchema,
+          transaction: false,
+        }),
+        // Password bounds (12–128) come from @speicherstadt/auth-baseline, matching routes/einladungen.ts
+        emailAndPassword: {
+          enabled: true,
+          ...(kennwort ? { password: kennwort } : {}),
+        },
+        telemetry: { enabled: false },
+        hooks: authHooks(db, schreibDb, kontext),
+      },
+      { clientIpHeader: CLIENT_IP_HEADER, rateLimit: ratenGrenze },
+    ),
     plugins: [
       username(),
       passkey({ rpID: new URL(url).hostname, rpName: "Soll", origin: url }),
-      organization({
-        creatorRole: "inhaber",
-        // Better Auth's access types are invariant in the statements; the roles are built from them
-        ac: defaultAc as never,
-        roles: Object.fromEntries(
-          ROLLEN.map((rolle) => [
-            rolle,
-            defaultAc.newRole((RECHTE_IN_BETTER_AUTH[rolle] ?? KEINE_RECHTE) as never),
-          ]),
-        ) as never,
-        organizationHooks: {
-          afterCreateOrganization: async ({ organization: org, member }) => {
-            betriebAnlegen(schreibDb, kontext(org.id), org.name);
-            mitgliedschaftSpiegeln(db, schreibDb, kontext(org.id), member.userId, member.role);
-          },
-          afterAddMember: async ({ member }) => spiegeln(member),
-          // Better Auth also accepts its own default roles (owner, admin, member); Soll knows only its own
-          beforeUpdateMemberRole: async ({ newRole }) => {
-            if (!rollenVon(newRole).every(istRolle))
-              throw new APIError("BAD_REQUEST", { message: "unknown role" });
-          },
-          afterUpdateMemberRole: async ({ member }) => spiegeln(member),
-          afterRemoveMember: async ({ member }) => {
-            mitgliedschaftEntfernen(db, schreibDb, kontext(member.organizationId), member.userId);
-          },
-        },
-      }),
+      organisationPlugin(db, schreibDb, kontext, spiegeln),
     ],
   });
 };

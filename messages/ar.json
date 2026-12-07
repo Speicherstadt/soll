@@ -28,7 +28,7 @@
   "anmelden_fehler": "فشل تسجيل الدخول. تحقق من الاسم وكلمة المرور.",
   "anmelden_neu": "جديد في Soll؟",
   "passwort_label": "كلمة المرور",
-  "passwort_hinweis": "10 أحرف على الأقل",
+  "passwort_hinweis": "12 حرفًا على الأقل",
   "registrieren_titel": "إنشاء حساب",
   "registrieren_name": "اسمك",
   "registrieren_email": "البريد الإلكتروني",

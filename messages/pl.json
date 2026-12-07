@@ -28,7 +28,7 @@
   "anmelden_fehler": "Logowanie nie powiodło się. Sprawdź nazwę i hasło.",
   "anmelden_neu": "Nowy w Soll?",
   "passwort_label": "Hasło",
-  "passwort_hinweis": "Co najmniej 10 znaków",
+  "passwort_hinweis": "Co najmniej 12 znaków",
   "registrieren_titel": "Załóż konto",
   "registrieren_name": "Twoje imię i nazwisko",
   "registrieren_email": "E-mail",

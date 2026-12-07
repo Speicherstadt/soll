@@ -33,6 +33,8 @@ type Optionen = {
   /** The stand-ins for Toggl Track and Clockify (S-707) */
   togglFetch?: (anfrage: Request) => Promise<Response> | Response;
   clockifyFetch?: (anfrage: Request) => Promise<Response> | Response;
+  /** Better Auth rate limit; off in tests unless a test exercises it directly */
+  ratenGrenze?: boolean;
 };
 
 /**
@@ -60,6 +62,7 @@ const testApp = (optionen: Optionen, jetzt: () => number) => {
     url: TEST_URL,
     jetzt,
     kennwort: testKennwort,
+    ratenGrenze: optionen.ratenGrenze ?? false,
   });
   const app = createApp({
     log: optionen.log ?? (() => undefined),

@@ -14,6 +14,10 @@ describe("accepting an invitation with a password", () => {
     );
     const token = String(einladung.link).split("/einladung/")[1] ?? "";
     const gast = server.browser();
+    const zuKurz = await gast.anfrage(`/api/v1/einladung/${token}/annehmen`, {
+      body: { benutzername: "anna", passwort: "x".repeat(11) },
+    });
+    expect(zuKurz.status).toBe(400);
     const zuLang = await gast.anfrage(`/api/v1/einladung/${token}/annehmen`, {
       body: { benutzername: "anna", passwort: "x".repeat(129) },
     });

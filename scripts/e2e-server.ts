@@ -9,32 +9,39 @@ import { join } from "node:path";
  * the server has stopped.
  */
 const datenVerzeichnis = mkdtempSync(join(tmpdir(), "soll-e2e-"));
-const server = Bun.spawn(["bun", "apps/server/src/main.ts"], {
-  env: {
-    ...process.env,
-    SOLL_PORT: "28200",
-    SOLL_HOST: "127.0.0.1",
-    SOLL_DATA_DIR: datenVerzeichnis,
-    SOLL_SECRET_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
-    // the origin the browser calls from (the Vite server on the e2e port), for Better Auth's origin check
-    SOLL_URL: "http://localhost:5178",
-    // imports from Clockodo fetch from its stand-in (S-703), never from Clockodo itself
-    SOLL_CLOCKODO_API: "http://127.0.0.1:28211/api",
-    // imports from Kimai fetch from its stand-in on this machine (S-705), allowed by its origin
-    SOLL_IMPORT_ALLOWED_ORIGINS: "http://127.0.0.1:28213",
-    // imports from Personio fetch from its stand-in (S-704), never from api.personio.de
-    SOLL_PERSONIO_API: "http://127.0.0.1:28214",
-    // imports from MOCO fetch from its stand-in, never from mocoapp.com
-    SOLL_MOCO_API: "http://127.0.0.1:28217",
-    // imports from Papershift, Planday and Crewmeister fetch from one stand-in (S-706)
-    SOLL_SCHICHTPLANER_API: "http://127.0.0.1:28215",
-    // imports from Toggl Track and Clockify fetch from one stand-in (S-707)
-    SOLL_TOGGL_API: "http://127.0.0.1:28216",
-    SOLL_CLOCKIFY_API: "http://127.0.0.1:28216",
+const server = Bun.spawn(
+  [
+    "bun",
+    "-e",
+    'import { serverStarten } from "./apps/server/src/serve.ts"; serverStarten({ ratenGrenze: false });',
+  ],
+  {
+    env: {
+      ...process.env,
+      SOLL_PORT: "28200",
+      SOLL_HOST: "127.0.0.1",
+      SOLL_DATA_DIR: datenVerzeichnis,
+      SOLL_SECRET_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
+      // the origin the browser calls from (the Vite server on the e2e port), for Better Auth's origin check
+      SOLL_URL: "http://localhost:5178",
+      // imports from Clockodo fetch from its stand-in (S-703), never from Clockodo itself
+      SOLL_CLOCKODO_API: "http://127.0.0.1:28211/api",
+      // imports from Kimai fetch from its stand-in on this machine (S-705), allowed by its origin
+      SOLL_IMPORT_ALLOWED_ORIGINS: "http://127.0.0.1:28213",
+      // imports from Personio fetch from its stand-in (S-704), never from api.personio.de
+      SOLL_PERSONIO_API: "http://127.0.0.1:28214",
+      // imports from MOCO fetch from its stand-in, never from mocoapp.com
+      SOLL_MOCO_API: "http://127.0.0.1:28217",
+      // imports from Papershift, Planday and Crewmeister fetch from one stand-in (S-706)
+      SOLL_SCHICHTPLANER_API: "http://127.0.0.1:28215",
+      // imports from Toggl Track and Clockify fetch from one stand-in (S-707)
+      SOLL_TOGGL_API: "http://127.0.0.1:28216",
+      SOLL_CLOCKIFY_API: "http://127.0.0.1:28216",
+    },
+    stdout: "inherit",
+    stderr: "inherit",
   },
-  stdout: "inherit",
-  stderr: "inherit",
-});
+);
 // the stand-ins the tests connect to, each on its own port: Haben (S-606), Clockodo (S-703), Kimai
 // (S-705), Personio (S-704), MOCO, the shift planners (S-706) and Toggl/Clockify (S-707)
 const ersatz = [

@@ -24,6 +24,7 @@
         "@soll/arbeitszeit": "workspace:*",
         "@soll/export": "workspace:*",
         "@soll/import": "workspace:*",
+        "@speicherstadt/auth-security": "https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz",
         "better-auth": "1.7.28",
         "drizzle-orm": "0.45.4",
         "hono": "4.13.23",
@@ -482,6 +483,8 @@
     "@soll/ui": ["@soll/ui@workspace:packages/ui"],
 
     "@soll/web": ["@soll/web@workspace:apps/web"],
+
+    "@speicherstadt/auth-security": ["@speicherstadt/auth-security@https://github.com/Speicherstadt/bausteine/releases/download/auth-security-v0.2.11/auth-security.tgz", {}, "sha512-pYKTZXe7YTIa8HgPcf07d2qc4PTIfbpFoQ6l209CED8QbAlXNP/ufBceNHksz5ZsWdcS/WZl50lpHbFytYko/Q=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
 

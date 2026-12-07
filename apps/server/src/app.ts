@@ -237,7 +237,7 @@ export const createApp = (deps: AppDeps) => {
   app.route("/api/v1/kiosk", kioskRouten(db, schreibDb, now, terminalSchluessel));
 
   const v1 = new Hono<Anfrage>()
-    .use(angemeldet(auth, db, zugang))
+    .use(angemeldet(auth, db, zugang, url))
     .route("/betrieb", betriebRouten(db, schreibDb, now))
     .route("/auskunft", auskunftRouten(db, now))
     .route("/einrichtung", einrichtungRouten(db, schreibDb, now))

@@ -51,7 +51,9 @@ curl -H "Authorization: Bearer soll_…" https://soll.example/api/v1/arbeitszeit
 | 429 `zu_viele_anfragen` | mehr als 120 Aufrufe in der Minute mit diesem Token; `Retry-After` nennt die Sekunden |
 
 Ein falsches Token wird abgelehnt, auch wenn daneben eine Sitzung mitkommt. Was über ein Token
-gestempelt wird, trägt die Quelle `api` statt `app`.
+gestempelt wird, trägt die Quelle `api` statt `app`. Zustandsändernde Aufrufe mit Sitzungs-Cookie
+(ohne `Bearer`-Token) prüft der Server zusätzlich gegen `Sec-Fetch-Site`, `Origin` oder `Referer`
+auf `SOLL_URL` (sonst `403` `herkunft_verboten`).
 
 ### OpenAPI
 

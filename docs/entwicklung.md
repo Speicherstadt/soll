@@ -46,7 +46,7 @@ bun run screenshots  # die Bilder für README und Doku unter docs/assets/screens
 
 Die App ruft die API unter ihrer eigenen Adresse auf; Vite leitet `/api` an den Server weiter
 (`SOLL_API_PORT`, Standard 18200), so sehen Sitzungs-Cookie und die Herkunftsprüfung von Better Auth
-eine einzige Adresse. Für Playwright startet `scripts/e2e-server.ts` den Server auf Port 28200 mit
+und `/api/v1` eine einzige Adresse. Für Playwright startet `scripts/e2e-server.ts` den Server auf Port 28200 mit
 einer leeren Datenbank in einem temporären Verzeichnis und einem Schlüssel nur für diesen Lauf;
 Playwright beendet ihn mit `SIGTERM` (`gracefulShutdown`), damit er das Verzeichnis wieder löscht;
 `e2e/betrieb.ts` legt je Test ein eigenes Konto mit Betrieb an.
@@ -224,7 +224,7 @@ Der Server liest seine Einstellungen aus der Umgebung:
 | `SOLL_DATA_DIR` | `data` | Datenverzeichnis mit der Datenbank `soll.db` |
 | `SOLL_WEB_DIR` | – | Build der App (`apps/web/dist`); gesetzt liefert der Server die App neben der API aus, sonst nur die API (in der Entwicklung liefert Vite die App) |
 | `SOLL_SECRET_KEY` | – (Pflicht) | 32 Bytes in Base64; ohne startet der Server nicht. Er verschlüsselt den VAPID-Schlüssel für Web Push, den die Instanz beim ersten Start erzeugt, und die Abos der Geräte: Ein anderer Schlüssel für eine bestehende Datenbank verhindert den Start ([Erinnerungen](erinnerungen.md)) |
-| `SOLL_URL` | `http://localhost:8200` | Adresse der Instanz, für Einladungslinks und die Prüfseite auf dem Stundenzettel |
+| `SOLL_URL` | `http://localhost:8200` | Adresse der Instanz, für Einladungslinks, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:geheim@mail.example.de:465`; nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender der Mails, etwa `Soll <soll@example.de>`; seine Adresse ist auch der Kontakt für die Push-Dienste ([Erinnerungen](erinnerungen.md)) |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IP-Adressen oder CIDR-Netze, mit Komma oder Leerzeichen getrennt), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |

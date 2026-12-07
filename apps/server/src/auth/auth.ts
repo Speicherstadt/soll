@@ -13,6 +13,7 @@ import {
   mitgliedschaftSpiegeln,
   mitgliedschaftVon,
 } from "../modules/mitglieder/index.ts";
+import { CLIENT_IP_HEADER } from "./client-ip.ts";
 import { darf, istRolle, ROLLEN, rollenVon } from "./rollen.ts";
 
 export type AuthDeps = {
@@ -112,6 +113,7 @@ const betterAuthFuer = ({ db, schreibDb, geheimerSchluessel, url, jetzt, kennwor
       ...(kennwort ? { password: kennwort } : {}),
     },
     telemetry: { enabled: false },
+    advanced: { ipAddress: { ipAddressHeaders: [CLIENT_IP_HEADER] } },
     hooks: {
       before: createAuthMiddleware(async (ctx) => {
         if (!MITGLIEDER_LESEN.includes(ctx.path)) return;

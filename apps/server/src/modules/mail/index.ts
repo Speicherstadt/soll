@@ -14,15 +14,19 @@ export type Mailer = (nachricht: Nachricht) => Promise<{ ok: true } | { ok: fals
 
 /**
  * Transport options from `SOLL_SMTP_URL`: `smtps://` uses implicit TLS (465), `smtp://` requires
- * STARTTLS (587) and aborts before AUTH if the server does not offer it; `?tls=no` disables TLS
- * only when explicitly requested (local relays or tests).
+ * STARTTLS (587) and aborts before AUTH if the server does not offer it (RFC 3207, Section 6);
+ * `?tls=no` disables TLS only when explicitly requested (local relays or tests).
  */
-export const smtpTransportOptionen = (url: string) => ({
-  ...smtpOptions(smtpAccessFromUrl(url)),
-  // Attachments are always passed as bytes; never read local files or URLs from message fields
-  disableFileAccess: true,
-  disableUrlAccess: true,
-});
+export const smtpTransportOptionen = (url: string) => {
+  const zugang = smtpAccessFromUrl(url);
+  if (!zugang.host) throw new Error("SMTP URL is missing a host");
+  return {
+    ...smtpOptions(zugang),
+    // Attachments are always passed as bytes; never read local files or URLs from message fields
+    disableFileAccess: true,
+    disableUrlAccess: true,
+  };
+};
 
 /**
  * Mail over SMTP from the configuration (`SOLL_SMTP_URL`, e.g. smtps://user:pass@mail.example:465,

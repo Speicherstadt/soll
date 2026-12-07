@@ -36,6 +36,8 @@ describe("mail over SMTP", () => {
         if (/^EHLO/i.test(text)) {
           // Attacker strips STARTTLS from the capabilities
           socket.write("250-fake.smtp\r\n250 AUTH PLAIN LOGIN\r\n");
+        } else if (/^STARTTLS/i.test(text)) {
+          socket.write("502 5.5.1 STARTTLS not supported\r\n");
         } else if (/^QUIT/i.test(text)) {
           socket.write("221 Bye\r\n");
         } else {
@@ -61,9 +63,25 @@ describe("mail over SMTP", () => {
     }
 
     const mitschnitt = empfangen.join("");
+    expect(mitschnitt).toMatch(/^EHLO\b/im);
     expect(mitschnitt).not.toContain("streng-geheim-pw");
     expect(mitschnitt).not.toMatch(/\bAUTH\b/i);
     expect(mitschnitt).not.toMatch(/\bMAIL FROM\b/i);
+  });
+
+  it("strips CR/LF from subjects before sending", async () => {
+    const smtp = await smtpTestServer();
+    const senden = smtpMailer(smtp.url, "Soll <soll@betrieb.test>");
+    expect(
+      await senden({
+        an: "lea@elbblick.test",
+        betreff: "Stundenzettel\r\n\r\nBcc: fremd@evil.example",
+        text: "Hallo",
+      }),
+    ).toEqual({ ok: true });
+    expect(smtp.empfangen).toHaveLength(1);
+    expect(smtp.empfangen[0]?.betreff).toBe("Stundenzettel Bcc: fremd@evil.example");
+    expect(smtp.empfangen[0]?.an).toEqual(["lea@elbblick.test"]);
   });
 
   it("derives TLS, STARTTLS, ?tls=no, timeouts, and safety flags from the URL", () => {
@@ -94,6 +112,9 @@ describe("mail over SMTP", () => {
       ignoreTLS: true,
     });
     expect(() => smtpTransportOptionen("smtps://mail.example.de?tls=no")).toThrow(/smtps/i);
+    for (const ohneHost of ["smtp://", "smtp:///pfad", "smtp://?tls=no", "smtp:mail.example.de"]) {
+      expect(() => smtpTransportOptionen(ohneHost), ohneHost).toThrow(/host/i);
+    }
   });
 
   it("returns an error as a value when no server answers", async () => {

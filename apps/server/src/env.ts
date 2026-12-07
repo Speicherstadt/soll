@@ -1,6 +1,6 @@
-import { smtpAccessFromUrl } from "@speicherstadt/mail/smtp";
 import { z } from "zod";
 import { proxysLesen } from "./auth/client-ip.ts";
+import { smtpTransportOptionen } from "./modules/mail/index.ts";
 import { erlaubteUrspruenge } from "./modules/umzug/kimai-adresse.ts";
 
 /** 32 random bytes in base64: the key of the encrypted columns and the secret of Better Auth */
@@ -40,13 +40,16 @@ const envSchema = betriebsSchema
       .refine(
         (url) => {
           try {
-            smtpAccessFromUrl(url);
+            smtpTransportOptionen(url);
             return true;
           } catch {
             return false;
           }
         },
-        { message: "SOLL_SMTP_URL is invalid (smtps:// cannot be combined with ?tls=no)" },
+        {
+          message:
+            "SOLL_SMTP_URL is invalid (requires a host and valid encoding; smtps:// cannot use ?tls=no)",
+        },
       )
       .optional(),
     SOLL_MAIL_VON: z.string().min(3).optional(),

@@ -34,7 +34,7 @@ jobs:
       # Solid 1.x forms (docs/entwicklung.md, "Solid 2.0"; docs/solid-2.0/MIGRATION.md)
       - run: bun run solid2
       # The shared rule checks of firsttris/workflows (checks.json: files past 400 lines, rings of imports
-      # between packages, every text translated and used, every page in the axe spec).
+      # between packages, every text translated and used, every page in the axe spec, no `let` outside tests).
       # Installed without saving: the agents' environment cannot fetch GitHub tarballs, so package.json
       # cannot name it without breaking `bun install` there.
       - run: bun add --dev --no-save "github:firsttris/workflows#v1"

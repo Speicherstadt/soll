@@ -56,8 +56,8 @@ mit eigenen Servern und vier Workern; der Job `e2e` fasst sie zu einem Ergebnis 
 kommt aus dem Cache. Einen Teil lokal nachstellen: `bun run e2e --shard=2/4`.
 
 `bun run check` muss vor jedem Push grün sein. Die gemeinsamen Checks aus `firsttris/workflows`
-(Dateigröße, Funktionslänge, Importringe, Übersetzungen, Seiten im Barrierefreiheitstest) laufen in
-der CI.
+(Dateigröße, Funktionslänge, Importringe, Übersetzungen, Seiten im Barrierefreiheitstest, kein `let`
+außerhalb der Tests) laufen in der CI.
 
 ## Lasttest
 
@@ -295,7 +295,10 @@ als Klassen, Vererbung oder Klassenhierarchien.
 Funktional, nicht objektorientiert: reine Funktionen, die Daten nehmen und Daten zurückgeben,
 Seiteneffekte am Rand; Funktionskomponenten, keine Klassen; Fehler als Werte. Eine Datei tut eine
 Sache: über ~400 Zeilen wird sie geteilt, eine Funktion über ~80. Ein Refactor ändert kein
-Verhalten.
+Verhalten. Kein `let` im Produktionscode (Tests und Testhilfen ausgenommen): zuerst eine Funktion
+extrahieren, die den Wert zurückgibt, sonst `const` mit Ausdrücken, map/filter/reduce oder
+Array.from; ein leeres `{} as …`, das später `Object.assign` oder Zuweisungen füllen, ersetzt
+`const` nicht (`checks let`, alte Stellen in `.checks/let.txt`).
 
 ### Aufbau des Servers { #aufbau-des-servers }
 

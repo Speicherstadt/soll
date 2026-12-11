@@ -63,7 +63,7 @@ Der Workflow „PR-Regeln“ aus der Werkbank prüft jeden Pull Request, auch En
 | Funktion über der Grenze neu oder gewachsen, alte große Datei wächst deutlich, Doku-Seite zu lang | Hinweis |
 | Fachlich heikle Pfade (`heikel`): Merge erst nach „OK“ des Maintainers | Hinweis |
 | Pull Request von außen: Selbstprüfung und unabhängiges Review mitbringen | Hinweis |
-| Formen aus Solid 1.x (`bun run solid2`), Dateien über 400 Zeilen, Importringe, jeder Text übersetzt und benutzt, jede Seite im Barrierefreiheitstest (`bunx checks`, `checks.json`) | CI: Fehler |
+| Formen aus Solid 1.x (`bun run solid2`), Dateien über 400 Zeilen, Importringe, jeder Text übersetzt und benutzt, jede Seite im Barrierefreiheitstest, kein `let` außerhalb der Tests (`bunx checks`, `checks.json`) | CI: Fehler |
 | Doku baut mit `zensical build --strict`, jede Seite hat eine `description` | Workflow „Docs“: Fehler |
 | Lasttest mit 50 Betrieben zu je 50 Personen, wenn sich der Server ändert | Workflow „Lasttest“: Fehler, keine Pflichtprüfung |
 

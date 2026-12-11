@@ -10,5 +10,25 @@
   "pages": {
     "routeTree": "apps/web/src/routeTree.gen.ts",
     "specs": ["e2e/accessibility.spec.ts"]
+  },
+  "let": {
+    "exclude": [
+      "**/*.test.*",
+      "**/*.spec.*",
+      "**/e2e/**",
+      "**/tests/**",
+      "**/test/**",
+      "**/*.gen.ts",
+      "**/*.d.ts",
+      "**/paraglide/**",
+      "**/node_modules/**",
+      "**/fixtures/**",
+      "**/{fixtures,testdaten,golden-faelle}.ts",
+      "**/*{testhilfen,test-hilfen,.fixture}.ts",
+      "**/{test-*,*-test}.ts",
+      "**/test-ordner/**",
+      "**/*-ersatz{,-dienst,-daten}.ts",
+      "scripts/e2e-server.ts"
+    ]
   }
 }

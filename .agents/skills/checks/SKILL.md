@@ -26,7 +26,7 @@ bun run e2e e2e/<spec>.ts     # Playwright: die berührten Specs, oder -g "<test
 `bun run check` fasst Typen, Lint, `solid2`, Tests und Build zusammen.
 
 Die gemeinsamen Checks aus `firsttris/workflows` (`checks.json`: Dateien über 400 Zeilen, Importringe, jeder Text
-übersetzt und benutzt, jede Seite im Barrierefreiheitstest) installiert die CI ohne Speichern:
+übersetzt und benutzt, jede Seite im Barrierefreiheitstest, kein `let` außerhalb der Tests) installiert die CI ohne Speichern:
 
 ```sh
 bun add --dev --no-save "github:firsttris/workflows#v1" && bunx checks

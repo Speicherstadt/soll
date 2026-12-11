@@ -105,6 +105,27 @@ describe("Urlaub: Antrag, Freigabe, Ablehnung, Zurückziehen, Storno (S-401)", (
     expect((await schritt(w.sandra, zweiter, "zurueckziehen")).status).toBe(409);
   });
 
+  it("lists a request for next year in the current year, to withdraw it or read the reason", async () => {
+    // today is 20 November 2026: leave in January 2027 is asked for now and decided this year
+    const w = await weberMitAbwesenheiten();
+    const januar = { art: "urlaub", von: "2027-01-11", bis: "2027-01-13" };
+    const zurueck = await angelegt(antrag(w.sandra, januar));
+    expect(await eintrag(w.sandra, zurueck)).toMatchObject({ status: "beantragt" });
+    await schritt(w.sandra, zurueck, "zurueckziehen");
+    const abgelehnt = await angelegt(antrag(w.sandra, januar));
+    await schritt(w.jonas, abgelehnt, "ablehnen", { grund: "Inventur" });
+    expect(await eintrag(w.sandra, abgelehnt)).toMatchObject({
+      status: "abgelehnt",
+      grund: "Inventur",
+    });
+    // the leave of 2026 stays untouched, and a year asked for shows only that year
+    expect((await liste(w.sandra)).urlaub).toMatchObject({ jahr: 2026, beantragtHalbtage: 0 });
+    const ids = async (jahr: number) =>
+      ((await liste(w.sandra, `jahr=${jahr}`)).abwesenheiten as Json[]).map((a) => a.abwesenheitId);
+    expect(await ids(2025)).toEqual([]);
+    expect((await ids(2027)).sort()).toEqual([zurueck, abgelehnt].sort());
+  });
+
   it("lets only the business cancel approved leave, with a reason", async () => {
     const w = await weberMitAbwesenheiten();
     // the planner cancels the leave they approved; other leave only the owner (review S-401)

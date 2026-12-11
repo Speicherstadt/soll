@@ -31,7 +31,8 @@ Absenden nennt Soll, wie viele Urlaubstage der Antrag kostet: Wochenenden, Feier
 Tage, die das Arbeitszeitmodell frei hat, zählen nicht (§ 3 Abs. 2 BUrlG). Oben auf der Seite steht
 der Resturlaub des Jahres: der Urlaub des Jahres (mit Teilurlaub und Zusatzurlaub, siehe
 [Urlaub](konten.md#urlaub)) abzüglich des genehmigten Urlaubs. Übertragung und Verfall zeigt Soll in
-der App mit S-402.
+der App mit S-402. Unter **Meine Abwesenheiten** stehen die Anträge und Abwesenheiten des Jahres und
+alle späteren, auch Urlaub im Januar, der im Dezember beantragt wird.
 
 | Schritt | Wer | Danach |
 | --- | --- | --- |
@@ -210,7 +211,7 @@ weder Soll noch Ist und steht deshalb nicht im Inhalt.
 
 | API (unter `/api/v1/arbeitszeit/abwesenheiten`) | Was |
 | --- | --- |
-| `GET /?nutzerId&jahr` | Abwesenheiten eines Jahres, Resturlaub, Kinderkrankentage, Fristen, Rechte des Aufrufers |
+| `GET /?nutzerId&jahr` | Abwesenheiten eines Jahres (im laufenden Jahr auch die späteren), Resturlaub, Kinderkrankentage, Fristen, Rechte des Aufrufers |
 | `GET /offen` | Anträge zur Entscheidung (Inhaber, Planer) und Erinnerungen an die eAU (Inhaber, Lohnbüro) |
 | `GET /team?von&bis&standortId` | Feiertage des Standorts (ohne `standortId` des ersten Standorts oder des Bundeslands), genehmigte Abwesenheiten aller, höchstens 62 Tage, jede als „abwesend“, ein offenes Ende als heute, `bis` höchstens bis zum Ende des Zeitraums, `stornierbar` nur für Inhaber und Planer (Planer: selbst freigegebener Urlaub) |
 | `POST /antrag` | Antrag: `art`, `von`, `bis`, `ersterHalb`, `letzterHalb` |

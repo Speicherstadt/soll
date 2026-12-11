@@ -40,7 +40,7 @@ const Zeile = (props: { a: Abwesenheit; quelle: AbwesenheitQuelle }) => (
   </li>
 );
 
-/** „Meine Abwesenheiten“: the requests and absences of the year with their state */
+/** „Meine Abwesenheiten“: the requests and absences of the year and later ones, with their state */
 export const MeineListe = (props: { quelle: AbwesenheitQuelle; abwesenheiten: Abwesenheit[] }) => (
   <Karte titel={m.abw_meine_titel()}>
     <Show

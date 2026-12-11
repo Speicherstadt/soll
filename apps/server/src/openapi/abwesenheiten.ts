@@ -17,7 +17,8 @@ export const ABWESENHEITEN: readonly Operation[] = (
     {
       methode: "get",
       pfad: "",
-      zusammenfassung: "Die Abwesenheiten einer Person im Jahr mit Resturlaub und Kind krank",
+      zusammenfassung:
+        "Die Abwesenheiten einer Person im Jahr (im laufenden auch spätere) mit Resturlaub und Kind krank",
       abfrage: lesen.listeSchema,
     },
     {

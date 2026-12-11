@@ -39,14 +39,18 @@ export const teamSchema = z.object({ von: tag, bis: tag, standortId: id.optional
 /** The team calendar shows at most two months at once */
 const TEAM_TAGE = 62;
 
-/** A person's absences of a year with leave left, Kind krank and the certificates (S-401) */
+/**
+ * A person's absences of a year with leave left, Kind krank and the certificates (S-401). The
+ * current year also lists what comes after it: leave for January is asked for in December, and the
+ * person withdraws the request or reads why it was refused here (docs/abwesenheiten.md)
+ */
 const liste = (db: Db, c: Context<Anfrage>, nutzerId: string, imJahr: number, heute: Tag) => {
   const betriebId = c.get("betriebId");
   const gesundheit = siehtGesundheit(c, nutzerId);
   const zeilen = abwesenheitenIn(db, betriebId, {
     nutzerId,
     von: `${imJahr}-01-01`,
-    bis: `${imJahr}-12-31`,
+    bis: imJahr === jahrVon(heute) ? "9999-12-31" : `${imJahr}-12-31`,
   });
   const grundlagen = sollGrundlagen(db, betriebId, nutzerId, abwesenheitsTageVon(zeilen, heute));
   const zaehlend = zeilen.filter((z) => z.status === "genehmigt" || z.status === "beantragt");

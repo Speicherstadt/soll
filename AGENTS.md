@@ -82,7 +82,7 @@ Mitziehen, was die Änderung berührt, im selben Pull Request, und nur das:
 - die Seiten in `docs/`, die es beschreiben (nur Deutsch), kurz und für Menschen;
 - `README.md` (nur Deutsch), wenn eine Funktion, die Nutzer sehen, dazukommt, sich ändert oder wegfällt;
 - die Texte in jeder Datei unter `messages/`;
-- nach einer Änderung am Aussehen die Screenshots: **Actions → Update screenshots → Run workflow**, dann die neuen
+- nach einer Änderung am Aussehen die Screenshots: Sie laufen nach dem nächsten Release von selbst; zwischendurch **Actions → Update screenshots → Run workflow**, dann die neuen
   Bilder ansehen.
 
 Dazu: jede berührte Datei sauberer hinterlassen, ohne das Verhalten zu ändern, und unter „Aufgeräumt“ nennen; Issues

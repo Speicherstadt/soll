@@ -113,7 +113,7 @@ jedes Bild, auf das README oder `docs/` verweisen, liegt vor und steht in der Li
 `docs/assets/screenshots/` liegt nichts anderes. In der Doku stehen die Bilder paarweise mit
 `#only-light` und `#only-dark`, in der README in `<picture>`.
 
-Nach einer Änderung am Aussehen: **Actions → Update screenshots → Run workflow**
+Nach jedem erfolgreichen Release laufen sie von selbst, wenn sich seit den letzten Bildern etwas an `apps`, `packages`, `messages`, `design` oder `scripts/screenshots` geändert hat. Zwischendurch nach einer Änderung am Aussehen: **Actions → Update screenshots → Run workflow**
 (`.github/workflows/screenshots.yml`). Der Workflow läuft über den gemeinsamen Workflow
 `firsttris/workflows/.github/workflows/screenshots.yml@v1` im passenden Playwright-Image und
 committet geänderte Bilder unter `docs/assets/screenshots/` direkt auf den Branch (ohne Änderung

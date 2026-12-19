@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Monat } from "../kalender/monat.ts";
-import { type MonatsEingaben, monatsstand } from "./monat.ts";
+import { type MonatsEingaben, monatsstand, zeitraumstand } from "./monat.ts";
 import {
   abwesend,
   gearbeitet,
@@ -234,5 +234,51 @@ describe("Soll eines Monats: Beschäftigung, Grenzen und nicht hinterlegt", () =
     expect(mit.pausenabzugMinuten).toBe(60);
     expect(mit.gearbeitetMinuten).toBe(900);
     expect(mit.istMinuten).toBe(900);
+  });
+});
+
+/*
+ * The week view (#139): Soll and Ist of any days, by the same rule as the month (R-33). Week 20 of
+ * 2026 in Hamburg has Himmelfahrt on Thursday 14.5.
+ */
+describe("Soll und Ist einer Woche", () => {
+  const woche = tageVonBis("2026-05-11", "2026-05-17");
+
+  it("counts the week Mo 11.5.–So 17.5.2026: holiday Soll 0, leave credited, Saldo of the days", () => {
+    const ergebnis = zeitraumstand(woche, {
+      ...SANDRA,
+      arbeitstage: gearbeitet(["2026-05-11", "2026-05-12", "2026-05-13"], hm("9:00")),
+      abwesenheiten: abwesend("urlaub", ["2026-05-15"]),
+    });
+    if (!ergebnis.ok) throw new Error(ergebnis.grund);
+    expect(ergebnis.wert.sollMinuten).toBe(hm("32:00"));
+    expect(ergebnis.wert.gutschriftMinuten).toBe(hm("8:00"));
+    expect(ergebnis.wert.istMinuten).toBe(hm("35:00"));
+    expect(ergebnis.wert.saldoMinuten).toBe(hm("3:00"));
+    expect(ergebnis.wert.tage.find((tag) => tag.tag === "2026-05-14")?.feiertag?.name).toBe(
+      "Christi Himmelfahrt",
+    );
+  });
+
+  it("leaves out work on days outside the range", () => {
+    const ergebnis = zeitraumstand(woche, {
+      ...SANDRA,
+      arbeitstage: gearbeitet(["2026-05-08", "2026-05-11", "2026-05-18"], hm("8:00")),
+    });
+    if (!ergebnis.ok) throw new Error(ergebnis.grund);
+    expect(ergebnis.wert.gearbeitetMinuten).toBe(hm("8:00"));
+  });
+
+  it("is nicht hinterlegt on the days of the range without a model, never 0", () => {
+    const ergebnis = zeitraumstand(woche, { ...SANDRA, modelle: [modell("2026-05-13")] });
+    expect(ergebnis).toEqual({
+      ok: false,
+      grund: "nicht_hinterlegt",
+      tage: ["2026-05-11", "2026-05-12"],
+    });
+  });
+
+  it("refuses a day that is not one", () => {
+    expect(zeitraumstand(["2026-05-32"], SANDRA)).toEqual({ ok: false, grund: "ungueltig" });
   });
 });

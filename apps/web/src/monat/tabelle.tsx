@@ -1,4 +1,5 @@
 import { Badge, Icon, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { Link } from "@tanstack/solid-router";
 import { Clock, type IconNode, Scale, Target, TrendingDown, TrendingUp } from "lucide";
 import { createUniqueId, For, Show } from "solid-js";
 import { ART } from "../abwesenheiten/text.ts";
@@ -34,8 +35,15 @@ const Wert = (props: {
   </div>
 );
 
-/** Soll, Ist and balance of the month, or "nicht hinterlegt" with the days that lack a model */
-export const Summen = (props: { inhalt: Monatsinhalt }) => (
+/** Soll, Ist and balance of a month or a week, or "nicht hinterlegt" with the days that lack a model */
+export const Summen = (props: {
+  inhalt: Pick<Monatsinhalt, "nichtHinterlegt"> & {
+    summen: Pick<
+      NonNullable<Monatsinhalt["summen"]>,
+      "sollMinuten" | "istMinuten" | "saldoMinuten" | "pausenabzugMinuten"
+    > | null;
+  };
+}) => (
   <section aria-label={m.monat_summen()}>
     <Show
       when={props.inhalt.summen}
@@ -92,10 +100,47 @@ const neueWoche = (vorher: Zeile | undefined, aktuell: Zeile): boolean => {
 };
 
 /**
+ * What marks a day in the tables of the month and the week: the holiday, Soll from the plan, a
+ * change by hand, the absences and the findings with their norm
+ */
+export const Hinweise = (props: { zeile: Zeile; feiertag?: string | null }) => (
+  <div class="flex flex-wrap items-center gap-1">
+    <Show when={props.feiertag}>{(name) => <Badge>{name()}</Badge>}</Show>
+    <Show when={props.zeile.sollAusPlan}>
+      <Badge>{m.target_source_badge()}</Badge>
+    </Show>
+    <Show when={props.zeile.geaendert}>
+      <Badge>{m.monat_geaendert()}</Badge>
+    </Show>
+    <For each={props.zeile.abwesenheiten}>
+      {(a) => <Badge>{a.halb ? m.abw_halb({ art: ART[a.art]() }) : ART[a.art]()}</Badge>}
+    </For>
+    <For each={props.zeile.befunde}>
+      {(befund) => (
+        <span class={befund.schwere === "verstoss" ? "text-danger" : ""}>
+          {befundZeile(befund)}
+        </span>
+      )}
+    </For>
+  </div>
+);
+
+/** The day of a row as a link to it in Zeiten, for the same person */
+export const TagLink = (props: { tag: string; nutzerId: string }) => (
+  <Link
+    to="/zeiten"
+    search={{ datum: props.tag, person: props.nutzerId }}
+    class="underline-offset-4 hover:underline"
+  >
+    {kurzerTag(props.tag)}
+  </Link>
+);
+
+/**
  * The days of the month with begin, end, break, duration, target, daily balance and findings.
  * Grouped visually by week with clean right-aligned monospace numbers for quick scanning.
  */
-export const TageTabelle = (props: { zeilen: Zeile[] }) => {
+export const TageTabelle = (props: { zeilen: Zeile[]; nutzerId: string }) => {
   const gezeigt = () =>
     props.zeilen.filter(
       (zeile) =>
@@ -132,7 +177,7 @@ export const TageTabelle = (props: { zeilen: Zeile[] }) => {
                 return (
                   <Tr class={wochenStart() ? "border-t-2 border-border" : ""}>
                     <th scope="row" class="h-10 whitespace-nowrap px-3 text-start font-medium">
-                      {kurzerTag(zeile.tag)}
+                      <TagLink tag={zeile.tag} nutzerId={props.nutzerId} />
                     </th>
                     <Td class="text-end font-mono text-muted-foreground tabular-nums">
                       <span dir="ltr">{zeit(zeile.beginn)}</span>
@@ -167,28 +212,7 @@ export const TageTabelle = (props: { zeilen: Zeile[] }) => {
                       <span dir="ltr">{diff() === null ? "–" : saldoText(diff() ?? 0)}</span>
                     </Td>
                     <Td>
-                      <div class="flex flex-wrap items-center gap-1">
-                        <Show when={zeile.sollAusPlan}>
-                          <Badge>{m.target_source_badge()}</Badge>
-                        </Show>
-                        <Show when={zeile.geaendert}>
-                          <Badge>{m.monat_geaendert()}</Badge>
-                        </Show>
-                        <For each={zeile.abwesenheiten}>
-                          {(a) => (
-                            <Badge>
-                              {a.halb ? m.abw_halb({ art: ART[a.art]() }) : ART[a.art]()}
-                            </Badge>
-                          )}
-                        </For>
-                        <For each={zeile.befunde}>
-                          {(befund) => (
-                            <span class={befund.schwere === "verstoss" ? "text-danger" : ""}>
-                              {befundZeile(befund)}
-                            </span>
-                          )}
-                        </For>
-                      </div>
+                      <Hinweise zeile={zeile} />
                     </Td>
                   </Tr>
                 );

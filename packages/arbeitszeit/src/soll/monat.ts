@@ -1,4 +1,4 @@
-import { istMonat, type Monat, monatVon, tageImMonat } from "../kalender/monat.ts";
+import { istMonat, type Monat, tageImMonat } from "../kalender/monat.ts";
 import { istTag, type Tag } from "../kalender/tag.ts";
 import { tagesPausenabzug } from "../pruefung/ruhepausen.ts";
 import { arbeitsMinutenAm, type PruefTag } from "../pruefung/typen.ts";
@@ -46,8 +46,8 @@ export type MonatsstandErgebnis =
 
 const ARTEN: ReadonlySet<string> = new Set(ABWESENHEITSARTEN);
 
-const eingabenGueltig = (monat: Monat, eingaben: MonatsEingaben): boolean =>
-  istMonat(monat) &&
+const eingabenGueltig = (tage: readonly Tag[], eingaben: MonatsEingaben): boolean =>
+  tage.every(istTag) &&
   modelleGueltig(eingaben.modelle) &&
   istTag(eingaben.beschaeftigung.eintritt) &&
   (eingaben.beschaeftigung.austritt == null || istTag(eingaben.beschaeftigung.austritt)) &&
@@ -68,14 +68,14 @@ const befundeZusammen = (tage: readonly TagesSoll[]): KrankImUrlaubBefund[] => {
   return erster === undefined ? [] : [{ ...erster, tage: befunde.flatMap((b) => b.tage) }];
 };
 
-/** The Soll of every day of the month; the days without a model or holidays if there are any */
-const tageDesMonats = (
-  monat: Monat,
+/** The Soll of every day; the days without a model or holidays if there are any */
+const tageSoll = (
+  alle: readonly Tag[],
   eingaben: MonatsEingaben,
 ): { ok: true; tage: TagesSoll[] } | { ok: false; fehlend: Tag[] } | null => {
   const tage: TagesSoll[] = [];
   const fehlend: Tag[] = [];
-  for (const tag of tageImMonat(monat)) {
+  for (const tag of alle) {
     const ergebnis = tagesSoll(tag, eingaben, eingaben.abwesenheiten);
     if (ergebnis.ok) tage.push(ergebnis.wert);
     else if (ergebnis.grund === "nicht_hinterlegt") fehlend.push(tag);
@@ -84,17 +84,28 @@ const tageDesMonats = (
   return fehlend.length > 0 ? { ok: false, fehlend } : { ok: true, tage };
 };
 
+/** Soll and Ist of any days, e.g. a week (#139), counted like a month */
+export type Zeitraumstand = Omit<Monatsstand, "monat">;
+
+export type ZeitraumstandErgebnis =
+  | { ok: true; wert: Zeitraumstand }
+  | Exclude<MonatsstandErgebnis, { ok: true }>;
+
 /**
- * Soll, Ist and balance of one month (BAULISTE.md S-208). A model change within the month counts
- * each day with the model in force on it. Any day without a model or holidays makes the whole month
+ * Soll, Ist and balance of the days given, by the rule of the month (R-33): only the work of
+ * working days among them counts, and any day without a model or holidays makes the whole range
  * "nicht hinterlegt", naming those days: a sum with a gap would be an estimate (CLAUDE.md, "Never").
  */
-export const monatsstand = (monat: Monat, eingaben: MonatsEingaben): MonatsstandErgebnis => {
-  if (!eingabenGueltig(monat, eingaben)) return { ok: false, grund: "ungueltig" };
-  const ergebnis = tageDesMonats(monat, eingaben);
+export const zeitraumstand = (
+  alle: readonly Tag[],
+  eingaben: MonatsEingaben,
+): ZeitraumstandErgebnis => {
+  if (!eingabenGueltig(alle, eingaben)) return { ok: false, grund: "ungueltig" };
+  const ergebnis = tageSoll(alle, eingaben);
   if (ergebnis === null) return { ok: false, grund: "ungueltig" };
   if (!ergebnis.ok) return { ok: false, grund: "nicht_hinterlegt", tage: ergebnis.fehlend };
-  const arbeitstage = (eingaben.arbeitstage ?? []).filter((tag) => monatVon(tag.tag) === monat);
+  const imZeitraum = new Set(alle);
+  const arbeitstage = (eingaben.arbeitstage ?? []).filter((tag) => imZeitraum.has(tag.tag));
   const sollMinuten = summe(ergebnis.tage, (tag) => tag.sollMinuten);
   const gutschriftMinuten = summe(ergebnis.tage, (tag) => tag.gutschriftMinuten);
   const pausenabzugMinuten = arbeitstage.reduce(
@@ -108,7 +119,6 @@ export const monatsstand = (monat: Monat, eingaben: MonatsEingaben): Monatsstand
   return {
     ok: true,
     wert: {
-      monat,
       sollMinuten,
       gearbeitetMinuten,
       pausenabzugMinuten,
@@ -123,4 +133,15 @@ export const monatsstand = (monat: Monat, eingaben: MonatsEingaben): Monatsstand
       befunde: befundeZusammen(ergebnis.tage),
     },
   };
+};
+
+/**
+ * Soll, Ist and balance of one month (BAULISTE.md S-208). A model change within the month counts
+ * each day with the model in force on it. Any day without a model or holidays makes the whole month
+ * "nicht hinterlegt", naming those days: a sum with a gap would be an estimate (CLAUDE.md, "Never").
+ */
+export const monatsstand = (monat: Monat, eingaben: MonatsEingaben): MonatsstandErgebnis => {
+  if (!istMonat(monat)) return { ok: false, grund: "ungueltig" };
+  const ergebnis = zeitraumstand(tageImMonat(monat), eingaben);
+  return ergebnis.ok ? { ok: true, wert: { monat, ...ergebnis.wert } } : ergebnis;
 };

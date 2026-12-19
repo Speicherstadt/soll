@@ -22,7 +22,8 @@ der Datenbank vorbei macht.
 
 Unter **Zeiten → Monatsabschluss** steht der Vormonat: jeder Tag mit Beginn, Ende, Pause, Dauer und
 Befund mit Norm, darunter Soll, Ist und Saldo. Tage mit einer Änderung von Hand tragen die Marke
-„Geändert“; wer was wann und warum geändert hat, steht wie bisher am Tag unter **Zeiten**.
+„Geändert“; wer was wann und warum geändert hat, steht wie bisher am Tag unter **Zeiten**, den ein
+Klick auf den Tag öffnet.
 
 1. **Die Person bestätigt** ihren Monat mit **Monat bestätigen**. Ändert sich danach noch etwas an
    ihren Aufzeichnungen, gilt die Bestätigung nicht mehr („Bestätigung gilt nicht mehr: seitdem

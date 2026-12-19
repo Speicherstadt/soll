@@ -188,6 +188,8 @@ Ladern aus Effekt und Signal:
 - Jede Ressource steht mit Schlüssel und Pfad in `apps/web/src/abfragen/schluessel.ts`. Der
   Schlüssel beginnt mit dem API-Pfad, die Parameter folgen als Objekt
   (`["/api/v1/arbeitszeit/monat", { monat, nutzerId }]`), so trifft `alle(PFAD.monat)` jeden Monat.
+  Die Woche unter **Zeiten** liegt mit ihrem Schlüssel unter dem Monat, denn was einen Monat ändert,
+  ändert seine Wochen.
 - Den Typ ihrer Antwort nimmt jede Ressource vom Server: `route<typeof zeitRouten, "/personen">(…)`
   bindet den Pfad an die Route, die ihn beantwortet (Gruppe der Routen, Pfad in der Gruppe, Methode;
   ohne Angabe `$get`). `apps/server/src/routes/antworttyp.ts` liest den Typ aus der Kette von Hono.

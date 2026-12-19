@@ -1249,7 +1249,8 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   Überstundenkonto ist die Summe aus Ist minus Soll der abgeschlossenen Monate und den Anpassungen
   von Hand (Startsaldo, Auszahlung, Korrektur).
 - **Schwere**: kein Befund; eine Berechnung. Ein Tag der Beschäftigung ohne Arbeitszeitmodell (und
-  ohne Soll aus dem Plan) oder ohne Feiertage macht den Monat „nicht hinterlegt“.
+  ohne Soll aus dem Plan) oder ohne Feiertage macht den Monat „nicht hinterlegt“. Die Woche unter
+  **Zeiten** rechnet ihre sieben Tage genauso.
 
 | Fall | Lage (Hamburg, Modell Mo–Fr 8:00) | Erwartet | Quelle |
 | --- | --- | --- | --- |
@@ -1266,6 +1267,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | krank | krank Mo 2.11. – Mi 4.11.2026 | 24:00 gutgeschrieben | §§ 3 Abs. 1, 4 Abs. 1 EntgFG |
 | Überstundenabbau | Überstundenabbau Fr 6.11.2026 | 0:00 gutgeschrieben, Saldo −8:00 | [Konten](konten.md#abwesenheiten) |
 | Überstundenkonto | Startsaldo 10:00 zum 1.10.2026, Oktober +2:00, November −1:30, Auszahlung 5:00 im November | Saldo 5:30 | [Konten](konten.md) |
+| Woche | Mo 11.5. – So 17.5.2026 (Do 14.5. Christi Himmelfahrt), Mo – Mi je 9:00, Urlaub Fr 15.5. | Soll 32:00, Ist 35:00 (27:00 + 8:00 gutgeschrieben), Saldo +3:00 | § 2 Abs. 1 EntgFG |
 | Soll aus dem Plan | ab 1.11.2026 Soll aus dem Plan; Sa 7.11. Schicht 10:00 – 16:00 veröffentlicht, Person krank | Soll 6:00, Gutschrift 6:00, Saldo 0:00 | § 4 Abs. 1 EntgFG (Ausfallprinzip) |
 
 ### R-34 Salden zum Stichtag

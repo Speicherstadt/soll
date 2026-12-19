@@ -1,8 +1,8 @@
-import { plusTage, tagInBerlin } from "@soll/arbeitszeit";
+import { istTag, plusTage, type Tag, tagInBerlin } from "@soll/arbeitszeit";
 import { Button, DatePicker, Icon } from "@soll/ui";
-import { createFileRoute } from "@tanstack/solid-router";
+import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { ChevronLeft, ChevronRight } from "lucide";
-import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
+import { createUniqueId, For, Loading, Show } from "solid-js";
 import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { feld } from "../einrichtung/stil.ts";
@@ -14,30 +14,63 @@ import { ZeitenWechsler } from "../zeiten/ansichtWechsler.tsx";
 import { ModellWahl } from "../zeiten/modellWahl.tsx";
 import { tagQuelle } from "../zeiten/quelle.ts";
 import { TagAnsicht } from "../zeiten/tagAnsicht.tsx";
+import { WochenAnsicht } from "../zeiten/wochenAnsicht.tsx";
 
 const hatRolle = (...rollen: string[]) =>
   (aktuellerBetrieb()?.rolle ?? "").split(",").some((rolle) => rollen.includes(rolle.trim()));
 
-/**
- * Zeiten: the times of a day. Everyone sees their own; owner, planner and payroll choose a person,
- * owner and planner correct with a reason, the owner assigns the working-time model (S-304).
- */
-const Zeiten = () => {
-  const id = createUniqueId();
-  const [datum, setDatum] = createSignal(tagInBerlin(Date.now()));
-  const [nutzerId, setNutzerId] = createSignal<string | undefined>(undefined);
-  const personenAbfrage = abfrage(ressourcen.personen);
-  const personen = () => daten(personenAbfrage.data)?.personen ?? [];
-  const quelle = tagQuelle(() => ({ datum: datum(), nutzerId: nutzerId() }));
+/** What the address names: the week instead of the day, the day, the person (#139) */
+type Suche = {
+  ansicht?: "woche" | undefined;
+  datum?: Tag | undefined;
+  person?: string | undefined;
+};
+
+/** A day of a person with its stamps; one's own times everyone corrects, another's owner and planner */
+const Tagesinhalt = (props: { datum: Tag; nutzerId: string | undefined }) => {
+  const quelle = tagQuelle(() => ({ datum: props.datum, nutzerId: props.nutzerId }));
   const eigene = () => {
     const ansicht = quelle.ansicht();
-    return ansicht === null || nutzerId() === undefined || ansicht.nutzerId === nutzerId();
+    return ansicht === null || ansicht.nutzerId === aktuellerBetrieb()?.nutzerId;
   };
   // one's own times everyone corrects; another's the owner and the planner (rollen.ts on the server)
   const darfKorrigieren = () => eigene() || hatRolle("inhaber", "planer");
   return (
+    <Loading>
+      <Fehler text={quelle.fehler() ? m.laden_fehler() : ""} />
+      <Show when={quelle.ansicht() && quelle.stand()}>
+        <TagAnsicht
+          ansicht={quelle.ansicht() as NonNullable<ReturnType<typeof quelle.ansicht>>}
+          stand={quelle.stand() as NonNullable<ReturnType<typeof quelle.stand>>}
+          darfKorrigieren={darfKorrigieren()}
+        />
+      </Show>
+    </Loading>
+  );
+};
+
+/**
+ * Zeiten: the times of a day or a week (#139). Everyone sees their own; owner, planner and payroll
+ * choose a person, owner and planner correct with a reason, the owner assigns the working-time model
+ * (S-304). Person, day and view stand in the address, so a row of the week or the month opens its day
+ * and the way back keeps them.
+ */
+const Zeiten = () => {
+  const id = createUniqueId();
+  const suche = Route.useSearch();
+  const navigate = useNavigate();
+  const setze = (teil: Suche) =>
+    void navigate({ to: "/zeiten", search: { ...suche(), ...teil }, replace: true });
+  const woche = () => suche().ansicht === "woche";
+  const datum = () => suche().datum ?? tagInBerlin(Date.now());
+  const nutzerId = () => suche().person;
+  const gewaehlt = () => nutzerId() ?? aktuellerBetrieb()?.nutzerId ?? "";
+  const personenAbfrage = abfrage(ressourcen.personen);
+  const personen = () => daten(personenAbfrage.data)?.personen ?? [];
+  const schritt = () => (woche() ? 7 : 1);
+  return (
     <Seite titel={m.nav_zeiten()}>
-      <ZeitenWechsler aktiv="tag" />
+      <ZeitenWechsler aktiv={woche() ? "woche" : "tag"} />
       <div class="flex flex-wrap items-end gap-3">
         <Loading>
           <Show when={personen().length > 0}>
@@ -48,8 +81,8 @@ const Zeiten = () => {
               <select
                 id={`${id}-person`}
                 class={feld}
-                value={quelle.ansicht()?.nutzerId ?? ""}
-                onChange={(event) => setNutzerId(event.currentTarget.value)}
+                value={gewaehlt()}
+                onChange={(event) => setze({ person: event.currentTarget.value })}
               >
                 <For each={personen()}>
                   {(person) => <option value={person.nutzerId}>{person.name}</option>}
@@ -65,50 +98,48 @@ const Zeiten = () => {
           <div class="flex items-center gap-1">
             <Button
               variant="icon"
-              aria-label={m.zeiten_vortag()}
-              onClick={() => setDatum((tag) => plusTage(tag, -1))}
+              aria-label={woche() ? m.zeiten_vorwoche() : m.zeiten_vortag()}
+              onClick={() => setze({ datum: plusTage(datum(), -schritt()) })}
             >
               <Icon icon={ChevronLeft} class="rtl:rotate-180" />
             </Button>
             <DatePicker
               id={`${id}-datum`}
               value={datum()}
-              onValue={(wert) => wert && setDatum(wert)}
+              onValue={(wert) => wert && setze({ datum: wert })}
             />
             <Button
               variant="icon"
-              aria-label={m.zeiten_folgetag()}
-              onClick={() => setDatum((tag) => plusTage(tag, 1))}
+              aria-label={woche() ? m.zeiten_folgewoche() : m.zeiten_folgetag()}
+              onClick={() => setze({ datum: plusTage(datum(), schritt()) })}
             >
               <Icon icon={ChevronRight} class="rtl:rotate-180" />
             </Button>
           </div>
         </div>
         <Loading>
-          <Show when={hatRolle("inhaber") && quelle.ansicht()}>
-            {(ansicht) => (
+          <Show when={hatRolle("inhaber") && gewaehlt()}>
+            {(person) => (
               <ModellWahl
-                nutzerId={ansicht().nutzerId}
-                modellId={
-                  personen().find((p) => p.nutzerId === ansicht().nutzerId)?.modellId ?? null
-                }
+                nutzerId={person()}
+                modellId={personen().find((p) => p.nutzerId === person())?.modellId ?? null}
               />
             )}
           </Show>
         </Loading>
       </div>
-      <Loading>
-        <Fehler text={quelle.fehler() ? m.laden_fehler() : ""} />
-        <Show when={quelle.ansicht() && quelle.stand()}>
-          <TagAnsicht
-            ansicht={quelle.ansicht() as NonNullable<ReturnType<typeof quelle.ansicht>>}
-            stand={quelle.stand() as NonNullable<ReturnType<typeof quelle.stand>>}
-            darfKorrigieren={darfKorrigieren()}
-          />
-        </Show>
-      </Loading>
+      <Show when={woche()} fallback={<Tagesinhalt datum={datum()} nutzerId={nutzerId()} />}>
+        <WochenAnsicht datum={datum()} nutzerId={nutzerId()} />
+      </Show>
     </Seite>
   );
 };
 
-export const Route = createFileRoute("/zeiten")({ component: Zeiten });
+export const Route = createFileRoute("/zeiten")({
+  component: Zeiten,
+  validateSearch: (suche: Record<string, unknown>): Suche => ({
+    ...(suche.ansicht === "woche" ? { ansicht: "woche" as const } : {}),
+    ...(typeof suche.datum === "string" && istTag(suche.datum) ? { datum: suche.datum } : {}),
+    ...(typeof suche.person === "string" && suche.person ? { person: suche.person } : {}),
+  }),
+});

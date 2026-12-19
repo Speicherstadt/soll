@@ -7,6 +7,7 @@ import { abmelden, betriebAnlegen, einladungsLink, kontoAnlegen } from "./betrie
 const pages = [
   "/",
   "/zeiten",
+  "/zeiten?ansicht=woche",
   "/abwesenheiten",
   "/dienstplan",
   "/projekte",

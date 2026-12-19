@@ -1,5 +1,6 @@
+import { istMonat, type Monat } from "@soll/arbeitszeit";
 import { Button } from "@soll/ui";
-import { createFileRoute } from "@tanstack/solid-router";
+import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { createSignal, Loading, Show } from "solid-js";
 import { daten } from "../abfragen/abfrage.ts";
 import { demoStundenzettelPdf } from "../demo/demoPdf.ts";
@@ -95,7 +96,7 @@ const Inhalt = (props: { ansicht: MonatAnsicht }) => {
     <>
       <Summen inhalt={props.ansicht.inhalt} />
       <MonatChart zeilen={zeilen()} />
-      <TageTabelle zeilen={zeilen()} />
+      <TageTabelle zeilen={zeilen()} nutzerId={props.ansicht.nutzerId} />
       <Gegeneintraege eintraege={props.ansicht.inhalt.gegeneintraege} />
       <Startsalden monat={props.ansicht.monat} salden={props.ansicht.inhalt.startsalden} />
       <Pruefwert
@@ -112,7 +113,14 @@ const Inhalt = (props: { ansicht: MonatAnsicht }) => {
  * by the owner, the time sheet as PDF and the Prüfwert (design/mockup/Monatsabschluss.dc.html)
  */
 const MonatSeite = () => {
-  const q = monatQuelle();
+  const suche = Route.useSearch();
+  const navigate = useNavigate();
+  const q = monatQuelle({
+    monat: () => suche().monat,
+    nutzerId: () => suche().person,
+    setze: (teil) =>
+      void navigate({ to: "/monat", search: { ...suche(), ...teil }, replace: true }),
+  });
   const [dialog, setDialog] = createSignal<"ohne" | "gegeneintrag" | null>(null);
   /** the month as loaded; its first load suspends to the nearest Loading */
   const ansicht = () => daten(q.ansicht.data);
@@ -212,4 +220,13 @@ const MonatSeite = () => {
   );
 };
 
-export const Route = createFileRoute("/monat")({ component: MonatSeite });
+export const Route = createFileRoute("/monat")({
+  component: MonatSeite,
+  // a link may name the person and the month; without them the page shows one's own last month
+  validateSearch: (
+    suche: Record<string, unknown>,
+  ): { monat?: Monat | undefined; person?: string | undefined } => ({
+    ...(typeof suche.monat === "string" && istMonat(suche.monat) ? { monat: suche.monat } : {}),
+    ...(typeof suche.person === "string" && suche.person ? { person: suche.person } : {}),
+  }),
+});

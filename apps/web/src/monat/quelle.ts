@@ -1,3 +1,4 @@
+import type { Monat } from "@soll/arbeitszeit";
 import { createSignal } from "solid-js";
 import type { monatRouten } from "../../../server/src/routes/monat.ts";
 import { abfrage, aenderung } from "../abfragen/abfrage.ts";
@@ -24,13 +25,22 @@ export type Gemeldet = Daten<typeof BESTAETIGEN> | Daten<typeof ABSCHLIESSEN>;
 /** What a step changes: the month, the days it closes or counters, and the overtime (S-402) */
 export const MONAT_AENDERT = [alle(PFAD.monat), alle(PFAD.tag), alle(PFAD.konten)];
 
+/** Which person and month the page shows, kept in its address so a day's link leads back to it */
+export type Ort = {
+  monat: () => Monat | undefined;
+  nutzerId: () => string | undefined;
+  setze: (teil: { monat?: Monat; person?: string }) => void;
+};
+
 /**
  * The state of the month page: which person and month, the month as the server answers (a query per
  * person and month), and the steps (confirm, close) with what they report
  */
-export const monatQuelle = () => {
-  const [monat, setMonat] = createSignal(vormonat(Date.now()));
-  const [nutzerId, setNutzerId] = createSignal<string | undefined>(undefined);
+export const monatQuelle = (ort: Ort) => {
+  const monat = () => ort.monat() ?? vormonat(Date.now());
+  const nutzerId = ort.nutzerId;
+  const setMonat = (wert: Monat) => ort.setze({ monat: wert });
+  const setNutzerId = (wert: string) => ort.setze({ person: wert });
   const [fehler, setFehler] = createSignal("");
   const [meldung, setMeldung] = createSignal("");
   const personen = abfrage(ressourcen.personen);

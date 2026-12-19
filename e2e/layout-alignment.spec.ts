@@ -27,7 +27,7 @@ test("side-by-side cards share exact top and bottom edges on Abwesenheiten and Z
     expect(Math.abs(meine.y + meine.height - (krank.y + krank.height))).toBeLessThanOrEqual(1);
   }
 
-  // Zeiten <-> Monat switcher inside main content navigates back and forth cleanly
+  // Tag <-> Monat switcher inside main content navigates back and forth cleanly
   await page.goto("/zeiten");
   await page
     .getByRole("main")
@@ -36,7 +36,7 @@ test("side-by-side cards share exact top and bottom edges on Abwesenheiten and Z
   await expect(page).toHaveURL(/\/monat$/);
   await page
     .getByRole("main")
-    .getByRole("link", { name: t("nav_zeiten") })
+    .getByRole("link", { name: t("zeiten_tag"), exact: true })
     .click();
   await expect(page).toHaveURL(/\/zeiten$/);
 });

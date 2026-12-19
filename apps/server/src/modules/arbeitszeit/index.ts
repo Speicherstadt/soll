@@ -83,4 +83,5 @@ export {
   type UebernommenerStempel,
   uebernommeneKennungen,
 } from "./uebernahme.ts";
+export { type Woche, wocheJetzt } from "./woche.ts";
 export { modellAm, modellZuordnen, sollAm, type ZuordnungErgebnis } from "./zuordnungen.ts";

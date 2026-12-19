@@ -24,6 +24,13 @@ export const ARBEITSZEIT: readonly Operation[] = (
       abfrage: zeiten.tagSchema,
     },
     {
+      methode: "get",
+      pfad: "/woche",
+      zusammenfassung:
+        "Die Woche einer Person ab Montag: je Tag Ist, Soll und Befunde, dazu die Summen",
+      abfrage: zeiten.wocheSchema,
+    },
+    {
       methode: "post",
       pfad: "/stempelungen",
       zusammenfassung: "Jetzt stempeln (Kommen, Gehen, Pause)",

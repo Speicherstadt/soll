@@ -6,6 +6,9 @@ export {
   type Monatsstand,
   type MonatsstandErgebnis,
   monatsstand,
+  type Zeitraumstand,
+  type ZeitraumstandErgebnis,
+  zeitraumstand,
 } from "./monat.ts";
 export { planMinutenJeTag, planSoll, type Sollquelle, sollquelleAm } from "./plan.ts";
 export {

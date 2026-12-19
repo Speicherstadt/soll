@@ -130,6 +130,14 @@ export const ressourcen = {
     mitParametern(route<typeof zeitRouten, "/tag">(PFAD.tag), parameter),
   monat: (parameter: { monat: string; nutzerId?: string | undefined }) =>
     mitParametern(route<typeof monatRouten, "/">(PFAD.monat), parameter),
+  /** a week of a person (#139); its key lies below the month's, as whatever changes a month changes its weeks */
+  arbeitswoche: (parameter: { tag: string; nutzerId?: string | undefined }) => {
+    const ressource = mitParametern(route<typeof zeitRouten, "/woche">(`${AZ}/woche`), parameter);
+    return {
+      ...ressource,
+      schluessel: [PFAD.monat, ...ressource.schluessel] as typeof ressource.schluessel,
+    };
+  },
   erinnerungen: () => einfach(route<typeof erinnerungRouten, "/">(PFAD.erinnerungen)),
   datev: () => einfach(route<typeof datevRouten, "/">(PFAD.datev)),
   abwesenheiten: () => einfach(route<typeof abwesenheitRouten, "/">(PFAD.abwesenheiten)),

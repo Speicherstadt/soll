@@ -111,8 +111,10 @@ test("the week of a person: Soll, Ist and holiday, a day opens and the way back 
   await expect(woche).toContainText("Christi Himmelfahrt");
   await expect(jonas.getByLabel(t("zeiten_person"))).toHaveValue(nutzerId);
 
-  // a day of the month opens in Zeiten too, and back is the same month and person
-  await jonas.goto(`/monat?monat=2026-05&person=${nutzerId}`);
+  // the switcher takes the person and the day's month along; a day of the month opens in Zeiten
+  // too, and back is the same month and person
+  await jonas.getByRole("link", { name: t("monat_titel"), exact: true }).click();
+  await expect(jonas).toHaveURL(`/monat?monat=2026-05&person=${nutzerId}`);
   await expect(jonas.getByRole("heading", { level: 1 })).toContainText("Sandra Kühn");
   await jonas
     .getByRole("table", { name: t("monat_tage") })

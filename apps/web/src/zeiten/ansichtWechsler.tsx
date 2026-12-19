@@ -1,3 +1,4 @@
+import type { Monat } from "@soll/arbeitszeit";
 import { Link, useSearch } from "@tanstack/solid-router";
 import { knopfLink } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
@@ -42,7 +43,7 @@ export const ZeitenWechsler = (props: { aktiv: "tag" | "woche" | "monat" }) => {
         </Link>
         <Link
           to="/monat"
-          search={{ person: person() }}
+          search={{ monat: datum()?.slice(0, 7) as Monat | undefined, person: person() }}
           aria-current={aktuell("monat")}
           class={klasse("monat")}
         >

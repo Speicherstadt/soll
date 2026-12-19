@@ -27,11 +27,12 @@ export const WochenAnsicht = (props: { datum: string; nutzerId: string | undefin
     const a = ansicht();
     if (!a) return [];
     const zeilen = zeilenDesMonats(a.aufzeichnungen, a.befunde, a.geaenderteTage, Date.now());
+    const tage = new Map(a.tage.map((tag) => [tag.tag, tag]));
     // the Soll as the week counts it: 0 on a holiday, as the month's sums count it
-    return zeilen.map((zeile, index) => ({
-      zeile: { ...zeile, sollMinuten: a.tage[index]?.sollMinuten ?? null },
-      feiertag: a.tage[index]?.feiertag ?? null,
-      gutschrift: a.tage[index]?.gutschriftMinuten ?? 0,
+    return zeilen.map((zeile) => ({
+      zeile: { ...zeile, sollMinuten: tage.get(zeile.tag)?.sollMinuten ?? null },
+      feiertag: tage.get(zeile.tag)?.feiertag ?? null,
+      gutschrift: tage.get(zeile.tag)?.gutschriftMinuten ?? 0,
     }));
   };
   return (

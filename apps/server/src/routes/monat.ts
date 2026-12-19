@@ -1,19 +1,9 @@
-import {
-  beginnInBerlin,
-  ersterTag,
-  istMonat,
-  istTag,
-  letzterTag,
-  type Monat,
-  plusTage,
-  tagInBerlin,
-} from "@soll/arbeitszeit";
+import { ersterTag, istMonat, istTag, letzterTag } from "@soll/arbeitszeit";
 import { monatText, type Stundenzettel, stundenzettelPdf } from "@soll/export";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import {
-  aenderungenIn,
   gegeneintragAnlegen,
   type MonatStatus,
   monatAbschliessen,
@@ -28,7 +18,7 @@ import { adresseVon, namenVon } from "../modules/mitglieder/index.ts";
 import { inhaltSicht, siehtGesundheit } from "./abwesenheit-sicht.ts";
 import { type Anfrage, recht } from "./kontext.ts";
 import { koerper, kontextVon } from "./stempel-antwort.ts";
-import { liestEigene, person } from "./zeiten.ts";
+import { geaenderteTage, liestEigene, person } from "./zeiten.ts";
 
 const monat = z.string().refine(istMonat);
 const id = z.string().min(1).max(100);
@@ -62,26 +52,6 @@ const STATUS = {
   schicht_kann_weiterlaufen: 409,
 } as const;
 
-/** The days with a change by hand, so the sheet marks them (DESIGN.md, "Monatsabschluss") */
-const geaenderteTage = (db: Db, betriebId: string, nutzerId: string, m: Monat) =>
-  [
-    ...new Set(
-      aenderungenIn(
-        db,
-        betriebId,
-        nutzerId,
-        beginnInBerlin(ersterTag(m)),
-        beginnInBerlin(plusTage(letzterTag(m), 1)),
-      ).flatMap((aenderung) =>
-        [aenderung.vorher, aenderung.nachher].flatMap((stempel) =>
-          stempel === null ? [] : [tagInBerlin(stempel.zeitpunkt)],
-        ),
-      ),
-    ),
-  ]
-    .filter((tag) => tag.startsWith(m))
-    .sort();
-
 /** A month as the app shows it, with the names of who confirmed, closed and corrected */
 const ansicht = (db: Db, c: Context<Anfrage>, nutzerId: string, status: MonatStatus) => {
   const betriebId = c.get("betriebId");
@@ -107,7 +77,13 @@ const ansicht = (db: Db, c: Context<Anfrage>, nutzerId: string, status: MonatSta
       inhalt: inhaltSicht(status.abschluss.inhalt, gesundheit),
       vonName: namen.get(status.abschluss.von) ?? "",
     },
-    geaenderteTage: geaenderteTage(db, betriebId, nutzerId, status.monat),
+    geaenderteTage: geaenderteTage(
+      db,
+      betriebId,
+      nutzerId,
+      ersterTag(status.monat),
+      letzterTag(status.monat),
+    ),
   };
 };
 

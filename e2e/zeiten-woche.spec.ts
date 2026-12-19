@@ -76,6 +76,8 @@ test("the week of a person: Soll, Ist and holiday, a day opens and the way back 
   await expect(woche.getByRole("row")).toHaveCount(8);
   await expect(woche).toContainText("Christi Himmelfahrt");
   await expect(woche.getByRole("row", { name: /12\.5\./ })).toContainText("8:00");
+  // added by hand, so the week marks it as the month does (DESIGN.md, "Kontrolle sichtbar machen")
+  await expect(woche.getByRole("row", { name: /12\.5\./ })).toContainText(t("monat_geaendert"));
   await expect(woche.getByRole("row", { name: /11\.5\./ })).toContainText("§ 3 Satz 2 ArbZG");
   // the leave day's row carries its credit, so the rows add up to the week's Ist
   await expect(woche.getByRole("row", { name: /15\.5\./ })).toContainText(

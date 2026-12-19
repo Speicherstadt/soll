@@ -153,6 +153,7 @@ const wocheDaten = (tag: string): Daten<R["arbeitswoche"]> => {
     })),
     summen: { sollMinuten, istMinuten, saldoMinuten: istMinuten - sollMinuten },
     nichtHinterlegt: [],
+    geaenderteTage: [],
   };
 };
 

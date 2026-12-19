@@ -26,7 +26,7 @@ export const WochenAnsicht = (props: { datum: string; nutzerId: string | undefin
   const zeilen = () => {
     const a = ansicht();
     if (!a) return [];
-    const zeilen = zeilenDesMonats(a.aufzeichnungen, a.befunde, [], Date.now());
+    const zeilen = zeilenDesMonats(a.aufzeichnungen, a.befunde, a.geaenderteTage, Date.now());
     // the Soll as the week counts it: 0 on a holiday, as the month's sums count it
     return zeilen.map((zeile, index) => ({
       zeile: { ...zeile, sollMinuten: a.tage[index]?.sollMinuten ?? null },

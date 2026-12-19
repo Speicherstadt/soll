@@ -1,9 +1,17 @@
-import { istTag, tagInBerlin, wochenbeginn } from "@soll/arbeitszeit";
+import {
+  beginnInBerlin,
+  istTag,
+  plusTage,
+  type Tag,
+  tagInBerlin,
+  wochenbeginn,
+} from "@soll/arbeitszeit";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { darf } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import {
+  aenderungenIn,
   hatStempelungen,
   lueckenVon,
   modellAm,
@@ -80,6 +88,29 @@ export const liestEigene = (db: Db, c: Context<Anfrage>) =>
   darf(c.get("rolle"), "stempeln") || hatStempelungen(db, c.get("betriebId"), c.get("nutzerId"));
 
 /**
+ * The days from `von` to `bis` with a change by hand, so the month and the week mark them
+ * (DESIGN.md, "Kontrolle sichtbar machen")
+ */
+export const geaenderteTage = (db: Db, betriebId: string, nutzerId: string, von: Tag, bis: Tag) =>
+  [
+    ...new Set(
+      aenderungenIn(
+        db,
+        betriebId,
+        nutzerId,
+        beginnInBerlin(von),
+        beginnInBerlin(plusTage(bis, 1)),
+      ).flatMap((aenderung) =>
+        [aenderung.vorher, aenderung.nachher].flatMap((stempel) =>
+          stempel === null ? [] : [tagInBerlin(stempel.zeitpunkt)],
+        ),
+      ),
+    ),
+  ]
+    .filter((tag) => tag >= von && tag <= bis)
+    .sort();
+
+/**
  * The week of a person from Monday (#139): its days' records and findings as the month shows them,
  * sickness only as „abwesend“ for whoever may not see it (Art. 9 DSGVO), each day's Soll and the sums
  */
@@ -107,6 +138,13 @@ const wocheAntwort = (
     tage: woche.tage,
     summen: woche.summen,
     nichtHinterlegt: woche.nichtHinterlegt,
+    geaenderteTage: geaenderteTage(
+      db,
+      c.get("betriebId"),
+      nutzerId,
+      woche.montag,
+      plusTage(woche.montag, 6),
+    ),
   };
 };
 

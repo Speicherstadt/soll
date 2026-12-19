@@ -142,11 +142,12 @@ einen **Grund**, ohne Grund speichert Soll nichts.
 - Jede Person ändert ihre eigenen Zeiten.
 - **Inhaber** und **Planer** ändern die Zeiten aller unter **Zeiten**: Person wählen, Tag wählen,
   ändern. Das **Lohnbüro** sieht die Zeiten aller, ändert sie aber nicht.
-- **Zeiten** zeigt einen **Tag** oder die **Woche**. Die Woche hat sieben Zeilen mit Beginn, Ende,
-  Pause, Ist, Soll und Hinweisen (Feiertag, Abwesenheit, Befund). Darunter stehen Soll, Ist und
-  Saldo der Woche, gerechnet wie im Monat ([R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto)).
-  Fehlt einem Tag das Arbeitszeitmodell, steht dort „nicht hinterlegt“. Ein Klick auf einen Tag
-  der Woche oder des Monatsabschlusses öffnet ihn, Zurück führt wieder zur Woche oder zum Monat.
+- **Zeiten** zeigt einen **Tag** oder die **Woche**. Die Woche des gewählten Tages hat sieben Zeilen
+  von Montag bis Sonntag mit Beginn, Ende, Pause, Ist, Soll und Hinweisen (Feiertag, Abwesenheit,
+  Befund). Darunter stehen Soll, Ist und Saldo der Woche, gerechnet wie im Monat
+  ([R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto)). Fehlt einem Tag das Arbeitszeitmodell,
+  steht dort „nicht hinterlegt“. Ein Klick auf einen Tag der Woche oder des Monatsabschlusses
+  öffnet ihn, zurück im Browser führt wieder zur Woche oder zum Monat.
 - Eine Stempelung kann nicht in der Zukunft liegen. Für die Stunde, die im Oktober zweimal kommt,
   nimmt Soll die erste (Sommerzeit); eine Uhrzeit, die es im März nicht gibt, lehnt es ab.
 - Geändert wird bis zum **Monatsabschluss**. Danach ist der Monat gesperrt, eine Korrektur geht nur

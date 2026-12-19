@@ -62,6 +62,15 @@ Die Beschreibung aller Routen steht ohne Anmeldung unter **`/api/v1/openapi.json
 Soll erzeugt sie aus denselben Zod-Schemas, mit denen die Routen ihre Eingaben prüfen; ein Test
 liest die Routen aus der App und schlägt fehl, wenn eine ohne Beschreibung bleibt.
 
+### Beispiel: openbuzz
+
+[openbuzz](https://github.com/CARMA-Media/openbuzz) bucht Projektzeit mit einem USB-Drehknopf,
+kompatibel mit timeBuzzer: drehen wählt den Auftrag, drücken startet oder wechselt die Stoppuhr, die
+LEDs zeigen den Stand in der Farbe des Auftrags. Das Programm läuft als eigenes Projekt in der
+Menüleiste von macOS und nutzt nur diese API mit einem persönlichen Zugang: die Stoppuhr unter
+`/api/v1/projektzeit/stoppuhr`, Aufträge und Tätigkeiten, und zum Kommen, Gehen und für die Pause
+die Stempelungen.
+
 ## MCP-Server
 
 Unter **`/mcp`** spricht Soll das [Model Context Protocol](https://modelcontextprotocol.io/) über

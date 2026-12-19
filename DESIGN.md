@@ -99,6 +99,13 @@ bekommt nur den Rand in `--danger` oder `--warning`; die Minijob-Grenze erschein
 der Inhaber trägt im Kopf des Plans unter „Angaben zur Prüfung“ ein, was die Regeln von einer
 Person brauchen (S-502).
 
+**Zeiten** (Woche ohne Screen im Mockup, gebaut wie der Monatsabschluss): oben der Wechsler „Tag |
+Woche | Monatsabschluss“, der Person und Tag mitnimmt; beide stehen in der Adresse. Die Woche zeigt
+Montag bis Sonntag als Tabelle mit Beginn, Ende, Pause, Ist, Soll und Hinweis (Feiertag als Badge,
+Abwesenheit, „Geändert“, Befund), die Gutschrift einer Abwesenheit als Nebentext unter dem Ist,
+darunter die Summen wie im Monat. Am Handy fehlen Beginn, Ende und Pause. Ein Tag der Woche und der
+Monatstabelle öffnet ihn unter Zeiten.
+
 **Monatsabschluss**: Kopf mit dem Stand (bestätigt, abgeschlossen), „Stundenzettel (PDF)“ und der
 Hauptaktion, für die Person „Monat bestätigen“, für den Inhaber „Monat abschließen“; darunter die
 Summen, die Tabelle der Tage mit Beginn, Ende, Pause, Dauer, Befund, Änderungen von Hand markiert,

@@ -195,4 +195,14 @@ describe("demoApi", () => {
     expect(nachher.ok).toBe(true);
     if (nachher.ok) expect(nachher.daten.abo).toBeNull();
   });
+  // tdd-review finding: the demo week answered `summen: null` with no day in `nichtHinterlegt`, so
+  // the week read „Soll nicht hinterlegt:“ naming no day while each weekday showed its 7:48
+  test("the demo week counts Soll, Ist and balance of its days", async () => {
+    const woche = await anfrage(ressourcen.arbeitswoche({ tag: "2026-11-12" }));
+    expect(woche.ok).toBe(true);
+    if (!woche.ok) return;
+    expect(woche.daten.nichtHinterlegt).toEqual([]);
+    // Soll Mo–Fr 7:48; worked 9th 7:50, 12th 8:27, 13th 7:46, 14th 7:06, 15th 8:02
+    expect(woche.daten.summen).toEqual({ sollMinuten: 2340, istMinuten: 2351, saldoMinuten: 11 });
+  });
 });

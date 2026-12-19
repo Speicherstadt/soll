@@ -52,6 +52,16 @@ describe("GET /api/v1/arbeitszeit/woche", () => {
     expect(daten.summen).toMatchObject({ sollMinuten: 2400, istMinuten: 360 });
   });
 
+  it("credits an open sickness up to today, not to Sunday of the running week", async () => {
+    const w = await weberMitAbwesenheiten();
+    w.server.stelleUhr(um("2026-11-17T08:00:00+01:00"));
+    expect((await krank(w.sandra)).status).toBe(201);
+    w.server.stelleUhr(um("2026-11-18T10:00:00+01:00"));
+    const { daten } = await woche(w.sandra, "2026-11-18");
+    // Tue 17 and Wed 18 November credited 8:00 each; Thursday and Friday are still to come
+    expect(daten.summen).toEqual({ sollMinuten: 2400, istMinuten: 960, saldoMinuten: -1440 });
+  });
+
   it("is nicht hinterlegt on days without a model, never 0", async () => {
     const w = await weberMitAbwesenheiten();
     // Max joined on Friday 20 November without a model: no Soll from then, 0 before (not employed)

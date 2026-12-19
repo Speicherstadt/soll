@@ -49,6 +49,13 @@ test("the week of a person: Soll, Ist and holiday, a day opens and the way back 
   browser,
 }) => {
   const { jonas, nutzerId } = await weberMitWoche(page, browser);
+  // Sandra takes Friday 15 May off; Jonas approves it
+  const { abwesenheitId } = await senden(page, "POST", "/api/v1/arbeitszeit/abwesenheiten/antrag", {
+    art: "urlaub",
+    von: "2026-05-15",
+    bis: "2026-05-15",
+  });
+  await senden(jonas, "POST", `/api/v1/arbeitszeit/abwesenheiten/${abwesenheitId}/freigeben`, {});
 
   await jonas.goto("/zeiten?datum=2026-05-13");
   await jonas.getByRole("link", { name: t("zeiten_woche"), exact: true }).click();
@@ -57,10 +64,15 @@ test("the week of a person: Soll, Ist and holiday, a day opens and the way back 
   await expect(woche.getByRole("row")).toHaveCount(8);
   await expect(woche).toContainText("Christi Himmelfahrt");
   await expect(woche.getByRole("row", { name: /12\.5\./ })).toContainText("8:00");
+  // the leave day's row carries its credit, so the rows add up to the week's Ist
+  await expect(woche.getByRole("row", { name: /15\.5\./ })).toContainText(
+    de.zeiten_gutschrift?.replace("{dauer}", "8:00") ?? "zeiten_gutschrift",
+  );
   const summen = jonas.getByRole("region", { name: t("monat_summen") });
-  // Mo, Di, Mi, Fr at 8:00; Christi Himmelfahrt counts 0
+  // Soll Mo, Di, Mi, Fr at 8:00, Christi Himmelfahrt 0; Ist 8:00 worked and 8:00 leave
   await expect(summen).toContainText("32:00");
-  await expect(summen).toContainText("-24:00");
+  await expect(summen).toContainText("16:00");
+  await expect(summen).toContainText("-16:00");
   // nothing scrolls sideways, not even the table at the phone
   const querscroll = await jonas.evaluate(() =>
     [document.documentElement, ...document.querySelectorAll("main table")].some((element) => {
@@ -126,4 +138,15 @@ test("Sandra sees her own week; without a model its Soll is „nicht hinterlegt�
   await expect(woche).toContainText("Tag der Arbeit");
   await page.getByRole("button", { name: t("zeiten_folgewoche") }).click();
   await expect(woche.getByRole("row", { name: /4\.5\./ })).toContainText("8:00");
+});
+
+test("payroll sees another person's day without correcting it", async ({ page, browser }) => {
+  const { jonas } = await weberMitWoche(page, browser);
+  const lohn = await zweiterBrowser(browser, test.info());
+  await einladungAnnehmen(jonas, lohn, "Lena Lohn", "lohnbuero");
+  await lohn.goto("/zeiten");
+  await lohn.getByLabel(t("zeiten_person")).selectOption({ label: "Sandra Kühn" });
+  await expect(lohn.getByText(t("tag_soll")).first()).toBeVisible();
+  // only owner and planner correct another's times (rollen.ts on the server)
+  await expect(lohn.getByRole("button", { name: t("nachtragen") })).toHaveCount(0);
 });

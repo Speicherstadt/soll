@@ -280,6 +280,7 @@
   "zeiten_vorwoche": "Önceki hafta",
   "zeiten_folgewoche": "Sonraki hafta",
   "zeiten_woche_tage": "Haftanın günleri",
+  "zeiten_gutschrift": "{dauer} alacaklandırılan dahil",
   "zeiten_modell": "Çalışma süresi modeli",
   "zeiten_modell_keins": "Yok, hedef kayıtlı değil",
   "monat_titel": "Ay sonu kapanışı",

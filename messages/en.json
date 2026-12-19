@@ -280,6 +280,7 @@
   "zeiten_vorwoche": "Previous week",
   "zeiten_folgewoche": "Next week",
   "zeiten_woche_tage": "Days of the week",
+  "zeiten_gutschrift": "incl. {dauer} credited",
   "zeiten_modell": "Working-time model",
   "zeiten_modell_keins": "None, target not on file",
   "monat_titel": "Month end",

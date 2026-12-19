@@ -145,7 +145,12 @@ const wocheDaten = (tag: string): Daten<R["arbeitswoche"]> => {
     name: "Jonas Weber",
     aufzeichnungen,
     befunde: [],
-    tage: tage.map((t, index) => ({ tag: t, sollMinuten: index < 5 ? 468 : 0, feiertag: null })),
+    tage: tage.map((t, index) => ({
+      tag: t,
+      sollMinuten: index < 5 ? 468 : 0,
+      feiertag: null,
+      gutschriftMinuten: 0,
+    })),
     summen: { sollMinuten, istMinuten, saldoMinuten: istMinuten - sollMinuten },
     nichtHinterlegt: [],
   };

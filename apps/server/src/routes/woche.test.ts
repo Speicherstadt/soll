@@ -11,7 +11,8 @@ const woche = async (wer: Person, tag: string, nutzerId?: string) => {
   return { status: antwort.status, daten: await json(antwort) };
 };
 
-const tage = (daten: Json) => daten.tage as { tag: string; sollMinuten: number | null }[];
+const tage = (daten: Json) =>
+  daten.tage as { tag: string; sollMinuten: number | null; gutschriftMinuten: number }[];
 
 /*
  * The week view (#139): Weber Haustechnik in Hamburg, Sandra on Mo–Fr 8:00 from October, who worked
@@ -30,6 +31,8 @@ describe("GET /api/v1/arbeitszeit/woche", () => {
     const aufzeichnungen = daten.aufzeichnungen as { tag: string; abwesenheiten?: Json[] }[];
     expect(aufzeichnungen.map((t) => t.tag)).toEqual(tage(daten).map((t) => t.tag));
     expect(aufzeichnungen[2]?.abwesenheiten).toEqual([{ art: "urlaub" }]);
+    // the row of the leave day carries its credit, so the rows add up to the week's Ist
+    expect(tage(daten).map((t) => t.gutschriftMinuten)).toEqual([0, 0, 480, 0, 0, 0, 0]);
   });
 
   it("counts a holiday as Soll 0 and names it", async () => {
@@ -39,6 +42,7 @@ describe("GET /api/v1/arbeitszeit/woche", () => {
       tag: "2026-12-25",
       sollMinuten: 0,
       feiertag: "1. Weihnachtstag",
+      gutschriftMinuten: 0,
     });
     expect(daten.summen).toMatchObject({ sollMinuten: 4 * 480 });
   });

@@ -15,8 +15,16 @@ import { monatJetzt } from "./monat.ts";
 import { lesefenster, type Monatsinhalt } from "./monatsinhalt.ts";
 import { stempelungenIn } from "./stempelungen.ts";
 
-/** The Soll of a day of the week: 0 on a holiday, null without a model ("nicht hinterlegt") */
-export type Wochentag = { tag: Tag; sollMinuten: number | null; feiertag: string | null };
+/**
+ * The Soll of a day of the week: 0 on a holiday, null without a model ("nicht hinterlegt"); with
+ * the minutes its absences credit to Ist, so the rows add up to the week's Ist
+ */
+export type Wochentag = {
+  tag: Tag;
+  sollMinuten: number | null;
+  feiertag: string | null;
+  gutschriftMinuten: number;
+};
 
 /** A week of a person now (#139) */
 export type Woche = {
@@ -66,8 +74,13 @@ export const wocheJetzt = (
     tage: tage.map((tag) => {
       const soll = grundlagen && tagesSoll(tag, grundlagen, abwesenheiten);
       return soll?.ok
-        ? { tag, sollMinuten: soll.wert.sollMinuten, feiertag: soll.wert.feiertag?.name ?? null }
-        : { tag, sollMinuten: null, feiertag: null };
+        ? {
+            tag,
+            sollMinuten: soll.wert.sollMinuten,
+            feiertag: soll.wert.feiertag?.name ?? null,
+            gutschriftMinuten: soll.wert.gutschriftMinuten,
+          }
+        : { tag, sollMinuten: null, feiertag: null, gutschriftMinuten: 0 };
     }),
     summen: stand?.ok
       ? {

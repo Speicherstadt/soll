@@ -13,7 +13,8 @@ const zeit = (ms: number | null) => (ms === null ? "–" : uhrzeitText(ms));
 const dauer = (minuten: number | null) => (minuten === null ? "–" : dauerText(minuten));
 
 /**
- * The week of a person from Monday (#139): seven rows with begin, end, break, Ist and Soll, a holiday,
+ * The week of a person from Monday (#139): seven rows with begin, end, break, Ist (with the credit of
+ * an absence, marked) and Soll, a holiday,
  * the absences and the findings; each day opens in Zeiten. Below, Soll, Ist and balance of the week, or
  * "nicht hinterlegt" with the days that lack a model. At the phone begin, end and break fall away.
  */
@@ -30,6 +31,7 @@ export const WochenAnsicht = (props: { datum: string; nutzerId: string | undefin
     return zeilen.map((zeile, index) => ({
       zeile: { ...zeile, sollMinuten: a.tage[index]?.sollMinuten ?? null },
       feiertag: a.tage[index]?.feiertag ?? null,
+      gutschrift: a.tage[index]?.gutschriftMinuten ?? 0,
     }));
   };
   return (
@@ -72,11 +74,19 @@ export const WochenAnsicht = (props: { datum: string; nutzerId: string | undefin
                           </span>
                         </Td>
                         <Td class="text-end font-mono font-medium tabular-nums">
-                          <span dir="ltr">
-                            {eintrag.zeile.beginn === null
-                              ? "–"
-                              : dauer(eintrag.zeile.arbeitsMinuten)}
-                          </span>
+                          <Show
+                            when={eintrag.zeile.beginn !== null || eintrag.gutschrift > 0}
+                            fallback="–"
+                          >
+                            <span dir="ltr">
+                              {dauer(eintrag.zeile.arbeitsMinuten + eintrag.gutschrift)}
+                            </span>
+                          </Show>
+                          <Show when={eintrag.gutschrift > 0}>
+                            <span class="block font-normal font-sans text-[12px] text-muted-foreground">
+                              {m.zeiten_gutschrift({ dauer: dauerText(eintrag.gutschrift) })}
+                            </span>
+                          </Show>
                         </Td>
                         <Td class="text-end font-mono text-muted-foreground tabular-nums">
                           <Show

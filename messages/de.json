@@ -280,6 +280,7 @@
   "zeiten_vorwoche": "Vorwoche",
   "zeiten_folgewoche": "Folgewoche",
   "zeiten_woche_tage": "Tage der Woche",
+  "zeiten_gutschrift": "davon {dauer} gutgeschrieben",
   "zeiten_modell": "Arbeitszeitmodell",
   "zeiten_modell_keins": "Keins, Soll nicht hinterlegt",
   "monat_titel": "Monatsabschluss",

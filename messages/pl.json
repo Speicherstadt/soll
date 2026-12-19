@@ -280,6 +280,7 @@
   "zeiten_vorwoche": "Poprzedni tydzień",
   "zeiten_folgewoche": "Następny tydzień",
   "zeiten_woche_tage": "Dni tygodnia",
+  "zeiten_gutschrift": "w tym {dauer} zaliczone",
   "zeiten_modell": "Model czasu pracy",
   "zeiten_modell_keins": "Brak, plan nieustalony",
   "monat_titel": "Zamknięcie miesiąca",

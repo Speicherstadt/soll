@@ -280,6 +280,7 @@
   "zeiten_vorwoche": "Попередній тиждень",
   "zeiten_folgewoche": "Наступний тиждень",
   "zeiten_woche_tage": "Дні тижня",
+  "zeiten_gutschrift": "з них {dauer} зараховано",
   "zeiten_modell": "Модель робочого часу",
   "zeiten_modell_keins": "Немає, план не вказано",
   "monat_titel": "Закриття місяця",

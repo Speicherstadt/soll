@@ -1,4 +1,11 @@
-import { monatVon, plusTage, type Stempelart, tagesstand, wochenbeginn } from "@soll/arbeitszeit";
+import {
+  arbeitstage,
+  monatVon,
+  plusTage,
+  type Stempelart,
+  tagesstand,
+  wochenbeginn,
+} from "@soll/arbeitszeit";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 import type { Antwort } from "../api.ts";
 import { demoBereichGet } from "./demoBereiche.ts";
@@ -126,6 +133,12 @@ const wocheDaten = (tag: string): Daten<R["arbeitswoche"]> => {
         stempel: [],
       },
   );
+  const gelesen = arbeitstage(
+    aufzeichnungen.flatMap((a) => a.stempel.map(([art, zeitpunkt]) => ({ art, zeitpunkt }))),
+    Date.now(),
+  );
+  const istMinuten = (gelesen.ok ? gelesen.wert : []).reduce((s, t) => s + t.arbeitsMinuten, 0);
+  const sollMinuten = 5 * 468;
   return {
     montag,
     nutzerId: zustand.betrieb.nutzerId,
@@ -133,7 +146,7 @@ const wocheDaten = (tag: string): Daten<R["arbeitswoche"]> => {
     aufzeichnungen,
     befunde: [],
     tage: tage.map((t, index) => ({ tag: t, sollMinuten: index < 5 ? 468 : 0, feiertag: null })),
-    summen: null,
+    summen: { sollMinuten, istMinuten, saldoMinuten: istMinuten - sollMinuten },
     nichtHinterlegt: [],
   };
 };

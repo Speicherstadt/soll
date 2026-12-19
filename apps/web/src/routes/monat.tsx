@@ -119,7 +119,7 @@ const MonatSeite = () => {
     monat: () => suche().monat,
     nutzerId: () => suche().person,
     setze: (teil) =>
-      void navigate({ to: "/monat", search: { ...suche(), ...teil }, replace: true }),
+      void navigate({ to: "/monat", search: (alt) => ({ ...alt, ...teil }), replace: true }),
   });
   const [dialog, setDialog] = createSignal<"ohne" | "gegeneintrag" | null>(null);
   /** the month as loaded; its first load suspends to the nearest Loading */

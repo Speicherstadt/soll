@@ -60,7 +60,8 @@ const Zeiten = () => {
   const suche = Route.useSearch();
   const navigate = useNavigate();
   const setze = (teil: Suche) =>
-    void navigate({ to: "/zeiten", search: { ...suche(), ...teil }, replace: true });
+    // from the router's search, not the last render's: a quick second step keeps the first (person, then day)
+    void navigate({ to: "/zeiten", search: (alt) => ({ ...alt, ...teil }), replace: true });
   const woche = () => suche().ansicht === "woche";
   const datum = () => suche().datum ?? tagInBerlin(Date.now());
   const nutzerId = () => suche().person;

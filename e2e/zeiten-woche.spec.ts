@@ -49,6 +49,18 @@ test("the week of a person: Soll, Ist and holiday, a day opens and the way back 
   browser,
 }) => {
   const { jonas, nutzerId } = await weberMitWoche(page, browser);
+  // Monday 11 May 7:00 to 18:00 without a break: findings with their norm, long enough to wrap
+  for (const [art, uhrzeit] of [
+    ["kommen", "07:00"],
+    ["gehen", "18:00"],
+  ] as const) {
+    await senden(jonas, "POST", "/api/v1/arbeitszeit/stempelungen/nachtrag", {
+      nutzerId,
+      art,
+      zeitpunkt: Date.parse(`2026-05-11T${uhrzeit}:00+02:00`),
+      grund: "Stundenzettel auf Papier",
+    });
+  }
   // Sandra takes Friday 15 May off; Jonas approves it
   const { abwesenheitId } = await senden(page, "POST", "/api/v1/arbeitszeit/abwesenheiten/antrag", {
     art: "urlaub",
@@ -64,16 +76,17 @@ test("the week of a person: Soll, Ist and holiday, a day opens and the way back 
   await expect(woche.getByRole("row")).toHaveCount(8);
   await expect(woche).toContainText("Christi Himmelfahrt");
   await expect(woche.getByRole("row", { name: /12\.5\./ })).toContainText("8:00");
+  await expect(woche.getByRole("row", { name: /11\.5\./ })).toContainText("§ 3 Satz 2 ArbZG");
   // the leave day's row carries its credit, so the rows add up to the week's Ist
   await expect(woche.getByRole("row", { name: /15\.5\./ })).toContainText(
     de.zeiten_gutschrift?.replace("{dauer}", "8:00") ?? "zeiten_gutschrift",
   );
   const summen = jonas.getByRole("region", { name: t("monat_summen") });
-  // Soll Mo, Di, Mi, Fr at 8:00, Christi Himmelfahrt 0; Ist 8:00 worked and 8:00 leave
+  // Soll Mo, Di, Mi, Fr at 8:00, Christi Himmelfahrt 0; Ist 11:00 and 8:00 worked and 8:00 leave
   await expect(summen).toContainText("32:00");
-  await expect(summen).toContainText("16:00");
-  await expect(summen).toContainText("-16:00");
-  // nothing scrolls sideways, not even the table at the phone
+  await expect(summen).toContainText("27:00");
+  await expect(summen).toContainText("-5:00");
+  // nothing scrolls sideways, not even the table with its findings at the phone
   const querscroll = await jonas.evaluate(() =>
     [document.documentElement, ...document.querySelectorAll("main table")].some((element) => {
       const rahmen = element === document.documentElement ? element : element.parentElement;

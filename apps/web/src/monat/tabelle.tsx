@@ -117,7 +117,7 @@ export const Hinweise = (props: { zeile: Zeile; feiertag?: string | null }) => (
     </For>
     <For each={props.zeile.befunde}>
       {(befund) => (
-        <span class={befund.schwere === "verstoss" ? "text-danger" : ""}>
+        <span class={`wrap-anywhere ${befund.schwere === "verstoss" ? "text-danger" : ""}`}>
           {befundZeile(befund)}
         </span>
       )}

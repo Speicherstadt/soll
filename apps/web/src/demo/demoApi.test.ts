@@ -121,6 +121,18 @@ describe("demoApi", () => {
     expect(leer.daten.buchungen).toEqual([]);
   });
 
+  test("GET /api/v1/projektzeit/auswertung prices like Weber in docs/demo.md: 60 €, Wartung 65 €", async () => {
+    const heute = tagInBerlin(Date.now()) as Tag;
+    const antwort = await anfrage(ressourcen.auswertung({ von: plusTage(heute, -7), bis: heute }));
+    if (!antwort.ok) throw new Error("demo");
+    const abrechenbar = antwort.daten.buchungen.filter((b) => b.taetigkeit.abrechenbar);
+    expect(abrechenbar.length).toBeGreaterThan(0);
+    for (const b of abrechenbar)
+      expect(b.centProStunde, b.taetigkeit.name).toBe(
+        b.taetigkeit.name === "Wartung" ? 6_500 : 6_000,
+      );
+  });
+
   test("GET /api/v1/projektzeit/stundennachweise/vorschau matches Vorschau shape", async () => {
     const antwort = await anfrage(
       ressourcen.nachweisVorschau({ projektId: "p1", von: "2026-11-26", bis: "2026-11-26" }),

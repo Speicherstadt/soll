@@ -4,9 +4,11 @@ import {
   abfrageAus,
   frageText,
   gruppieren,
+  jePerson,
   monatsSpanne,
   ohneSatz,
   spanneVon,
+  zuruecksetzen,
 } from "./auswertungDaten.ts";
 
 const elbhof = { kundeId: "k1", name: "Elbhof", nummer: "K-1001" };
@@ -30,6 +32,39 @@ const buchung = (mehr: Partial<AuswertungBuchung>): AuswertungBuchung => ({
   ...mehr,
 });
 
+describe("jePerson (#140, only with the evaluation per person switched on)", () => {
+  it("sums hours and amount per person by name, marking a missing rate", () => {
+    const max = { nutzerId: "u2", name: "Max" };
+    expect(
+      jePerson([
+        buchung({ buchungId: "1", minuten: 30, cent: 3_000 }),
+        buchung({ buchungId: "2", person: max, minuten: 45, cent: null }),
+        buchung({ buchungId: "3", minuten: 60, cent: 6_000 }),
+      ]),
+    ).toEqual([
+      { nutzerId: "u2", name: "Max", minuten: 45, cent: 0, ohneSatz: true },
+      { nutzerId: "u1", name: "Sandra", minuten: 90, cent: 9_000, ohneSatz: false },
+    ]);
+    expect(jePerson([])).toEqual([]);
+  });
+});
+
+describe("zuruecksetzen", () => {
+  it("drops every filter and keeps the span, nothing when nothing is set", () => {
+    const suche = { von: "2026-11-01", bis: "2026-11-30", kunde: "k1", stand: "offen" as const };
+    expect(zuruecksetzen(suche)).toEqual({
+      von: "2026-11-01",
+      bis: "2026-11-30",
+      kunde: undefined,
+      auftrag: undefined,
+      taetigkeit: undefined,
+      person: undefined,
+      stand: undefined,
+    });
+    expect(zuruecksetzen({ von: "2026-11-01", bis: "2026-11-30" })).toBeNull();
+  });
+});
+
 describe("gruppieren", () => {
   it("groups by customer and order, customers by name, bookings without order last", () => {
     const gruppen = gruppieren([
@@ -39,10 +74,10 @@ describe("gruppieren", () => {
       buchung({ buchungId: "4", kunde: adler, auftrag: dach, minuten: 15, cent: null }),
       buchung({ buchungId: "5", minuten: 90, cent: 9_000, stand: "im_nachweis" }),
     ]);
-    expect(gruppen.map((g) => [g.kunde?.name ?? null, g.minuten, g.cent, g.offenCent])).toEqual([
-      ["Adler", 15, 0, 0],
-      ["Elbhof", 165, 19_777, 12_000],
-      [null, 60, 0, 0],
+    expect(gruppen.map((g) => [g.kunde?.name ?? null, g.minuten, g.cent])).toEqual([
+      ["Adler", 15, 0],
+      ["Elbhof", 165, 19_777],
+      [null, 60, 0],
     ]);
     const elbhofs = gruppen[1]?.auftraege ?? [];
     expect(

@@ -118,13 +118,17 @@ Nachweise und Haben; Kunden, Sätze und Haben nur für Inhaber und Planer. Je Re
 Felder nebeneinander, am Handy untereinander), darunter die Tabelle; Archivieren, Zurückholen und
 Entfernen als Icon-Knöpfe am Ende der Zeile, „archiviert“ als Badge. Die festen internen Tätigkeiten
 tragen das Badge „intern“ und haben keine Knöpfe. Der Reiter **Auswertung** (für alle, die buchen) zeigt
-oben den Monat mit zurück und vor wie in der Auslastung, darunter Von, Bis und die Filter als native
-Auswahl in einer Reihe (am Handy untereinander), dann CSV und Stundenzettel als umrandete Links und
-die Summen groß in Mono; darunter je Kunde eine Überschrift mit Stunden und Betrag rechts und je
-Auftrag eine zugeklappte Zeile (`details`, mindestens 44 px hoch) mit Name und Summen, aufgeklappt die
+oben den Monat mit zurück und vor wie in der Auslastung, darunter die Summen groß in Mono (mit
+eingeschalteter Auswertung je Person eine Tabelle je Person), dann die Filter in einem `details`
+„Filter“, am Desktop offen mit Von, Bis und den nativen Auswahlen in einer Reihe, am Handy
+zugeklappt und untereinander, dann CSV und Stundenzettel als umrandete Links und, wenn ein Filter
+gesetzt ist, „Filter zurücksetzen“ als Ghost-Knopf; darunter je Kunde eine Überschrift mit Stunden und Betrag rechts und je
+Auftrag eine zugeklappte Zeile (`details`, mindestens 44 px hoch, Pfeil vor dem Namen, Hover in
+`accent`) mit Name und Summen, aufgeklappt die
 Tabelle der Buchungen: Tag mit Zeit und Person, Tätigkeit mit Stand als Badge (offen `warning`, im
 Nachweis neutral, abgerechnet `success`) und Notiz, Dauer, Betrag. Gibt es nur einen Auftrag, ist er
-aufgeklappt. Der Name eines Auftrags unter Aufträge ist ein Link dorthin.
+aufgeklappt. Zeiten, Dauern und Beträge stehen in `dir="ltr"`. Der Name eines Auftrags unter
+Aufträge ist ein Link dorthin, dezent unterstrichen.
 
 **Auswertungen** (kein Screen im Mockup): oben die Auslastung, darunter der DATEV-Export. Die
 Auslastung zeigt den Monat (zurück und vor wie im Monatsabschluss, zuerst der Vormonat), groß die

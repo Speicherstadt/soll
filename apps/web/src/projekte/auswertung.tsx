@@ -1,5 +1,6 @@
 import { tagInBerlin } from "@soll/arbeitszeit";
-import { createUniqueId, Loading, Show } from "solid-js";
+import { Button, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { createUniqueId, For, Loading, Show } from "solid-js";
 import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { jePersonAn } from "../auslastung/auslastung.tsx";
@@ -14,42 +15,87 @@ import {
   abfrageAus,
   frageText,
   gruppieren,
+  jePerson,
   ohneSatz,
   spanneVon,
+  zuruecksetzen,
 } from "./auswertungDaten.ts";
-import { AuswertungFilter } from "./auswertungFilter.tsx";
-import { AuswertungListe } from "./auswertungListe.tsx";
+import { AuswertungFilter, AuswertungMonat } from "./auswertungFilter.tsx";
+import { AuswertungListe, Summe } from "./auswertungListe.tsx";
 import type { ProjektQuelle } from "./quelle.ts";
 
-/** Hours, and for whoever keeps the orders the amount and what is still open */
+/**
+ * Hours, and for whoever keeps the orders the amount and what is still open; a booking without a
+ * rate is never billed, so it is missing from both amounts. Read out when a filter changes them.
+ */
 const Summen = (props: { auswertung: Auswertung }) => {
   const euro = (cent: number | undefined) => euroText(cent ?? 0, getLocale());
   const wert = "font-mono font-semibold text-[20px] tabular-nums";
+  const Fehlt = () => (
+    <Show when={ohneSatz(props.auswertung.buchungen)}>
+      <dd class="text-[12px] text-muted-foreground">{m.auswertung_nicht_hinterlegt()}</dd>
+    </Show>
+  );
   return (
-    <dl class="flex flex-wrap gap-x-8 gap-y-2" data-testid="auswertung-summen">
+    <dl class="flex flex-wrap gap-x-8 gap-y-2" aria-live="polite" data-testid="auswertung-summen">
       <div>
         <dt class="text-[12px] text-muted-foreground">{m.auswertung_stunden()}</dt>
-        <dd class={wert}>{dauerText(props.auswertung.summe.minuten)}</dd>
+        <dd dir="ltr" class={wert}>
+          {dauerText(props.auswertung.summe.minuten)}
+        </dd>
       </div>
       <Show when={props.auswertung.summe.cent !== undefined}>
         <div>
           <dt class="text-[12px] text-muted-foreground">{m.auswertung_betrag()}</dt>
-          <dd class={wert}>{euro(props.auswertung.summe.cent)}</dd>
-          <Show when={ohneSatz(props.auswertung.buchungen)}>
-            <dd class="text-[12px] text-muted-foreground">{m.auswertung_nicht_hinterlegt()}</dd>
-          </Show>
+          <dd dir="ltr" class={wert}>
+            {euro(props.auswertung.summe.cent)}
+          </dd>
+          <Fehlt />
         </div>
         <div>
           <dt class="text-[12px] text-muted-foreground">{m.auswertung_offen()}</dt>
-          <dd class={wert}>{euro(props.auswertung.summe.offenCent)}</dd>
+          <dd dir="ltr" class={wert}>
+            {euro(props.auswertung.summe.offenCent)}
+          </dd>
+          <Fehlt />
         </div>
       </Show>
     </dl>
   );
 };
 
-/** CSV of the selection; the time sheet as PDF only for one customer, else why not */
-const Export = (props: { frage: string; mitKunde: boolean }) => (
+/** Hours and amount per person: only while the evaluation per person is on (BetrVG § 87) */
+const JePerson = (props: { auswertung: Auswertung }) => (
+  <Table beschriftung={m.auswertung_je_person()}>
+    <Thead>
+      <Tr>
+        <Th>{m.nachweis_person()}</Th>
+        <Th class="text-end">{m.auswertung_stunden()}</Th>
+      </Tr>
+    </Thead>
+    <Tbody>
+      <For each={jePerson(props.auswertung.buchungen)}>
+        {(person) => (
+          <Tr>
+            <Td class="py-1.5">{person.name}</Td>
+            <Td class="py-1.5">
+              <span class="flex justify-end">
+                <Summe {...person} mitGeld={props.auswertung.summe.cent !== undefined} />
+              </span>
+            </Td>
+          </Tr>
+        )}
+      </For>
+    </Tbody>
+  </Table>
+);
+
+/** CSV of the selection; the time sheet as PDF only for one customer, else why not; reset */
+const Export = (props: {
+  frage: string;
+  mitKunde: boolean;
+  zuruecksetzen: (() => void) | undefined;
+}) => (
   <div class="flex flex-wrap items-center gap-2">
     <a class={knopfLink} href={`${PFAD.auswertung}/csv?${props.frage}`} download>
       {m.auswertung_csv()}
@@ -61,6 +107,13 @@ const Export = (props: { frage: string; mitKunde: boolean }) => (
       <a class={knopfLink} href={`${PFAD.auswertung}/pdf?${props.frage}`} download>
         {m.auswertung_pdf()}
       </a>
+    </Show>
+    <Show when={props.zuruecksetzen}>
+      {(weg) => (
+        <Button variant="ghost" onClick={() => weg()()}>
+          {m.auswertung_zuruecksetzen()}
+        </Button>
+      )}
     </Show>
   </div>
 );
@@ -81,12 +134,31 @@ export const ProjektAuswertung = (props: {
   const frage = () => abfrageAus(props.suche, heute, mitPerson());
   const antwort = abfrage(() => ressourcen.auswertung(frage()));
   const auswertung = () => daten(antwort.data) ?? null;
+  const ohneFilter = () => {
+    const suche = zuruecksetzen(props.suche);
+    return suche ? () => props.setze(suche) : undefined;
+  };
   return (
     <section aria-labelledby={`${id}-titel`} class="flex flex-col gap-4">
       <h2 id={`${id}-titel`} class="sr-only">
         {m.projekte_tab_auswertung()}
       </h2>
       <p class="text-muted-foreground">{m.auswertung_text()}</p>
+      <AuswertungMonat spanne={spanneVon(props.suche, heute)} setze={props.setze} />
+      {/* the sums first: on a phone they show without scrolling, the filters folded below */}
+      <Loading>
+        <Fehler text={antwort.data.ok ? "" : m.laden_fehler()} />
+        <Show when={auswertung()}>
+          {(a) => (
+            <>
+              <Summen auswertung={a()} />
+              <Show when={mitPerson() && a().buchungen.length > 0}>
+                <JePerson auswertung={a()} />
+              </Show>
+            </>
+          )}
+        </Show>
+      </Loading>
       <AuswertungFilter
         quelle={props.quelle}
         suche={props.suche}
@@ -94,23 +166,23 @@ export const ProjektAuswertung = (props: {
         mitPerson={mitPerson()}
         setze={props.setze}
       />
-      <Export frage={frageText(frage())} mitKunde={props.suche.kunde !== undefined} />
+      <Export
+        frage={frageText(frage())}
+        mitKunde={props.suche.kunde !== undefined}
+        zuruecksetzen={ohneFilter()}
+      />
       <Loading>
-        <Fehler text={antwort.data.ok ? "" : m.laden_fehler()} />
         <Show when={auswertung()}>
           {(a) => (
-            <>
-              <Summen auswertung={a()} />
-              <Show
-                when={a().buchungen.length > 0}
-                fallback={<p class="text-muted-foreground">{m.auswertung_leer()}</p>}
-              >
-                <AuswertungListe
-                  gruppen={gruppieren(a().buchungen)}
-                  mitGeld={a().summe.cent !== undefined}
-                />
-              </Show>
-            </>
+            <Show
+              when={a().buchungen.length > 0}
+              fallback={<p class="text-muted-foreground">{m.auswertung_leer()}</p>}
+            >
+              <AuswertungListe
+                gruppen={gruppieren(a().buchungen)}
+                mitGeld={a().summe.cent !== undefined}
+              />
+            </Show>
           )}
         </Show>
       </Loading>

@@ -308,19 +308,23 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
 - **Zeitraum.** Vorgabe ist der laufende Monat, mit zurück und vor; Von und Bis lassen sich frei
   wählen, höchstens ein Jahr wie beim [Stundennachweis](#stundennachweis). Es zählt der Arbeitstag der
   Buchung. Eine laufende Buchung zählt erst, wenn sie gestoppt ist, wie beim Stundennachweis.
-- **Filter.** Kunde, Auftrag, Tätigkeit und Stand. Die Gliederung ist fest: Kunde, Auftrag, Buchung;
-  Buchungen ohne Auftrag stehen unter „Ohne Auftrag“.
+- **Filter.** Kunde, Auftrag, Tätigkeit und Stand; „Filter zurücksetzen“ nimmt alle zurück und
+  lässt den Zeitraum. Am Handy sind die Filter zugeklappt, damit die Summen ohne Blättern zu sehen
+  sind. Die Gliederung ist fest: Kunde, Auftrag, Buchung; Buchungen ohne Kunde stehen unter „Ohne
+  Kunde“, ohne Auftrag unter „Ohne Auftrag“.
 - **Stand.** Jede Buchung ist **offen**, **im Nachweis** (sie steht in einem unterschriebenen
   Stundennachweis) oder **abgerechnet**.
 - **Geld.** Inhaber und Planer sehen je Buchung den Betrag, wie im [Budget](#budgets): eine
   abgerechnete Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an
   ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“, eine Tätigkeit, die der
   Betrieb nicht abrechnet, hat keinen Betrag. Dazu kommen die Summe und die Summe **offen**: alles,
-  was noch nicht abgerechnet ist, auch was schon im Nachweis steht.
+  was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
+  steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
 - **Wer was sieht.** Inhaber und Planer sehen die Buchungen aller Personen, mit Namen je Buchung wie
   im Nachweis. Nach einer Person filtern können sie nur, solange die
   [Auswertung je Person](#je-person) eingeschaltet ist (§ 87 Abs. 1 Nr. 6 BetrVG); sonst lehnt der
-  Server ab (`403 auswertung_aus`). Alle anderen sehen nur ihre eigenen Buchungen, ohne Geld.
+  Server ab (`403 auswertung_aus`). Nur dann steht unter den Summen auch eine Tabelle mit Stunden
+  und Betrag je Person. Alle anderen sehen nur ihre eigenen Buchungen, ohne Geld.
 
 **CSV** enthält genau die gefilterten Buchungen, eine Zeile je Buchung, ohne Summenzeile, im Format
 der anderen Exporte (Semikolon, UTF-8 mit BOM, CRLF): Datum, Beginn, Ende, Kunde, Kundennummer,
@@ -407,7 +411,7 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /stundennachweise/{id}/pdf` | wie oben | das PDF, `stundennachweis-<Nummer>.pdf` |
 | `GET /auswertung?von=&bis=&kundeId=&projektId=&taetigkeitId=&stand=&nutzerId=` | alle außer Geräten (`nutzerId` nur Inhaber und Planer, nur eingeschaltet) | die beendeten Buchungen der Spanne (höchstens ein Jahr), andere Rollen nur die eigenen: `buchungen` mit `minuten`, `person`, `kunde`, `auftrag`, `taetigkeit` und `stand` (`offen`, `im_nachweis`, `abgerechnet`), für Inhaber und Planer dazu `centProStunde` und `cent` (`null`: keiner); `summe` mit `minuten`, für Inhaber und Planer `cent` und `offenCent` |
 | `GET /auswertung/csv?…` | wie oben | dieselben Buchungen als CSV, `projektzeit-<von>-bis-<bis>.csv` |
-| `GET /auswertung/pdf?kundeId=&…` | wie oben | dieselben Buchungen als Stundenzettel für den Kunden, `stundenzettel-<von>-bis-<bis>.pdf`; `422 kunde_fehlt` ohne `kundeId` |
+| `GET /auswertung/pdf?kundeId=&…` | wie oben | dieselben Buchungen als Stundenzettel für den Kunden, `stundenzettel-<von>-bis-<bis>.pdf`; `422 kunde_fehlt` ohne `kundeId`, `404 unbekannt` für einen Kunden, den der Betrieb nicht hat |
 | `GET /auslastung?monat=JJJJ-MM` | Inhaber, Planer | das Team eines abgelaufenen Monats: `team` mit `art: "team"`, `personen` und den Werten, oder `art: "zu_klein"` mit `personen` und `mindestens`; `422 monat_laeuft` für einen laufenden Monat; dazu `jePersonSeit` |
 | `GET /auslastung/personen?monat=JJJJ-MM` | Inhaber, Planer, nur eingeschaltet | `personen` mit `nutzerId`, `name` und den Werten; sonst `403 auswertung_aus` |
 | `GET /auslastung/ich?monat=JJJJ-MM` | alle außer Geräten, nur eingeschaltet | `eigene`: die Werte der Person selbst; sonst `403 auswertung_aus` |

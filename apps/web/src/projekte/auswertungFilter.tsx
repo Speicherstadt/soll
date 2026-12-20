@@ -1,5 +1,6 @@
 import type { JSX } from "@solidjs/web";
-import { DatePicker } from "@soll/ui";
+import { DatePicker, Icon } from "@soll/ui";
+import { ChevronRight } from "lucide";
 import { createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { Auswahl } from "../monat/auswahl.tsx";
@@ -16,7 +17,7 @@ export const STAND_TEXT: Record<Stand, () => string> = {
 
 /** A labelled field in the row of filters */
 const Feld = (props: { id: string; label: string; children: JSX.Element }) => (
-  <div class="flex flex-col gap-1.5 md:w-48">
+  <div class="flex flex-col gap-1.5 md:min-w-36 md:flex-1 md:basis-36">
     <label for={props.id} class="font-medium">
       {props.label}
     </label>
@@ -46,9 +47,23 @@ const Wahl = (props: {
   </Feld>
 );
 
+/** The month of the evaluation, back and forth: sets the span to that whole month */
+export const AuswertungMonat = (props: {
+  spanne: { von: string; bis: string };
+  setze: (teil: AuswertungSuche) => void;
+}) => (
+  <Auswahl
+    monat={props.spanne.von.slice(0, 7)}
+    onMonat={(monat) => props.setze(monatsSpanne(monat))}
+  />
+);
+
+// shortcut: open or folded is decided once when the tab opens, not again on a resize
+const breit = () => window.matchMedia("(min-width: 768px)").matches;
+
 /**
- * What the evaluation shows (#140): the span (a month back and forth, or any days), customer,
- * order, activity, state and, only while the business shows numbers per person, the person
+ * What the evaluation shows (#140): any days, customer, order, activity, state and, only while the
+ * business shows numbers per person, the person. Folded on phones, so the sums come first.
  */
 export const AuswertungFilter = (props: {
   quelle: ProjektQuelle;
@@ -63,15 +78,15 @@ export const AuswertungFilter = (props: {
       .projekte()
       .filter((p) => props.suche.kunde === undefined || p.kundeId === props.suche.kunde);
   return (
-    <div class="flex flex-col gap-3">
-      <Auswahl
-        personen={[]}
-        nutzerId={undefined}
-        monat={props.spanne.von.slice(0, 7)}
-        onPerson={() => undefined}
-        onMonat={(monat) => props.setze(monatsSpanne(monat))}
-      />
-      <div class="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+    <details class="group" open={breit()}>
+      <summary class="flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-medium">
+        <Icon
+          icon={ChevronRight}
+          class="transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90"
+        />
+        {m.auswertung_filter()}
+      </summary>
+      <div class="flex flex-col gap-3 pt-2 md:flex-row md:flex-wrap md:items-end">
         <Feld id={`${id}-start`} label={m.nachweis_von()}>
           <DatePicker
             id={`${id}-start`}
@@ -125,13 +140,13 @@ export const AuswertungFilter = (props: {
           <Wahl
             id={`${id}-person`}
             label={m.nachweis_person()}
-            alle={m.nachweis_alle()}
+            alle={m.auswertung_alle()}
             wert={props.suche.person}
             optionen={props.quelle.personen().map((p) => ({ wert: p.nutzerId, text: p.name }))}
             onWert={(person) => props.setze({ person })}
           />
         </Show>
       </div>
-    </div>
+    </details>
   );
 };

@@ -155,7 +155,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                         to="/projekte"
                         search={{ reiter: "auswertung", auftrag: projekt.projektId }}
                         aria-label={m.auftrag_buchungen({ name: projekt.name })}
-                        class="font-medium underline-offset-2 hover:underline focus-visible:underline"
+                        class="font-medium underline decoration-border underline-offset-2 hover:decoration-foreground focus-visible:decoration-foreground"
                       >
                         {projekt.name}
                       </Link>

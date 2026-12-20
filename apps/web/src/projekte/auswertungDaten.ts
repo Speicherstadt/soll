@@ -19,7 +19,7 @@ export type AuswertungSuche = {
   stand?: Stand | undefined;
 };
 
-type Summen = { minuten: number; cent: number; offenCent: number; ohneSatz: boolean };
+type Summen = { minuten: number; cent: number; ohneSatz: boolean };
 
 /** Whether a billable booking has no rate (nicht hinterlegt): its group's amount is incomplete */
 export const ohneSatz = (buchungen: readonly AuswertungBuchung[]): boolean =>
@@ -38,14 +38,8 @@ export type KundeGruppe = Summen & {
 };
 
 const summen = (buchungen: readonly AuswertungBuchung[]): Summen => ({
-  ...buchungen.reduce(
-    (s, b) => ({
-      minuten: s.minuten + b.minuten,
-      cent: s.cent + (b.cent ?? 0),
-      offenCent: s.offenCent + (b.stand === "abgerechnet" ? 0 : (b.cent ?? 0)),
-    }),
-    { minuten: 0, cent: 0, offenCent: 0 },
-  ),
+  minuten: buchungen.reduce((s, b) => s + b.minuten, 0),
+  cent: buchungen.reduce((s, b) => s + (b.cent ?? 0), 0),
   ohneSatz: ohneSatz(buchungen),
 });
 
@@ -62,8 +56,8 @@ const nachName = (a: { name: string } | null, b: { name: string } | null) =>
   a === null ? (b === null ? 0 : 1) : b === null ? -1 : a.name.localeCompare(b.name);
 
 /**
- * The bookings grouped customer → order → booking, each group with its hours, amount and amount
- * still open (everything not billed); bookings stay in time order within their order
+ * The bookings grouped customer → order → booking, each group with its hours and amount; bookings
+ * stay in time order within their order
  */
 export const gruppieren = (buchungen: readonly AuswertungBuchung[]): KundeGruppe[] =>
   nach(buchungen, (b) => b.kunde?.kundeId ?? "")
@@ -81,6 +75,27 @@ export const gruppieren = (buchungen: readonly AuswertungBuchung[]): KundeGruppe
         .sort((a, b) => nachName(a.auftrag, b.auftrag)),
     }))
     .sort((a, b) => nachName(a.kunde, b.kunde));
+
+/**
+ * Hours and amount per person, by name: shown only while the business has switched on the
+ * evaluation per person (BetrVG § 87, docs/projektzeit.md "Je Person")
+ */
+export const jePerson = (buchungen: readonly AuswertungBuchung[]) =>
+  nach(buchungen, (b) => b.person.nutzerId)
+    .map(([nutzerId, eigene]) => ({
+      nutzerId,
+      name: eigene[0]?.person.name ?? "",
+      ...summen(eigene),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+const FILTER = ["kunde", "auftrag", "taetigkeit", "person", "stand"] as const;
+
+/** The address without its filters, the span kept; null when no filter is set */
+export const zuruecksetzen = (suche: AuswertungSuche): AuswertungSuche | null =>
+  FILTER.some((f) => suche[f] !== undefined)
+    ? { ...suche, ...Object.fromEntries(FILTER.map((f) => [f, undefined])) }
+    : null;
 
 export const monatsSpanne = (monat: Monat) => ({ von: ersterTag(monat), bis: letzterTag(monat) });
 

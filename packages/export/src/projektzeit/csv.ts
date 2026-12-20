@@ -1,4 +1,5 @@
 import { type CsvWert, csvDatei } from "../csv.ts";
+import { betragText } from "../datev/zahlen.ts";
 import { datumText, uhrzeitText } from "../stundenzettel/format.ts";
 import type { ProjektzeitZeile } from "./typen.ts";
 
@@ -26,12 +27,8 @@ const STAND: Record<ProjektzeitZeile["stand"], string> = {
   abgerechnet: "abgerechnet",
 };
 
-/** Whole cents as euros with a decimal comma, from integers only: 8500 → "85,00" */
-export const euroText = (cent: number): string =>
-  `${Math.floor(cent / 100)},${String(cent % 100).padStart(2, "0")}`;
-
 const euroOderLeer = (cent: number | null | undefined) =>
-  cent === null || cent === undefined ? "" : euroText(cent);
+  cent === null || cent === undefined ? "" : betragText(cent);
 
 const zeile = (z: ProjektzeitZeile, mitGeld: boolean): CsvWert[] => [
   datumText(z.tag),

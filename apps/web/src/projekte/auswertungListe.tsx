@@ -1,5 +1,6 @@
 import { istFesteTaetigkeit } from "@soll/arbeitszeit";
-import { Badge, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { Badge, Icon, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { ChevronRight } from "lucide";
 import { For, Show } from "solid-js";
 import { dauerText, euroText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
@@ -26,9 +27,14 @@ const betragText = (b: AuswertungBuchung) => {
   return b.taetigkeit.abrechenbar ? m.auswertung_nicht_hinterlegt() : "";
 };
 
-/** Hours and, with money, the amount of a group, at the end of its line */
-const Summe = (props: { minuten: number; cent: number; ohneSatz: boolean; mitGeld: boolean }) => (
-  <span class="flex shrink-0 items-baseline gap-3 tabular-nums">
+/** Hours and, with money, the amount of a group, at the end of its line; numbers never mirror */
+export const Summe = (props: {
+  minuten: number;
+  cent: number;
+  ohneSatz: boolean;
+  mitGeld: boolean;
+}) => (
+  <span dir="ltr" class="flex shrink-0 items-baseline gap-3 tabular-nums">
     <span>{dauerText(props.minuten)}</span>
     <Show when={props.mitGeld}>
       <span class="flex min-w-24 flex-col items-end">
@@ -63,7 +69,9 @@ const Buchungen = (props: { gruppe: AuftragGruppe; name: string; mitGeld: boolea
             <Td class="py-1.5">
               <span class="block">{datumText(b.tag)}</span>
               <span class="block text-[12px] text-muted-foreground tabular-nums">
-                {`${uhrzeitText(b.beginn)}–${uhrzeitText(b.ende)} · ${b.person.name}`}
+                {/* the span reads left to right also in Arabic: begin before end */}
+                <span dir="ltr">{`${uhrzeitText(b.beginn)}–${uhrzeitText(b.ende)}`}</span>
+                {` · ${b.person.name}`}
               </span>
             </Td>
             <Td class="py-1.5">
@@ -80,9 +88,13 @@ const Buchungen = (props: { gruppe: AuftragGruppe; name: string; mitGeld: boolea
                 <span class="block text-[12px] text-muted-foreground">{b.notiz}</span>
               </Show>
             </Td>
-            <Td class="py-1.5 text-end tabular-nums">{dauerText(b.minuten)}</Td>
+            <Td class="py-1.5 text-end tabular-nums">
+              <span dir="ltr">{dauerText(b.minuten)}</span>
+            </Td>
             <Show when={props.mitGeld}>
-              <Td class="py-1.5 text-end tabular-nums">{betragText(b)}</Td>
+              <Td class="py-1.5 text-end tabular-nums">
+                <span dir="ltr">{betragText(b)}</span>
+              </Td>
             </Show>
           </Tr>
         )}
@@ -96,9 +108,15 @@ const Auftrag = (props: { gruppe: AuftragGruppe; mitGeld: boolean; offen: boolea
   const name = () =>
     props.gruppe.auftrag ? mitNummer(props.gruppe.auftrag) : m.auswertung_ohne_auftrag();
   return (
-    <details class="rounded-lg border border-border" open={props.offen}>
-      <summary class="flex min-h-11 cursor-pointer items-center justify-between gap-3 px-3 py-2">
-        <span class="font-medium">{name()}</span>
+    <details class="group rounded-lg border border-border" open={props.offen}>
+      <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-accent">
+        <span class="flex items-center gap-2 font-medium">
+          <Icon
+            icon={ChevronRight}
+            class="shrink-0 transition-transform group-open:rotate-90 rtl:rotate-180 rtl:group-open:rotate-90"
+          />
+          {name()}
+        </span>
         <Summe {...props.gruppe} mitGeld={props.mitGeld} />
       </summary>
       <div class="border-border border-t px-3 pb-2">
@@ -119,8 +137,9 @@ export const AuswertungListe = (props: { gruppen: KundeGruppe[]; mitGeld: boolea
       <For each={props.gruppen}>
         {(gruppe) => (
           <section class="flex flex-col gap-2">
-            <div class="flex items-center justify-between gap-3 font-semibold">
-              <h3>{gruppe.kunde ? mitNummer(gruppe.kunde) : m.auswertung_ohne_auftrag()}</h3>
+            {/* px-3 and the border's width as in the order's line, so the sums line up */}
+            <div class="flex items-center justify-between gap-3 border-transparent border-x px-3 font-semibold">
+              <h3>{gruppe.kunde ? mitNummer(gruppe.kunde) : m.auswertung_ohne_kunde()}</h3>
               <Summe {...gruppe} mitGeld={props.mitGeld} />
             </div>
             <For each={gruppe.auftraege}>

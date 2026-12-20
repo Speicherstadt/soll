@@ -6,7 +6,7 @@
 export { type CsvWert, csvDatei, csvZelle } from "./csv.ts";
 export * from "./datev/index.ts";
 export { type IcsKalender, type IcsTermin, icsKalender } from "./ics/kalender.ts";
-export { euroText, projektzeitCsv } from "./projektzeit/csv.ts";
+export { projektzeitCsv } from "./projektzeit/csv.ts";
 export { type Kundenzettel, kundenzettelPdf } from "./projektzeit/pdf.ts";
 export type { ProjektzeitZeile } from "./projektzeit/typen.ts";
 export { pruefexportCsv } from "./pruefexport/csv.ts";

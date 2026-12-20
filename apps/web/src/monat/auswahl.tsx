@@ -9,16 +9,16 @@ import { monatText } from "./text.ts";
 
 /** Whose month and which: the person (for whoever may see others) and the month, back and forth */
 export const Auswahl = (props: {
-  personen: Person[];
-  nutzerId: string | undefined;
+  personen?: Person[];
+  nutzerId?: string | undefined;
   monat: Monat;
-  onPerson: (nutzerId: string) => void;
+  onPerson?: (nutzerId: string) => void;
   onMonat: (monat: Monat) => void;
 }) => {
   const id = createUniqueId();
   return (
     <div class="flex max-w-3xl flex-wrap items-end gap-3">
-      <Show when={props.personen.length > 0}>
+      <Show when={(props.personen?.length ?? 0) > 0}>
         <div class="flex min-w-48 flex-col gap-1.5">
           <label for={`${id}-person`} class="font-medium">
             {m.zeiten_person()}
@@ -27,9 +27,9 @@ export const Auswahl = (props: {
             id={`${id}-person`}
             class={feld}
             value={props.nutzerId ?? ""}
-            onChange={(event) => props.onPerson(event.currentTarget.value)}
+            onChange={(event) => props.onPerson?.(event.currentTarget.value)}
           >
-            <For each={props.personen}>
+            <For each={props.personen ?? []}>
               {(person) => <option value={person.nutzerId}>{person.name}</option>}
             </For>
           </select>

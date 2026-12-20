@@ -81,8 +81,14 @@ test("an order opens its bookings with amount, state and both exports @phone", a
     "true",
   );
   await expect(page).toHaveURL(/reiter=auswertung/);
+  // on a phone the filters are folded, so the sums show first
+  const von = page.getByLabel(t("nachweis_von"));
+  if ((page.viewportSize()?.width ?? 0) < 768) {
+    await expect(von).toBeHidden();
+    await page.getByText(t("auswertung_filter"), { exact: true }).click();
+  }
   // yesterday may lie in the month before
-  await page.getByLabel(t("nachweis_von")).fill(gestern());
+  await von.fill(gestern());
 
   const summen = page.getByTestId("auswertung-summen");
   await expect(summen).toContainText("3:30");
@@ -106,6 +112,12 @@ test("an order opens its bookings with amount, state and both exports @phone", a
   const pdf = await herunterladen(page, t("auswertung_pdf"));
   expect(pdf.name).toMatch(/^stundenzettel-.*\.pdf$/);
   expect(pdf.inhalt.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+
+  // resetting drops the customer and the order and keeps the span
+  await page.getByRole("button", { name: t("auswertung_zuruecksetzen") }).click();
+  await expect(page.getByText(t("auswertung_pdf_kunde"))).toBeVisible();
+  await expect(page).not.toHaveURL(/auftrag=/);
+  await expect(summen).toContainText("3:30");
 
   await axeGruen(page);
 });

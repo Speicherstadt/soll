@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { euroText, projektzeitCsv } from "./csv.ts";
+import { projektzeitCsv } from "./csv.ts";
 import type { ProjektzeitZeile } from "./typen.ts";
 
 const ms = (text: string) => Date.parse(text);
@@ -36,15 +36,6 @@ const werkstatt: ProjektzeitZeile = {
 };
 
 const zeilen = (csv: string) => csv.replace(/^\uFEFF/, "").split("\r\n");
-
-describe("euroText", () => {
-  it("writes whole cents as euros with a decimal comma, no thousands separator", () => {
-    expect(euroText(8_500)).toBe("85,00");
-    expect(euroText(35_005)).toBe("350,05");
-    expect(euroText(7)).toBe("0,07");
-    expect(euroText(123_456_789)).toBe("1234567,89");
-  });
-});
 
 describe("projektzeitCsv", () => {
   it("writes one row per booking with rate and amount for whoever keeps the orders", () => {

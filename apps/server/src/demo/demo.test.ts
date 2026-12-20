@@ -107,6 +107,25 @@ describe("bun run demo (S-909)", () => {
     expect(zaehlen("SELECT COUNT(*) AS n FROM terminals WHERE betrieb_id = ?", cafe)).toBe(1);
   });
 
+  it("prices Weber's billable bookings: 60 € for the business, 65 € for Wartung (#140)", async () => {
+    const jonas = await anmelden("jonas@weber-haustechnik.test", "Weber Haustechnik");
+    const monat = zeitraum.volleMonate[2] ?? "";
+    const { buchungen, summe } = await erwarten<{
+      buchungen: {
+        taetigkeit: { name: string; abrechenbar: boolean };
+        centProStunde: number | null;
+      }[];
+      summe: { cent: number };
+    }>(jonas, `/api/v1/projektzeit/auswertung?von=${monat}-01&bis=${monat}-28`, { method: "GET" });
+    const abrechenbar = buchungen.filter((b) => b.taetigkeit.abrechenbar);
+    expect(abrechenbar.length).toBeGreaterThan(0);
+    for (const b of abrechenbar)
+      expect(b.centProStunde, b.taetigkeit.name).toBe(
+        b.taetigkeit.name === "Wartung" ? 6_500 : 6_000,
+      );
+    expect(summe.cent).toBeGreaterThan(0);
+  });
+
   it("shows a Prüfwert of a closed month as matching on the check page", async () => {
     const [erster] = ergebnis.pruefwerte;
     const antwort = await erwarten<Json>(browser(offen.holen, URL), "/api/v1/pruefen", {

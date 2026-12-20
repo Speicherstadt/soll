@@ -73,7 +73,8 @@ geschieht. Am Ende prüft die Demo beide Ketten.
 **Weber Haustechnik** (Arbeitszeit, Projektzeit, Dienstplan): Sandra, Max und Leon stempeln montags
 bis freitags auf dem Handy, Leon nicht am Freitag (Berufsschule), Anna im Büro von 8 bis 14:30 Uhr. Die
 Monteure buchen jeden Abend Fahrt und Montage oder Wartung auf drei Aufträge (Kunden „Elbhof
-Wohnungsbau“, „Familie Petersen“, „Hotel Speicherblick“); für den Auftrag „Bäder Elbhof, 3. OG“
+Wohnungsbau“, „Familie Petersen“, „Hotel Speicherblick“). Der Betrieb rechnet 60 € je Stunde ab,
+Wartung 65 €; die Fahrt ist nicht abrechenbar. Für den Auftrag „Bäder Elbhof, 3. OG“
 unterschreibt die Kundin den [Stundennachweis](projektzeit.md) des mittleren Monats. Sandra und Anna
 nehmen Urlaub, der Inhaber gibt ihn frei; Max ist vier Tage krank, am vierten Tag ist die eAU
 abgerufen. Anna trägt ein vergessenes „Gehen“ nach und korrigiert ein zu spät gestempeltes „Kommen“,

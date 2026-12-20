@@ -119,8 +119,11 @@ const modelleZuordnen = async (
   }
 };
 
-/** Weber's customers, orders and own activities (the four fixed ones exist in every business) */
-const auftraegeAnlegen = async (inhaber: Anfrage) => {
+/**
+ * Weber's customers, orders and own activities (the four fixed ones exist in every business), and
+ * the rates from the demo's first day: 60 € for the business, 65 € for Wartung
+ */
+const auftraegeAnlegen = async (inhaber: Anfrage, beginn: Tag) => {
   const pz = "/api/v1/projektzeit";
   const kunden = [
     {
@@ -177,6 +180,13 @@ const auftraegeAnlegen = async (inhaber: Anfrage) => {
     );
     taetigkeiten.set(schluessel, taetigkeitId);
   }
+  for (const [taetigkeitId, centProStunde] of [
+    [null, 6_000],
+    [taetigkeiten.get("wartung") ?? null, 6_500],
+  ] as const)
+    await erwarten(inhaber, `${pz}/saetze`, {
+      body: { taetigkeitId, gueltigAb: beginn, centProStunde },
+    });
   return { projekte, taetigkeiten };
 };
 
@@ -232,7 +242,7 @@ export const betriebAufbauen = async (
       },
     });
   const auftraege = weber
-    ? await auftraegeAnlegen(inhaber)
+    ? await auftraegeAnlegen(inhaber, umgebung.beginn)
     : { projekte: new Map(), taetigkeiten: new Map() };
   const terminal = weber ? null : await terminalKoppeln(umgebung, inhaber, personen);
   await erwarten(inhaber, "/api/v1/einrichtung/abschliessen", { body: {} });

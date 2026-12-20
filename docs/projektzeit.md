@@ -312,7 +312,7 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
   Buchungen ohne Auftrag stehen unter „Ohne Auftrag“.
 - **Stand.** Jede Buchung ist **offen**, **im Nachweis** (sie steht in einem unterschriebenen
   Stundennachweis) oder **abgerechnet**.
-- **Geld.** Inhaber und Planer sehen je Buchung den Betrag in Cent, wie im [Budget](#budgets): eine
+- **Geld.** Inhaber und Planer sehen je Buchung den Betrag, wie im [Budget](#budgets): eine
   abgerechnete Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an
   ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“, eine Tätigkeit, die der
   Betrieb nicht abrechnet, hat keinen Betrag. Dazu kommen die Summe und die Summe **offen**: alles,

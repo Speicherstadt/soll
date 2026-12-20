@@ -27,6 +27,7 @@ import { ratenGrenze } from "./modules/zugaenge/index.ts";
 import { abwesenheitRouten } from "./routes/abwesenheiten.ts";
 import { auskunftRouten } from "./routes/auskunft.ts";
 import { auslastungRouten } from "./routes/auslastung.ts";
+import { auswertungRouten } from "./routes/auswertung.ts";
 import { betriebRouten } from "./routes/betrieb.ts";
 import { buchungRouten } from "./routes/buchungen.ts";
 import { datevRouten } from "./routes/datev.ts";
@@ -162,6 +163,7 @@ const modulGruppen = ({
       "/buchungen": buchungRouten(db, schreibDb, now),
       "/stundennachweise": stundennachweisRouten(db, schreibDb, now),
       "/auslastung": auslastungRouten(db, schreibDb, now),
+      "/auswertung": auswertungRouten(db),
       "/haben": habenRouten(db, schreibDb, now, {
         schluessel: geheimerSchluessel,
         holen: habenFetch,

@@ -1,4 +1,5 @@
 import * as auslastung from "../routes/auslastung.ts";
+import * as auswertung from "../routes/auswertung.ts";
 import * as buchungen from "../routes/buchungen.ts";
 import * as stoppuhr from "../routes/stoppuhr.ts";
 import * as stundennachweise from "../routes/stundennachweise.ts";
@@ -72,6 +73,35 @@ export const AUSLASTUNG: readonly Operation[] = unter("/api/v1/projektzeit", "Pr
     koerper: auslastung.einstellungSchema,
   },
 ]);
+
+/** The evaluation of project time (#140): money only for owner and planner, per person only while switched on */
+export const AUSWERTUNG: readonly Operation[] = unter(
+  "/api/v1/projektzeit/auswertung",
+  "Projektzeit",
+  [
+    {
+      methode: "get",
+      pfad: "",
+      zusammenfassung:
+        "Die beendeten Buchungen einer Spanne mit Stand, für Inhaber und Planer mit Betrag und Summe offen",
+      abfrage: auswertung.abfrageSchema,
+    },
+    {
+      methode: "get",
+      pfad: "/csv",
+      zusammenfassung: "Dieselben Buchungen als CSV, eine Zeile je Buchung",
+      abfrage: auswertung.abfrageSchema,
+      antwort: "csv",
+    },
+    {
+      methode: "get",
+      pfad: "/pdf",
+      zusammenfassung: "Dieselben Buchungen als Stundenzettel für einen Kunden, ohne Beträge",
+      abfrage: auswertung.abfrageSchema,
+      antwort: "pdf",
+    },
+  ],
+);
 
 /** The record of hours the customer signs on the phone (S-605) */
 export const STUNDENNACHWEISE: readonly Operation[] = unter(

@@ -58,28 +58,31 @@ const SPALTEN = [
 const MASSSTAB = 1 / 3;
 const UNTERSCHRIFT_HOEHE = 200 * MASSSTAB + 8;
 
-const mitNummer = (teil: { name: string; nummer: string }) =>
+export const mitNummer = (teil: { name: string; nummer: string }) =>
   [teil.name, teil.nummer].filter(Boolean).join(" · ");
 
-const kopf = (s: Schreiber, nachweis: Stundennachweis) => {
-  s.text(`Stundennachweis Nr. ${nachweis.nummer}`, 0, { fett: true, groesse: 14 });
+/** The head of a sheet for the customer: title, business, then each label with its value */
+export const kopf = (
+  s: Schreiber,
+  titel: string,
+  betrieb: string,
+  angaben: readonly (readonly [string, string])[],
+) => {
+  s.text(titel, 0, { fett: true, groesse: 14 });
   s.zeile(18);
-  s.text(nachweis.betrieb, 0, { groesse: 10 });
+  s.text(betrieb, 0, { groesse: 10 });
   s.zeile(16);
-  const angaben = [
-    ["Kunde", mitNummer(nachweis.kunde)],
-    ["Auftrag", mitNummer(nachweis.auftrag)],
-    ["Zeitraum", `${datumText(nachweis.von)} bis ${datumText(nachweis.bis)}`],
-  ];
-  for (const [titel, wert] of angaben) {
-    s.text(titel ?? "", 0, { fett: true });
-    s.text(wert ?? "", 62);
+  for (const [name, wert] of angaben) {
+    s.text(name, 0, { fett: true });
+    s.text(wert, 62);
     s.zeile();
   }
   s.zeile(8);
 };
 
-const spaltenKopf = (s: Schreiber) => {
+export const zeitraumText = (von: string, bis: string) => `${datumText(von)} bis ${datumText(bis)}`;
+
+export const spaltenKopf = (s: Schreiber) => {
   for (const spalte of SPALTEN) s.text(spalte.titel, spalte.x, { fett: true });
   s.zeile();
 };
@@ -107,7 +110,7 @@ const zeilenZeichnen = (s: Schreiber, zellen: Zelle[], ab: number, anzahl: numbe
  * one page when it fits on one; a taller row goes on on the next pages, so nothing signed is drawn
  * below the bottom
  */
-const reihe = (s: Schreiber, zeile: NachweisZeile) => {
+export const reihe = (s: Schreiber, zeile: NachweisZeile) => {
   const werte = [
     tagText(zeile.tag),
     zeile.person,
@@ -226,7 +229,11 @@ export const stundennachweisPdf = async (
     stand: nachweis.unterschrift.am,
   });
   const s = schreiber(doc, schrift);
-  kopf(s, nachweis);
+  kopf(s, `Stundennachweis Nr. ${nachweis.nummer}`, nachweis.betrieb, [
+    ["Kunde", mitNummer(nachweis.kunde)],
+    ["Auftrag", mitNummer(nachweis.auftrag)],
+    ["Zeitraum", zeitraumText(nachweis.von, nachweis.bis)],
+  ]);
   tabelle(s, nachweis);
   bemerkung(s, nachweis);
   unterschrift(s, nachweis, hash);

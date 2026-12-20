@@ -25,7 +25,8 @@ const auswahl = {
   nutzerId: z.string().min(1).optional(),
 };
 
-const spanneGilt = (werte: { von: string; bis: string }) => {
+/** A span of working days that begins before it ends and covers a year at most */
+export const spanneGilt = (werte: { von: string; bis: string }) => {
   const tage = tageZwischen(werte.von as Tag, werte.bis as Tag);
   return tage >= 0 && tage < LAENGSTE_SPANNE;
 };

@@ -1,6 +1,14 @@
 export { type Abgerechnet, buchungenAbrechnen } from "./abrechnen.ts";
 export { auslastungImMonat, auslastungVon } from "./auslastung.ts";
 export {
+  type Auswertung,
+  type AuswertungZeile,
+  auswertungLesen,
+  type Filter,
+  STAENDE,
+  type Stand,
+} from "./auswertung.ts";
+export {
   type BuchungAenderung,
   buchungAendern,
   buchungAnlegen,
@@ -14,6 +22,7 @@ export {
   kundeAendern,
   kundeAnlegen,
   kundeEntfernen,
+  kundeLesen,
   kundenLesen,
   kundeVerbinden,
 } from "./kunden.ts";

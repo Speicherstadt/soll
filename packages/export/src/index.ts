@@ -1,11 +1,14 @@
 /**
- * DATEV, CSV and PDF exports (S-306, S-308, S-309, S-605), the ICS feed of the plan (S-503) and the
+ * DATEV, CSV and PDF exports (S-306, S-308, S-309, S-605, #140), the ICS feed of the plan (S-503) and the
  * Verfahrensdokumentation (S-902).
  */
 
 export { type CsvWert, csvDatei, csvZelle } from "./csv.ts";
 export * from "./datev/index.ts";
 export { type IcsKalender, type IcsTermin, icsKalender } from "./ics/kalender.ts";
+export { euroText, projektzeitCsv } from "./projektzeit/csv.ts";
+export { type Kundenzettel, kundenzettelPdf } from "./projektzeit/pdf.ts";
+export type { ProjektzeitZeile } from "./projektzeit/typen.ts";
 export { pruefexportCsv } from "./pruefexport/csv.ts";
 export { pruefexportPdf } from "./pruefexport/pdf.ts";
 export type {

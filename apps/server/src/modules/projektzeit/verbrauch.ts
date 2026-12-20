@@ -8,12 +8,37 @@ import { taetigkeitenLesen } from "./taetigkeiten.ts";
 
 export type Verbrauch = { minuten: number; cent: number };
 
-/** The rate in force for a booking, or null (nicht hinterlegt) */
-const satzAm = (
-  saetze: Parameters<typeof stundensatz>[0],
-  buchung: Parameters<typeof stundensatz>[1],
+/** What the rate of a booking depends on, read once for many bookings */
+export type SatzGrundlage = {
+  kundeVon: Map<string, string>;
+  abrechenbar: Set<string>;
+  saetze: Parameters<typeof stundensatz>[0];
+};
+
+export const satzGrundlage = (db: Db, betriebId: string): SatzGrundlage => ({
+  kundeVon: new Map(projekteLesen(db, betriebId).map((p) => [p.projektId, p.kundeId])),
+  abrechenbar: new Set(
+    taetigkeitenLesen(db, betriebId)
+      .filter((taetigkeit) => taetigkeit.abrechenbar)
+      .map((taetigkeit) => taetigkeit.taetigkeitId),
+  ),
+  saetze: saetzeLesen(db, betriebId),
+});
+
+/**
+ * The rate a booking counts with: a billed one the rate it was billed with, the others the rate in
+ * force on their working day if the activity is billable; null for none (not billable, or nicht
+ * hinterlegt: Soll guesses no amount)
+ */
+export const satzDerBuchung = (
+  grundlage: SatzGrundlage,
+  zeile: typeof projektzeiten.$inferSelect,
 ): number | null => {
-  const satz = stundensatz(saetze, buchung);
+  if (zeile.abgerechnetAm !== null) return zeile.centProStunde;
+  if (!grundlage.abrechenbar.has(zeile.taetigkeitId)) return null;
+  const kundeId =
+    zeile.projektId === null ? null : (grundlage.kundeVon.get(zeile.projektId) ?? null);
+  const satz = stundensatz(grundlage.saetze, { ...zeile, kundeId });
   return satz.art === "satz" ? satz.centProStunde : null;
 };
 
@@ -28,13 +53,7 @@ export const verbrauchJeProjekt = (
   betriebId: string,
   jetzt: number,
 ): Map<string, Verbrauch> => {
-  const kundeVon = new Map(projekteLesen(db, betriebId).map((p) => [p.projektId, p.kundeId]));
-  const abrechenbar = new Set(
-    taetigkeitenLesen(db, betriebId)
-      .filter((taetigkeit) => taetigkeit.abrechenbar)
-      .map((taetigkeit) => taetigkeit.taetigkeitId),
-  );
-  const saetze = saetzeLesen(db, betriebId);
+  const grundlage = satzGrundlage(db, betriebId);
   const zeilen = db
     .select()
     .from(projektzeiten)
@@ -44,12 +63,7 @@ export const verbrauchJeProjekt = (
   for (const zeile of zeilen) {
     const projektId = zeile.projektId as string;
     const minuten = buchungsMinuten(zeile.beginn, zeile.ende, jetzt);
-    const satz =
-      zeile.abgerechnetAm !== null
-        ? zeile.centProStunde
-        : abrechenbar.has(zeile.taetigkeitId)
-          ? satzAm(saetze, { ...zeile, projektId, kundeId: kundeVon.get(projektId) ?? null })
-          : null;
+    const satz = satzDerBuchung(grundlage, zeile);
     const bisher = verbrauch.get(projektId) ?? { minuten: 0, cent: 0 };
     verbrauch.set(projektId, {
       minuten: bisher.minuten + minuten,

@@ -1,7 +1,7 @@
 import { ABWESENHEITEN, KONTEN_OPERATIONEN } from "./abwesenheiten.ts";
 import { ALLGEMEIN } from "./allgemein.ts";
 import { ARBEITSZEIT } from "./arbeitszeit.ts";
-import { AUSLASTUNG, BUCHUNGEN, STUNDENNACHWEISE } from "./buchungen.ts";
+import { AUSLASTUNG, AUSWERTUNG, BUCHUNGEN, STUNDENNACHWEISE } from "./buchungen.ts";
 import { HABEN } from "./haben.ts";
 import { IMPORTE } from "./importe.ts";
 import { DIENSTPLAN, PROJEKTZEIT } from "./module.ts";
@@ -21,6 +21,7 @@ export const OPERATIONEN = [
   ...PROJEKTZEIT,
   ...BUCHUNGEN,
   ...AUSLASTUNG,
+  ...AUSWERTUNG,
   ...STUNDENNACHWEISE,
   ...HABEN,
   ...TERMINAL,

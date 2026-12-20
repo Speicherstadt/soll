@@ -113,8 +113,8 @@ und der Prüfwert. Bewusst anders als im Mockup: die Tabelle zeigt nur Tage mit 
 Änderung statt einer zugeklappten Zeile, und am Handy fehlt die Spalte Pause. Die **Prüfseite**
 steht wie Anmelden als eine Karte ohne Seitenleiste.
 
-**Projekte** (kein Screen im Mockup): Reiter Aufträge, Kunden, Tätigkeiten, Sätze, Auswertung, Nachweise und Haben; Kunden und
-Sätze nur für Inhaber und Planer. Je Reiter oben ein umrandetes Formular zum Anlegen (am Desktop die
+**Projekte** (kein Screen im Mockup): Reiter Aufträge, Kunden, Tätigkeiten, Sätze, Auswertung,
+Nachweise und Haben; Kunden, Sätze und Haben nur für Inhaber und Planer. Je Reiter oben ein umrandetes Formular zum Anlegen (am Desktop die
 Felder nebeneinander, am Handy untereinander), darunter die Tabelle; Archivieren, Zurückholen und
 Entfernen als Icon-Knöpfe am Ende der Zeile, „archiviert“ als Badge. Die festen internen Tätigkeiten
 tragen das Badge „intern“ und haben keine Knöpfe. Der Reiter **Auswertung** (für alle, die buchen) zeigt

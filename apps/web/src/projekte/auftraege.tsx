@@ -1,4 +1,5 @@
 import { Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { Link } from "@tanstack/solid-router";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { centAus, dauerText, euroText } from "../einrichtung/werte.ts";
@@ -149,7 +150,15 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                   <span class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex items-center gap-2">
                       <FarbPunkt farbe={projekt.farbe} />
-                      <span class="font-medium">{projekt.name}</span>
+                      {/* one click to its bookings in the evaluation (#140) */}
+                      <Link
+                        to="/projekte"
+                        search={{ reiter: "auswertung", auftrag: projekt.projektId }}
+                        aria-label={m.auftrag_buchungen({ name: projekt.name })}
+                        class="font-medium underline-offset-2 hover:underline focus-visible:underline"
+                      >
+                        {projekt.name}
+                      </Link>
                     </span>
                     <Stand archiviertAm={projekt.archiviertAm} />
                   </span>

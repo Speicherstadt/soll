@@ -76,6 +76,15 @@ export const BILDSCHIRME: readonly Bildschirm[] = [
   { name: "dienstplan", pfad: "/dienstplan", wer: LEA, geraete: BEIDE, titel: "nav_dienstplan" },
   { name: "projekte", pfad: "/projekte", wer: JONAS, geraete: BEIDE, titel: "nav_projekte" },
   {
+    // the evaluation of project time (#140): the tab opens from the address
+    name: "projekte-auswertung",
+    pfad: "/projekte?reiter=auswertung",
+    wer: JONAS,
+    geraete: BEIDE,
+    titel: "nav_projekte",
+    schritte: [{ warten: "auswertung_text" }],
+  },
+  {
     name: "einstellungen",
     pfad: "/einstellungen",
     wer: JONAS,

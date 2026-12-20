@@ -1,6 +1,7 @@
 import type { abwesenheitRouten } from "../../../server/src/routes/abwesenheiten.ts";
 import type { RoutenAntwort } from "../../../server/src/routes/antworttyp.ts";
 import type { auslastungRouten } from "../../../server/src/routes/auslastung.ts";
+import type { auswertungRouten } from "../../../server/src/routes/auswertung.ts";
 import type { betriebRouten } from "../../../server/src/routes/betrieb.ts";
 import type { datevRouten } from "../../../server/src/routes/datev.ts";
 import type { dienstplanRouten } from "../../../server/src/routes/dienstplan.ts";
@@ -91,6 +92,7 @@ export const PFAD = {
   auslastung: `${PZ}/auslastung`,
   auslastungPersonen: `${PZ}/auslastung/personen`,
   auslastungIch: `${PZ}/auslastung/ich`,
+  auswertung: `${PZ}/auswertung`,
   habenZugang: `${PZ}/haben/zugang`,
   habenKontakte: `${PZ}/haben/kontakte`,
   habenBuchungen: `${PZ}/haben/buchungen`,
@@ -193,6 +195,16 @@ export const ressourcen = {
     mitParametern(route<typeof auslastungRouten, "/personen">(PFAD.auslastungPersonen), { monat }),
   auslastungIch: (monat: string) =>
     mitParametern(route<typeof auslastungRouten, "/ich">(PFAD.auslastungIch), { monat }),
+  /** the evaluation of project time (#140): the finished bookings of a span, filtered */
+  auswertung: (parameter: {
+    von: string;
+    bis: string;
+    kundeId?: string | undefined;
+    projektId?: string | undefined;
+    taetigkeitId?: string | undefined;
+    nutzerId?: string | undefined;
+    stand?: "offen" | "im_nachweis" | "abgerechnet" | undefined;
+  }) => mitParametern(route<typeof auswertungRouten, "/">(PFAD.auswertung), parameter),
   habenZugang: () => einfach(route<typeof habenRouten, "/zugang">(PFAD.habenZugang)),
   habenKontakte: () => einfach(route<typeof habenRouten, "/kontakte">(PFAD.habenKontakte)),
   habenBuchungen: (parameter: { projektId: string; von: string; bis: string }) =>

@@ -2,11 +2,12 @@
 description: >-
   Kunden, Aufträge, Tätigkeiten, Stundensätze und die Stoppuhr im Modul Projektzeit von Soll: die vier
   festen internen Tätigkeiten, welcher Stundensatz gilt, Budgets mit Warnung, Buchungen mit Verweis auf
-  die Stempelung, der Hinweis bei mehr Projektzeit als Arbeitszeit, „abgerechnet“, die Auslastung,
-  der Stundennachweis, den der Kunde auf dem Handy unterschreibt, und die Übergabe an Haben.
+  die Stempelung, der Hinweis bei mehr Projektzeit als Arbeitszeit, „abgerechnet“, die Auswertung
+  nach Zeitraum, Kunde und Auftrag mit CSV und PDF, die Auslastung, der Stundennachweis, den der
+  Kunde auf dem Handy unterschreibt, und die Übergabe an Haben.
 ---
 
-# Projektzeit: Kunden, Aufträge, Tätigkeiten, Stoppuhr, Auslastung, Stundennachweis, Haben
+# Projektzeit: Kunden, Aufträge, Tätigkeiten, Stoppuhr, Auswertung, Auslastung, Stundennachweis, Haben
 
 Unter **Projekte** legt der Betrieb an, worauf seine Leute Zeit buchen: Kunden, Aufträge und
 Tätigkeiten, dazu die Stundensätze. Der Bereich gehört zum Modul Projektzeit; ist es aus, fehlt er in
@@ -18,11 +19,11 @@ dabei erhalten. Gebucht wird mit der [Stoppuhr](#stoppuhr) unter **Heute**.
 
 ## Wer was sieht
 
-| Rolle | Aufträge und Tätigkeiten | Kunden | Budget in Euro | Stundensätze | Buchungen | Auslastung | Stundennachweise | Haben |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Inhaber, Planer | lesen und ändern | lesen und ändern | ja | lesen und ändern | alle; abrechnen | Team; je Person, wenn eingeschaltet (schalten: nur Inhaber) | alle | Kunden verbinden, übergeben; Zugang: nur Inhaber |
-| Mitarbeiter, Lohnbüro, Betriebsrat, Externe | lesen | lesen (über die API) | nein | nein | eigene | eigene, wenn eingeschaltet | eigene | nein |
-| Gerät (Terminal) | nein | nein | nein | nein | nein | nein | nein | nein |
+| Rolle | Aufträge und Tätigkeiten | Kunden | Budget in Euro | Stundensätze | Buchungen | Auswertung | Auslastung | Stundennachweise | Haben |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Inhaber, Planer | lesen und ändern | lesen und ändern | ja | lesen und ändern | alle; abrechnen | alle mit Betrag; je Person filtern, wenn eingeschaltet | Team; je Person, wenn eingeschaltet (schalten: nur Inhaber) | alle | Kunden verbinden, übergeben; Zugang: nur Inhaber |
+| Mitarbeiter, Lohnbüro, Betriebsrat, Externe | lesen | lesen (über die API) | nein | nein | eigene | eigene, ohne Geld | eigene, wenn eingeschaltet | eigene | nein |
+| Gerät (Terminal) | nein | nein | nein | nein | nein | nein | nein | nein | nein |
 
 Wer bucht, muss Aufträge und Tätigkeiten sehen. Geld (Budget in Euro, Stundensätze) braucht nur, wer
 die Aufträge führt.
@@ -294,6 +295,46 @@ mit: Sie bekommen keine neuen Sätze, und ein archivierter Auftrag kommt erst na
 zurück. Sonst geht zurückholen jederzeit. Jede Änderung steht in der
 [Audit-Kette](audit-kette.md).
 
+## Auswertung
+
+Unter **Projekte → Auswertung** steht, was in einem Zeitraum gebucht wurde: je Kunde und Auftrag die
+Stunden, aufgeklappt jede Buchung mit Tag, Zeit, Person, Tätigkeit, Notiz und Stand. Ein Klick auf
+den Namen eines Auftrags unter **Aufträge** öffnet die Auswertung für diesen Auftrag. Was sie zeigt,
+steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
+
+![„Projekte → Auswertung“ am Desktop: Filter, Summen, je Kunde und Auftrag die Stunden](assets/screenshots/projekte-auswertung-light-desktop.png#only-light)
+![„Projekte → Auswertung“ am Desktop: Filter, Summen, je Kunde und Auftrag die Stunden](assets/screenshots/projekte-auswertung-dark-desktop.png#only-dark)
+
+- **Zeitraum.** Vorgabe ist der laufende Monat, mit zurück und vor; Von und Bis lassen sich frei
+  wählen, höchstens ein Jahr wie beim [Stundennachweis](#stundennachweis). Es zählt der Arbeitstag der
+  Buchung. Eine laufende Buchung zählt erst, wenn sie gestoppt ist, so ändert sich die Auswahl
+  zwischen zwei Abrufen nicht.
+- **Filter.** Kunde, Auftrag, Tätigkeit und Stand. Die Gliederung ist fest: Kunde, Auftrag, Buchung;
+  Buchungen ohne Auftrag stehen unter „Ohne Auftrag“.
+- **Stand.** Jede Buchung ist **offen**, **im Nachweis** (sie steht in einem unterschriebenen
+  Stundennachweis) oder **abgerechnet**.
+- **Geld.** Inhaber und Planer sehen je Buchung den Betrag in Cent, wie im [Budget](#budgets): eine
+  abgerechnete Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an
+  ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“, eine Tätigkeit, die der
+  Betrieb nicht abrechnet, hat keinen Betrag. Dazu kommen die Summe und die Summe **offen**: alles,
+  was noch nicht abgerechnet ist, auch was schon im Nachweis steht.
+- **Wer was sieht.** Inhaber und Planer sehen die Buchungen aller Personen, mit Namen je Buchung wie
+  im Nachweis. Nach einer Person filtern können sie nur, solange die
+  [Auswertung je Person](#je-person) eingeschaltet ist (§ 87 Abs. 1 Nr. 6 BetrVG); sonst lehnt der
+  Server ab (`403 auswertung_aus`). Alle anderen sehen nur ihre eigenen Buchungen, ohne Geld.
+
+**CSV** enthält genau die gefilterten Buchungen, eine Zeile je Buchung, ohne Summenzeile, im Format
+der anderen Exporte (Semikolon, UTF-8 mit BOM, CRLF): Datum, Beginn, Ende, Kunde, Kundennummer,
+Auftrag, Auftragsnummer, Tätigkeit, abrechenbar, Person, Dauer in ganzen Minuten, Notiz und Stand,
+für Inhaber und Planer dazu Satz und Betrag in Euro mit Komma (`85,00`); ohne Betrag bleibt die Zelle
+leer.
+
+Der **Stundenzettel** als PDF ist für einen Kunden: Er geht nur, wenn genau ein Kunde gewählt ist.
+Er nennt Betrieb, Kunde und Zeitraum, je Auftrag die Buchungen mit Tag, Person, Zeit, Dauer,
+Tätigkeit und Notiz und ihre Summe, am Ende die Summe aller. Anders als der Nachweis hat er keine
+Nummer, keine Unterschrift und keine Prüfsumme, und wie der Nachweis keine Beträge: Die Rechnung
+schreibt [Haben](#ubergabe-an-haben). Er ist auf Deutsch; dieselbe Auswahl ergibt dieselbe Datei.
+
 ## Auslastung
 
 Unter **Auswertungen** zeigt Soll, wie sich die gestempelte Arbeitszeit eines Monats auf die
@@ -365,6 +406,9 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `POST /stundennachweise` | wie die Vorschau | `{ projektId, von, bis, nutzerId?, stand, bemerkung?, unterzeichner, unterschrift }`, `unterschrift` als Liste von Strichen aus Punkten `[x, y]` (ganze Zahlen, 0 bis 600 und 0 bis 200): `201` mit dem Nachweis, `inhalt` und `inhaltHash` |
 | `GET /stundennachweise`, `GET /stundennachweise/{id}` | alle außer Geräten (Mitarbeiter ihre eigenen) | die Nachweise ohne Inhalt, neueste zuerst; einer mit Inhalt |
 | `GET /stundennachweise/{id}/pdf` | wie oben | das PDF, `stundennachweis-<Nummer>.pdf` |
+| `GET /auswertung?von=&bis=&kundeId=&projektId=&taetigkeitId=&stand=&nutzerId=` | alle außer Geräten (`nutzerId` nur Inhaber und Planer, nur eingeschaltet) | die beendeten Buchungen der Spanne (höchstens ein Jahr), andere Rollen nur die eigenen: `buchungen` mit `minuten`, `person`, `kunde`, `auftrag`, `taetigkeit` und `stand` (`offen`, `im_nachweis`, `abgerechnet`), für Inhaber und Planer dazu `centProStunde` und `cent` (`null`: keiner); `summe` mit `minuten`, für Inhaber und Planer `cent` und `offenCent` |
+| `GET /auswertung/csv?…` | wie oben | dieselben Buchungen als CSV, `projektzeit-<von>-bis-<bis>.csv` |
+| `GET /auswertung/pdf?kundeId=&…` | wie oben | dieselben Buchungen als Stundenzettel für den Kunden, `stundenzettel-<von>-bis-<bis>.pdf`; `422 kunde_fehlt` ohne `kundeId` |
 | `GET /auslastung?monat=JJJJ-MM` | Inhaber, Planer | das Team eines abgelaufenen Monats: `team` mit `art: "team"`, `personen` und den Werten, oder `art: "zu_klein"` mit `personen` und `mindestens`; `422 monat_laeuft` für einen laufenden Monat; dazu `jePersonSeit` |
 | `GET /auslastung/personen?monat=JJJJ-MM` | Inhaber, Planer, nur eingeschaltet | `personen` mit `nutzerId`, `name` und den Werten; sonst `403 auswertung_aus` |
 | `GET /auslastung/ich?monat=JJJJ-MM` | alle außer Geräten, nur eingeschaltet | `eigene`: die Werte der Person selbst; sonst `403 auswertung_aus` |
@@ -396,8 +440,8 @@ Antworten: `400 ungueltig` bei falschen Angaben (auch Bruchteile von Minuten ode
 außerhalb der vollen Minute), `404 unbekannt` (auch für die Buchung einer anderen Person ohne Recht
 dazu), `409` mit `verwendet`, `archiviert`, `fest` (feste Tätigkeit), `doppelt`, `ueberschneidung`,
 `abgerechnet`, `laeuft`, `laeuft_nicht`, `unterschrieben` oder `abweichung`, `422` mit
-`kunde_unbekannt`, `projekt_unbekannt`, `taetigkeit_unbekannt`, `person_unbekannt`, `spanne` oder
-`leer` (nichts zu unterschreiben).
+`kunde_unbekannt`, `projekt_unbekannt`, `taetigkeit_unbekannt`, `person_unbekannt`, `spanne`,
+`kunde_fehlt` (Stundenzettel ohne Kunde) oder `leer` (nichts zu unterschreiben).
 
 Haben antwortet unter `/haben` mit `409 haben_fehlt` (kein Zugang) oder `schluessel_falsch` (das Token
 lässt sich mit dem jetzigen `SOLL_SECRET_KEY` nicht entschlüsseln), `422 kunde_ohne_haben`,

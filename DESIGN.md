@@ -113,11 +113,18 @@ und der Prüfwert. Bewusst anders als im Mockup: die Tabelle zeigt nur Tage mit 
 Änderung statt einer zugeklappten Zeile, und am Handy fehlt die Spalte Pause. Die **Prüfseite**
 steht wie Anmelden als eine Karte ohne Seitenleiste.
 
-**Projekte** (kein Screen im Mockup): Reiter Aufträge, Kunden, Tätigkeiten und Sätze; Kunden und
+**Projekte** (kein Screen im Mockup): Reiter Aufträge, Kunden, Tätigkeiten, Sätze, Auswertung, Nachweise und Haben; Kunden und
 Sätze nur für Inhaber und Planer. Je Reiter oben ein umrandetes Formular zum Anlegen (am Desktop die
 Felder nebeneinander, am Handy untereinander), darunter die Tabelle; Archivieren, Zurückholen und
 Entfernen als Icon-Knöpfe am Ende der Zeile, „archiviert“ als Badge. Die festen internen Tätigkeiten
-tragen das Badge „intern“ und haben keine Knöpfe.
+tragen das Badge „intern“ und haben keine Knöpfe. Der Reiter **Auswertung** (für alle, die buchen) zeigt
+oben den Monat mit zurück und vor wie in der Auslastung, darunter Von, Bis und die Filter als native
+Auswahl in einer Reihe (am Handy untereinander), dann CSV und Stundenzettel als umrandete Links und
+die Summen groß in Mono; darunter je Kunde eine Überschrift mit Stunden und Betrag rechts und je
+Auftrag eine zugeklappte Zeile (`details`, mindestens 44 px hoch) mit Name und Summen, aufgeklappt die
+Tabelle der Buchungen: Tag mit Zeit und Person, Tätigkeit mit Stand als Badge (offen `warning`, im
+Nachweis neutral, abgerechnet `success`) und Notiz, Dauer, Betrag. Gibt es nur einen Auftrag, ist er
+aufgeklappt. Der Name eines Auftrags unter Aufträge ist ein Link dorthin.
 
 **Auswertungen** (kein Screen im Mockup): oben die Auslastung, darunter der DATEV-Export. Die
 Auslastung zeigt den Monat (zurück und vor wie im Monatsabschluss, zuerst der Vormonat), groß die

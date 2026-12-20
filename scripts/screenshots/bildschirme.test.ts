@@ -14,8 +14,14 @@ import {
 const ROUTEN = "apps/web/src/routes";
 const texte = JSON.parse(readFileSync("messages/de.json", "utf8")) as Record<string, string>;
 
-/** The route file of a path: "/" is index.tsx, "/zeiten" zeiten.tsx (TanStack Router's file routes) */
-const routenDatei = (pfad: string) => join(ROUTEN, `${pfad === "/" ? "index" : pfad.slice(1)}.tsx`);
+/**
+ * The route file of a path, without its query: "/" is index.tsx, "/zeiten" zeiten.tsx,
+ * "/projekte?reiter=auswertung" projekte.tsx (TanStack Router's file routes)
+ */
+const routenDatei = (pfad: string) => {
+  const ohneFrage = pfad.split("?")[0] ?? pfad;
+  return join(ROUTEN, `${ohneFrage === "/" ? "index" : ohneFrage.slice(1)}.tsx`);
+};
 
 /** Every picture of docs/assets/screenshots/ that README.md or a page of docs/ shows */
 const verwiesen = (): Set<string> => {

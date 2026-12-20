@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { plusTage, type Tag, tagInBerlin } from "@soll/arbeitszeit";
 import { afterAll, beforeAll, describe, expect, test, vi } from "vitest";
 import type { betriebRouten } from "../../../server/src/routes/betrieb.ts";
 import type { dienstplanRouten } from "../../../server/src/routes/dienstplan.ts";
@@ -98,6 +99,26 @@ describe("demoApi", () => {
       expect(antwort.daten).toHaveProperty("mandantenNr");
       expect(Array.isArray(antwort.daten.postenarten)).toBe(true);
     }
+  });
+
+  test("GET /api/v1/projektzeit/auswertung answers the filtered bookings with money (#140)", async () => {
+    // the demo books the last three days before today
+    const heute = tagInBerlin(Date.now()) as Tag;
+    const woche = { von: plusTage(heute, -7), bis: heute };
+    const alle = await anfrage(ressourcen.auswertung(woche));
+    expect(alle.ok).toBe(true);
+    if (!alle.ok) return;
+    expect(alle.daten.buchungen.length).toBeGreaterThan(1);
+    expect(alle.daten.summe.minuten).toBe(
+      alle.daten.buchungen.reduce((summe, b) => summe + b.minuten, 0),
+    );
+    expect(typeof alle.daten.summe.cent).toBe("number");
+    const petersen = await anfrage(ressourcen.auswertung({ ...woche, kundeId: "k2" }));
+    if (!petersen.ok) throw new Error("demo");
+    expect(petersen.daten.buchungen.every((b) => b.kunde?.kundeId === "k2")).toBe(true);
+    const leer = await anfrage(ressourcen.auswertung({ von: "2026-01-01", bis: "2026-01-31" }));
+    if (!leer.ok) throw new Error("demo");
+    expect(leer.daten.buchungen).toEqual([]);
   });
 
   test("GET /api/v1/projektzeit/stundennachweise/vorschau matches Vorschau shape", async () => {

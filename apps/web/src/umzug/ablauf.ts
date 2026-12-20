@@ -27,6 +27,7 @@ const AENDERT = () => [
   alle(PFAD.kunden),
   alle(PFAD.projekte),
   alle(PFAD.taetigkeiten),
+  alle(PFAD.auswertung),
 ];
 
 /** What went wrong; `werkzeug` names the tool a fetch went to */

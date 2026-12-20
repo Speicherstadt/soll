@@ -13,7 +13,7 @@ const TAKT_MS = 15_000;
 const SEKUNDE_MS = 1_000;
 
 /** A booking changes the stopwatch's days and the budgets of the orders */
-const BUCHUNG_AENDERT = [alle(PFAD.stoppuhr), alle(PFAD.projekte)];
+const BUCHUNG_AENDERT = [alle(PFAD.stoppuhr), alle(PFAD.projekte), alle(PFAD.auswertung)];
 
 /**
  * The stopwatch's day (a query per day) with the orders, customers and activities to choose from,

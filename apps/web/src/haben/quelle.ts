@@ -74,6 +74,11 @@ export const uebergeben = () =>
       anfrage(route<typeof habenRouten, "/uebergabe", "$post">(PFAD.habenUebergabe), {
         body: { buchungIds },
       }),
-    () => [alle(PFAD.habenBuchungen), alle(PFAD.projekte), alle(PFAD.stoppuhr)],
+    () => [
+      alle(PFAD.habenBuchungen),
+      alle(PFAD.projekte),
+      alle(PFAD.stoppuhr),
+      alle(PFAD.auswertung),
+    ],
     { immer: true },
   );

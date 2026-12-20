@@ -11,6 +11,7 @@ const UNTERSCHREIBEN_AENDERT = [
   alle(PFAD.nachweise),
   alle(PFAD.nachweisVorschau),
   alle(PFAD.stoppuhr),
+  alle(PFAD.auswertung),
 ];
 
 /**

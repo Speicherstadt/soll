@@ -307,8 +307,7 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
 
 - **Zeitraum.** Vorgabe ist der laufende Monat, mit zurück und vor; Von und Bis lassen sich frei
   wählen, höchstens ein Jahr wie beim [Stundennachweis](#stundennachweis). Es zählt der Arbeitstag der
-  Buchung. Eine laufende Buchung zählt erst, wenn sie gestoppt ist, so ändert sich die Auswahl
-  zwischen zwei Abrufen nicht.
+  Buchung. Eine laufende Buchung zählt erst, wenn sie gestoppt ist, wie beim Stundennachweis.
 - **Filter.** Kunde, Auftrag, Tätigkeit und Stand. Die Gliederung ist fest: Kunde, Auftrag, Buchung;
   Buchungen ohne Auftrag stehen unter „Ohne Auftrag“.
 - **Stand.** Jede Buchung ist **offen**, **im Nachweis** (sie steht in einem unterschriebenen

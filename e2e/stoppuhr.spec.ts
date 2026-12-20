@@ -502,22 +502,27 @@ test("adds bookings with a duration from the proposed begin and changes one by i
   // a duration it cannot read is refused at the field; an overlap still names its reason
   dialog = await nachtragen();
   const dauer = dialog.getByLabel(t("buchung_dauer"));
+  await expect(dauer).toHaveAccessibleDescription(t("buchung_dauer_hinweis"));
   await dauer.fill("2 Stunden");
   await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
   await expect(dauer).toHaveAttribute("aria-invalid", "true");
   await expect(dauer).toBeFocused();
-  await expect(dauer).toHaveAccessibleDescription(new RegExp(t("buchung_fehler_dauer")));
+  // the error takes the hint's place, which says the same in short
+  await expect(dauer).toHaveAccessibleDescription(t("buchung_fehler_dauer"));
   await dialog.getByLabel(t("buchung_beginn")).fill("08:30");
   await dauer.fill("1");
   await expect(dauer).not.toHaveAttribute("aria-invalid", "true");
   await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
   await expect(dialog.getByText(t("buchung_fehler_ueberschneidung"))).toBeVisible();
 
-  // an end past midnight is named as the next day
+  // an end past midnight is named as the next day, in a live region that is there before it speaks
+  const ansage = dialog.locator('p[aria-live="polite"]');
+  await expect(ansage).toHaveText("");
+  await expect(ansage).not.toHaveCSS("display", "none");
   await dialog.getByLabel(t("buchung_beginn")).fill("23:00");
   await dauer.fill("2");
   await expect(dialog.getByLabel(t("buchung_ende"))).toHaveValue("01:00");
-  await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeVisible();
+  await expect(ansage).toHaveText(t("buchung_naechster_tag"));
   // an end typed by hand counts again and clears the duration
   await dialog.getByLabel(t("buchung_ende")).fill("23:30");
   await expect(dauer).toHaveValue("");

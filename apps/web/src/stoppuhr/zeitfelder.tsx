@@ -122,7 +122,7 @@ export const Zeitfelder = (props: {
             required
           />
           {/* always there, so a screen reader hears the end move to the next day */}
-          <p aria-live="polite" class="text-[12px] text-muted-foreground empty:hidden">
+          <p aria-live="polite" class="text-[12px] text-muted-foreground">
             {props.eingabe.naechsterTag() ? m.buchung_naechster_tag() : ""}
           </p>
         </div>

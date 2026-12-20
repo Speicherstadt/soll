@@ -539,3 +539,17 @@ test("adds bookings with a duration from the proposed begin and changes one by i
     expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
   }
 });
+
+test("names an end typed before the begin as the next day @phone", async ({ page }) => {
+  await werkstatt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  await bereich.getByRole("button", { name: t("buchung_nachtragen") }).click();
+  const dialog = page.getByRole("dialog", { name: t("buchung_titel_nachtragen") });
+  await dialog.getByLabel(t("buchung_beginn")).fill("22:00");
+  await dialog.getByLabel(t("buchung_ende")).fill("01:00");
+  await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeVisible();
+  await dialog.getByLabel(t("buchung_ende")).fill("23:00");
+  await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeHidden();
+});

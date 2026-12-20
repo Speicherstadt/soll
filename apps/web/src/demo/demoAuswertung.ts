@@ -59,7 +59,7 @@ const buchungen = (): Zeile[] => {
       auftrag: AUFTRAEGE.p2,
       taetigkeit: MONTAGE,
       stand: "im_nachweis" as const,
-      centProStunde: 8_500,
+      centProStunde: 6_000,
     },
     {
       buchungId: "a3",
@@ -70,7 +70,7 @@ const buchungen = (): Zeile[] => {
       auftrag: AUFTRAEGE.p1,
       taetigkeit: MONTAGE,
       stand: "offen" as const,
-      centProStunde: 8_500,
+      centProStunde: 6_000,
     },
     {
       buchungId: "a4",

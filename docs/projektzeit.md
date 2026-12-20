@@ -160,6 +160,18 @@ und höchstens 24 Stunden danach (`422 spanne`). Buchungen derselben Person übe
 (`409 ueberschneidung`); aneinander anschließen dürfen sie. Eine laufende Buchung behält ihr offenes
 Ende; beendet wird sie mit Stoppen (`409 laeuft`).
 
+Statt des Endes nimmt der Dialog auch eine **Dauer** in Stunden: `2`, `2:30`, `2,5` oder `2.5`, mehr
+als 0 und höchstens 24. Soll trägt das Ende sofort ins Feld ein, bei Bedarf mit „am nächsten Tag“,
+und bucht Beginn plus Dauer in echten Minuten, auch in der Nacht der Zeitumstellung. Ein Bruchteil
+einer Stunde gilt auf die nächste ganze Minute (`1,33` sind 80 Minuten); man sieht das Ende vor dem
+Speichern. Wer das Ende danach von Hand ändert, bucht wieder mit dem Ende. Beim Nachtragen schlägt
+Soll als Beginn das Ende der letzten beendeten Buchung des Tages vor.
+
+Der **Beginn bleibt Pflicht**, auch ohne Modul Arbeitszeit. Eine Buchung, die Soll ohne Beginn an die
+letzte des Tages anhängt, hätte am ersten Eintrag des Tages keinen Anfang, könnte in der Zukunft enden
+und trüge Zeiten, die niemand eingegeben hat. Der vorgeschlagene Beginn spart das Tippen und bleibt
+sichtbar.
+
 **Abgerechnet** markieren Inhaber und Planer, von Hand oder mit der [Übergabe an Haben](#ubergabe-an-haben). Danach ist die
 Buchung gesperrt (`409 abgerechnet`), und sie behält den Satz, mit dem sie abgerechnet wurde: den Satz,
 der an ihrem Arbeitstag gilt, für eine abrechenbare Tätigkeit, sonst keinen. Eine spätere Änderung der

@@ -1,43 +1,21 @@
-import { eingabeInBerlin, minuteInBerlin, plusTage, tagInBerlin } from "@soll/arbeitszeit";
-import { Button, DatePicker, Dialog, TimePicker } from "@soll/ui";
-import { createSignal, createUniqueId, Show } from "solid-js";
+import { tagInBerlin } from "@soll/arbeitszeit";
+import { Button, Dialog } from "@soll/ui";
+import { createSignal, createUniqueId } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { minuteAus } from "../zeiten/aktionen.ts";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
+import { uhrzeitFeld } from "./dauer.ts";
 import type { BuchungFelder, StoppuhrAktionen, StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
 import { buchungFehler } from "./text.ts";
 import type { Buchung } from "./typen.ts";
+import { Zeitfelder, zeitEingabe } from "./zeitfelder.tsx";
 
-/** Change a booking, or add one by hand on a day */
+/** Change a booking, or add one by hand on a day, from a proposed begin (HH:MM or empty) */
 export type BuchungBearbeiten =
   | { modus: "aendern"; buchung: Buchung }
-  | { modus: "nachtragen"; tag: string };
-
-const zwei = (zahl: number) => String(zahl).padStart(2, "0");
-const uhrzeitFeld = (ms: number) => {
-  const minute = minuteInBerlin(ms);
-  return `${zwei(Math.floor(minute / 60))}:${zwei(minute % 60)}`;
-};
-
-/**
- * The instants a form names on a Berlin clock: an end before the begin lies on the next day (a
- * night shift); null for a time the day does not have
- */
-const spanneAus = (daten: FormData, laeuft: boolean) => {
-  const datum = String(daten.get("datum") ?? "");
-  const von = minuteAus(String(daten.get("beginn") ?? ""));
-  if (von === null) return null;
-  const beginn = eingabeInBerlin(datum, von);
-  if (beginn === null) return null;
-  if (laeuft) return { beginn };
-  const bis = minuteAus(String(daten.get("ende") ?? ""));
-  if (bis === null) return null;
-  const ende = eingabeInBerlin(bis <= von ? plusTage(datum, 1) : datum, bis);
-  return ende === null ? null : { beginn, ende };
-};
+  | { modus: "nachtragen"; tag: string; beginn: string };
 
 /** The dialog to change or add a booking; closes once the server took it and the day shows it */
 export const BuchungDialog = (props: {
@@ -51,24 +29,23 @@ export const BuchungDialog = (props: {
   const id = createUniqueId();
   const buchung = () => (props.bearbeiten.modus === "aendern" ? props.bearbeiten.buchung : null);
   const laeuft = () => buchung()?.ende === null;
-  const tag = () => {
-    const b = buchung();
-    return b
-      ? tagInBerlin(b.beginn)
-      : props.bearbeiten.modus === "nachtragen"
-        ? props.bearbeiten.tag
-        : "";
-  };
+  const eingabe = zeitEingabe(() => {
+    const bearbeiten = props.bearbeiten;
+    if (bearbeiten.modus === "nachtragen") return { ...bearbeiten, ende: "" };
+    const { beginn, ende } = bearbeiten.buchung;
+    return {
+      tag: tagInBerlin(beginn),
+      beginn: uhrzeitFeld(beginn),
+      ende: ende === null ? "" : uhrzeitFeld(ende),
+    };
+  });
   const absenden = async (event: SubmitEvent) => {
     event.preventDefault();
     const daten = new FormData(event.currentTarget as HTMLFormElement);
-    const spanne = spanneAus(daten, laeuft());
+    const spanne = eingabe.spanne(daten, laeuft());
+    if (spanne === "dauer") return;
     if (spanne === null) return setFehler(m.buchung_fehler_zeit());
-    const felder: BuchungFelder = {
-      ...wahlAus(daten),
-      ...spanne,
-      notiz: notizAus(daten),
-    };
+    const felder: BuchungFelder = { ...wahlAus(daten), ...spanne, notiz: notizAus(daten) };
     const b = buchung();
     const antwort = b
       ? await props.aktionen.aendern(b.buchungId, felder)
@@ -83,44 +60,7 @@ export const BuchungDialog = (props: {
       onSchliessen={props.onSchliessen}
     >
       <form class="flex flex-col gap-3" onSubmit={absenden} novalidate>
-        <div class="flex flex-col gap-1.5">
-          <label for={`${id}-datum`} class="font-medium">
-            {m.buchung_datum()}
-          </label>
-          <DatePicker id={`${id}-datum`} name="datum" defaultValue={tag()} required />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="flex flex-col gap-1.5">
-            <label for={`${id}-beginn`} class="font-medium">
-              {m.buchung_beginn()}
-            </label>
-            <TimePicker
-              id={`${id}-beginn`}
-              name="beginn"
-              defaultValue={(() => {
-                const b = buchung();
-                return b ? uhrzeitFeld(b.beginn) : "";
-              })()}
-              required
-            />
-          </div>
-          <Show when={!laeuft()}>
-            <div class="flex flex-col gap-1.5">
-              <label for={`${id}-ende`} class="font-medium">
-                {m.buchung_ende()}
-              </label>
-              <TimePicker
-                id={`${id}-ende`}
-                name="ende"
-                defaultValue={(() => {
-                  const ende = buchung()?.ende;
-                  return ende == null ? "" : uhrzeitFeld(ende);
-                })()}
-                required
-              />
-            </div>
-          </Show>
-        </div>
+        <Zeitfelder id={id} eingabe={eingabe} laeuft={laeuft()} />
         <Auswahl
           projekte={props.quelle.projekte()}
           taetigkeiten={props.quelle.taetigkeiten()}

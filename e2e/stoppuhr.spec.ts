@@ -461,3 +461,81 @@ test("Heute shows only the stopwatch without working time @phone", async ({ page
   await expect(stoppuhr(page)).toBeVisible();
   await expect(page.getByRole("button", { name: t("stempeln_kommen") })).toHaveCount(0);
 });
+
+test("adds bookings with a duration from the proposed begin and changes one by its duration @phone", async ({
+  page,
+}) => {
+  await werkstatt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  await expect(bereich.getByText(t("stoppuhr_leer"))).toBeVisible();
+  const nachtragen = async () => {
+    await bereich.getByRole("button", { name: t("buchung_nachtragen") }).click();
+    return page.getByRole("dialog", { name: t("buchung_titel_nachtragen") });
+  };
+
+  // a day without bookings proposes no begin; begin plus duration is the booking begin plus end makes
+  let dialog = await nachtragen();
+  await expect(dialog.getByLabel(t("buchung_beginn"))).toHaveValue("");
+  await dialog.getByLabel(t("buchung_beginn")).fill("08:00");
+  await dialog.getByLabel(t("buchung_dauer")).fill("1");
+  await expect(dialog.getByLabel(t("buchung_ende"))).toHaveValue("09:00");
+  await dialog.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: "Bad Elbhof" });
+  await dialog.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: "Montage" });
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(bereich.getByRole("row", { name: /Bad Elbhof/ })).toContainText("08:00–09:00");
+
+  // the next one begins where the last one ended; a fraction of an hour counts whole minutes
+  dialog = await nachtragen();
+  await expect(dialog.getByLabel(t("buchung_beginn"))).toHaveValue("09:00");
+  await dialog.getByLabel(t("buchung_dauer")).fill("1,5");
+  await expect(dialog.getByLabel(t("buchung_ende"))).toHaveValue("10:30");
+  await dialog.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: t("taetigkeit_fahrt") });
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  const fahrtZeile = bereich.getByRole("row", { name: new RegExp(t("taetigkeit_fahrt")) });
+  await expect(fahrtZeile).toContainText("09:00–10:30");
+  await expect(fahrtZeile).toContainText("1:30");
+
+  // a duration it cannot read is refused at the field; an overlap still names its reason
+  dialog = await nachtragen();
+  const dauer = dialog.getByLabel(t("buchung_dauer"));
+  await dauer.fill("2 Stunden");
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dauer).toHaveAttribute("aria-invalid", "true");
+  await expect(dauer).toHaveAccessibleDescription(new RegExp(t("buchung_fehler_dauer")));
+  await dialog.getByLabel(t("buchung_beginn")).fill("08:30");
+  await dauer.fill("1");
+  await expect(dauer).not.toHaveAttribute("aria-invalid", "true");
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog.getByText(t("buchung_fehler_ueberschneidung"))).toBeVisible();
+
+  // an end past midnight is named as the next day
+  await dialog.getByLabel(t("buchung_beginn")).fill("23:00");
+  await dauer.fill("2");
+  await expect(dialog.getByLabel(t("buchung_ende"))).toHaveValue("01:00");
+  await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeVisible();
+  // an end typed by hand counts again and clears the duration
+  await dialog.getByLabel(t("buchung_ende")).fill("23:30");
+  await expect(dauer).toHaveValue("");
+  await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeHidden();
+  await dialog.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(dialog).toBeHidden();
+
+  // a booking is changed by its duration too
+  await fahrtZeile.getByRole("button", { name: t("buchung_aendern", { name: fahrt }) }).click();
+  const aendern = page.getByRole("dialog", { name: t("buchung_titel_aendern") });
+  await aendern.getByLabel(t("buchung_dauer")).fill("2:15");
+  await expect(aendern.getByLabel(t("buchung_ende"))).toHaveValue("11:15");
+  await aendern.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(aendern).toBeHidden();
+  await expect(fahrtZeile).toContainText("09:00–11:15");
+  await expect(fahrtZeile).toContainText("2:15");
+
+  for (const theme of ["light", "dark"] as const) {
+    await thema(page, theme);
+    expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
+  }
+});

@@ -6,6 +6,7 @@ import type { Antwort } from "../api.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { beginnVorschlag } from "./dauer.ts";
 import { type BuchungBearbeiten, BuchungDialog } from "./dialog.tsx";
 import { LaufendKarte, Wechsel } from "./laufend.tsx";
 import { BuchungListe } from "./liste.tsx";
@@ -117,12 +118,16 @@ export const Stoppuhr = () => {
         <Button
           variant="outline"
           class="min-h-11 px-3 text-[13px] md:h-8 md:min-h-8"
-          onClick={() =>
+          onClick={() => {
+            const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
+            const geladen = quelle.ansicht();
             setBearbeiten({
               modus: "nachtragen",
-              tag: latest(tag) ?? tagInBerlin(quelle.jetzt()),
-            })
-          }
+              tag: tagNeu,
+              // only the day on screen proposes a begin: another one may still be loading
+              beginn: geladen?.tag === tagNeu ? beginnVorschlag(tagNeu, geladen.buchungen) : "",
+            });
+          }}
         >
           <Icon icon={Plus} size={14} />
           {m.buchung_nachtragen()}

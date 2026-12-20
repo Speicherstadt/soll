@@ -505,6 +505,7 @@ test("adds bookings with a duration from the proposed begin and changes one by i
   await dauer.fill("2 Stunden");
   await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
   await expect(dauer).toHaveAttribute("aria-invalid", "true");
+  await expect(dauer).toBeFocused();
   await expect(dauer).toHaveAccessibleDescription(new RegExp(t("buchung_fehler_dauer")));
   await dialog.getByLabel(t("buchung_beginn")).fill("08:30");
   await dauer.fill("1");
@@ -527,6 +528,7 @@ test("adds bookings with a duration from the proposed begin and changes one by i
   // a booking is changed by its duration too
   await fahrtZeile.getByRole("button", { name: t("buchung_aendern", { name: fahrt }) }).click();
   const aendern = page.getByRole("dialog", { name: t("buchung_titel_aendern") });
+  await expect(aendern.getByLabel(t("buchung_dauer"))).toHaveAttribute("placeholder", "1:30");
   await aendern.getByLabel(t("buchung_dauer")).fill("2:15");
   await expect(aendern.getByLabel(t("buchung_ende"))).toHaveValue("11:15");
   await aendern.getByRole("button", { name: t("buchung_speichern") }).click();

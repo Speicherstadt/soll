@@ -2,6 +2,7 @@ import { tagInBerlin } from "@soll/arbeitszeit";
 import { Button, Dialog } from "@soll/ui";
 import { createSignal, createUniqueId } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
+import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
@@ -41,9 +42,10 @@ export const BuchungDialog = (props: {
   });
   const absenden = async (event: SubmitEvent) => {
     event.preventDefault();
-    const daten = new FormData(event.currentTarget as HTMLFormElement);
+    const formular = event.currentTarget as HTMLFormElement;
+    const daten = new FormData(formular);
     const spanne = eingabe.spanne(daten, laeuft());
-    if (spanne === "dauer") return;
+    if (spanne === "dauer") return (formular.elements.namedItem("dauer") as HTMLElement).focus();
     if (spanne === null) return setFehler(m.buchung_fehler_zeit());
     const felder: BuchungFelder = { ...wahlAus(daten), ...spanne, notiz: notizAus(daten) };
     const b = buchung();
@@ -60,7 +62,15 @@ export const BuchungDialog = (props: {
       onSchliessen={props.onSchliessen}
     >
       <form class="flex flex-col gap-3" onSubmit={absenden} novalidate>
-        <Zeitfelder id={id} eingabe={eingabe} laeuft={laeuft()} />
+        <Zeitfelder
+          id={id}
+          eingabe={eingabe}
+          laeuft={laeuft()}
+          dauerVorher={(() => {
+            const minuten = buchung()?.minuten;
+            return minuten ? dauerText(minuten) : "";
+          })()}
+        />
         <Auswahl
           projekte={props.quelle.projekte()}
           taetigkeiten={props.quelle.taetigkeiten()}

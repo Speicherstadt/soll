@@ -76,8 +76,13 @@ export const zeitEingabe = (start: () => { tag: string; beginn: string; ende: st
 
 export type ZeitEingabe = ReturnType<typeof zeitEingabe>;
 
-/** Date, begin, and for a finished booking end and duration */
-export const Zeitfelder = (props: { id: string; eingabe: ZeitEingabe; laeuft: boolean }) => (
+/** Date, begin, and for a finished booking end and duration (`dauerVorher` shown until one is typed) */
+export const Zeitfelder = (props: {
+  id: string;
+  eingabe: ZeitEingabe;
+  laeuft: boolean;
+  dauerVorher: string;
+}) => (
   <>
     <div class="flex flex-col gap-1.5">
       <label for={`${props.id}-datum`} class="font-medium">
@@ -116,14 +121,18 @@ export const Zeitfelder = (props: { id: string; eingabe: ZeitEingabe; laeuft: bo
             onValue={props.eingabe.endeTippen}
             required
           />
-          <Show when={props.eingabe.naechsterTag()}>
-            <p class="text-[12px] text-muted-foreground">{m.buchung_naechster_tag()}</p>
-          </Show>
+          {/* always there, so a screen reader hears the end move to the next day */}
+          <p aria-live="polite" class="text-[12px] text-muted-foreground empty:hidden">
+            {props.eingabe.naechsterTag() ? m.buchung_naechster_tag() : ""}
+          </p>
         </div>
         <Input
           label={m.buchung_dauer()}
-          hinweis={m.buchung_dauer_hinweis()}
+          hinweis={props.eingabe.dauerFehler() ? "" : m.buchung_dauer_hinweis()}
           fehler={props.eingabe.dauerFehler()}
+          class="[&_input]:font-mono [&_input]:text-[13px] [&_input]:tabular-nums"
+          name="dauer"
+          placeholder={props.dauerVorher}
           autocomplete="off"
           value={props.eingabe.dauer()}
           onInput={(e) => props.eingabe.dauerTippen(e.currentTarget.value)}

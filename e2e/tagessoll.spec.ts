@@ -81,12 +81,14 @@ test("a holiday has Soll 0 and its name, leave its credit, in the day and the mo
   await expect(main).toContainText(gutschrift("8:00"));
   await expect(main).toContainText("+0:00");
 
-  // the month: the rows add up to the sums below them
+  // the month: worked holiday, leave, and a holiday off, each with its Soll by R-33
   await jonas.goto(`/monat?monat=2026-05&person=${nutzerId}`);
   const tage = jonas.getByRole("table", { name: t("monat_tage") });
   const himmelfahrt = tage.getByRole("row", { name: /14\.5\./ });
   await expect(himmelfahrt).toContainText("Christi Himmelfahrt");
   await expect(himmelfahrt).toContainText("+8:00");
+  const ersterMai = tage.getByRole("row", { name: /\b1\.5\./ });
+  await expect(ersterMai).toContainText("Tag der Arbeit");
   const urlaub = tage.getByRole("row", { name: /15\.5\./ });
   await expect(urlaub).toContainText(gutschrift("8:00"));
   await expect(urlaub).toContainText("+0:00");
@@ -95,4 +97,27 @@ test("a holiday has Soll 0 and its name, leave its credit, in the day and the mo
   await expect(summen).toContainText("144:00");
   await expect(summen).toContainText("16:00");
   await ohneVerstoesse(jonas);
+});
+
+test("Heute shows the credit of leave in Ist and the name of a holiday @phone", async ({
+  page,
+  browser,
+}) => {
+  await weberImMai(page, browser);
+  // the day of the run is any day: only the day's values are replaced, the rest is the server's
+  const werte = { sollMinuten: 480, feiertag: null as string | null, gutschriftMinuten: 480 };
+  await page.route(/\/api\/v1\/arbeitszeit\/tag(\?|$)/, async (route) => {
+    const antwort = await route.fetch();
+    await route.fulfill({ response: antwort, json: { ...(await antwort.json()), ...werte } });
+  });
+  const main = page.getByRole("main");
+  await page.goto("/");
+  await expect(main).toContainText(gutschrift("8:00"));
+  await expect(main).toContainText("Ist: 8:00");
+
+  Object.assign(werte, { sollMinuten: 0, feiertag: "Christi Himmelfahrt", gutschriftMinuten: 0 });
+  await page.reload();
+  await expect(main).toContainText("Christi Himmelfahrt");
+  await expect(main).not.toContainText(gutschrift("8:00"));
+  await ohneVerstoesse(page);
 });

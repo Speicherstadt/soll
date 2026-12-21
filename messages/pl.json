@@ -217,7 +217,7 @@
   "zeitstrahl_arbeit": "Praca",
   "tag_nicht_hinterlegt": "Dla tego dnia nie ma wersji przepisów, Soll go nie sprawdza.",
   "soll_nicht_hinterlegt": "brak",
-  "soll_nicht_hinterlegt_text": "Nie masz jeszcze modelu czasu pracy; firma ustawia go w zakładce Czasy.",
+  "soll_nicht_hinterlegt_text": "Twój wymiar czasu pracy nie jest jeszcze zapisany: brakuje Twojego modelu czasu pracy lub kraju związkowego firmy. Jedno i drugie wpisuje firma.",
   "ausblick_pause": "Przerwa za {dauer}",
   "ausblick_pause_text": "Co najmniej {minuten} minut, najpóźniej od {uhrzeit}",
   "ausblick_acht": "8 godzin za {dauer}",

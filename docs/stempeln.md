@@ -43,11 +43,13 @@ bildet, steht unter [Arbeitstag aus Stempelungen](arbeitstag.md).
 Über dem Knopf stehen:
 
 - der **Zustand** mit Uhrzeit („Eingestempelt seit 07:58“, „In Pause seit 12:00“),
-- die **gearbeitete Zeit** des Tages, groß, in Stunden und Minuten,
-- **Soll**, **Ist** und **Pause**. Das Soll kommt aus dem Arbeitszeitmodell der Person für den
-  Wochentag oder – wenn eingeschaltet – aus dem [veröffentlichten Dienstplan](dienstplan.md#soll-aus-dem-plan).
-  Ist kein Modell zugeordnet (und kein Soll aus dem Plan aktiv), steht dort „nicht hinterlegt“, nie
-  ein geschätzter Wert.
+- das **Ist** des Tages, groß, in Stunden und Minuten: die gearbeitete Zeit und die Gutschrift einer
+  Abwesenheit („davon 4:00 gutgeschrieben“),
+- **Soll**, **Ist** und **Pause**. Das Soll folgt [R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto):
+  das Arbeitszeitmodell der Person für den Wochentag, an einem Feiertag 0 mit dessen Namen, oder – wenn
+  eingeschaltet – der [veröffentlichte Dienstplan](dienstplan.md#soll-aus-dem-plan). Fehlt das Modell
+  (und Soll aus dem Plan) oder hat der Betrieb weder Standort noch Bundesland, steht dort „nicht
+  hinterlegt“, nie ein geschätzter Wert.
 - der **nächste Befund** mit seiner Norm:
 
 | Was als Nächstes kommt | Beispiel | Norm |
@@ -178,7 +180,7 @@ aus ist:
 
 | Endpunkt | Was | Wer |
 | --- | --- | --- |
-| `GET /tag?datum=&nutzerId=` | ein Tag: Soll nach R-33 (0 an einem Feiertag), `feiertag`, `gutschriftMinuten` einer Abwesenheit, Stand (`tagesstand`), Stempelungen, Änderungen, Lücken in den Nummern der Geräte der Person; ohne Datum der laufende Tag | selbst, auch wer nicht mehr stempelt (etwa jetzt Extern), solange Stempelungen da sind, nur lesend (Art. 15 DSGVO); andere: Inhaber, Planer, Lohnbüro, auch für wen nicht mehr stempelt oder ausgeschieden ist (§ 16 Abs. 2 ArbZG) |
+| `GET /tag?datum=&nutzerId=` | ein Tag: Soll nach R-33, `feiertag` (Name, wenn ein Feiertag das Soll des Modells auf 0 setzt, sonst `null`), `gutschriftMinuten` einer Abwesenheit, Stand (`tagesstand`), Stempelungen, Änderungen, Lücken in den Nummern der Geräte der Person; ohne Datum der laufende Tag | selbst, auch wer nicht mehr stempelt (etwa jetzt Extern), solange Stempelungen da sind, nur lesend (Art. 15 DSGVO); andere: Inhaber, Planer, Lohnbüro, auch für wen nicht mehr stempelt oder ausgeschieden ist (§ 16 Abs. 2 ArbZG) |
 | `POST /stempelungen` | `{ art, geraetZeitpunkt?, geraet? }`, Zeitpunkt vom Server; `geraet` ist `{ geraetId, nummer, signatur }` und braucht `geraetZeitpunkt` | selbst |
 | `POST /stempelungen/offline` | `{ art, geraetZeitpunkt, gesendetAm, geraet }`, ein Eintrag der Warteschlange; 201 neu, 200 derselbe Eintrag noch einmal, 409 `doppelt`, 422 `signatur` oder `zukunft`, 404 `geraet_unbekannt` | selbst |
 | `PUT /geraete/:geraetId` | `{ schluessel }` (JWK, P-256), meldet den öffentlichen Schlüssel eines Geräts an; 201 neu, 200 derselbe, 409 `vergeben` | selbst |

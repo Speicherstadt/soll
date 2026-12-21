@@ -3,6 +3,7 @@ import {
   type Monat,
   plusMonate,
   type Stempelung,
+  tagesPausenabzug,
   tagInBerlin,
 } from "@soll/arbeitszeit";
 import type { Aufzeichnung, Blattbefund, Tageswert } from "./typen.ts";
@@ -49,13 +50,15 @@ export const zeilenDesMonats = (
   const arbeit = new Map((ergebnis.ok ? ergebnis.wert : []).map((tag) => [tag.tag, tag]));
   return tage.map((aufzeichnung) => {
     const tag = arbeit.get(aufzeichnung.tag);
+    // the automatic break the sums deduct too
+    const abzug = tag ? tagesPausenabzug(tag, aufzeichnung.pausenabzug === true) : 0;
     const wert = wertAm.get(aufzeichnung.tag);
     return {
       tag: aufzeichnung.tag,
       beginn: tag?.beginn ?? null,
       ende: tag?.ende ?? null,
-      pauseMinuten: tag?.pausenMinuten ?? 0,
-      arbeitsMinuten: tag?.arbeitsMinuten ?? 0,
+      pauseMinuten: (tag?.pausenMinuten ?? 0) + abzug,
+      arbeitsMinuten: (tag?.arbeitsMinuten ?? 0) - abzug,
       sollMinuten: wert?.sollMinuten ?? null,
       sollAusPlan: aufzeichnung.planMinuten !== undefined,
       feiertag: wert?.feiertag ?? null,

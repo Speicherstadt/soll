@@ -43,7 +43,7 @@ einem Befund:
 | Person | Name des Kontos |
 | Datum | der Arbeitstag, `TT.MM.JJJJ`; eine Nachtschicht gehört zum Tag, an dem sie beginnt |
 | Beginn, Ende | Uhrzeit in Berlin; ein Ende an einem späteren Tag mit Datum; „offen“, solange eine Schicht kein Ende hat (Soll ergänzt nichts) |
-| Pausen (Minuten), Dauer (Minuten) | ganze Minuten, wie auf dem Stundenzettel |
+| Pausen (Minuten), Dauer (Minuten) | ganze Minuten aus den Stempelungen; anders als auf dem Stundenzettel ohne Gutschrift und ohne automatischen Pausenabzug |
 | Erfasst am | wann Soll die letzte Stempelung des Tages, so wie er jetzt steht, gespeichert hat: daran prüft die Behörde die sieben Tage des § 17 Abs. 1 MiLoG |
 | Änderungen | jede Änderung von Hand: nachgetragen, geändert oder entfernt, von wem, wann, vorher und nachher, mit Grund; liegt eine Stempelung an einem anderen Tag als dem Arbeitstag der Zeile (das Gehen einer Nachtschicht, eine Stempelung, die auf einen anderen Tag oder in einen anderen Monat verschoben wurde), steht ihr Datum vor der Uhrzeit |
 | Gegeneinträge | Korrekturen nach dem Abschluss mit Minuten, Grund, wer und wann |

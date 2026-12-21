@@ -60,17 +60,20 @@ export const wocheJetzt = (
       abwesenheiten,
       arbeitstage: gelesen.ok ? gelesen.wert : [],
     });
+  const werte = tageswerte(db, betriebId, nutzerId, tage, abwesenheiten);
+  const offen = werte.filter((wert) => wert.sollMinuten === null).map((wert) => wert.tag);
   return {
     montag,
     inhalte,
-    tage: tageswerte(tage, grundlagen, abwesenheiten),
-    summen: stand?.ok
-      ? {
-          sollMinuten: stand.wert.sollMinuten,
-          istMinuten: stand.wert.istMinuten,
-          saldoMinuten: stand.wert.saldoMinuten,
-        }
-      : null,
-    nichtHinterlegt: stand?.ok ? [] : stand?.grund === "nicht_hinterlegt" ? stand.tage : tage,
+    tage: werte,
+    summen:
+      stand?.ok && offen.length === 0
+        ? {
+            sollMinuten: stand.wert.sollMinuten,
+            istMinuten: stand.wert.istMinuten,
+            saldoMinuten: stand.wert.saldoMinuten,
+          }
+        : null,
+    nichtHinterlegt: stand?.ok ? offen : stand?.grund === "nicht_hinterlegt" ? stand.tage : tage,
   };
 };

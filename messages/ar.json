@@ -217,7 +217,7 @@
   "zeitstrahl_arbeit": "عمل",
   "tag_nicht_hinterlegt": "لا توجد نسخة من القواعد لهذا اليوم، لذلك لا يفحصه Soll.",
   "soll_nicht_hinterlegt": "غير مسجل",
-  "soll_nicht_hinterlegt_text": "لم يتم تسجيل نموذج وقت عمل لك بعد؛ تُدخله المنشأة في قسم الأوقات.",
+  "soll_nicht_hinterlegt_text": "لم يتم تسجيل الوقت المستهدف لك بعد: ينقص نموذج وقت عملك أو الولاية الاتحادية للمنشأة. تُدخل المنشأة كليهما.",
   "ausblick_pause": "الاستراحة مستحقة خلال {dauer}",
   "ausblick_pause_text": "{minuten} دقيقة على الأقل، في موعد أقصاه {uhrzeit}",
   "ausblick_acht": "تكتمل 8 ساعات خلال {dauer}",

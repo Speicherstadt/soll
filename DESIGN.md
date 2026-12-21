@@ -108,9 +108,10 @@ Monatstabelle öffnet ihn unter Zeiten.
 
 **Monatsabschluss**: Kopf mit dem Stand (bestätigt, abgeschlossen), „Stundenzettel (PDF)“ und der
 Hauptaktion, für die Person „Monat bestätigen“, für den Inhaber „Monat abschließen“; darunter die
-Summen, die Tabelle der Tage mit Beginn, Ende, Pause, Dauer, Befund, Änderungen von Hand markiert,
-und der Prüfwert. Bewusst anders als im Mockup: die Tabelle zeigt nur Tage mit Arbeit, Befund oder
-Änderung statt einer zugeklappten Zeile, und am Handy fehlt die Spalte Pause. Die **Prüfseite**
+Summen, die Tabelle der Tage mit Beginn, Ende, Pause, Dauer, Soll, Saldo und Hinweis, Feiertag und
+Gutschrift wie in der Woche, Änderungen von Hand markiert, und der Prüfwert. Bewusst anders als im
+Mockup: die Tabelle zeigt nur Tage mit Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder
+Änderung statt einer zugeklappten Zeile, und am Handy fehlen die Spalten Pause, Soll und Saldo. Die **Prüfseite**
 steht wie Anmelden als eine Karte ohne Seitenleiste.
 
 **Projekte** (kein Screen im Mockup): Reiter Aufträge, Kunden, Tätigkeiten, Sätze, Auswertung,

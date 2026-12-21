@@ -11,7 +11,6 @@ import {
 import type { Db } from "../../db/oeffnen.ts";
 import { abwesenheitstage } from "./abwesenheiten/lesen.ts";
 import { type Aenderung, aenderungenIn } from "./aenderungen.ts";
-import { sollGrundlagen } from "./grundlagen.ts";
 import { type Stempel, stempelungenIn } from "./stempelungen.ts";
 import { tageswerte } from "./tageswerte.ts";
 import { modellAm } from "./zuordnungen.ts";
@@ -89,7 +88,7 @@ export const tagLesen = (
   );
   // an open sickness counts up to today, as in the week and the month
   const abwesenheiten = abwesenheitstage(db, betriebId, nutzerId, tag, tag, tagInBerlin(jetzt));
-  const [wert] = tageswerte([tag], sollGrundlagen(db, betriebId, nutzerId, [tag]), abwesenheiten);
+  const [wert] = tageswerte(db, betriebId, nutzerId, [tag], abwesenheiten);
   return {
     tag,
     jetzt,

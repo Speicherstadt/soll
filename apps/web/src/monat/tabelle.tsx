@@ -168,6 +168,7 @@ export const TageTabelle = (props: { zeilen: Zeile[]; nutzerId: string }) => {
         zeile.befunde.length > 0 ||
         zeile.geaendert ||
         zeile.abwesenheiten.length > 0 ||
+        zeile.feiertag !== null ||
         (zeile.sollAusPlan && (zeile.sollMinuten ?? 0) > 0),
     );
   return (

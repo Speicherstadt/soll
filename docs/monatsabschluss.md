@@ -20,13 +20,18 @@ der Datenbank vorbei macht.
 
 ## Ablauf
 
-Unter **Zeiten → Monatsabschluss** steht der Vormonat: jeder Tag mit Beginn, Ende, Pause, Dauer und
-Befund mit Norm, darunter Soll, Ist und Saldo. Soll und Saldo eines Tages folgen der Regel der
-Summen ([R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto)): Ein Feiertag hat Soll 0 und steht mit
-seinem Namen da, die Gutschrift eines Urlaubs- oder Kranktags zählt in der Dauer mit und ist als
-Gutschrift markiert. So ergeben die Zeilen die Summen darunter. Tage mit einer Änderung von Hand tragen die Marke
-„Geändert“; wer was wann und warum geändert hat, steht wie bisher am Tag unter **Zeiten**, den ein
-Klick auf den Tag öffnet.
+Unter **Zeiten → Monatsabschluss** steht der Vormonat: oben Soll, Ist und Saldo, darunter die Tage mit
+Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder Änderung, mit Beginn, Ende, Pause, Dauer,
+Soll, Saldo und Befund mit Norm. Soll und Saldo eines Tages folgen
+[R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto): Ein Feiertag hat beim Arbeitszeitmodell Soll 0 und
+steht mit seinem Namen da, die Gutschrift eines Urlaubs- oder Kranktags zählt in der Dauer mit und ist
+als Gutschrift markiert. Das Soll der übrigen Tage und Gegeneinträge stehen nur in den Summen. Tage mit
+einer Änderung von Hand tragen die Marke „Geändert“; wer was wann und warum geändert hat, steht am Tag
+unter **Zeiten**, den ein Klick auf den Tag öffnet.
+
+Der Standort und der Beginn der Beschäftigung gehören nicht zum abgeschlossenen Inhalt. Ändern sie sich
+nach dem Abschluss so, dass die Tage nicht mehr zu den Summen passen, zeigen Tabelle und Stundenzettel
+je Tag die Minuten, die der Abschluss festgehalten hat, ohne Feiertag und Gutschrift.
 
 1. **Die Person bestätigt** ihren Monat mit **Monat bestätigen**. Ändert sich danach noch etwas an
    ihren Aufzeichnungen, gilt die Bestätigung nicht mehr („Bestätigung gilt nicht mehr: seitdem
@@ -87,7 +92,7 @@ abgeschlossenen Monats als Korrektur, nicht als Abweichung.
 ## Stundenzettel
 
 Der Stundenzettel ist ein PDF (A4, Deutsch) mit den Tagen und ihren genehmigten Abwesenheiten
-(Urlaub, krank, halber Tag), Soll, Ist und Saldo je Tag wie in der Tabelle (Feiertag mit Soll 0 und Namen, Gutschrift in der Dauer und als Hinweis), den Befunden mit Norm, den Gegeneinträgen, im Monat eines Stichtags dem Startsaldo von Überstunden und Resturlaub ([Salden zum Stichtag](konten.md#salden-zum-stichtag), vom Prüfwert gedeckt), wer bestätigt und wer abgeschlossen hat, und dem Prüfwert. Jede Person
+(Urlaub, krank, halber Tag), Soll, Ist und Saldo je Tag wie in der Tabelle (Feiertag nach R-33 mit Namen, Gutschrift in der Dauer und als Hinweis), den Befunden mit Norm, den Gegeneinträgen, im Monat eines Stichtags dem Startsaldo von Überstunden und Resturlaub ([Salden zum Stichtag](konten.md#salden-zum-stichtag), vom Prüfwert gedeckt), wer bestätigt und wer abgeschlossen hat, und dem Prüfwert. Jede Person
 lädt ihn jederzeit unter **Stundenzettel (PDF)** herunter; vor dem Abschluss ist er als Entwurf
 gekennzeichnet und trägt noch keinen Prüfwert.
 

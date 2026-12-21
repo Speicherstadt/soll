@@ -1,7 +1,8 @@
 import { type Abwesenheit, type SollGrundlagen, type Tag, tagesSoll } from "@soll/arbeitszeit";
 import type { Db } from "../../db/oeffnen.ts";
 import { sollGrundlagen } from "./grundlagen.ts";
-import type { Monatsinhalt } from "./monatsinhalt.ts";
+import type { Monatsinhalt, Summen } from "./monatsinhalt.ts";
+import { sollAm } from "./zuordnungen.ts";
 
 /**
  * The Soll of a day by R-33: 0 on a holiday, null without a model ("nicht hinterlegt"); with the
@@ -15,14 +16,27 @@ export type Tageswert = {
   gutschriftMinuten: number;
 };
 
-/** Each day's Soll, holiday and credit, as `monatsstand` counts them */
+/**
+ * Each day's Soll, holiday and credit, as the month counts them: a day of the employment on which
+ * the assigned model does not hold yet is "nicht hinterlegt", never the former model's value
+ */
 export const tageswerte = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
   tage: readonly Tag[],
-  grundlagen: SollGrundlagen | null,
   abwesenheiten: readonly Abwesenheit[],
-): Tageswert[] =>
-  tage.map((tag) => {
-    const soll = grundlagen && tagesSoll(tag, grundlagen, abwesenheiten);
+): Tageswert[] => {
+  const grundlagen = sollGrundlagen(db, betriebId, nutzerId, tage);
+  const ohneModell = (tag: Tag, { beschaeftigung, plan }: SollGrundlagen) =>
+    tag >= beschaeftigung.eintritt &&
+    !plan?.has(tag) &&
+    sollAm(db, betriebId, nutzerId, tag) === null;
+  return tage.map((tag) => {
+    const soll =
+      grundlagen === null || ohneModell(tag, grundlagen)
+        ? null
+        : tagesSoll(tag, grundlagen, abwesenheiten);
     return soll?.ok
       ? {
           tag,
@@ -32,19 +46,42 @@ export const tageswerte = (
         }
       : { tag, sollMinuten: null, feiertag: null, gutschriftMinuten: 0 };
   });
+};
+
+/** Whether the days add up to the month's stored Soll and credit, with no day left open */
+const passtZu = (werte: readonly Tageswert[], summen: Summen): boolean =>
+  werte.every((wert) => wert.sollMinuten !== null) &&
+  werte.reduce((summe, wert) => summe + (wert.sollMinuten ?? 0), 0) === summen.sollMinuten &&
+  werte.reduce((summe, wert) => summe + wert.gutschriftMinuten, 0) === summen.gutschriftMinuten;
 
 /**
  * The days of a month's content by R-33, computed when shown and never stored: the content and its
  * Prüfwert stay as they were closed. The absences are the ones the content records.
+ *
+ * The place and the start of the employment are not part of the content. If they changed since the
+ * month was closed, the days no longer add up to its sums; then each day shows the minutes the
+ * content records. With sums there, a day without minutes lay outside the employment: 0.
  */
 export const tageswerteDesInhalts = (
   db: Db,
   betriebId: string,
-  inhalt: Monatsinhalt,
+  { nutzerId, tage, summen }: Monatsinhalt,
 ): Tageswert[] => {
-  const tage = inhalt.tage.map((aufzeichnung) => aufzeichnung.tag);
-  const abwesenheiten = inhalt.tage.flatMap((aufzeichnung) =>
+  const abwesenheiten = tage.flatMap((aufzeichnung) =>
     (aufzeichnung.abwesenheiten ?? []).map((a) => ({ ...a, tag: aufzeichnung.tag })),
   );
-  return tageswerte(tage, sollGrundlagen(db, betriebId, inhalt.nutzerId, tage), abwesenheiten);
+  const werte = tageswerte(
+    db,
+    betriebId,
+    nutzerId,
+    tage.map((aufzeichnung) => aufzeichnung.tag),
+    abwesenheiten,
+  );
+  if (summen === null || passtZu(werte, summen)) return werte;
+  return tage.map(({ tag, planMinuten, modellMinuten }) => ({
+    tag,
+    sollMinuten: planMinuten ?? modellMinuten ?? 0,
+    feiertag: null,
+    gutschriftMinuten: 0,
+  }));
 };

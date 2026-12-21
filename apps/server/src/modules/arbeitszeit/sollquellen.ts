@@ -2,7 +2,6 @@ import {
   ersterTag,
   type Monat,
   type PlanSchicht,
-  planMinutenJeTag,
   planSoll,
   plusMonate,
   type Sollquelle,
@@ -123,22 +122,6 @@ export const planSollImMonat = (
   nutzerId: string,
   monat: Monat,
 ): Map<Tag, number> => planSollFuerTage(db, betriebId, nutzerId, tageImMonat(monat));
-
-/**
- * A person's planned Soll on one day if the business takes its Soll from the plan on that day,
- * else null (caller falls back to the working-time model)
- */
-export const planSollAmTag = (
-  db: Db,
-  betriebId: string,
-  nutzerId: string,
-  tag: Tag,
-): number | null => {
-  const quellen = sollquellenVon(db, betriebId);
-  if (sollquelleAm(quellen, tag) !== "plan") return null;
-  const geplant = veroeffentlichteSchichten(db, betriebId, nutzerId, tag, tag);
-  return planMinutenJeTag(geplant).get(tag) ?? 0;
-};
 
 /**
  * Whether changing or publishing a shift for `nutzerId` on `tag` would alter the Soll of a month

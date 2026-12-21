@@ -217,7 +217,7 @@
   "zeitstrahl_arbeit": "Work",
   "tag_nicht_hinterlegt": "No rule version is on file for this day, so Soll does not check it.",
   "soll_nicht_hinterlegt": "not on file",
-  "soll_nicht_hinterlegt_text": "No working-time model is on file for you yet; the business sets it under Times.",
+  "soll_nicht_hinterlegt_text": "Your target is not on file yet: your working-time model or the federal state of the business is missing. The business enters both.",
   "ausblick_pause": "Break due in {dauer}",
   "ausblick_pause_text": "At least {minuten} minutes, from {uhrzeit} at the latest",
   "ausblick_acht": "8 hours reached in {dauer}",

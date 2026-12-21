@@ -217,7 +217,7 @@
   "zeitstrahl_arbeit": "Arbeit",
   "tag_nicht_hinterlegt": "Für diesen Tag ist keine Regelversion hinterlegt, Soll prüft ihn nicht.",
   "soll_nicht_hinterlegt": "nicht hinterlegt",
-  "soll_nicht_hinterlegt_text": "Für dich ist noch kein Arbeitszeitmodell hinterlegt; der Betrieb trägt es unter Zeiten ein.",
+  "soll_nicht_hinterlegt_text": "Dein Soll ist noch nicht hinterlegt: Es fehlt dein Arbeitszeitmodell oder das Bundesland des Betriebs. Beides trägt der Betrieb ein.",
   "ausblick_pause": "Pause fällig in {dauer}",
   "ausblick_pause_text": "Mindestens {minuten} Minuten, spätestens ab {uhrzeit}",
   "ausblick_acht": "8 Stunden erreicht in {dauer}",

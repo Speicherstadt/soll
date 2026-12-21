@@ -136,8 +136,10 @@ const kopf = (s: Schreiber, zettel: Stundenzettel) => {
   });
 };
 
+type Seite = Parameters<Parameters<Schreiber["bereich"]>[1]>[0];
+
 const rechts = (
-  seite: Parameters<Parameters<Schreiber["bereich"]>[1]>[0],
+  seite: Seite,
   schrift: Schrift,
   inhalt: string,
   xRechts: number,
@@ -150,42 +152,104 @@ const rechts = (
   seite.drawText(sicher, { x: xRechts - b, y, size: 8.5, font, color: opt.farbe ?? FARBE.ink });
 };
 
-const tabelle = (s: Schreiber, schrift: Schrift, zettel: Stundenzettel) => {
-  const kopfZeile = () => {
-    s.bereich(20, (seite, x, oben) => {
-      seite.drawRectangle({
-        x,
-        y: oben - 18,
-        width: BREITE,
-        height: 18,
-        color: FARBE.headBg,
-        borderColor: FARBE.border,
-        borderWidth: 0.6,
-      });
-      const y = oben - 12;
-      seite.drawText("Tag", {
-        x: x + SPALTEN.tag,
-        y,
-        size: 8.5,
-        font: schrift.fett,
-        color: FARBE.muted,
-      });
-      rechts(seite, schrift, "Beginn", x + SPALTEN.beginn, y, { fett: true, farbe: FARBE.muted });
-      rechts(seite, schrift, "Ende", x + SPALTEN.ende, y, { fett: true, farbe: FARBE.muted });
-      rechts(seite, schrift, "Pause", x + SPALTEN.pause, y, { fett: true, farbe: FARBE.muted });
-      rechts(seite, schrift, "Dauer", x + SPALTEN.dauer, y, { fett: true, farbe: FARBE.muted });
-      rechts(seite, schrift, "Soll", x + SPALTEN.soll, y, { fett: true, farbe: FARBE.muted });
-      rechts(seite, schrift, "Saldo", x + SPALTEN.saldo, y, { fett: true, farbe: FARBE.muted });
-      seite.drawText("Hinweis", {
-        x: x + SPALTEN.hinweis,
-        y,
-        size: 8.5,
-        font: schrift.fett,
-        color: FARBE.muted,
-      });
+const kopfZeile = (s: Schreiber, schrift: Schrift) => {
+  s.bereich(20, (seite, x, oben) => {
+    seite.drawRectangle({
+      x,
+      y: oben - 18,
+      width: BREITE,
+      height: 18,
+      color: FARBE.headBg,
+      borderColor: FARBE.border,
+      borderWidth: 0.6,
     });
-  };
-  kopfZeile();
+    const y = oben - 12;
+    seite.drawText("Tag", {
+      x: x + SPALTEN.tag,
+      y,
+      size: 8.5,
+      font: schrift.fett,
+      color: FARBE.muted,
+    });
+    rechts(seite, schrift, "Beginn", x + SPALTEN.beginn, y, { fett: true, farbe: FARBE.muted });
+    rechts(seite, schrift, "Ende", x + SPALTEN.ende, y, { fett: true, farbe: FARBE.muted });
+    rechts(seite, schrift, "Pause", x + SPALTEN.pause, y, { fett: true, farbe: FARBE.muted });
+    rechts(seite, schrift, "Dauer", x + SPALTEN.dauer, y, { fett: true, farbe: FARBE.muted });
+    rechts(seite, schrift, "Soll", x + SPALTEN.soll, y, { fett: true, farbe: FARBE.muted });
+    rechts(seite, schrift, "Saldo", x + SPALTEN.saldo, y, { fett: true, farbe: FARBE.muted });
+    seite.drawText("Hinweis", {
+      x: x + SPALTEN.hinweis,
+      y,
+      size: 8.5,
+      font: schrift.fett,
+      color: FARBE.muted,
+    });
+  });
+};
+
+/** The cells of a day; Dauer and Saldo include the credit of an absence (R-33) */
+const tagZeile = (seite: Seite, schrift: Schrift, tag: ZettelTag, x: number, oben: number) => {
+  const y = oben - 10.5;
+  const hatZeit = tag.beginn !== null;
+  const gutschrift = tag.gutschriftMinuten ?? 0;
+  const ist = tag.arbeitsMinuten + gutschrift;
+  const zaehlt = hatZeit || gutschrift > 0;
+  const diff = zaehlt && tag.sollMinuten !== null ? ist - tag.sollMinuten : null;
+  const diffFarbe =
+    diff === null ? FARBE.muted : diff > 0 ? FARBE.green : diff < 0 ? FARBE.red : FARBE.muted;
+  seite.drawText(druckbar(schrift.fett, tagText(tag.tag)), {
+    x: x + SPALTEN.tag,
+    y,
+    size: 8.5,
+    font: schrift.fett,
+    color: FARBE.ink,
+  });
+  if (hatZeit && tag.beginn !== null)
+    rechts(seite, schrift, uhrzeitText(tag.beginn), x + SPALTEN.beginn, y, {
+      farbe: FARBE.muted,
+    });
+  if (hatZeit && tag.ende !== null)
+    rechts(seite, schrift, uhrzeitText(tag.ende), x + SPALTEN.ende, y, { farbe: FARBE.muted });
+  if (hatZeit) {
+    rechts(seite, schrift, dauerText(tag.pauseMinuten), x + SPALTEN.pause, y, {
+      farbe: FARBE.muted,
+    });
+  }
+  if (zaehlt) rechts(seite, schrift, dauerText(ist), x + SPALTEN.dauer, y, { fett: true });
+  rechts(
+    seite,
+    schrift,
+    tag.sollMinuten === null ? "–" : dauerText(tag.sollMinuten),
+    x + SPALTEN.soll,
+    y,
+    {
+      farbe: FARBE.muted,
+    },
+  );
+  rechts(seite, schrift, diff === null ? "–" : dauerText(diff, true), x + SPALTEN.saldo, y, {
+    fett: diff !== null,
+    farbe: diffFarbe,
+  });
+  const hinweis = [tag.abwesenheit ?? "", ...tag.hinweise]
+    .filter((teil) => teil !== "")
+    .join(" · ");
+  if (hinweis) {
+    let sicher = druckbar(schrift.normal, hinweis);
+    const maxB = BREITE - SPALTEN.hinweis - 4;
+    while (sicher.length > 1 && schrift.normal.widthOfTextAtSize(sicher, 8) > maxB)
+      sicher = `${sicher.slice(0, -2)}…`;
+    seite.drawText(sicher, {
+      x: x + SPALTEN.hinweis,
+      y,
+      size: 8,
+      font: schrift.normal,
+      color: FARBE.muted,
+    });
+  }
+};
+
+const tabelle = (s: Schreiber, schrift: Schrift, zettel: Stundenzettel) => {
+  kopfZeile(s, schrift);
   zettel.tage.forEach((tag, index) => {
     const wochenStart = index > 0 && neueWoche(zettel.tage[index - 1]?.tag, tag.tag);
     const zeilenHoehe = 15;
@@ -205,63 +269,7 @@ const tabelle = (s: Schreiber, schrift: Schrift, zettel: Stundenzettel) => {
         thickness: wochenStart ? 0.9 : 0.4,
         color: wochenStart ? FARBE.borderStrong : FARBE.border,
       });
-      const y = oben - 10.5;
-      const hatZeit = tag.beginn !== null;
-      const gutschrift = tag.gutschriftMinuten ?? 0;
-      const ist = tag.arbeitsMinuten + gutschrift;
-      const zaehlt = hatZeit || gutschrift > 0;
-      const diff = zaehlt && tag.sollMinuten !== null ? ist - tag.sollMinuten : null;
-      const diffFarbe =
-        diff === null ? FARBE.muted : diff > 0 ? FARBE.green : diff < 0 ? FARBE.red : FARBE.muted;
-      seite.drawText(druckbar(schrift.fett, tagText(tag.tag)), {
-        x: x + SPALTEN.tag,
-        y,
-        size: 8.5,
-        font: schrift.fett,
-        color: FARBE.ink,
-      });
-      if (hatZeit && tag.beginn !== null)
-        rechts(seite, schrift, uhrzeitText(tag.beginn), x + SPALTEN.beginn, y, {
-          farbe: FARBE.muted,
-        });
-      if (hatZeit && tag.ende !== null)
-        rechts(seite, schrift, uhrzeitText(tag.ende), x + SPALTEN.ende, y, { farbe: FARBE.muted });
-      if (hatZeit) {
-        rechts(seite, schrift, dauerText(tag.pauseMinuten), x + SPALTEN.pause, y, {
-          farbe: FARBE.muted,
-        });
-      }
-      if (zaehlt) rechts(seite, schrift, dauerText(ist), x + SPALTEN.dauer, y, { fett: true });
-      rechts(
-        seite,
-        schrift,
-        tag.sollMinuten === null ? "–" : dauerText(tag.sollMinuten),
-        x + SPALTEN.soll,
-        y,
-        {
-          farbe: FARBE.muted,
-        },
-      );
-      rechts(seite, schrift, diff === null ? "–" : dauerText(diff, true), x + SPALTEN.saldo, y, {
-        fett: diff !== null,
-        farbe: diffFarbe,
-      });
-      const hinweis = [tag.abwesenheit ?? "", ...tag.hinweise]
-        .filter((teil) => teil !== "")
-        .join(" · ");
-      if (hinweis) {
-        let sicher = druckbar(schrift.normal, hinweis);
-        const maxB = BREITE - SPALTEN.hinweis - 4;
-        while (sicher.length > 1 && schrift.normal.widthOfTextAtSize(sicher, 8) > maxB)
-          sicher = `${sicher.slice(0, -2)}…`;
-        seite.drawText(sicher, {
-          x: x + SPALTEN.hinweis,
-          y,
-          size: 8,
-          font: schrift.normal,
-          color: FARBE.muted,
-        });
-      }
+      tagZeile(seite, schrift, tag, x, oben);
     });
   });
   s.bereich(8, (seite, x, oben) => {

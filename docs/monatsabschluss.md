@@ -25,13 +25,14 @@ Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder Änderung, mit Beg
 Soll, Saldo und Befund mit Norm. Soll und Saldo eines Tages folgen
 [R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto): Ein Feiertag hat beim Arbeitszeitmodell Soll 0 und
 steht mit seinem Namen da, die Gutschrift eines Urlaubs- oder Kranktags zählt in der Dauer mit und ist
-als Gutschrift markiert. Das Soll der übrigen Tage und Gegeneinträge stehen nur in den Summen. Tage mit
+als Gutschrift markiert. Das Soll der übrigen Tage steht nur in der Summe; Gegeneinträge stehen unter der Tabelle. Tage mit
 einer Änderung von Hand tragen die Marke „Geändert“; wer was wann und warum geändert hat, steht am Tag
 unter **Zeiten**, den ein Klick auf den Tag öffnet.
 
 Der Standort und der Beginn der Beschäftigung gehören nicht zum abgeschlossenen Inhalt. Ändern sie sich
-nach dem Abschluss so, dass die Tage nicht mehr zu den Summen passen, zeigen Tabelle und Stundenzettel
-je Tag die Minuten, die der Abschluss festgehalten hat, ohne Feiertag und Gutschrift.
+nach dem Abschluss so, dass die Tage nicht mehr zu den Summen passen, zeigen Tabelle, Stundenzettel
+und der Tag unter **Zeiten** die Minuten, die der Abschluss festgehalten hat, ohne Feiertag und
+Gutschrift. Tage, die beim Abschluss „nicht hinterlegt“ waren, bleiben es.
 
 1. **Die Person bestätigt** ihren Monat mit **Monat bestätigen**. Ändert sich danach noch etwas an
    ihren Aufzeichnungen, gilt die Bestätigung nicht mehr („Bestätigung gilt nicht mehr: seitdem

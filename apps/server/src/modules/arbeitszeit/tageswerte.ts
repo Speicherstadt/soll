@@ -16,6 +16,14 @@ export type Tageswert = {
   gutschriftMinuten: number;
 };
 
+/** A day whose Soll is "nicht hinterlegt" */
+const offen = (tag: Tag): Tageswert => ({
+  tag,
+  sollMinuten: null,
+  feiertag: null,
+  gutschriftMinuten: 0,
+});
+
 /**
  * Each day's Soll, holiday and credit, as the month counts them: a day of the employment on which
  * the assigned model does not hold yet is "nicht hinterlegt", never the former model's value
@@ -44,11 +52,15 @@ export const tageswerte = (
           feiertag: soll.wert.feiertag?.name ?? null,
           gutschriftMinuten: soll.wert.gutschriftMinuten,
         }
-      : { tag, sollMinuten: null, feiertag: null, gutschriftMinuten: 0 };
+      : offen(tag);
   });
 };
 
-/** Whether the days add up to the month's stored Soll and credit, with no day left open */
+/**
+ * Whether the days add up to the month's stored Soll and credit, with no day left open.
+ * shortcut: a new Land with as many holidays on other days of the month still fits; telling them
+ * apart needs the place in the closed content.
+ */
 const passtZu = (werte: readonly Tageswert[], summen: Summen): boolean =>
   werte.every((wert) => wert.sollMinuten !== null) &&
   werte.reduce((summe, wert) => summe + (wert.sollMinuten ?? 0), 0) === summen.sollMinuten &&
@@ -65,7 +77,7 @@ const passtZu = (werte: readonly Tageswert[], summen: Summen): boolean =>
 export const tageswerteDesInhalts = (
   db: Db,
   betriebId: string,
-  { nutzerId, tage, summen }: Monatsinhalt,
+  { nutzerId, tage, summen, nichtHinterlegt }: Monatsinhalt,
 ): Tageswert[] => {
   const abwesenheiten = tage.flatMap((aufzeichnung) =>
     (aufzeichnung.abwesenheiten ?? []).map((a) => ({ ...a, tag: aufzeichnung.tag })),
@@ -77,7 +89,10 @@ export const tageswerteDesInhalts = (
     tage.map((aufzeichnung) => aufzeichnung.tag),
     abwesenheiten,
   );
-  if (summen === null || passtZu(werte, summen)) return werte;
+  // a month without sums keeps the days it was closed with as "nicht hinterlegt"
+  if (summen === null)
+    return werte.map((wert) => (nichtHinterlegt.includes(wert.tag) ? offen(wert.tag) : wert));
+  if (passtZu(werte, summen)) return werte;
   return tage.map(({ tag, planMinuten, modellMinuten }) => ({
     tag,
     sollMinuten: planMinuten ?? modellMinuten ?? 0,

@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import { aussonderungen, monatsabschluesse } from "../../db/schema.ts";
 import { kanonisch } from "../audit/hash.ts";
-import { aufzeichnungen, lesefenster } from "./monatsinhalt.ts";
+import { aufzeichnungen, lesefenster, type Monatsinhalt } from "./monatsinhalt.ts";
 
 /** The months of a person whose content was removed after the retention period (S-901) */
 export const ausgesonderteMonate = (db: Db, betriebId: string, nutzerId: string): Set<Monat> =>
@@ -44,6 +44,28 @@ export const monatAbgeschlossen = (
   nutzerId: string,
   tag: Tag,
 ): boolean => abgeschlosseneMonate(db, betriebId, nutzerId).has(monatVon(tag));
+
+/** The content the month of `tag` was closed with; null while open or once removed (S-901) */
+export const abgeschlossenerInhalt = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  tag: Tag,
+): Monatsinhalt | null => {
+  const zeile = db
+    .select({ inhalt: monatsabschluesse.inhalt })
+    .from(monatsabschluesse)
+    .where(
+      and(
+        eq(monatsabschluesse.betriebId, betriebId),
+        eq(monatsabschluesse.nutzerId, nutzerId),
+        eq(monatsabschluesse.monat, monatVon(tag)),
+        eq(monatsabschluesse.schritt, "abgeschlossen"),
+      ),
+    )
+    .get();
+  return zeile ? (JSON.parse(zeile.inhalt) as Monatsinhalt) : null;
+};
 
 /** The records of a month's stamps in force, read from the month's window (`lesefenster`) */
 const stempelDesMonats = (monat: Monat, stempelungen: readonly Stempelung[]) => {

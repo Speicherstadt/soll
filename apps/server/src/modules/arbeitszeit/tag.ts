@@ -9,10 +9,11 @@ import {
   tagInBerlin,
 } from "@soll/arbeitszeit";
 import type { Db } from "../../db/oeffnen.ts";
+import { abgeschlossenerInhalt } from "./abschluss.ts";
 import { abwesenheitstage } from "./abwesenheiten/lesen.ts";
 import { type Aenderung, aenderungenIn } from "./aenderungen.ts";
 import { type Stempel, stempelungenIn } from "./stempelungen.ts";
-import { tageswerte } from "./tageswerte.ts";
+import { tageswerte, tageswerteDesInhalts } from "./tageswerte.ts";
 import { modellAm } from "./zuordnungen.ts";
 
 /** A working day of one person as Heute and the times of a day show it (S-304) */
@@ -88,7 +89,13 @@ export const tagLesen = (
   );
   // an open sickness counts up to today, as in the week and the month
   const abwesenheiten = abwesenheitstage(db, betriebId, nutzerId, tag, tag, tagInBerlin(jetzt));
-  const [wert] = tageswerte(db, betriebId, nutzerId, [tag], abwesenheiten);
+  // a day of a closed month as the closed month shows it
+  const geschlossen = abgeschlossenerInhalt(db, betriebId, nutzerId, tag);
+  const wert = (
+    geschlossen
+      ? tageswerteDesInhalts(db, betriebId, geschlossen)
+      : tageswerte(db, betriebId, nutzerId, [tag], abwesenheiten)
+  ).find((tageswert) => tageswert.tag === tag);
   return {
     tag,
     jetzt,

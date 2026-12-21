@@ -121,3 +121,20 @@ test("an order opens its bookings with amount, state and both exports @phone", a
 
   await axeGruen(page);
 });
+
+test("sums per person only while the evaluation per person is on (BetrVG § 87)", async ({
+  page,
+}) => {
+  await baustelle(page);
+  const jePerson = page.getByRole("table", { name: t("auswertung_je_person") });
+
+  await page.goto(`/projekte?reiter=auswertung&von=${gestern()}&bis=${gestern()}`);
+  await expect(page.getByTestId("auswertung-summen")).toContainText("3:30");
+  await expect(jePerson).toHaveCount(0);
+
+  await senden(page, "PUT", `${PZ}/auslastung/einstellung`, { jePerson: true });
+  await page.reload();
+  const zeile = jePerson.getByRole("row", { name: /Jonas Weber/ });
+  await expect(zeile).toContainText("3:30");
+  await expect(zeile).toContainText("297,50");
+});

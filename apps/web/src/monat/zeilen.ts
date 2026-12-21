@@ -5,7 +5,7 @@ import {
   type Stempelung,
   tagInBerlin,
 } from "@soll/arbeitszeit";
-import type { Aufzeichnung, Blattbefund } from "./typen.ts";
+import type { Aufzeichnung, Blattbefund, Tageswert } from "./typen.ts";
 
 export type ZeilenAbwesenheit = NonNullable<Aufzeichnung["abwesenheiten"]>[number];
 
@@ -16,8 +16,13 @@ export type Zeile = {
   ende: number | null;
   pauseMinuten: number;
   arbeitsMinuten: number;
+  /** the day's Soll by R-33: 0 on a holiday; null: nicht hinterlegt */
   sollMinuten: number | null;
   sollAusPlan?: boolean;
+  /** the holiday at the place, whose Soll is 0 */
+  feiertag: string | null;
+  /** the minutes the day's absences credit to Ist */
+  gutschriftMinuten: number;
   befunde: Blattbefund[];
   geaendert: boolean;
   /** the day's approved absences (S-401) */
@@ -26,14 +31,17 @@ export type Zeile = {
 
 /**
  * The rows of a month from its records, with the same functions as the server (S-201): a night
- * shift stays on the day it began, a shift still open has no end
+ * shift stays on the day it began, a shift still open has no end. Soll, holiday and credit of each
+ * day come from the server by R-33, so the rows add up to the sums (#183).
  */
 export const zeilenDesMonats = (
   tage: readonly Aufzeichnung[],
   befunde: readonly Blattbefund[],
   geaendert: readonly string[],
   jetzt: number,
+  werte: readonly Tageswert[],
 ): Zeile[] => {
+  const wertAm = new Map(werte.map((wert) => [wert.tag, wert]));
   const stempel: Stempelung[] = tage.flatMap((tag) =>
     tag.stempel.map(([art, zeitpunkt]) => ({ art, zeitpunkt })),
   );
@@ -41,14 +49,17 @@ export const zeilenDesMonats = (
   const arbeit = new Map((ergebnis.ok ? ergebnis.wert : []).map((tag) => [tag.tag, tag]));
   return tage.map((aufzeichnung) => {
     const tag = arbeit.get(aufzeichnung.tag);
+    const wert = wertAm.get(aufzeichnung.tag);
     return {
       tag: aufzeichnung.tag,
       beginn: tag?.beginn ?? null,
       ende: tag?.ende ?? null,
       pauseMinuten: tag?.pausenMinuten ?? 0,
       arbeitsMinuten: tag?.arbeitsMinuten ?? 0,
-      sollMinuten: aufzeichnung.planMinuten ?? aufzeichnung.modellMinuten,
+      sollMinuten: wert?.sollMinuten ?? null,
       sollAusPlan: aufzeichnung.planMinuten !== undefined,
+      feiertag: wert?.feiertag ?? null,
+      gutschriftMinuten: wert?.gutschriftMinuten ?? 0,
       befunde: befunde.filter((befund) => befund.tage.includes(aufzeichnung.tag)),
       geaendert: geaendert.includes(aufzeichnung.tag),
       abwesenheiten: aufzeichnung.abwesenheiten ?? [],

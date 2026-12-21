@@ -41,13 +41,19 @@ const KpiKarte = (props: {
 );
 
 /** A day in visual KPI cards: aligned baselines across Ist, Soll, Zeitraum, and Pause */
-const Summen = (props: { stand: Tagesstand; sollMinuten: number | null }) => {
-  const saldo = () =>
-    props.sollMinuten === null ? null : props.stand.istMinuten - props.sollMinuten;
+const Summen = (props: {
+  stand: Tagesstand;
+  sollMinuten: number | null;
+  feiertag: string | null;
+  gutschriftMinuten: number;
+}) => {
+  // Ist with the credit of an absence, Soll 0 on a holiday (R-33), as the month counts the day
+  const ist = () => props.stand.istMinuten + props.gutschriftMinuten;
+  const saldo = () => (props.sollMinuten === null ? null : ist() - props.sollMinuten);
   const anteil = () => {
     const soll = props.sollMinuten;
     if (soll === null || soll <= 0) return null;
-    return Math.min(100, Math.round((props.stand.istMinuten / soll) * 100));
+    return Math.min(100, Math.round((ist() / soll) * 100));
   };
   const pauseAnteil = () => {
     const bedarf = props.stand.istMinuten > 540 ? 45 : 30;
@@ -75,8 +81,13 @@ const Summen = (props: { stand: Tagesstand; sollMinuten: number | null }) => {
           </dt>
           <dd class="flex flex-1 flex-col justify-between gap-2">
             <span class="font-mono font-semibold text-[22px] tabular-nums leading-tight">
-              {dauerText(props.stand.istMinuten)}
+              {dauerText(ist())}
             </span>
+            <Show when={props.gutschriftMinuten > 0}>
+              <span class="text-[12px] text-muted-foreground">
+                {m.zeiten_gutschrift({ dauer: dauerText(props.gutschriftMinuten) })}
+              </span>
+            </Show>
             <Show when={anteil() !== null}>
               <div aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
@@ -109,6 +120,9 @@ const Summen = (props: { stand: Tagesstand; sollMinuten: number | null }) => {
           fortschritt={props.stand.istMinuten > 0 ? pauseAnteil() : null}
         />
       </dl>
+      <Show when={props.feiertag}>
+        {(name) => <p class="text-[12px] text-muted-foreground">{name()}</p>}
+      </Show>
       <Show when={props.stand.pausenabzugMinuten > 0}>
         <p class="text-[12px] text-muted-foreground">
           {m.pausenabzug_hinweis({ minuten: String(props.stand.pausenabzugMinuten) })}
@@ -130,7 +144,12 @@ export const TagAnsicht = (props: {
   const [korrektur, setKorrektur] = createSignal<Korrektur | null>(null);
   return (
     <div class="flex flex-col gap-5">
-      <Summen stand={props.stand} sollMinuten={props.ansicht.sollMinuten} />
+      <Summen
+        stand={props.stand}
+        sollMinuten={props.ansicht.sollMinuten}
+        feiertag={props.ansicht.feiertag}
+        gutschriftMinuten={props.ansicht.gutschriftMinuten}
+      />
       <TagesZeitstrahl stempelungen={props.ansicht.stempelungen} jetzt={props.ansicht.jetzt} />
       <LueckenKarte luecken={props.ansicht.luecken} />
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:items-stretch">

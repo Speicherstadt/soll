@@ -86,10 +86,30 @@ export const Summen = (props: {
 
 const zeit = (ms: number | null) => (ms === null ? "–" : uhrzeitText(ms));
 
+/** Whether a row has an Ist: worked time or the credit of an absence */
+const hatIst = (zeile: Zeile): boolean => zeile.beginn !== null || zeile.gutschriftMinuten > 0;
+
+/** The day's balance by R-33: Ist with the credit against the day's Soll */
 const tagesDiff = (zeile: Zeile): number | null => {
-  if (zeile.beginn === null || zeile.sollMinuten === null) return null;
-  return zeile.arbeitsMinuten - zeile.sollMinuten;
+  if (!hatIst(zeile) || zeile.sollMinuten === null) return null;
+  return zeile.arbeitsMinuten + zeile.gutschriftMinuten - zeile.sollMinuten;
 };
+
+/** The Ist of a row with the credit of an absence marked below it, as week and month show it */
+export const IstZelle = (props: { zeile: Zeile }) => (
+  <>
+    <span dir="ltr">
+      {hatIst(props.zeile)
+        ? dauerText(props.zeile.arbeitsMinuten + props.zeile.gutschriftMinuten)
+        : "–"}
+    </span>
+    <Show when={props.zeile.gutschriftMinuten > 0}>
+      <span class="block font-normal font-sans text-[12px] text-muted-foreground">
+        {m.zeiten_gutschrift({ dauer: dauerText(props.zeile.gutschriftMinuten) })}
+      </span>
+    </Show>
+  </>
+);
 
 const neueWoche = (vorher: Zeile | undefined, aktuell: Zeile): boolean => {
   if (!vorher) return false;
@@ -103,9 +123,9 @@ const neueWoche = (vorher: Zeile | undefined, aktuell: Zeile): boolean => {
  * What marks a day in the tables of the month and the week: the holiday, Soll from the plan, a
  * change by hand, the absences and the findings with their norm
  */
-export const Hinweise = (props: { zeile: Zeile; feiertag?: string | null }) => (
+export const Hinweise = (props: { zeile: Zeile }) => (
   <div class="flex flex-wrap items-center gap-1">
-    <Show when={props.feiertag}>{(name) => <Badge>{name()}</Badge>}</Show>
+    <Show when={props.zeile.feiertag}>{(name) => <Badge>{name()}</Badge>}</Show>
     <Show when={props.zeile.sollAusPlan}>
       <Badge>{m.target_source_badge()}</Badge>
     </Show>
@@ -191,9 +211,7 @@ export const TageTabelle = (props: { zeilen: Zeile[]; nutzerId: string }) => {
                       </span>
                     </Td>
                     <Td class="text-end font-mono font-medium tabular-nums">
-                      <span dir="ltr">
-                        {zeile.beginn === null ? "–" : dauerText(zeile.arbeitsMinuten)}
-                      </span>
+                      <IstZelle zeile={zeile} />
                     </Td>
                     <Td class="text-end font-mono text-muted-foreground tabular-nums max-lg:hidden">
                       <span dir="ltr">

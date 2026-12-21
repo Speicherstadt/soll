@@ -91,6 +91,7 @@ const Inhalt = (props: { ansicht: MonatAnsicht }) => {
       props.ansicht.inhalt.befunde,
       props.ansicht.geaenderteTage,
       props.ansicht.abschluss?.am ?? Date.now(),
+      props.ansicht.tageswerte,
     );
   return (
     <>

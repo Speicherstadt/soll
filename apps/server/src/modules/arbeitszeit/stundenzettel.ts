@@ -5,9 +5,10 @@ import {
   sichtbareArt,
   tagesPausenabzug,
 } from "@soll/arbeitszeit";
-import type { Stundenzettel } from "@soll/export";
+import { dauerText, type Stundenzettel } from "@soll/export";
 import type { MonatStatus } from "./monatsabschluss.ts";
 import type { Tagesabwesenheit } from "./monatsinhalt.ts";
+import type { Tageswert } from "./tageswerte.ts";
 
 /** The words of the sheet for absences, German like the whole sheet */
 const ABWESENHEIT: Record<Abwesenheitsart | "abwesend", string> = {
@@ -46,6 +47,8 @@ export const stundenzettelAus = (
     jetzt: number;
     /** whether the reader may see sickness; otherwise „abwesend“ and no R-24 (S-401) */
     gesundheit?: boolean;
+    /** each day's Soll, holiday and credit by R-33, so the rows add up to the sums (#183) */
+    tageswerte: readonly Tageswert[];
   },
 ): Stundenzettel => {
   const { inhalt } = status;
@@ -56,6 +59,7 @@ export const stundenzettelAus = (
   );
   const ergebnis = arbeitstage(stempel, status.abschluss?.am ?? angaben.jetzt);
   const tage = new Map((ergebnis.ok ? ergebnis.wert : []).map((tag) => [tag.tag, tag]));
+  const werte = new Map(angaben.tageswerte.map((wert) => [wert.tag, wert]));
   return {
     betrieb: angaben.betrieb,
     person: angaben.person,
@@ -63,15 +67,20 @@ export const stundenzettelAus = (
     tage: inhalt.tage.map((aufzeichnung) => {
       const tag = tage.get(aufzeichnung.tag);
       const abzug = tag ? tagesPausenabzug(tag, aufzeichnung.pausenabzug === true) : 0;
+      const wert = werte.get(aufzeichnung.tag);
+      const gutschrift = wert?.gutschriftMinuten ?? 0;
       return {
         tag: aufzeichnung.tag,
         beginn: tag?.beginn ?? null,
         ende: tag?.ende ?? null,
         pauseMinuten: (tag?.pausenMinuten ?? 0) + abzug,
         arbeitsMinuten: (tag?.arbeitsMinuten ?? 0) - abzug,
-        sollMinuten: aufzeichnung.planMinuten ?? aufzeichnung.modellMinuten,
+        sollMinuten: wert?.sollMinuten ?? null,
+        ...(gutschrift > 0 ? { gutschriftMinuten: gutschrift } : {}),
         abwesenheit: abwesenheitText(aufzeichnung.abwesenheiten, gesundheit),
         hinweise: [
+          ...(wert?.feiertag ? [wert.feiertag] : []),
+          ...(gutschrift > 0 ? [`Gutschrift ${dauerText(gutschrift)}`] : []),
           ...(abzug > 0 ? [`Pausenabzug ${abzug} min`] : []),
           ...befunde
             .filter((befund) => befund.tage.includes(aufzeichnung.tag))

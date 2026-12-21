@@ -3,7 +3,7 @@ import { For, Loading, Show } from "solid-js";
 import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { dauerText } from "../einrichtung/werte.ts";
-import { Hinweise, Summen, TagLink } from "../monat/tabelle.tsx";
+import { Hinweise, IstZelle, Summen, TagLink } from "../monat/tabelle.tsx";
 import { zeilenDesMonats } from "../monat/zeilen.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
@@ -26,14 +26,7 @@ export const WochenAnsicht = (props: { datum: string; nutzerId: string | undefin
   const zeilen = () => {
     const a = ansicht();
     if (!a) return [];
-    const zeilen = zeilenDesMonats(a.aufzeichnungen, a.befunde, a.geaenderteTage, Date.now());
-    const tage = new Map(a.tage.map((tag) => [tag.tag, tag]));
-    // the Soll as the week counts it: 0 on a holiday, as the month's sums count it
-    return zeilen.map((zeile) => ({
-      zeile: { ...zeile, sollMinuten: tage.get(zeile.tag)?.sollMinuten ?? null },
-      feiertag: tage.get(zeile.tag)?.feiertag ?? null,
-      gutschrift: tage.get(zeile.tag)?.gutschriftMinuten ?? 0,
-    }));
+    return zeilenDesMonats(a.aufzeichnungen, a.befunde, a.geaenderteTage, Date.now(), a.tage);
   };
   return (
     <Loading>
@@ -56,49 +49,35 @@ export const WochenAnsicht = (props: { datum: string; nutzerId: string | undefin
                 </Thead>
                 <Tbody>
                   <For each={zeilen()}>
-                    {(eintrag) => (
+                    {(zeile) => (
                       <Tr>
                         <th scope="row" class="h-10 whitespace-nowrap px-3 text-start font-medium">
-                          <TagLink tag={eintrag.zeile.tag} nutzerId={a().nutzerId} />
+                          <TagLink tag={zeile.tag} nutzerId={a().nutzerId} />
                         </th>
                         <Td class="text-end font-mono text-muted-foreground tabular-nums max-sm:hidden">
-                          <span dir="ltr">{zeit(eintrag.zeile.beginn)}</span>
+                          <span dir="ltr">{zeit(zeile.beginn)}</span>
                         </Td>
                         <Td class="text-end font-mono text-muted-foreground tabular-nums max-sm:hidden">
-                          <span dir="ltr">{zeit(eintrag.zeile.ende)}</span>
+                          <span dir="ltr">{zeit(zeile.ende)}</span>
                         </Td>
                         <Td class="text-end font-mono text-muted-foreground tabular-nums max-md:hidden">
                           <span dir="ltr">
-                            {eintrag.zeile.beginn === null
-                              ? "–"
-                              : dauer(eintrag.zeile.pauseMinuten)}
+                            {zeile.beginn === null ? "–" : dauer(zeile.pauseMinuten)}
                           </span>
                         </Td>
                         <Td class="text-end font-mono font-medium tabular-nums">
-                          <Show
-                            when={eintrag.zeile.beginn !== null || eintrag.gutschrift > 0}
-                            fallback="–"
-                          >
-                            <span dir="ltr">
-                              {dauer(eintrag.zeile.arbeitsMinuten + eintrag.gutschrift)}
-                            </span>
-                          </Show>
-                          <Show when={eintrag.gutschrift > 0}>
-                            <span class="block font-normal font-sans text-[12px] text-muted-foreground">
-                              {m.zeiten_gutschrift({ dauer: dauerText(eintrag.gutschrift) })}
-                            </span>
-                          </Show>
+                          <IstZelle zeile={zeile} />
                         </Td>
                         <Td class="text-end font-mono text-muted-foreground tabular-nums">
                           <Show
-                            when={eintrag.zeile.sollMinuten !== null}
+                            when={zeile.sollMinuten !== null}
                             fallback={<span class="font-sans">{m.soll_nicht_hinterlegt()}</span>}
                           >
-                            <span dir="ltr">{dauer(eintrag.zeile.sollMinuten)}</span>
+                            <span dir="ltr">{dauer(zeile.sollMinuten)}</span>
                           </Show>
                         </Td>
                         <Td>
-                          <Hinweise zeile={eintrag.zeile} feiertag={eintrag.feiertag} />
+                          <Hinweise zeile={zeile} />
                         </Td>
                       </Tr>
                     )}

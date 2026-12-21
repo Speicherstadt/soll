@@ -25,7 +25,7 @@ export {
   type Stundennachweis,
   stundennachweisPdf,
 } from "./stundennachweis/pdf.ts";
-export { datumText, monatText, uhrzeitText } from "./stundenzettel/format.ts";
+export { datumText, dauerText, monatText, uhrzeitText } from "./stundenzettel/format.ts";
 export {
   type Stundenzettel,
   stundenzettelPdf,

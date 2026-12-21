@@ -23,6 +23,8 @@ const ansicht = (umfeld: Stempel[], tag = "2026-11-20"): TagAnsicht => ({
   tag,
   jetzt: um("2026-11-20", "09:00"),
   sollMinuten: 480,
+  feiertag: null,
+  gutschriftMinuten: 0,
   pausenabzug: false,
   stand: {} as TagAnsicht["stand"],
   stempelungen: umfeld,

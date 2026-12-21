@@ -42,6 +42,11 @@ describe("zeilenDesMonats", () => {
       [befund],
       ["2026-10-06"],
       ms("2026-11-20T09:00:00+01:00"),
+      [
+        { tag: "2026-10-06", sollMinuten: 480, feiertag: null, gutschriftMinuten: 0 },
+        { tag: "2026-10-07", sollMinuten: null, feiertag: null, gutschriftMinuten: 0 },
+        { tag: "2026-10-31", sollMinuten: 0, feiertag: null, gutschriftMinuten: 0 },
+      ],
     );
     expect(zeilen[0]).toEqual({
       tag: "2026-10-06",
@@ -51,6 +56,8 @@ describe("zeilenDesMonats", () => {
       arbeitsMinuten: 480,
       sollMinuten: 480,
       sollAusPlan: false,
+      feiertag: null,
+      gutschriftMinuten: 0,
       befunde: [],
       geaendert: true,
       abwesenheiten: [],
@@ -66,14 +73,38 @@ describe("zeilenDesMonats", () => {
     expect(zeilen[2]).toMatchObject({ arbeitsMinuten: 480, befunde: [befund] });
   });
 
-  it("prefers planMinuten over modellMinuten and marks sollAusPlan", () => {
+  it("marks sollAusPlan on a day of the plan, with the Soll the server counts", () => {
     const [zeile] = zeilenDesMonats(
       [{ tag: "2026-10-10", stempel: [], modellMinuten: 0, planMinuten: 360 }],
       [],
       [],
       ms("2026-11-20T09:00:00+01:00"),
+      [{ tag: "2026-10-10", sollMinuten: 360, feiertag: null, gutschriftMinuten: 0 }],
     );
     expect(zeile).toMatchObject({ sollMinuten: 360, sollAusPlan: true });
+  });
+
+  it("takes Soll, holiday and credit of each day by R-33, not the model's minutes (#183)", () => {
+    const [himmelfahrt, urlaub] = zeilenDesMonats(
+      [
+        { tag: "2026-05-14", stempel: [], modellMinuten: 480 },
+        { tag: "2026-05-15", stempel: [], modellMinuten: 480, abwesenheiten: [{ art: "urlaub" }] },
+      ],
+      [],
+      [],
+      ms("2026-06-01T09:00:00+02:00"),
+      [
+        {
+          tag: "2026-05-14",
+          sollMinuten: 0,
+          feiertag: "Christi Himmelfahrt",
+          gutschriftMinuten: 0,
+        },
+        { tag: "2026-05-15", sollMinuten: 480, feiertag: null, gutschriftMinuten: 480 },
+      ],
+    );
+    expect(himmelfahrt).toMatchObject({ sollMinuten: 0, feiertag: "Christi Himmelfahrt" });
+    expect(urlaub).toMatchObject({ sollMinuten: 480, gutschriftMinuten: 480 });
   });
 });
 

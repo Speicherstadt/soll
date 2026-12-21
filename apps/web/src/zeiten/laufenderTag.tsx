@@ -28,18 +28,23 @@ const Wert = (props: { name: string; wert: string }) => (
 export const LaufenderTag = (props: {
   stand: Tagesstand;
   sollMinuten: number | null;
+  /** the holiday of the day, whose Soll is 0 (R-33) */
+  feiertag?: string | null;
+  /** the minutes an absence credits to the day's Ist (R-33) */
+  gutschriftMinuten?: number;
   aktionen?: JSX.Element;
   eingebettet?: boolean;
 }) => {
+  const gutschrift = () => props.gutschriftMinuten ?? 0;
+  const ist = () => props.stand.istMinuten + gutschrift();
   const anteil = () => {
     const soll = props.sollMinuten;
     if (soll === null || soll <= 0) return null;
-    return Math.min(100, Math.round((props.stand.istMinuten / soll) * 100));
+    return Math.min(100, Math.round((ist() / soll) * 100));
   };
   const balkenFarbe = () => {
     if (props.stand.istMinuten > 600) return "bg-warning";
-    if (props.sollMinuten !== null && props.stand.istMinuten >= props.sollMinuten)
-      return "bg-success";
+    if (props.sollMinuten !== null && ist() >= props.sollMinuten) return "bg-success";
     return "bg-primary";
   };
   return (
@@ -68,8 +73,13 @@ export const LaufenderTag = (props: {
           </div>
           <p class="font-mono font-semibold text-[42px] tabular-nums leading-none tracking-tight">
             <span class="sr-only">{`${m.tag_ist()}: `}</span>
-            {dauerText(props.stand.istMinuten)}
+            {dauerText(ist())}
           </p>
+          <Show when={gutschrift() > 0}>
+            <p class="text-[13px] text-muted-foreground">
+              {m.zeiten_gutschrift({ dauer: dauerText(gutschrift()) })}
+            </p>
+          </Show>
         </div>
         <Show when={props.aktionen}>
           {(aktionen) => (
@@ -94,13 +104,16 @@ export const LaufenderTag = (props: {
             props.sollMinuten === null ? m.soll_nicht_hinterlegt() : dauerText(props.sollMinuten)
           }
         />
-        <Wert name={m.tag_ist()} wert={dauerText(props.stand.istMinuten)} />
+        <Wert name={m.tag_ist()} wert={dauerText(ist())} />
         <Wert name={m.tag_pause()} wert={dauerText(props.stand.pausenMinuten)} />
       </dl>
       <Show when={props.stand.pausenabzugMinuten > 0}>
         <p class="text-[12px] text-muted-foreground">
           {m.pausenabzug_hinweis({ minuten: String(props.stand.pausenabzugMinuten) })}
         </p>
+      </Show>
+      <Show when={props.feiertag}>
+        {(name) => <p class="text-[12px] text-muted-foreground">{name()}</p>}
       </Show>
       <Show when={props.sollMinuten === null}>
         <p class="text-[12px] text-muted-foreground">{m.soll_nicht_hinterlegt_text()}</p>

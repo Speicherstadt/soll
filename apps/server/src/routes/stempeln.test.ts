@@ -59,6 +59,8 @@ describe("stamping on Heute (S-304)", () => {
 
   it("shows the running day: state, target from the model, minutes so far and the next finding", async () => {
     const { server, mia, tom } = await cafe();
+    // the day's Soll needs the holidays of the place (R-33)
+    await mia.anfrage("/api/v1/standorte", { body: { name: "Café", land: "HH" } });
     const modell = await json(await mia.anfrage("/api/v1/arbeitszeit/modelle", { body: VOLLZEIT }));
     const zugeordnet = await mia.anfrage(`/api/v1/arbeitszeit/personen/${tom.nutzerId}/modell`, {
       method: "PUT",

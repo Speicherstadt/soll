@@ -194,7 +194,10 @@ const tabelleZeileZeichnen = (
   );
   const cy = ry + (rowH - 6) / 2;
   const hatZeit = z.beginn !== null;
-  const diff = hatZeit && z.sollMinuten !== null ? z.arbeitsMinuten - z.sollMinuten : null;
+  // Ist with the credit of an absence, against the day's Soll by R-33 (#183)
+  const ist = z.arbeitsMinuten + z.gutschriftMinuten;
+  const hatIst = hatZeit || z.gutschriftMinuten > 0;
+  const diff = hatIst && z.sollMinuten !== null ? ist - z.sollMinuten : null;
   b.push(zeile(SPALTEN.tag, cy, 8.5, "F2", C.ink, kurzerTag(z.tag)));
   b.push(
     rechtsText(
@@ -217,7 +220,7 @@ const tabelleZeileZeichnen = (
     ),
   );
   b.push(rechtsText(SPALTEN.pause, cy, 8.5, "F1", C.muted, hatZeit ? dauer(z.pauseMinuten) : "-"));
-  b.push(rechtsText(SPALTEN.ist, cy, 8.5, "F2", C.ink, hatZeit ? dauer(z.arbeitsMinuten) : "-"));
+  b.push(rechtsText(SPALTEN.ist, cy, 8.5, "F2", C.ink, hatIst ? dauer(ist) : "-"));
   b.push(
     rechtsText(
       SPALTEN.soll,
@@ -340,6 +343,7 @@ export const demoStundenzettelPdf = (ansicht: MonatAnsicht): Blob => {
     ansicht.inhalt.befunde,
     ansicht.geaenderteTage,
     ansicht.abschluss?.am ?? Date.now(),
+    ansicht.tageswerte,
   ).filter((z) => z.beginn !== null || z.abwesenheiten.length > 0);
   const b: string[] = [];
   kopfZeichnen(b, ansicht);

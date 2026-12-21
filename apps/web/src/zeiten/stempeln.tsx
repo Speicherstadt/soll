@@ -67,6 +67,8 @@ export const Stempeln = () => {
                     eingebettet
                     stand={stand()}
                     sollMinuten={ansicht().sollMinuten}
+                    feiertag={ansicht().feiertag}
+                    gutschriftMinuten={ansicht().gutschriftMinuten}
                     aktionen={
                       <>
                         <Button

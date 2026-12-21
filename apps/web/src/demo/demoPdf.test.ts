@@ -22,6 +22,7 @@ describe("demoStundenzettelPdf", () => {
       bestaetigung: null,
       abschluss: null,
       ausgesondert: null,
+      tageswerte: [{ tag: "2026-11-02", sollMinuten: 468, feiertag: null, gutschriftMinuten: 468 }],
       inhalt: {
         fassung: 1,
         nutzerId: "jonas",
@@ -102,6 +103,12 @@ describe("demoStundenzettelPdf", () => {
       bestaetigung: null,
       abschluss: null,
       ausgesondert: null,
+      tageswerte: tage.map((t) => ({
+        tag: t.tag,
+        sollMinuten: 480,
+        feiertag: null,
+        gutschriftMinuten: 0,
+      })),
       inhalt: {
         fassung: 1,
         nutzerId: "jonas",

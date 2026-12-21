@@ -178,7 +178,7 @@ aus ist:
 
 | Endpunkt | Was | Wer |
 | --- | --- | --- |
-| `GET /tag?datum=&nutzerId=` | ein Tag: Soll, Stand (`tagesstand`), Stempelungen, Änderungen, Lücken in den Nummern der Geräte der Person; ohne Datum der laufende Tag | selbst, auch wer nicht mehr stempelt (etwa jetzt Extern), solange Stempelungen da sind, nur lesend (Art. 15 DSGVO); andere: Inhaber, Planer, Lohnbüro, auch für wen nicht mehr stempelt oder ausgeschieden ist (§ 16 Abs. 2 ArbZG) |
+| `GET /tag?datum=&nutzerId=` | ein Tag: Soll nach R-33 (0 an einem Feiertag), `feiertag`, `gutschriftMinuten` einer Abwesenheit, Stand (`tagesstand`), Stempelungen, Änderungen, Lücken in den Nummern der Geräte der Person; ohne Datum der laufende Tag | selbst, auch wer nicht mehr stempelt (etwa jetzt Extern), solange Stempelungen da sind, nur lesend (Art. 15 DSGVO); andere: Inhaber, Planer, Lohnbüro, auch für wen nicht mehr stempelt oder ausgeschieden ist (§ 16 Abs. 2 ArbZG) |
 | `POST /stempelungen` | `{ art, geraetZeitpunkt?, geraet? }`, Zeitpunkt vom Server; `geraet` ist `{ geraetId, nummer, signatur }` und braucht `geraetZeitpunkt` | selbst |
 | `POST /stempelungen/offline` | `{ art, geraetZeitpunkt, gesendetAm, geraet }`, ein Eintrag der Warteschlange; 201 neu, 200 derselbe Eintrag noch einmal, 409 `doppelt`, 422 `signatur` oder `zukunft`, 404 `geraet_unbekannt` | selbst |
 | `PUT /geraete/:geraetId` | `{ schluessel }` (JWK, P-256), meldet den öffentlichen Schlüssel eines Geräts an; 201 neu, 200 derselbe, 409 `vergeben` | selbst |

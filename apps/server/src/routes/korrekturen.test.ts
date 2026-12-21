@@ -322,6 +322,8 @@ describe("reading the times of a day", () => {
 describe("assigning a model", () => {
   it("is for the owner, keeps the model while assigned and gives the target per weekday", async () => {
     const { jonas, sandra, anna } = await weber();
+    // the day's Soll needs the holidays of the place (R-33)
+    await jonas.anfrage("/api/v1/standorte", { body: { name: "Werkstatt", land: "HH" } });
     const modell = await json(
       await jonas.anfrage("/api/v1/arbeitszeit/modelle", {
         body: {
@@ -351,7 +353,8 @@ describe("assigning a model", () => {
     ).toBe(200);
     expect((await tagVon(sandra, "2026-11-19")).sollMinuten).toBe(300);
     expect((await tagVon(sandra, "2026-11-21")).sollMinuten).toBe(0);
-    expect((await tagVon(sandra, "2026-11-13")).sollMinuten).toBeNull();
+    // before the first model Sandra is not yet employed as Soll knows it: Soll 0 (R-33)
+    expect((await tagVon(sandra, "2026-11-13")).sollMinuten).toBe(0);
     const weg = await jonas.anfrage(`/api/v1/arbeitszeit/modelle/${modell.modellId}`, {
       method: "DELETE",
     });

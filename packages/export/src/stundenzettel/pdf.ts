@@ -25,8 +25,10 @@ export type ZettelTag = {
   ende: number | null;
   pauseMinuten: number;
   arbeitsMinuten: number;
-  /** null: no model on the day ("nicht hinterlegt") */
+  /** the day's Soll by R-33, 0 on a holiday; null: no model on the day ("nicht hinterlegt") */
   sollMinuten: number | null;
+  /** the minutes the day's absences credit to Ist; Dauer and Saldo of the row include them */
+  gutschriftMinuten?: number;
   /** the day's approved absences in words, e.g. „Urlaub“ (S-401); null without one */
   abwesenheit?: string | null;
   hinweise: string[];
@@ -205,8 +207,10 @@ const tabelle = (s: Schreiber, schrift: Schrift, zettel: Stundenzettel) => {
       });
       const y = oben - 10.5;
       const hatZeit = tag.beginn !== null;
-      const diff =
-        hatZeit && tag.sollMinuten !== null ? tag.arbeitsMinuten - tag.sollMinuten : null;
+      const gutschrift = tag.gutschriftMinuten ?? 0;
+      const ist = tag.arbeitsMinuten + gutschrift;
+      const zaehlt = hatZeit || gutschrift > 0;
+      const diff = zaehlt && tag.sollMinuten !== null ? ist - tag.sollMinuten : null;
       const diffFarbe =
         diff === null ? FARBE.muted : diff > 0 ? FARBE.green : diff < 0 ? FARBE.red : FARBE.muted;
       seite.drawText(druckbar(schrift.fett, tagText(tag.tag)), {
@@ -226,8 +230,8 @@ const tabelle = (s: Schreiber, schrift: Schrift, zettel: Stundenzettel) => {
         rechts(seite, schrift, dauerText(tag.pauseMinuten), x + SPALTEN.pause, y, {
           farbe: FARBE.muted,
         });
-        rechts(seite, schrift, dauerText(tag.arbeitsMinuten), x + SPALTEN.dauer, y, { fett: true });
       }
+      if (zaehlt) rechts(seite, schrift, dauerText(ist), x + SPALTEN.dauer, y, { fett: true });
       rechts(
         seite,
         schrift,

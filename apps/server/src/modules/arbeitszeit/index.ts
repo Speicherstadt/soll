@@ -75,6 +75,7 @@ export {
 } from "./stempelungen.ts";
 export { stundenzettelAus } from "./stundenzettel.ts";
 export { type TagAnsicht, tagLesen } from "./tag.ts";
+export { type Tageswert, tageswerteDesInhalts } from "./tageswerte.ts";
 export {
   abwesenheitenUebernehmen,
   type Herkunft,

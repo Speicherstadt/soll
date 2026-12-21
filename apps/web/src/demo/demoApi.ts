@@ -37,6 +37,8 @@ const tagDaten = (tag: string): Daten<R["tag"]> => {
     nutzerId: zustand.betrieb.nutzerId,
     name: "Jonas Weber",
     sollMinuten: 468,
+    feiertag: null,
+    gutschriftMinuten: 0,
     pausenabzug: false,
     luecken: [],
     aenderungen: [],
@@ -93,6 +95,12 @@ const monatDaten = (monat: string): Daten<R["monat"]> => ({
   bestaetigung: null,
   abschluss: null,
   ausgesondert: null,
+  tageswerte: MONAT_MUSTER.map(([tag, sollMinuten]) => ({
+    tag: `${monat}-${tag}`,
+    sollMinuten,
+    feiertag: null,
+    gutschriftMinuten: 0,
+  })),
   inhalt: {
     fassung: 1,
     nutzerId: zustand.betrieb.nutzerId,

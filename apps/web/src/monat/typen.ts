@@ -14,6 +14,9 @@ export type Aufzeichnung = Monatsinhalt["tage"][number];
 
 export type Blattbefund = Monatsinhalt["befunde"][number];
 
+/** A day's Soll, holiday and credit by R-33, computed by the server when shown (#183) */
+export type Tageswert = MonatAnsicht["tageswerte"][number];
+
 export type Gegeneintrag = Monatsinhalt["gegeneintraege"][number];
 
 /** A start balance of the month: overtime in minutes or leave in half days, with its reason (S-708) */

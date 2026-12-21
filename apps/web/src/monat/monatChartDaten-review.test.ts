@@ -14,6 +14,8 @@ const zeile = (
   pauseMinuten: 0,
   arbeitsMinuten,
   sollMinuten,
+  feiertag: null,
+  gutschriftMinuten: 0,
   befunde: [],
   geaendert: false,
   abwesenheiten,

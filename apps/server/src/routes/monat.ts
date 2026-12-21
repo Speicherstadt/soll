@@ -11,6 +11,7 @@ import {
   monatStatus,
   type SchrittErgebnis,
   stundenzettelAus,
+  tageswerteDesInhalts,
 } from "../modules/arbeitszeit/index.ts";
 import { betriebLesen } from "../modules/betrieb/index.ts";
 import { type Mailer, zustellbar } from "../modules/mail/index.ts";
@@ -64,6 +65,8 @@ const ansicht = (db: Db, c: Context<Anfrage>, nutzerId: string, status: MonatSta
     ...status,
     // sickness only as „abwesend“ for whoever may not see it (Art. 9 DSGVO, S-401)
     inhalt: inhaltSicht(status.inhalt, gesundheit),
+    /** each day's Soll, holiday and credit by R-33, computed now and no part of the content (#183) */
+    tageswerte: tageswerteDesInhalts(db, betriebId, status.inhalt),
     nutzerId,
     /** whether the month is the caller's own: only they confirm it */
     eigen: nutzerId === c.get("nutzerId"),
@@ -110,6 +113,7 @@ const zettelVon = (
     pruefseite: pruefseiteVon(url, c.get("betriebId")),
     jetzt,
     gesundheit: siehtGesundheit(c, nutzerId),
+    tageswerte: tageswerteDesInhalts(db, c.get("betriebId"), status.inhalt),
   });
 };
 

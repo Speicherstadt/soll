@@ -12,7 +12,7 @@
 Stempeln im Web, am Handy und am Tablet, Prüfung nach Arbeitszeitgesetz mit Paragraph, Monatsabschluss mit Prüfwert
 und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
 
-![Status: noch nicht veröffentlicht](https://img.shields.io/badge/Status-noch%20nicht%20ver%C3%B6ffentlicht-orange)
+[![Neuestes Release](https://img.shields.io/github/v/release/Speicherstadt/soll?label=Release)](https://github.com/Speicherstadt/soll/releases/latest)
 [![CI](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml)
 [![Lizenz: AGPL-3.0](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
 [![Doku](https://img.shields.io/badge/Doku-soll.work-4f46e5?logo=zensical&logoColor=white)](https://soll.work/)
@@ -31,11 +31,10 @@ und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
 
 </div>
 
-> [!WARNING]
-> **Noch nicht veröffentlicht:** Ein Release von Soll gibt es noch nicht. Das Image erscheint mit dem ersten Release
-> auf Docker Hub (`tristanteu/soll`) und unter `ghcr.io/speicherstadt/soll`; bis dahin baust du es selbst aus dem
-> Repository, siehe [Installation](https://soll.work/installation.html). Was bis Soll 1.0 noch offen ist, steht in der
-> [Bauliste](BAULISTE.md).
+> [!NOTE]
+> Das Image liegt auf Docker Hub (`tristanteu/soll`) und unter `ghcr.io/speicherstadt/soll`, die Änderungen je Version
+> stehen beim [neuesten Release](https://github.com/Speicherstadt/soll/releases/latest). Was bis Soll 1.0
+> noch offen ist, steht in der [Bauliste](BAULISTE.md).
 
 ## Warum Soll?
 

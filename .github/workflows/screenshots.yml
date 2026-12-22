@@ -28,7 +28,7 @@ jobs:
       lockfile: bun.lock
       bun: true
       # Same version as packageManager in package.json
-      bun-version: 1.4.5
+      bun-version: 1.5.0
       install: bun install --frozen-lockfile
       command: bun run generate && bun run screenshots
       paths: docs/assets/screenshots

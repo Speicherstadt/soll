@@ -85,6 +85,19 @@ const BuchungLoeschenDialog = (props: {
   </Dialog>
 );
 
+/** Adds a booking by hand; disabled until the stopwatch is loaded, a press before would be lost */
+const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => (
+  <Button
+    variant="outline"
+    class="min-h-11 px-3 text-[13px] md:h-8 md:min-h-8"
+    disabled={props.disabled}
+    onClick={() => props.onClick?.()}
+  >
+    <Icon icon={Plus} size={14} />
+    {m.buchung_nachtragen()}
+  </Button>
+);
+
 /**
  * The stopwatch (S-602) on Heute: the running booking with Stoppen, the switch in one tap, and the
  * bookings of a day with their sums, the hint, changes and bookings by hand
@@ -106,6 +119,16 @@ export const Stoppuhr = () => {
     const buchungId = notizAn(laufend, wahl, notiz);
     return nach(buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz));
   };
+  const nachtragen = () => {
+    const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
+    const geladen = quelle.ansicht();
+    setBearbeiten({
+      modus: "nachtragen",
+      tag: tagNeu,
+      // only the day on screen proposes a begin: another one may still be loading
+      beginn: geladen?.tag === tagNeu ? beginnVorschlag(tagNeu, geladen.buchungen) : "",
+    });
+  };
   return (
     <section
       aria-labelledby={`${id}-titel`}
@@ -115,23 +138,9 @@ export const Stoppuhr = () => {
         <h2 id={`${id}-titel`} class="font-semibold text-[16px] leading-6">
           {m.stoppuhr_titel()}
         </h2>
-        <Button
-          variant="outline"
-          class="min-h-11 px-3 text-[13px] md:h-8 md:min-h-8"
-          onClick={() => {
-            const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
-            const geladen = quelle.ansicht();
-            setBearbeiten({
-              modus: "nachtragen",
-              tag: tagNeu,
-              // only the day on screen proposes a begin: another one may still be loading
-              beginn: geladen?.tag === tagNeu ? beginnVorschlag(tagNeu, geladen.buchungen) : "",
-            });
-          }}
-        >
-          <Icon icon={Plus} size={14} />
-          {m.buchung_nachtragen()}
-        </Button>
+        <Loading fallback={<NachtragenKnopf disabled />}>
+          <NachtragenKnopf disabled={!quelle.geladen()} onClick={nachtragen} />
+        </Loading>
       </div>
       <Loading>
         <Show

@@ -5,13 +5,15 @@ import { abgeschlossen, json, nachtrag, type Person, um, weber } from "./monat-t
 const pfad = (abfrage: string) => `/api/v1/arbeitszeit/pruefexport?${abfrage}`;
 const csv = async (wer: Person, abfrage: string) => {
   const antwort = await wer.anfrage(pfad(`format=csv&${abfrage}`));
-  return { antwort, text: antwort.ok ? await antwort.text() : "" };
+  // text() drops the BOM (Encoding Standard, "UTF-8 decode"), so the bytes come along
+  const bytes = new Uint8Array(antwort.ok ? await antwort.arrayBuffer() : []);
+  return { antwort, bytes, text: new TextDecoder().decode(bytes) };
 };
 
 describe("GET /api/v1/arbeitszeit/pruefexport", () => {
   it("gives Sandra's October as CSV with the Prüfwert of the closed month", async () => {
     const { jonas, sandra, pruefwert } = await abgeschlossen();
-    const { antwort, text } = await csv(
+    const { antwort, bytes, text } = await csv(
       jonas,
       `von=2026-10-01&bis=2026-11-30&nutzerId=${sandra.nutzerId}`,
     );
@@ -21,7 +23,8 @@ describe("GET /api/v1/arbeitszeit/pruefexport", () => {
       'attachment; filename="pruefexport-2026-10-01-2026-11-30.csv"',
     );
     const zeilen = text.split("\r\n");
-    expect(zeilen[0]?.startsWith("﻿Person;Datum;Beginn;Ende;")).toBe(true);
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(zeilen[0]?.startsWith("Person;Datum;Beginn;Ende;")).toBe(true);
     const sechster = zeilen.find((z) => z.includes(";06.10.2026;")) ?? "";
     expect(sechster).toMatch(/^sandra;06\.10\.2026;08:00;16:30;30;480;20\.11\.2026 09:00;/);
     expect(sechster).toContain(

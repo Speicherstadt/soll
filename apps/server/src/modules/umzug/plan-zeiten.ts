@@ -149,6 +149,45 @@ const tagPlanen = (
 };
 
 /**
+ * One pass over the working days of the spans, in order: each day checked against the database and
+ * what the run took before it; a refused day takes its spans out of the cut, so the rest is cut
+ * again without them. Writes into `plaene` and adds what it takes to `genommene*`
+ */
+const runde = (
+  teile: readonly Teil[],
+  nutzerId: string,
+  stand: Stand,
+  vorhanden: readonly Stempelung[],
+  plaene: Map<ImportZeit, Zeitplan>,
+  genommeneSpannen: Spanne[],
+  genommeneStempel: Stempelung[],
+): void => {
+  let rest = teile;
+  while (rest.length > 0) {
+    const tage = [...arbeitstageVon(rest, [...vorhanden, ...genommeneStempel])].sort(([a], [b]) =>
+      a < b ? -1 : a > b ? 1 : 0,
+    );
+    const entschieden = new Set<Teil>();
+    for (const [tag, amTag] of tage) {
+      const ergebnisse = tagPlanen(tag, amTag, nutzerId, stand, genommeneStempel);
+      let abgelehnt = false;
+      amTag.forEach((teil, i) => {
+        const plan = ergebnisse[i] as Zeitplan;
+        plaene.set(teil.zeit, plan);
+        entschieden.add(teil);
+        if (typeof plan === "string") abgelehnt = true;
+        else {
+          genommeneSpannen.push(teil.spanne);
+          genommeneStempel.push(...teil.stempel);
+        }
+      });
+      if (abgelehnt) break;
+    }
+    rest = rest.filter((teil) => !entschieden.has(teil));
+  }
+};
+
+/**
  * The plan of the new spans of one person, by span: each first on its own in the order of the file
  * (the future, an overlap; of two overlapping spans the earlier in the file stays, review 2 S-705),
  * then the rest by working day
@@ -182,31 +221,15 @@ export const zeitenEinerPerson = (
   const genommeneSpannen = [...bisher];
   const genommeneStempel: Stempelung[] = [];
   const vorhanden = stand.stempelVon(nutzerId);
-  // in the order of the days, each checked against the database and what the run took before it;
-  // a refused day takes its spans out of the cut, so the rest is cut again without them
-  let rest = bleiben;
-  while (rest.length > 0) {
-    const tage = [...arbeitstageVon(rest, [...vorhanden, ...genommeneStempel])].sort(([a], [b]) =>
-      a < b ? -1 : a > b ? 1 : 0,
-    );
-    const entschieden = new Set<Teil>();
-    for (const [tag, teile] of tage) {
-      const ergebnisse = tagPlanen(tag, teile, nutzerId, stand, genommeneStempel);
-      let abgelehnt = false;
-      teile.forEach((teil, i) => {
-        const plan = ergebnisse[i] as Zeitplan;
-        plaene.set(teil.zeit, plan);
-        entschieden.add(teil);
-        if (typeof plan === "string") abgelehnt = true;
-        else {
-          genommeneSpannen.push(teil.spanne);
-          genommeneStempel.push(...teil.stempel);
-        }
-      });
-      if (abgelehnt) break;
-    }
-    rest = rest.filter((teil) => !entschieden.has(teil));
-  }
+  // a span taken later can free a refused one (it cuts the shift elsewhere), so the refused are
+  // asked again as long as the run takes something (review S-704 round 5)
+  let offen = bleiben;
+  let genommenVorher: number;
+  do {
+    genommenVorher = genommeneStempel.length;
+    runde(offen, nutzerId, stand, vorhanden, plaene, genommeneSpannen, genommeneStempel);
+    offen = offen.filter((teil) => plaene.get(teil.zeit) === "monat_abgeschlossen");
+  } while (offen.length > 0 && genommeneStempel.length > genommenVorher);
   genommen.set(nutzerId, genommeneSpannen);
   return plaene;
 };

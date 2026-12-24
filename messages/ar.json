@@ -888,6 +888,8 @@
   "luecke_nicht_gebucht": "غير مسجّل",
   "luecke_buchen": "تسجيل",
   "luecke_buchen_name": "تسجيل {zeit}",
+  "stoppuhr_leiste": "ساعة الإيقاف الجارية",
+  "stoppuhr_leiste_zu_heute": "{name}: إلى ساعة الإيقاف",
   "buchung_aendern": "تعديل {name}",
   "buchung_titel_aendern": "تعديل التسجيل",
   "buchung_titel_nachtragen": "إضافة تسجيل",

@@ -888,6 +888,8 @@
   "luecke_nicht_gebucht": "nicht gebucht",
   "luecke_buchen": "Buchen",
   "luecke_buchen_name": "{zeit} buchen",
+  "stoppuhr_leiste": "Laufende Stoppuhr",
+  "stoppuhr_leiste_zu_heute": "{name}: zur Stoppuhr",
   "buchung_aendern": "{name} ändern",
   "buchung_titel_aendern": "Buchung ändern",
   "buchung_titel_nachtragen": "Buchung nachtragen",

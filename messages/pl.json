@@ -888,6 +888,8 @@
   "luecke_nicht_gebucht": "niezaksięgowane",
   "luecke_buchen": "Zaksięguj",
   "luecke_buchen_name": "Zaksięguj {zeit}",
+  "stoppuhr_leiste": "Działający stoper",
+  "stoppuhr_leiste_zu_heute": "{name}: przejdź do stopera",
   "buchung_aendern": "Zmień {name}",
   "buchung_titel_aendern": "Zmień wpis",
   "buchung_titel_nachtragen": "Dodaj wpis",

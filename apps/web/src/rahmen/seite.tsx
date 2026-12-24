@@ -6,13 +6,14 @@ import { PflichtHinweis } from "./pflichtHinweis.tsx";
  * A page with its title; the main content of the app, one per route. A title made of loaded data
  * brings its own `<Loading>` with the plain title as fallback. Below the title, on every page, what
  * Soll tells the owner about a change it made by itself (S-603), and to everyone that the
- * utilisation per person is switched on (S-604).
+ * utilisation per person is switched on (S-604). On a phone the end of the page stays clear of the tab
+ * bar, and of the running stopwatch above it.
  */
 export const Seite = (props: { titel: JSX.Element; children: JSX.Element }) => (
   <main
     id="main"
     tabindex={-1}
-    class="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-6 pb-24 outline-hidden md:px-8 md:pb-6"
+    class="flex min-w-0 flex-1 flex-col gap-5 px-4 pt-6 pb-24 outline-hidden max-md:[body:has([data-stoppuhr-leiste])_&]:pb-40 md:px-8 md:pb-6"
   >
     <h1 class="break-words text-balance font-bold text-[28px] tracking-tight md:font-semibold md:text-[22px]">
       {props.titel}

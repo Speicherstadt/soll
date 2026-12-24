@@ -133,6 +133,10 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
   sieht, dass sie läuft; der Punkt daneben pulsiert, außer das Gerät bittet um weniger Bewegung. Die
   Sekunden zählen ab dem auf die Minute abgerundeten Beginn der Buchung, Stunden und Minuten der Anzeige
   sind also genau die, die gebucht werden.
+- **Auf jeder Seite.** Läuft eine Buchung, steht sie auch außerhalb von **Heute**: am Desktop in der
+  Seitenleiste, am Handy über der Tab-Leiste, mit Farbe und Name des Auftrags, laufender Zeit und
+  „Stoppen“. Ein Tipp auf den Namen führt zu Heute, wo man startet und wechselt. Läuft nichts, ist
+  dort nichts zu sehen; am Terminal fehlt die Anzeige.
 - **Verweis auf die Stempelung.** Jede Buchung gehört zu einem Arbeitstag: dem Tag der Schicht, in die
   ihr Beginn fällt (eine Buchung nach Mitternacht in einer Nachtschicht zum Tag, an dem die Schicht
   beginnt), außerhalb jeder Schicht zum Kalendertag ihres Beginns. Der Arbeitstag wird beim Schreiben

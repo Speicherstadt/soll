@@ -5,6 +5,7 @@ import { createSignal, For, Show } from "solid-js";
 import { einstellungenTabSetzen } from "../einstellungen/tab.ts";
 import { m } from "../paraglide/messages.js";
 import { abmeldenAusfuehren, aktuelleModule, aktuellerBetrieb } from "../sitzung/sitzung.ts";
+import { StoppuhrLeiste } from "../stoppuhr/leiste.tsx";
 import { bereicheFuer } from "./bereiche.ts";
 import { Darstellung } from "./darstellung.tsx";
 import { aktiverBereich } from "./module.ts";
@@ -100,7 +101,10 @@ export const Seitenleiste = () => {
           </Link>
         )}
       </For>
-      <div class="mt-auto border-t border-border pt-3">
+      <div class="mt-auto">
+        <StoppuhrLeiste class="mb-3 rounded-lg border border-border bg-background px-2.5 py-2" />
+      </div>
+      <div class="border-t border-border pt-3">
         <KontoFuss />
         <Darstellung />
         <p class="mt-2.5 px-1 text-[11px] text-muted-foreground tabular-nums">v{__APP_VERSION__}</p>

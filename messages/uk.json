@@ -888,6 +888,8 @@
   "luecke_nicht_gebucht": "не записано",
   "luecke_buchen": "Записати",
   "luecke_buchen_name": "Записати {zeit}",
+  "stoppuhr_leiste": "Запущений секундомір",
+  "stoppuhr_leiste_zu_heute": "{name}: до секундоміра",
   "buchung_aendern": "Змінити {name}",
   "buchung_titel_aendern": "Змінити запис",
   "buchung_titel_nachtragen": "Додати запис",

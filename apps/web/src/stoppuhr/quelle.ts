@@ -10,7 +10,7 @@ const PZ = "/api/v1/projektzeit";
 const TAKT_MS = 15_000;
 
 /** How often the running booking's seconds count on: only the display reads them */
-const SEKUNDE_MS = 1_000;
+export const SEKUNDE_MS = 1_000;
 
 /** A booking changes the stopwatch's days and the budgets of the orders */
 const BUCHUNG_AENDERT = [alle(PFAD.stoppuhr), alle(PFAD.projekte), alle(PFAD.auswertung)];

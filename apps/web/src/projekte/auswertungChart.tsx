@@ -6,22 +6,11 @@ import { stundenAchseText } from "../charts/achsen.ts";
 import { type ChartFarben, UPlotChart } from "../charts/uplotChart.tsx";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
-import { getLocale } from "../paraglide/runtime.js";
 import type { Auswertung } from "./auswertungDaten.ts";
+import { achsenTag, ohneRichtung, spanneText } from "./auswertungTage.ts";
 import { type Balken, verlaufVon } from "./auswertungVerlauf.ts";
 
 const ACHSEN_FONT = "11px Geist Mono Variable, ui-monospace, monospace";
-
-/** A day as day and month, short enough for an axis */
-const kurzTag = (tag: string): string =>
-  new Intl.DateTimeFormat(getLocale(), {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "numeric",
-  }).format(Date.parse(`${tag}T12:00:00Z`));
-
-const spanneText = (balken: Balken): string =>
-  balken.von === balken.bis ? kurzTag(balken.von) : `${kurzTag(balken.von)}–${kurzTag(balken.bis)}`;
 
 /** Hours to draw; none for 0, whose empty bar would cut the baseline */
 const hoehe = (minuten: number): number | null => (minuten === 0 ? null : minuten / 60);
@@ -54,7 +43,7 @@ const optionen = (
   return {
     scales: {
       x: { time: false, range: () => [-0.5, balken.length - 0.5] },
-      y: { auto: false, range: [0, Math.max(2, Math.ceil(hoechste))] },
+      y: { auto: false, range: [0, Math.max(2, Math.ceil(hoechste / 2) * 2)] },
     },
     axes: [
       {
@@ -62,12 +51,13 @@ const optionen = (
         font: ACHSEN_FONT,
         grid: { show: false },
         ticks: { show: false },
+        size: 28,
         space: 48,
         incrs: [1, 2, 5, 7, 14],
         values: (_u, werte) =>
           werte.map((wert) => {
             const gewaehlt = balken[wert];
-            return gewaehlt ? kurzTag(gewaehlt.von) : "";
+            return gewaehlt ? achsenTag(gewaehlt.von) : "";
           }),
       },
       {
@@ -75,6 +65,7 @@ const optionen = (
         font: ACHSEN_FONT,
         grid: { stroke: farben.border, width: 1 },
         ticks: { show: false },
+        space: 24,
         incrs: [1, 2, 5, 10, 20, 50, 100, 200, 500],
         size: 52,
         values: (_u, werte) => werte.map(stundenAchseText),
@@ -85,10 +76,14 @@ const optionen = (
         label: spalte,
         value: (_u, wert) => {
           const gewaehlt = wert == null ? undefined : balken[wert];
-          return gewaehlt ? spanneText(gewaehlt) : "–";
+          return gewaehlt ? ohneRichtung(spanneText(gewaehlt)) : "–";
         },
       },
-      teil(m.auslastung_intern(), farben.mutedForeground, (b) => b.internMinuten),
+      // drawn first, under the billable part, but named after it in the legend
+      {
+        ...teil(m.auslastung_intern(), farben.mutedForeground, (b) => b.internMinuten),
+        class: "order-1",
+      },
       teil(m.auslastung_abrechenbar(), farben.primary, (b) => b.abrechenbarMinuten),
     ],
     cursor: { drag: { x: false, y: false }, points: { show: false } },
@@ -97,7 +92,10 @@ const optionen = (
 
 const Zeit = (props: { minuten: number }) => (
   <Td class="py-1.5 text-end">
-    <span dir="ltr" class="font-mono tabular-nums">
+    <span
+      dir="ltr"
+      class={["font-mono tabular-nums", { "text-muted-foreground": props.minuten === 0 }]}
+    >
       {dauerText(props.minuten)}
     </span>
   </Td>

@@ -22,6 +22,11 @@
   text-align: start;
 }
 
+/* a chart that names its series in another order than it draws them gives them an order class */
+.soll-uplot .u-legend tbody:has(.order-1) {
+  display: contents;
+}
+
 .soll-uplot .u-legend .u-series {
   display: inline-flex;
   align-items: center;

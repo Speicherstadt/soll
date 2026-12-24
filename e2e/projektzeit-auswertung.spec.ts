@@ -185,6 +185,13 @@ test("the bars per day and week add up to the hours, readable as a table @phone"
   await bild.locator(".u-over").hover({ position: { x: (kasten?.width ?? 0) - 6, y: 20 } });
   await expect(bild).toContainText("3:30");
   await expect(bild).toContainText("0:47");
+  const legende = (key: string) => bild.locator(".u-series").filter({ hasText: t(key) });
+  const [abrechenbar, intern] = await Promise.all(
+    ["auslastung_abrechenbar", "auslastung_intern"].map((key) => legende(key).boundingBox()),
+  );
+  // the legend names them in the order of the table; on a phone they wrap
+  const stelle = (kasten: typeof intern) => (kasten?.y ?? 0) * 10_000 + (kasten?.x ?? 0);
+  expect(stelle(abrechenbar)).toBeLessThan(stelle(intern));
   const summen = await page.getByTestId("auswertung-summen").boundingBox();
   const karte = await verlauf(page, "auswertung_chart_je_woche").boundingBox();
   expect((summen?.y ?? 0) + (summen?.height ?? 0)).toBeLessThanOrEqual(karte?.y ?? 0);

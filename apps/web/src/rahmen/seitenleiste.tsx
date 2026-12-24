@@ -68,7 +68,7 @@ export const Seitenleiste = () => {
   return (
     <nav
       aria-label={m.nav_bereiche()}
-      class="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col gap-1 border-e border-border bg-muted px-3 py-5 md:flex"
+      class="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain border-e border-border bg-muted px-3 py-5 md:flex"
     >
       <div class="flex items-center gap-2.5 px-2 pb-4">
         <span

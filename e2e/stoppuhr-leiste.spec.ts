@@ -71,6 +71,8 @@ test("a stop says what is booked, then the bar goes @phone", async ({ page }) =>
   await stoppen(page).click();
   const meldung = page.getByRole("status").filter({ hasText: t("stoppuhr_leiste_ohne_minute") });
   await expect(meldung).toBeVisible();
+  // the button is gone: the keyboard goes on in the page
+  await expect(page.locator("#main")).toBeFocused();
   await page.clock.runFor(6_000);
   await expect(meldung).toHaveCount(0);
   // a stop after 85 minutes
@@ -94,6 +96,16 @@ test("a stop says what is booked, then the bar goes @phone", async ({ page }) =>
   await expect(
     page.getByRole("status").filter({ hasText: `1:25 auf ${t("stoppuhr_ohne_auftrag")}` }),
   ).toBeVisible();
+});
+
+test("the sidebar scrolls on a low screen with the stopwatch in it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 480 });
+  await laeuft(page);
+  await page.goto("/zeiten");
+  await expect(stoppen(page)).toBeAttached();
+  const sprache = page.getByRole("navigation").getByRole("combobox");
+  await sprache.focus();
+  await expect(sprache).toBeInViewport({ ratio: 1 });
 });
 
 test("a refused stop is named beside the button @phone", async ({ page }) => {

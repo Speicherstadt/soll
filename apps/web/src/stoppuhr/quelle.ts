@@ -99,7 +99,7 @@ export type BuchungFelder = Wahl & { beginn: number; ende?: number; notiz: strin
 export const stoppuhrAktionen = () => {
   const senden = schreiben(() => BUCHUNG_AENDERT);
   const stoppen = aenderung<Record<never, never>, Gestoppt>(
-    (body) => api<Gestoppt>(`${PZ}/stoppuhr/stopp`, { body }),
+    (body) => api(`${PZ}/stoppuhr/stopp`, { body }) as Promise<Antwort<Gestoppt>>,
     // refused because none runs any more (stopped on another device): what is shown is out of date
     (_, antwort) => (antwort.ok || antwort.fehler === "laeuft_nicht" ? BUCHUNG_AENDERT : []),
     { immer: true },

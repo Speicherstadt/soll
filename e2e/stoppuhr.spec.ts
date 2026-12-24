@@ -180,7 +180,12 @@ test("starts and switches with a note, a tap without one stays a tap @phone", as
   await neu.getByRole("button", { name: t("stoppuhr_wechseln") }).click();
   await expect(notizLaufend).toHaveValue("Material und Werkzeug");
   await expect(notizStart).toHaveValue("");
-  expect(await laufende(page)).toEqual({ ...vorher, notiz: "Material und Werkzeug" });
+  // its minutes go on while the test runs
+  expect(await laufende(page)).toEqual({
+    ...vorher,
+    notiz: "Material und Werkzeug",
+    minuten: expect.any(Number),
+  });
 });
 
 test("changes the note of the running booking on Heute without a dialog @phone", async ({

@@ -48,6 +48,8 @@ const Laufend = (props: {
     const auftrag = name();
     const antwort = await aktionen.stoppen();
     if (antwort.ok) onGestoppt(gestopptText(auftrag, antwort.daten.beendet));
+    // stopped on another device: this part goes as well, so what happened is said in its place
+    else if (antwort.fehler === "laeuft_nicht") onGestoppt(buchungFehler(antwort.fehler));
     else setFehler(buchungFehler(antwort.fehler));
   };
   return (
@@ -64,7 +66,7 @@ const Laufend = (props: {
         <Laufzeit beginn={props.buchung.beginn} abstand={props.abstand} />
         <Button
           variant="outline"
-          class="min-h-11 px-3 text-[13px] md:ms-auto md:h-8 md:min-h-8"
+          class="min-h-11 px-3! text-[13px] md:ms-auto md:h-8 md:min-h-8"
           disabled={aktionen.arbeitet()}
           onClick={stoppen}
         >
@@ -85,6 +87,9 @@ const Stand = (props: { class: string }) => {
   const melden = (text: string) => {
     setGestoppt(text);
     setTimeout(() => setGestoppt(""), GESTOPPT_MS);
+    // the focus went with the button: the page takes it, so the keyboard does not start over
+    if (document.activeElement === document.body)
+      document.getElementById("main")?.focus({ preventScroll: true });
   };
   const laufend = () => daten(stand.data.antwort)?.laufend;
   return (

@@ -84,6 +84,7 @@ test("a stopwatch stopped on another device leaves the bar on Stoppen @phone", a
     .getByRole("button", { name: t("stoppuhr_stoppen"), exact: true })
     .click();
   await expect(leiste(page)).toHaveCount(0);
+  await expect(page.getByText(t("buchung_fehler_laeuft_nicht"))).toBeVisible();
 });
 
 test("the bar is not printed, like the tab bar @phone", async ({ page }) => {

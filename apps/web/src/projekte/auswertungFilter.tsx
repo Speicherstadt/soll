@@ -1,4 +1,5 @@
 import type { JSX } from "@solidjs/web";
+import { istTag } from "@soll/arbeitszeit";
 import { DatePicker, Icon } from "@soll/ui";
 import { ChevronRight } from "lucide";
 import { createUniqueId, For, Show } from "solid-js";
@@ -91,14 +92,14 @@ export const AuswertungFilter = (props: {
           <DatePicker
             id={`${id}-start`}
             value={props.spanne.von}
-            onValue={(von) => props.setze({ von, bis: props.spanne.bis })}
+            onValue={(von) => istTag(von) && props.setze({ von, bis: props.spanne.bis })}
           />
         </Feld>
         <Feld id={`${id}-ende`} label={m.nachweis_bis()}>
           <DatePicker
             id={`${id}-ende`}
             value={props.spanne.bis}
-            onValue={(bis) => props.setze({ von: props.spanne.von, bis })}
+            onValue={(bis) => istTag(bis) && props.setze({ von: props.spanne.von, bis })}
           />
         </Feld>
         <Wahl

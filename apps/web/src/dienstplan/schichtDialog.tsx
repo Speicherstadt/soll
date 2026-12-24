@@ -79,7 +79,7 @@ const SchichtFelder = (props: Felder) => {
               id={id}
               required
               value={props.werte.tag}
-              onValue={(wert) => wert && props.setze({ tag: wert })}
+              onValue={(tag) => props.setze({ tag })}
             />
           )}
         />

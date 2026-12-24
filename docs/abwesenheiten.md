@@ -129,14 +129,16 @@ rechnet Soll bei jedem Aufruf aus, gespeichert werden nur Anpassungen von Hand.
 
 Fehlt ein Wert (ein Arbeitszeitmodell, ein abgeschlossener Monat ohne Summen) oder wurde ein Monat
 nach Ablauf der Frist [ausgesondert](monatsabschluss.md#aufbewahrung-und-aussonderung), steht „nicht hinterlegt“ statt einer falschen
-Zahl. Beim Resturlaub steht darunter, was fehlt: ein Arbeitszeitmodell, ein Modell ab dem ersten Tag
-der Beschäftigung (oder des Kontos) oder eines mit Arbeitstagen, und wer es einträgt, nämlich der
-Inhaber. Unter **Zeiten** gilt ein Modell ab heute, rückwirkend geht es nur über die API
+Zahl. Beim Resturlaub steht darunter, was fehlt: ein Arbeitszeitmodell, ein Modell, das früh genug
+gilt, oder eines mit Arbeitstagen, und wer es einträgt, nämlich der Inhaber. Gebraucht wird das Modell
+ab dem ersten Tag der Beschäftigung; begann sie vor dem ersten Jahr des Kontos, ab dem 1. Januar
+dieses Jahres, auch wenn der Stichtag mitten im Jahr liegt. Unter **Zeiten** gilt ein Modell ab heute, rückwirkend geht es nur über die API
 (`PUT /api/v1/arbeitszeit/personen/:nutzerId/modell` mit `gueltigAb`).
 
 Wer alle Zeiten sieht (Inhaber, Planer, Lohnbüro), wählt die Person über „Konten von“. Eine Liste
 der Konten aller Personen gibt es nicht (keine Auswertung je Person, BetrVG § 87 Abs. 1 Nr. 6). Der
-Planer sieht von einer anderen Person nur den Resturlaub und den Saldo der Überstunden: Die
+Planer sieht von einer anderen Person nur den Resturlaub (oder den Grund, warum er
+fehlt) und den Saldo der Überstunden: Die
 genommenen Tage je Jahr verrieten Krankheit im Urlaub (§ 9 BUrlG), die Monate des Kontos zeigten
 Auszahlungen, und die gehören zur Lohnabrechnung.
 

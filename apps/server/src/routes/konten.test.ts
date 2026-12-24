@@ -299,6 +299,23 @@ describe("who reads whose accounts", () => {
     });
   });
 
+  it("needs the model from 1 January of the account's first year for who joined before it (#216)", async () => {
+    const { jonas, max } = await weberMitAbwesenheiten();
+    const nachtrag = await max.anfrage("/api/v1/arbeitszeit/stempelungen/nachtrag", {
+      body: { art: "kommen", zeitpunkt: Date.parse("2025-12-01T07:00:00Z"), grund: "Zettel" },
+    });
+    expect(nachtrag.status).toBe(201);
+    const stichtag = await anpassen(jonas, max, {
+      art: "urlaub_stichtag",
+      monat: "2026-11",
+      halbtage: 10,
+    });
+    expect(stichtag.status).toBe(201);
+    expect((await konten(max)).urlaub).toMatchObject({
+      fehlt: { art: "modell", beginn: "2026-01-01" },
+    });
+  });
+
   it("names the days before the model when it holds later than the employment (#216)", async () => {
     const { jonas, max } = await weberMitAbwesenheiten();
     const zuordnen = (gueltigAb: string) => modellZuweisen(jonas, max, gueltigAb);

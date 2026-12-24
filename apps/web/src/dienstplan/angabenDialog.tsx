@@ -62,8 +62,9 @@ export const AngabenDialog = (props: {
   };
   const setze = (teil: Partial<Angaben>) => setAngaben((alt) => ({ ...alt, ...teil }));
   const spanne = () => angaben().mutterschutz[0] ?? { von: "", bis: null };
+  // an end without a begin is sent too, so the server refuses it instead of it getting lost
   const setzeSpanne = (von: string, bis: string | null) =>
-    setze({ mutterschutz: von ? [{ von, bis: bis || null }] : [] });
+    setze({ mutterschutz: von || bis ? [{ von, bis: bis || null }] : [] });
   const speichern = async (event: SubmitEvent) => {
     event.preventDefault();
     const antwort = await sichern.mutate({ nutzerId: nutzerId(), angaben: angaben() });

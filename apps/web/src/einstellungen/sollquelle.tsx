@@ -38,7 +38,7 @@ export const SollquelleEinstellung = () => {
   });
   const stand = abfrage(() => (inhaber() ? ressourcen.sollquellen() : null));
   const [quelle, setQuelle] = createSignal<Quelle>("plan");
-  const [ab, setAb] = createSignal("");
+  const [ab, setAb] = createSignal<string>();
   const [fehler, setFehler] = createSignal("");
   const [status, setStatus] = createSignal("");
   const speichern = aenderung(
@@ -57,7 +57,7 @@ export const SollquelleEinstellung = () => {
     event.preventDefault();
     setStatus("");
     const antwort = await speichern.mutate({
-      ab: ab() || vorschlag(s.fruehestens),
+      ab: ab() ?? vorschlag(s.fruehestens),
       quelle: quelle(),
     });
     if (antwort.ok) {
@@ -116,7 +116,7 @@ export const SollquelleEinstellung = () => {
                       <DatePicker
                         id={id}
                         {...(s().fruehestens ? { min: s().fruehestens as string } : {})}
-                        value={ab() || vorschlag(s().fruehestens)}
+                        value={ab() ?? vorschlag(s().fruehestens)}
                         onValue={(wert) => {
                           setStatus("");
                           setAb(wert);

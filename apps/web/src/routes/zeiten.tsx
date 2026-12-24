@@ -62,6 +62,13 @@ const Zeiten = () => {
   const setze = (teil: Suche) =>
     // from the router's search, not the last render's: a quick second step keeps the first (person, then day)
     void navigate({ to: "/zeiten", search: (alt) => ({ ...alt, ...teil }), replace: true });
+  /** from the day the router is at: the one on screen may still be the last while the next loads */
+  const springe = (tage: number) =>
+    void navigate({
+      to: "/zeiten",
+      search: (alt) => ({ ...alt, datum: plusTage(alt.datum ?? tagInBerlin(Date.now()), tage) }),
+      replace: true,
+    });
   const woche = () => suche().ansicht === "woche";
   const datum = () => suche().datum ?? tagInBerlin(Date.now());
   const nutzerId = () => suche().person;
@@ -100,19 +107,19 @@ const Zeiten = () => {
             <Button
               variant="icon"
               aria-label={woche() ? m.zeiten_vorwoche() : m.zeiten_vortag()}
-              onClick={() => setze({ datum: plusTage(datum(), -schritt()) })}
+              onClick={() => springe(-schritt())}
             >
               <Icon icon={ChevronLeft} class="rtl:rotate-180" />
             </Button>
             <DatePicker
               id={`${id}-datum`}
               value={datum()}
-              onValue={(wert) => wert && setze({ datum: wert })}
+              onValue={(wert) => istTag(wert) && setze({ datum: wert })}
             />
             <Button
               variant="icon"
               aria-label={woche() ? m.zeiten_folgewoche() : m.zeiten_folgetag()}
-              onClick={() => setze({ datum: plusTage(datum(), schritt()) })}
+              onClick={() => springe(schritt())}
             >
               <Icon icon={ChevronRight} class="rtl:rotate-180" />
             </Button>

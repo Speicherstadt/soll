@@ -1,4 +1,4 @@
-import { tagInBerlin } from "@soll/arbeitszeit";
+import { istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { Button, DatePicker, Dialog, Icon } from "@soll/ui";
 import { CircleAlert, Plus } from "lucide";
 import { createSignal, createUniqueId, Loading, latest, Show } from "solid-js";
@@ -191,7 +191,10 @@ export const Stoppuhr = () => {
                     <DatePicker
                       id={`${id}-tag`}
                       value={ansicht().tag}
-                      onValue={(wert) => setTag(wert || undefined)}
+                      onValue={(wert) => {
+                        // cleared: today
+                        if (wert === "" || istTag(wert)) setTag(wert || undefined);
+                      }}
                     />
                   </div>
                 </div>

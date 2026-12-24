@@ -9,7 +9,7 @@ import { m } from "../paraglide/messages.js";
 import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { buchtProjektzeit } from "./bucht.ts";
-import { SEKUNDE_MS, stoppuhrAktionen, uhrAbstand } from "./quelle.ts";
+import { SEKUNDE_MS, stoppuhrAktionen, stoppuhrStand } from "./quelle.ts";
 import { buchungFehler, projektText } from "./text.ts";
 import type { Buchung } from "./typen.ts";
 
@@ -66,12 +66,12 @@ const Laufend = (props: { buchung: Buchung; abstand: number; class: string }) =>
 };
 
 const Stand = (props: { class: string }) => {
-  const stand = abfrage(() => ressourcen.stoppuhr({}));
-  const ansicht = () => daten(stand.data);
-  const abstand = uhrAbstand(stand);
+  const stand = stoppuhrStand(() => undefined);
   return (
-    <Show when={ansicht()?.laufend}>
-      {(laufend) => <Laufend buchung={laufend()} abstand={abstand()} class={props.class} />}
+    <Show when={daten(stand.data.antwort)?.laufend}>
+      {(laufend) => (
+        <Laufend buchung={laufend()} abstand={stand.data.abstand} class={props.class} />
+      )}
     </Show>
   );
 };

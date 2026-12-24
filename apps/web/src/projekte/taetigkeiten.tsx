@@ -1,4 +1,5 @@
-import { Badge, Checkbox, Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { Badge, Button, Checkbox, Icon, Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { Eye, EyeOff } from "lucide";
 import { createSignal, For, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import { type ProjektQuelle, zeilenAktionen } from "./quelle.ts";
@@ -31,6 +32,26 @@ const Abrechenbar = (props: {
   </Show>
 );
 
+/** A fixed activity cannot be removed or renamed, only hidden from the pickers and shown again */
+const Ausblenden = (props: { taetigkeit: Taetigkeit; ausblenden: (an: boolean) => void }) => {
+  const verborgen = () => props.taetigkeit.archiviertAm !== null;
+  const beschriftung = () => {
+    const werte = { name: taetigkeitName(props.taetigkeit) };
+    return verborgen() ? m.taetigkeit_einblenden(werte) : m.taetigkeit_ausblenden(werte);
+  };
+  return (
+    <div class="flex justify-end">
+      <Button
+        variant="icon"
+        aria-label={beschriftung()}
+        onClick={() => props.ausblenden(!verborgen())}
+      >
+        <Icon icon={verborgen() ? Eye : EyeOff} />
+      </Button>
+    </div>
+  );
+};
+
 /** One activity: its name (the app's for a fixed one), billing and, for own ones, the actions */
 const TaetigkeitZeile = (props: {
   taetigkeit: Taetigkeit;
@@ -44,7 +65,14 @@ const TaetigkeitZeile = (props: {
         <Show when={props.taetigkeit.fest}>
           <Badge>{m.taetigkeit_intern()}</Badge>
         </Show>
-        <Stand archiviertAm={props.taetigkeit.archiviertAm} />
+        <Show
+          when={props.taetigkeit.fest}
+          fallback={<Stand archiviertAm={props.taetigkeit.archiviertAm} />}
+        >
+          <Show when={props.taetigkeit.archiviertAm !== null}>
+            <Badge>{m.taetigkeit_ausgeblendet()}</Badge>
+          </Show>
+        </Show>
       </span>
     </Td>
     <Td>
@@ -58,7 +86,15 @@ const TaetigkeitZeile = (props: {
     </Td>
     <Show when={props.verwalten}>
       <Td>
-        <Show when={!props.taetigkeit.fest}>
+        <Show
+          when={!props.taetigkeit.fest}
+          fallback={
+            <Ausblenden
+              taetigkeit={props.taetigkeit}
+              ausblenden={(an) => props.aktionen.archivieren(props.taetigkeit.taetigkeitId, an)}
+            />
+          }
+        >
           <Aktionen
             name={props.taetigkeit.name}
             archiviertAm={props.taetigkeit.archiviertAm}

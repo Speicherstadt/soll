@@ -90,6 +90,8 @@ export const Auswahl = (props: {
           id={`${id}-taetigkeit`}
           name="taetigkeit"
           class={feld}
+          required
+          aria-describedby={taetigkeiten().length === 0 ? `${id}-keine` : undefined}
           value={props.taetigkeitId ?? taetigkeiten()[0]?.taetigkeitId ?? ""}
         >
           <For each={taetigkeiten()}>
@@ -98,6 +100,11 @@ export const Auswahl = (props: {
             )}
           </For>
         </select>
+        <Show when={taetigkeiten().length === 0}>
+          <p id={`${id}-keine`} class="text-muted-foreground text-sm">
+            {m.taetigkeit_keine()}
+          </p>
+        </Show>
       </div>
     </>
   );

@@ -13,7 +13,7 @@ export const TabLeiste = () => {
   const tabs = () => tabsFuer(aktuelleModule());
   const aktiv = () => aktiverTab(ort().pathname, aktuelleModule());
   return (
-    <div class="fixed inset-x-0 bottom-0 z-40 bg-background md:hidden">
+    <div data-print-hidden class="fixed inset-x-0 bottom-0 z-40 bg-background md:hidden">
       <StoppuhrLeiste class="border-t border-border px-4 py-1" />
       <nav
         aria-label={m.nav_bereiche()}

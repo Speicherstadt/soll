@@ -35,6 +35,7 @@
   "registrieren_knopf": "Załóż konto",
   "registrieren_fehler": "Nie udało się założyć konta. Sprawdź dane.",
   "registrieren_vergeben": "Dla tego adresu e-mail istnieje już konto. Zaloguj się.",
+  "registrieren_zu": "Nowe konto można tu założyć tylko z zaproszeniem. Poproś firmę o link.",
   "registrieren_konto": "Masz już konto?",
   "fehler_netz": "Brak połączenia z serwerem. Spróbuj ponownie za chwilę.",
   "fehler_abmelden": "Wylogowanie się nie udało. Spróbuj ponownie za chwilę.",

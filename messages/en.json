@@ -35,6 +35,7 @@
   "registrieren_knopf": "Create account",
   "registrieren_fehler": "The account could not be created. Check your details.",
   "registrieren_vergeben": "There is already an account for this e-mail. Sign in instead.",
+  "registrieren_zu": "New accounts need an invitation here. Ask your business for a link.",
   "registrieren_konto": "Already have an account?",
   "fehler_netz": "No connection to the server. Try again in a moment.",
   "fehler_abmelden": "Signing out did not work. Try again in a moment.",

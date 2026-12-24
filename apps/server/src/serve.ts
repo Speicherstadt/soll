@@ -64,6 +64,7 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     url: env.url,
     jetzt: Date.now,
     ratenGrenze: optionen.ratenGrenze ?? true,
+    registrierungOffen: env.registrierungOffen,
   });
 
   // The instance creates its VAPID key pair on the first start (S-307)

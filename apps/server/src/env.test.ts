@@ -18,6 +18,13 @@ describe("parseEnv", () => {
     expect(parseEnv({ SOLL_PORT: "28200", SOLL_SECRET_KEY: KEY }).port).toBe(28200);
   });
 
+  it("takes new accounts unless SOLL_REGISTRIERUNG is zu, and refuses a typo", () => {
+    const offen = (wert?: string) =>
+      parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_REGISTRIERUNG: wert }).registrierungOffen;
+    expect([offen(), offen("offen"), offen("zu")]).toEqual([true, true, false]);
+    expect(() => offen("nein")).toThrow(/SOLL_REGISTRIERUNG/);
+  });
+
   it("refuses a port out of range", () => {
     expect(() => parseEnv({ SOLL_PORT: "70000", SOLL_SECRET_KEY: KEY })).toThrow();
   });

@@ -84,6 +84,8 @@ const envSchema = betriebsSchema
       .transform((url) => url?.replace(/\/+$/, "")),
     // origins an import may call although http or private (S-705): a Kimai in the own network
     SOLL_IMPORT_ALLOWED_ORIGINS: z.string().optional(),
+    // who may create an account without an invitation; "zu" still lets an empty instance start
+    SOLL_REGISTRIERUNG: z.enum(["offen", "zu"]).default("offen"),
     // reverse proxies whose X-Forwarded-For header is trusted (IPs or CIDRs, comma/space separated)
     SOLL_TRUSTED_PROXIES: z.string().optional(),
   })
@@ -117,6 +119,8 @@ export type Env = {
   clockifyApi: string | null;
   /** Origins an import may call although http or private (S-705) */
   importErlaubt: ReadonlySet<string>;
+  /** Whether anyone may create an account, not only the first and the invited (SOLL_REGISTRIERUNG) */
+  registrierungOffen: boolean;
   /** Trusted reverse proxies (IPs or CIDRs) for X-Forwarded-For; empty means header is ignored */
   trustedProxies: readonly string[];
 };
@@ -143,6 +147,7 @@ export const parseEnv = (source: Record<string, string | undefined>): Env => {
     togglApi: parsed.SOLL_TOGGL_API ?? null,
     clockifyApi: parsed.SOLL_CLOCKIFY_API ?? null,
     importErlaubt: erlaubteUrspruenge(parsed.SOLL_IMPORT_ALLOWED_ORIGINS),
+    registrierungOffen: parsed.SOLL_REGISTRIERUNG === "offen",
     trustedProxies: proxysLesen(parsed.SOLL_TRUSTED_PROXIES),
   };
 };

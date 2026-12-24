@@ -35,6 +35,7 @@
   "registrieren_knopf": "Hesap oluştur",
   "registrieren_fehler": "Hesap oluşturulamadı. Bilgilerini kontrol et.",
   "registrieren_vergeben": "Bu e-posta için zaten bir hesap var. Giriş yap.",
+  "registrieren_zu": "Burada yeni hesap yalnızca davetle açılır. İşletmenden bir bağlantı iste.",
   "registrieren_konto": "Zaten hesabın var mı?",
   "fehler_netz": "Sunucuya bağlantı yok. Birazdan tekrar dene.",
   "fehler_abmelden": "Çıkış yapılamadı. Birazdan tekrar dene.",

@@ -1,4 +1,5 @@
 import type { abwesenheitRouten } from "../../../server/src/routes/abwesenheiten.ts";
+import type { anmeldungRouten } from "../../../server/src/routes/anmeldung.ts";
 import type { RoutenAntwort } from "../../../server/src/routes/antworttyp.ts";
 import type { auslastungRouten } from "../../../server/src/routes/auslastung.ts";
 import type { auswertungRouten } from "../../../server/src/routes/auswertung.ts";
@@ -81,6 +82,8 @@ export const PFAD = {
   zugaenge: "/api/v1/zugaenge",
   // the business's people with name and role, for inviting after the setup (#152)
   mitglieder: "/api/v1/mitglieder",
+  // what the sign-in page offers, asked without a session
+  anmeldung: "/api/v1/anmeldung",
   terminalGeraete: `${TERMINAL}/geraete`,
   terminalPersonen: `${TERMINAL}/personen`,
   terminalKarten: `${TERMINAL}/karten`,
@@ -126,6 +129,7 @@ const einfach = <T>(ziel: Route<T>): Ressource<T> => ({ ...ziel, schluessel: [zi
  * "/personen">`): the type of its data comes from there (docs/entwicklung.md, "Daten laden").
  */
 export const ressourcen = {
+  anmeldung: () => einfach(route<typeof anmeldungRouten, "/">(PFAD.anmeldung)),
   personen: () => einfach(route<typeof zeitRouten, "/personen">(PFAD.personen)),
   modelle: () => einfach(route<typeof modellRouten, "/">(PFAD.modelle)),
   sollquellen: () => einfach(route<typeof sollquellenRouten, "/">(PFAD.sollquellen)),

@@ -35,6 +35,7 @@
   "registrieren_knopf": "Konto anlegen",
   "registrieren_fehler": "Das Konto ließ sich nicht anlegen. Prüfe deine Angaben.",
   "registrieren_vergeben": "Zu dieser E-Mail gibt es schon ein Konto. Melde dich an.",
+  "registrieren_zu": "Neue Konten gibt es hier nur mit Einladung. Bitte deinen Betrieb um einen Link.",
   "registrieren_konto": "Schon ein Konto?",
   "fehler_netz": "Keine Verbindung zum Server. Versuch es gleich noch einmal.",
   "fehler_abmelden": "Abmelden hat nicht geklappt. Versuch es gleich noch einmal.",

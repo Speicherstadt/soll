@@ -27,6 +27,7 @@ const Registrieren = () => {
       });
       if (!antwort.ok) {
         if (antwort.status === 0) return setFehler(m.fehler_netz());
+        if (antwort.fehler === "REGISTRIERUNG_ZU") return setFehler(m.registrieren_zu());
         return setFehler(
           /EXIST/i.test(antwort.fehler) ? m.registrieren_vergeben() : m.registrieren_fehler(),
         );

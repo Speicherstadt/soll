@@ -910,6 +910,7 @@
   "buchung_fehler_spanne": "Кінець має бути після початку, не в майбутньому і не пізніше ніж через 24 години.",
   "buchung_fehler_abgerechnet": "За записом уже виставлено рахунок, його не можна змінити.",
   "buchung_fehler_laeuft": "Запис ще триває. Заверши його кнопкою Зупинити.",
+  "buchung_fehler_laeuft_nicht": "Секундомір більше не працює.",
   "budget_verbraucht": "Використано {verbraucht} з {budget}",
   "budget_stufe_warnung": "Попередження",
   "budget_stufe_aufgebraucht": "вичерпано",

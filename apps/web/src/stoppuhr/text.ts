@@ -40,6 +40,7 @@ const FEHLER: Record<string, () => string> = {
   abgerechnet: m.buchung_fehler_abgerechnet,
   unterschrieben: m.buchung_fehler_unterschrieben,
   laeuft: m.buchung_fehler_laeuft,
+  laeuft_nicht: m.buchung_fehler_laeuft_nicht,
   archiviert: m.fehler_archiviert,
   netz: m.fehler_netz,
 };

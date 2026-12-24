@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { ALLE_MODULE, betriebAnlegen, senden } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
+import { SEITEN } from "./seiten.ts";
 import { thema } from "./thema.ts";
 
 test.use({ locale: "de", timezoneId: "Europe/Berlin" });
@@ -30,7 +31,7 @@ test("the running stopwatch shows on every page but Heute, leads there and stops
   page,
 }) => {
   await laeuft(page);
-  for (const pfad of ["/zeiten", "/dienstplan", "/projekte", "/einstellungen", "/monat"]) {
+  for (const { pfad } of SEITEN.filter((seite) => seite.pfad !== "/")) {
     await page.goto(pfad);
     await expect(leiste(page), pfad).toContainText("Bad Elbhof");
     await expect(leiste(page), pfad).toContainText(/0:0\d:\d{2}/);
@@ -72,6 +73,29 @@ test("a refused stop is named beside the button @phone", async ({ page }) => {
   await expect(stoppen(page)).toBeEnabled();
 });
 
+test("the time goes on right when loading it again fails", async ({ page }) => {
+  await page.clock.install();
+  await laeuft(page);
+  await page.goto("/");
+  await expect(page.getByTestId("stoppuhr-laufend")).toBeVisible();
+  // without network for 40 minutes, then to another page, which asks again in vain
+  await page.route(`**${PZ}/stoppuhr`, (route) => route.abort());
+  await page.clock.fastForward("40:00");
+  await page.locator('a[href="/zeiten"]:visible').first().click();
+  await expect(leiste(page)).toContainText(/0:4\d:\d{2}/);
+});
+
+test("a stopwatch stopped on another device goes with a tap on Stoppen @phone", async ({
+  page,
+}) => {
+  await laeuft(page);
+  await page.goto("/zeiten");
+  await expect(leiste(page)).toBeVisible();
+  await senden(page, "POST", `${PZ}/stoppuhr/stopp`, {});
+  await stoppen(page).click();
+  await expect(leiste(page)).toHaveCount(0);
+});
+
 test("on a phone it covers no content and is reached by the thumb @phone", async ({
   page,
   isMobile,
@@ -81,13 +105,22 @@ test("on a phone it covers no content and is reached by the thumb @phone", async
   await page.goto("/einstellungen");
   await expect(leiste(page)).toBeVisible();
   expect((await stoppen(page).boundingBox())?.height).toBeGreaterThanOrEqual(44);
-  const abstand = await page.evaluate(() => {
-    window.scrollTo(0, document.documentElement.scrollHeight);
-    const letztes = document.querySelector("main")?.lastElementChild?.getBoundingClientRect();
-    const balken = document.querySelector("[data-stoppuhr-leiste]:not(nav *)");
-    return (balken?.getBoundingClientRect().top ?? 0) - (letztes?.bottom ?? 0);
-  });
-  expect(abstand).toBeGreaterThanOrEqual(0);
+  const abstand = () =>
+    page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      const letztes = document.querySelector("main")?.lastElementChild?.getBoundingClientRect();
+      const balken = [...document.querySelectorAll("[data-stoppuhr-leiste]")]
+        .map((element) => element.getBoundingClientRect())
+        .find((kasten) => kasten.height > 0);
+      return (balken?.top ?? 0) - (letztes?.bottom ?? 0);
+    });
+  expect(await abstand()).toBeGreaterThanOrEqual(0);
+  // with the notice of a refusal it is higher
+  await page.route(`**${PZ}/stoppuhr/stopp`, (route) => route.abort());
+  await stoppen(page).click();
+  await expect(leiste(page).getByRole("alert")).toHaveText(t("fehler_netz"));
+  // 34 px more at the foot of an iPhone
+  expect(await abstand()).toBeGreaterThanOrEqual(34);
 });
 
 test("keeps to the edges from right to left @phone", async ({ page }) => {

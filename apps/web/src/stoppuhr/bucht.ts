@@ -1,11 +1,6 @@
 import { aktuelleModule, aktuellerBetrieb } from "../sitzung/sitzung.ts";
+import { rolleBucht } from "./rolle.ts";
 
-/**
- * Whether the person signed in books project time: the module is on, and every role but a device
- * does (rollen.ts on the server, "projekte:lesen")
- */
+/** Whether the person signed in books project time: the module is on and the role books */
 export const buchtProjektzeit = (): boolean =>
-  aktuelleModule().projektzeit &&
-  (aktuellerBetrieb()?.rolle ?? "")
-    .split(",")
-    .some((rolle) => rolle.trim() !== "" && rolle.trim() !== "geraet");
+  aktuelleModule().projektzeit && rolleBucht(aktuellerBetrieb()?.rolle ?? "");

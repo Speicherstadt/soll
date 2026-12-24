@@ -9,7 +9,7 @@ import { m } from "../paraglide/messages.js";
 import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { buchtProjektzeit } from "./bucht.ts";
-import { SEKUNDE_MS, stoppuhrAktionen } from "./quelle.ts";
+import { SEKUNDE_MS, stoppuhrAktionen, uhrAbstand } from "./quelle.ts";
 import { buchungFehler, projektText } from "./text.ts";
 import type { Buchung } from "./typen.ts";
 
@@ -68,9 +68,7 @@ const Laufend = (props: { buchung: Buchung; abstand: number; class: string }) =>
 const Stand = (props: { class: string }) => {
   const stand = abfrage(() => ressourcen.stoppuhr({}));
   const ansicht = () => daten(stand.data);
-  // the distance of the device's clock to the server's, from the moment the answer came: it may
-  // have been in the cache for a while
-  const abstand = () => (ansicht()?.jetzt ?? 0) - stand.dataUpdatedAt;
+  const abstand = uhrAbstand(stand);
   return (
     <Show when={ansicht()?.laufend}>
       {(laufend) => <Laufend buchung={laufend()} abstand={abstand()} class={props.class} />}

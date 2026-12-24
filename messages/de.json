@@ -910,6 +910,7 @@
   "buchung_fehler_spanne": "Das Ende liegt nach dem Beginn, nicht in der Zukunft und höchstens 24 Stunden danach.",
   "buchung_fehler_abgerechnet": "Die Buchung ist abgerechnet und lässt sich nicht mehr ändern.",
   "buchung_fehler_laeuft": "Die Buchung läuft noch. Beende sie mit Stoppen.",
+  "buchung_fehler_laeuft_nicht": "Die Stoppuhr läuft nicht mehr.",
   "budget_verbraucht": "{verbraucht} von {budget} verbraucht",
   "budget_stufe_warnung": "Warnung",
   "budget_stufe_aufgebraucht": "aufgebraucht",

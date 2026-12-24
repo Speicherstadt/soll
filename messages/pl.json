@@ -910,6 +910,7 @@
   "buchung_fehler_spanne": "Koniec musi być po początku, nie w przyszłości i najwyżej 24 godziny później.",
   "buchung_fehler_abgerechnet": "Wpis jest rozliczony i nie można go już zmienić.",
   "buchung_fehler_laeuft": "Wpis nadal trwa. Zakończ go przyciskiem Zatrzymaj.",
+  "buchung_fehler_laeuft_nicht": "Stoper już nie działa.",
   "budget_verbraucht": "Wykorzystano {verbraucht} z {budget}",
   "budget_stufe_warnung": "Ostrzeżenie",
   "budget_stufe_aufgebraucht": "wyczerpany",

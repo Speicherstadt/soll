@@ -910,6 +910,7 @@
   "buchung_fehler_spanne": "يجب أن تكون النهاية بعد البداية، وليست في المستقبل، وبعدها بـ 24 ساعة على الأكثر.",
   "buchung_fehler_abgerechnet": "التسجيل مُفوتر ولا يمكن تعديله بعد الآن.",
   "buchung_fehler_laeuft": "التسجيل ما زال يعمل. أنهِه بزر الإيقاف.",
+  "buchung_fehler_laeuft_nicht": "ساعة الإيقاف لم تعد تعمل.",
   "budget_verbraucht": "استُخدم {verbraucht} من {budget}",
   "budget_stufe_warnung": "تحذير",
   "budget_stufe_aufgebraucht": "مُستنفد",

@@ -910,6 +910,7 @@
   "buchung_fehler_spanne": "The end lies after the start, not in the future and at most 24 hours later.",
   "buchung_fehler_abgerechnet": "The booking is billed and can no longer be changed.",
   "buchung_fehler_laeuft": "The booking is still running. End it with Stop.",
+  "buchung_fehler_laeuft_nicht": "The stopwatch is no longer running.",
   "budget_verbraucht": "{verbraucht} of {budget} used",
   "budget_stufe_warnung": "Warning",
   "budget_stufe_aufgebraucht": "used up",

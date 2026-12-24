@@ -910,6 +910,7 @@
   "buchung_fehler_spanne": "Bitiş başlangıçtan sonra, gelecekte olmayan ve en fazla 24 saat sonra olmalı.",
   "buchung_fehler_abgerechnet": "Kayıt faturalandı, artık değiştirilemez.",
   "buchung_fehler_laeuft": "Kayıt hâlâ çalışıyor. Durdur ile bitir.",
+  "buchung_fehler_laeuft_nicht": "Kronometre artık çalışmıyor.",
   "budget_verbraucht": "{budget} bütçenin {verbraucht} kadarı kullanıldı",
   "budget_stufe_warnung": "Uyarı",
   "budget_stufe_aufgebraucht": "tükendi",

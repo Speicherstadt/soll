@@ -1,5 +1,5 @@
 import { createMemo, createSignal, onSettled } from "solid-js";
-import { abfrage, aenderung, daten, schreiben } from "../abfragen/abfrage.ts";
+import { type Abgefragt, abfrage, aenderung, daten, schreiben } from "../abfragen/abfrage.ts";
 import { alle, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { type Antwort, api } from "../api.ts";
 import type { Wahl } from "./typen.ts";
@@ -15,6 +15,19 @@ export const SEKUNDE_MS = 1_000;
 /** A booking changes the stopwatch's days and the budgets of the orders */
 const BUCHUNG_AENDERT = [alle(PFAD.stoppuhr), alle(PFAD.projekte), alle(PFAD.auswertung)];
 
+/** What the distance is read from: an answer of the stopwatch and when it came */
+type Stand = { data: Abgefragt<{ jetzt: number }>; dataUpdatedAt: number };
+
+/**
+ * The distance of the device's clock to the server's, from the moment an answer came: it may have
+ * been in the cache for a while. A load that failed keeps the old data under a new moment, so it
+ * says nothing and the distance stays.
+ */
+export const uhrAbstand = (stand: Stand) =>
+  createMemo<number>((vorher) =>
+    stand.data.ok ? stand.data.daten.jetzt - stand.dataUpdatedAt : (vorher ?? 0),
+  );
+
 /**
  * The stopwatch's day (a query per day) with the orders, customers and activities to choose from,
  * and the server's clock: the device's may be wrong, so the app keeps only its distance to the
@@ -28,10 +41,7 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
   const [jetzt, setJetzt] = createSignal(Date.now());
   const [genau, setGenau] = createSignal(Date.now());
   const ansicht = createMemo(() => daten(stand.data) ?? null);
-  const abstand = createMemo(() => {
-    const geladen = ansicht();
-    return geladen ? geladen.jetzt - Date.now() : 0;
-  });
+  const abstand = uhrAbstand(stand);
   onSettled(() => {
     const takt = setInterval(() => setJetzt(Date.now() + abstand()), TAKT_MS);
     const sekunden = setInterval(() => setGenau(Date.now() + abstand()), SEKUNDE_MS);
@@ -73,13 +83,15 @@ export const stoppuhrAktionen = () => {
   // the note of the running booking on its own, so saving it while a button is pressed does not
   // disable the buttons (`arbeitet`): a press that began before the field lost its focus would be lost
   const notizSenden = schreiben(() => BUCHUNG_AENDERT);
+  // a refusal loads again too: the booking may have been stopped on another device
+  const stoppen = schreiben(() => BUCHUNG_AENDERT, { immer: true });
   return {
-    arbeitet: () => senden.isPending,
+    arbeitet: () => senden.isPending || stoppen.isPending,
     starten: (wahl: Wahl, notiz = "") =>
       senden.mutate(() =>
         api(`${PZ}/stoppuhr/start`, { body: notiz === "" ? wahl : { ...wahl, notiz } }),
       ),
-    stoppen: () => senden.mutate(() => api(`${PZ}/stoppuhr/stopp`, { body: {} })),
+    stoppen: () => stoppen.mutate(() => api(`${PZ}/stoppuhr/stopp`, { body: {} })),
     aendern: (buchungId: string, felder: Partial<BuchungFelder>) =>
       senden.mutate(() => api(`${PZ}/buchungen/${buchungId}`, { method: "PATCH", body: felder })),
     notizAendern: (buchungId: string, notiz: string) =>

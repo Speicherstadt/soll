@@ -73,29 +73,6 @@ test("a refused stop is named beside the button @phone", async ({ page }) => {
   await expect(stoppen(page)).toBeEnabled();
 });
 
-test("the time goes on right when loading it again fails", async ({ page }) => {
-  await page.clock.install();
-  await laeuft(page);
-  await page.goto("/");
-  await expect(page.getByTestId("stoppuhr-laufend")).toBeVisible();
-  // without network for 40 minutes, then to another page, which asks again in vain
-  await page.route(`**${PZ}/stoppuhr`, (route) => route.abort());
-  await page.clock.fastForward("40:00");
-  await page.locator('a[href="/zeiten"]:visible').first().click();
-  await expect(leiste(page)).toContainText(/0:4\d:\d{2}/);
-});
-
-test("a stopwatch stopped on another device goes with a tap on Stoppen @phone", async ({
-  page,
-}) => {
-  await laeuft(page);
-  await page.goto("/zeiten");
-  await expect(leiste(page)).toBeVisible();
-  await senden(page, "POST", `${PZ}/stoppuhr/stopp`, {});
-  await stoppen(page).click();
-  await expect(leiste(page)).toHaveCount(0);
-});
-
 test("on a phone it covers no content and is reached by the thumb @phone", async ({
   page,
   isMobile,

@@ -100,9 +100,12 @@ test("recognises Max by the QR code the owner printed @terminal", async ({
   await expect(
     tablet.getByRole("heading", { name: t("kiosk_hallo", { name: "Max Peters" }) }),
   ).toBeVisible();
+  // nothing was tapped before, so the first tap counts at once: no rest as after a PIN
+  const kommen = tablet.getByRole("button", { name: t("stempeln_kommen"), exact: true });
+  expect(await kommen.getAttribute("aria-disabled")).toBeNull();
   // the camera is off again once the code is read
   expect(await tablet.locator("video").count()).toBe(0);
-  await tablet.getByRole("button", { name: t("stempeln_kommen"), exact: true }).click();
+  await kommen.click();
   await expect(tablet.getByRole("status", { name: t("kiosk_gestempelt") })).toBeVisible();
 
   const { nutzerId } = await jonas.evaluate(async () => {

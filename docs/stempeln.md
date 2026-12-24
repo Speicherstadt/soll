@@ -34,7 +34,7 @@ das [Stempeln ohne Netz](#ohne-netz).
 
 Nach jeder Stempelung ruhen die Knöpfe zwei Sekunden. Der nächste Schritt steht an derselben Stelle, und ein
 versehentlicher Doppeltipp auf „Kommen“ würde sonst gleich eine Pause beginnen. Aus demselben Grund
-ruht am Terminal die Auswahl eine Sekunde, nachdem es die Person erkannt hat.
+ruht am Terminal die Auswahl nach einer getippten PIN eine Sekunde, nach QR-Code oder Karte nicht.
 
 Soll stempelt **nie selbst aus**. Wer das Gehen vergisst, bleibt eingestempelt; ab Mitternacht (bei
 einer Nachtschicht 16 Stunden nach Beginn) zeigt Heute den Hinweis „Gehen fehlt“ mit

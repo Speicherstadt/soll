@@ -1,7 +1,7 @@
 import type { Stempelart } from "@soll/arbeitszeit";
 import { Button, Icon } from "@soll/ui";
 import { Cloud, CloudOff, CloudUpload, LogIn, LogOut, Pause } from "lucide";
-import { For, Show } from "solid-js";
+import { For, Show, untrack } from "solid-js";
 import { m } from "../../paraglide/messages.js";
 import { ruhe } from "../../rahmen/ruhe.ts";
 import { ART_NAMEN, uhrzeitText } from "../../zeiten/text.ts";
@@ -33,11 +33,16 @@ export const OhneNetzAnsicht = (props: {
   bis: number;
   jetzt: number;
   beschaeftigt: boolean;
+  /** a PIN was typed: its OK may have been tapped twice; a card or QR code is not tapped */
+  mitPin: boolean;
   onStempeln: (art: Stempelart) => void;
   onFertig: () => void;
 }) => {
   // a double tap on OK stamps nothing
-  const { ruht } = ruhe(RUHE_TERMINAL_MS, true);
+  const { ruht } = ruhe(
+    RUHE_TERMINAL_MS,
+    untrack(() => props.mitPin),
+  );
   return (
     <section aria-label={m.kiosk_offline_titel()} class="flex flex-col justify-center gap-7 p-16">
       <div class="flex flex-col gap-3">

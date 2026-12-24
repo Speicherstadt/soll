@@ -1,7 +1,7 @@
 import type { Stempelart, Tagesstand } from "@soll/arbeitszeit";
 import { Button, Icon } from "@soll/ui";
 import { Check, LogIn, LogOut, Pause, Play } from "lucide";
-import { Show } from "solid-js";
+import { Show, untrack } from "solid-js";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { ruhe } from "../rahmen/ruhe.ts";
@@ -73,11 +73,16 @@ export const ErkanntAnsicht = (props: {
   bis: number;
   jetzt: number;
   beschaeftigt: boolean;
+  /** a PIN was typed: its OK may have been tapped twice; a card or QR code is not tapped */
+  mitPin: boolean;
   onStempeln: (art: Stempelart) => void;
   onFertig: () => void;
 }) => {
   // the second tap of a double tap on OK would land on Gehen
-  const { ruht } = ruhe(RUHE_TERMINAL_MS, true);
+  const { ruht } = ruhe(
+    RUHE_TERMINAL_MS,
+    untrack(() => props.mitPin),
+  );
   const aktionen = () => aktionenFuer(props.daten.tag?.stand.zustand ?? "aus");
   const Knopf = (p: { aktion: Aktion; haupt: boolean }) => (
     <Button

@@ -169,6 +169,24 @@ test("the chosen language stays after a reload", async ({ page }) => {
   );
 });
 
+// scrolling the row must not move the page: the settings rebuild their tabs on a module switch
+test("switching a module keeps the scroll position @phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/einstellungen");
+  const schalter = page.getByRole("checkbox", { name: text("modul_terminal") });
+  await expect(schalter).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await schalter.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  const vorher = await page.evaluate(() => window.scrollY);
+  const an = await schalter.isChecked();
+  const reiter = page.getByRole("tab", { name: text("einstellungen_tab_terminal") });
+  await expect(reiter).toHaveCount(an ? 1 : 0);
+  await schalter.click();
+  // the tabs are rebuilt once the session is loaded again: the Terminal tab comes or goes
+  await expect(reiter).toHaveCount(an ? 0 : 1);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(vorher);
+});
+
 test.describe("in Arabic", () => {
   test.use({ locale: "ar" });
 

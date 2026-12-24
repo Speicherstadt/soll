@@ -29,11 +29,15 @@ export const Tabs = (props: TabsProps) => {
   createEffect(
     () => [gewaehlt(), props.tabs.length],
     () => {
-      // braces: a browser may return a promise here, and an effect returns only its cleanup
+      // braces: an effect returns only its cleanup
       const zeigen = () => {
-        leiste
-          ?.querySelector('[aria-selected="true"]')
-          ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+        // the row only: scrollIntoView would move the page too
+        const tab = leiste?.querySelector('[aria-selected="true"]')?.getBoundingClientRect();
+        const rahmen = leiste?.getBoundingClientRect();
+        if (!tab || !rahmen) return;
+        leiste?.scrollBy({
+          left: Math.min(0, tab.left - rahmen.left - 4) + Math.max(0, tab.right - rahmen.right + 4),
+        });
       };
       zeigen();
       // a web font that arrives later widens the tabs

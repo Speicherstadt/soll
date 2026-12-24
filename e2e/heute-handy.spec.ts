@@ -27,6 +27,15 @@ const werkstatt = async (page: Page, { gebucht = true, name = "Bad Elbhof" } = {
   return { projektId, taetigkeitId, kundeId };
 };
 
+const archivieren = async (page: Page, ziel: string) => {
+  const antwort = await page.request.fetch(`${PZ}/${ziel}`, {
+    method: "PATCH",
+    data: { archiviert: true },
+    headers: { origin: "http://localhost:5178" },
+  });
+  expect(antwort.ok()).toBe(true);
+};
+
 const zeile = (page: Page, texte = de) =>
   page.getByRole("region", { name: t("stoppuhr_zeile", texte) });
 const in_ = (ort: Page | Locator, key: string, texte = de) =>
@@ -68,7 +77,7 @@ test("one tap after Kommen starts what was booked last, nothing starts without i
   await expect(zeile(page)).toHaveCount(0);
 
   await in_(page, "stempeln_kommen").click();
-  await expect(zeile(page)).toContainText("Bad Elbhof · Montage");
+  await expect(zeile(page)).toContainText("Bad ElbhofMontage");
   await expect(zeile(page)).toContainText(t("stoppuhr_zuletzt"));
   await frei(in_(zeile(page), "stoppuhr_starten"));
   expect(gesendet).toEqual([]);
@@ -119,9 +128,7 @@ test("switches from the row without scrolling @phone", async ({ page }) => {
   await expect(dialog.getByRole("alert")).toHaveText(t("fehler_netz"));
   await in_(dialog, "stoppuhr_wechseln").click();
   await expect(dialog).toBeHidden();
-  await expect(zeile(page)).toContainText(
-    `${t("stoppuhr_ohne_auftrag")} · ${t("taetigkeit_fahrt")}`,
-  );
+  await expect(zeile(page)).toContainText(`${t("stoppuhr_ohne_auftrag")}${t("taetigkeit_fahrt")}`);
   await expect(wechseln).toBeFocused();
   // the dialog closed over the stamp buttons: a second tap there stamps nothing
   await expect(in_(page, "stempeln_gehen")).toHaveAttribute("aria-disabled", "true");
@@ -195,12 +202,7 @@ for (const grund of ["none booked", "order archived", "activity archived", "cust
       "customer archived": `kunden/${kundeId}`,
     }[grund];
     if (ziel) {
-      const antwort = await page.request.fetch(`${PZ}/${ziel}`, {
-        method: "PATCH",
-        data: { archiviert: true },
-        headers: { origin: "http://localhost:5178" },
-      });
-      expect(antwort.ok()).toBe(true);
+      await archivieren(page, ziel);
     }
     await page.goto("/");
     await in_(page, "stempeln_kommen").click();
@@ -233,6 +235,125 @@ test("without a network the tap says so and books nothing, like the stopwatch @p
   await starten.click();
   await expect(in_(zeile(page), "stoppuhr_stoppen")).toBeVisible();
   await expect(zeile(page).getByRole("alert")).toHaveCount(0);
+});
+
+// NETZ=1: needs the browser's change to offline
+test("the buttons rest as the card of a waiting stamp goes, then a tap counts @phone", async ({
+  page,
+  context,
+}) => {
+  await werkstatt(page);
+  const gesendet = schreibt(page);
+  await page.goto("/");
+  await expect(page.getByRole("form", { name: t("stoppuhr_neu") })).toBeVisible();
+  await context.setOffline(true);
+  await in_(page, "stempeln_kommen").click();
+  await expect(page.getByTestId("wartend")).toBeVisible();
+  await frei(in_(zeile(page), "stoppuhr_starten"));
+  const gehen = in_(page, "stempeln_gehen");
+  const feld = await gehen.boundingBox();
+  if (!feld) throw new Error("no Gehen");
+  await context.setOffline(false);
+  await expect(page.getByTestId("wartend")).toHaveCount(0);
+  // the finger was on its way to Gehen, where Starten stands now
+  await page.mouse.click(feld.x + feld.width / 4, feld.y + feld.height / 2);
+  await expect(gehen).toHaveAttribute("aria-disabled", "true");
+  await frei(gehen);
+  expect(gesendet).toEqual([]);
+  await gehen.click();
+  await expect(page.getByTestId("zustand")).toHaveText(t("stempeln_zustand_aus"));
+});
+
+test("the day counting on moves nothing, so no button rests @phone", async ({ page }) => {
+  await page.clock.install();
+  await werkstatt(page);
+  await page.goto("/");
+  await expect(in_(page, "stempeln_kommen")).toBeVisible();
+  // the card of a waiting stamp stands above the buttons all the while
+  await page.route("**/api/**", (route) => route.abort());
+  await in_(page, "stempeln_kommen").click();
+  await expect(page.getByTestId("wartend")).toBeVisible();
+  const gehen = in_(page, "stempeln_gehen");
+  await expect(gehen).toBeVisible();
+  await page.clock.runFor(3_000);
+  await frei(gehen);
+  await gehen.evaluate((knopf) => {
+    const merken = () => knopf.setAttribute("data-geruht", "");
+    new MutationObserver(merken).observe(knopf, { attributeFilter: ["aria-disabled"] });
+  });
+  // Heute counts on every 15 s and tries to send every 30 s
+  await page.clock.runFor(40_000);
+  await expect(gehen).toBeVisible();
+  await expect(gehen).not.toHaveAttribute("data-geruht");
+});
+
+test("cuts off a long order, never the activity it books @phone", async ({ page }) => {
+  const name = "Mehrfamilienhausfassadensanierung Elbhof, Bauabschnitt Nord, Haus 4 bis 9";
+  await werkstatt(page, { name });
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  const ganz = async (ort: Locator) => {
+    const text = ort.getByText("Montage").last();
+    await expect(text).toBeVisible();
+    expect(await text.evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(0);
+    expect(await text.evaluate((e) => e.scrollHeight - e.clientHeight)).toBeLessThanOrEqual(1);
+  };
+  await ganz(zeile(page));
+  await in_(zeile(page), "stoppuhr_starten").click();
+  await expect(in_(zeile(page), "stoppuhr_stoppen")).toBeVisible();
+  await ganz(zeile(page));
+  await ganz(page.getByTestId("stoppuhr-karte"));
+});
+
+for (const [was, pfad] of [
+  ["order", "projekte"],
+  ["customer", "kunden"],
+  ["activity", "taetigkeiten"],
+] as const)
+  test(`a start refused as the ${was} is archived takes the offer away @phone`, async ({
+    page,
+  }) => {
+    const ids = await werkstatt(page);
+    await page.goto("/");
+    await in_(page, "stempeln_kommen").click();
+    const starten = in_(zeile(page), "stoppuhr_starten");
+    await frei(starten);
+    const id = { projekte: ids.projektId, kunden: ids.kundeId, taetigkeiten: ids.taetigkeitId };
+    await archivieren(page, `${pfad}/${id[pfad]}`);
+    await starten.click();
+    await expect(zeile(page).getByRole("alert")).toHaveText(t("fehler_archiviert"));
+    await expect(starten).toHaveCount(0);
+    // nor do the selects offer it
+    const formular = page.getByRole("form", { name: t("stoppuhr_neu") });
+    const auswahl = formular.getByLabel(
+      t(pfad === "taetigkeiten" ? "stoppuhr_taetigkeit" : "stoppuhr_auftrag"),
+    );
+    const name = pfad === "taetigkeiten" ? "Montage" : "Bad Elbhof";
+    await expect(auswahl.getByRole("option", { name, exact: true })).toHaveCount(0);
+  });
+
+test("a refusal goes as what runs changes, and is there for a stop too late @phone", async ({
+  page,
+}) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  const starten = in_(zeile(page), "stoppuhr_starten");
+  await frei(starten);
+  await page.route("**/stoppuhr/start", (route) => route.abort(), { times: 1 });
+  await starten.click();
+  const meldung = zeile(page).getByRole("alert");
+  await expect(meldung).toHaveText(t("fehler_netz"));
+  // started in the card below instead
+  await in_(page.getByRole("form", { name: t("stoppuhr_neu") }), "stoppuhr_starten").click();
+  const stoppen = in_(zeile(page), "stoppuhr_stoppen");
+  await expect(stoppen).toBeVisible();
+  await expect(meldung).toHaveCount(0);
+  // stopped on another device: the row says so although what runs changes with it
+  await senden(page, "POST", `${PZ}/stoppuhr/stopp`, {});
+  await stoppen.click();
+  await expect(starten).toBeVisible();
+  await expect(meldung).toHaveText(t("buchung_fehler_laeuft_nicht"));
 });
 
 test("a stopwatch that does not load holds up no stamp @phone", async ({ page }) => {

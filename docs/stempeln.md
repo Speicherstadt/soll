@@ -34,7 +34,8 @@ das [Stempeln ohne Netz](#ohne-netz).
 
 Nach jeder Stempelung ruhen die Knöpfe zwei Sekunden. Der nächste Schritt steht an derselben Stelle, und ein
 versehentlicher Doppeltipp auf „Kommen“ würde sonst gleich eine Pause beginnen. Die Zeile der
-[Stoppuhr am Handy](projektzeit.md#am-handy) darunter ruht mit. Aus demselben Grund
+[Stoppuhr am Handy](projektzeit.md#am-handy) darunter ruht mit. Die Knöpfe ruhen auch, wenn über ihnen
+eine Karte erscheint oder verschwindet, etwa „noch nicht übertragen“: Dabei verrutschen sie unter dem Finger. Aus demselben Grund
 ruht am Terminal die Auswahl nach einer getippten PIN eine Sekunde, nach QR-Code oder Karte nicht.
 
 Soll stempelt **nie selbst aus**. Wer das Gehen vergisst, bleibt eingestempelt; ab Mitternacht (bei

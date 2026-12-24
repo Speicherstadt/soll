@@ -4,6 +4,7 @@ import { LogIn, LogOut, Pause, Play, Plus } from "lucide";
 import { createSignal, createUniqueId, Loading, Show } from "solid-js";
 import { AbgelehntListe, LueckenKarte, WartendKarte } from "../offline/hinweise.tsx";
 import { m } from "../paraglide/messages.js";
+import { BeiWechsel } from "../rahmen/beiWechsel.tsx";
 import { breit } from "../rahmen/breite.ts";
 import { mitFokus } from "../rahmen/fokus.ts";
 import { Fehler } from "../rahmen/karte.tsx";
@@ -32,7 +33,8 @@ const ICONS = { kommen: LogIn, gehen: LogOut, pause_starten: Pause, pause_beende
  * waits in the device's offline queue, what the server refused, and gaps in a device's numbers
  */
 export const Stempeln = () => {
-  const { quelle, schlange, fehler, arbeitet, ruhen, stempeln } = heuteStempeln();
+  const { quelle, schlange, fehler, arbeitet, ruhen, stempeln, ohneNetz, darueber } =
+    heuteStempeln();
   const [korrektur, setKorrektur] = createSignal<Korrektur | null>(null);
   const aktionen = () => aktionenFuer(quelle.stand()?.zustand ?? "aus");
   const hauptId = createUniqueId();
@@ -68,10 +70,8 @@ export const Stempeln = () => {
                 {m.nachtragen()}
               </Button>
             </div>
-            <WartendKarte
-              anzahl={schlange.wartende().length}
-              ohneNetz={quelle.ohneNetz() || schlange.ohneNetz()}
-            />
+            <WartendKarte anzahl={schlange.wartende().length} ohneNetz={ohneNetz()} />
+            <BeiWechsel wert={darueber()} onWechsel={ruhen} />
             <LueckenKarte luecken={ansicht().luecken} />
             <Show when={quelle.stand()}>
               {(stand) => (

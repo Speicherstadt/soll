@@ -5,6 +5,7 @@ import { createSignal, createUniqueId, Loading, Show } from "solid-js";
 import { laufzeitText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
+import { BeiWechsel } from "../rahmen/beiWechsel.tsx";
 import { mitFokus } from "../rahmen/fokus.ts";
 import { Fehler } from "../rahmen/karte.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
@@ -12,7 +13,7 @@ import { buchtProjektzeit } from "./bucht.ts";
 import { Wechsel } from "./laufend.tsx";
 import { type StoppuhrQuelle, stoppuhrAktionen, stoppuhrQuelle } from "./quelle.ts";
 import { stoppuhrSteuern } from "./steuern.ts";
-import { wahlText } from "./text.ts";
+import { projektText, taetigkeitText } from "./text.ts";
 import type { Buchung, Wahl } from "./typen.ts";
 import { angebotAus } from "./zuletzt.ts";
 
@@ -34,8 +35,12 @@ const Stand = (props: {
           <span class="flex min-w-0 items-center gap-1.5 font-medium">
             <FarbPunkt farbe={farbeVon(props.quelle.projekte(), wahl().projektId)} />
             <span class="wrap-anywhere line-clamp-2">
-              {wahlText(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl())}
+              {projektText(props.quelle.projekte(), wahl().projektId)}
             </span>
+          </span>
+          {/* never cut off: the tap books it */}
+          <span class="wrap-anywhere text-[13px]">
+            {taetigkeitText(props.quelle.taetigkeiten(), wahl().taetigkeitId)}
           </span>
         </div>
         <Show when={props.laufend}>
@@ -62,7 +67,7 @@ const Zeile = (props: ZeileProps) => {
   const id = createUniqueId();
   const quelle = stoppuhrQuelle(() => undefined);
   const aktionen = stoppuhrAktionen();
-  const { fehler, haelt, starten, stoppen } = stoppuhrSteuern(aktionen);
+  const { fehler, haelt, leeren, starten, stoppen } = stoppuhrSteuern(aktionen);
   const [waehlt, setWaehlt] = createSignal(false);
   const laufend = () => quelle.ansicht()?.laufend ?? null;
   const angebot = () =>
@@ -90,6 +95,7 @@ const Zeile = (props: ZeileProps) => {
         aria-label={m.stoppuhr_zeile()}
         class="flex flex-col gap-2.5 rounded-lg border border-border p-3"
       >
+        <BeiWechsel wert={laufend()?.buchungId ?? ""} onWechsel={leeren} />
         <Stand quelle={quelle} laufend={laufend()} angebot={angebot()} />
         {/* one button for start and stop, so it keeps the focus as its meaning changes */}
         <div class="flex flex-wrap gap-2">

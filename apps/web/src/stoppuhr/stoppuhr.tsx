@@ -4,6 +4,7 @@ import { CircleAlert, Plus } from "lucide";
 import { createSignal, createUniqueId, Loading, latest, Show } from "solid-js";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import { BeiWechsel } from "../rahmen/beiWechsel.tsx";
 import { DatePicker } from "../rahmen/datePicker.tsx";
 import { mitFokus } from "../rahmen/fokus.ts";
 import { Fehler } from "../rahmen/karte.tsx";
@@ -110,7 +111,7 @@ export const Stoppuhr = () => {
   const [loeschen, setLoeschen] = createSignal<Buchung | null>(null);
   const quelle = stoppuhrQuelle(tag);
   const aktionen = stoppuhrAktionen();
-  const { fehler, haelt, nach, starten, stoppen } = stoppuhrSteuern(aktionen);
+  const { fehler, haelt, leeren, nach, starten, stoppen } = stoppuhrSteuern(aktionen);
   const nachtragen = () => {
     const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
     const geladen = quelle.ansicht();
@@ -159,6 +160,7 @@ export const Stoppuhr = () => {
                 arbeitet={haelt()}
                 onStarten={(wahl, notiz) => starten(ansicht().laufend, wahl, notiz)}
               />
+              <BeiWechsel wert={ansicht().laufend?.buchungId ?? ""} onWechsel={leeren} />
               <Fehler text={fehler()} />
               <div class="flex flex-col gap-4 border-border border-t pt-4">
                 <div class="flex flex-wrap items-end justify-between gap-3">

@@ -9,8 +9,11 @@ export const RUHE_MS = 2_000;
  */
 export const ruhe = (ms = RUHE_MS, sofort = false) => {
   const [ruht, setRuht] = createSignal(sofort);
+  // only the last rest ends it: one that began earlier must not cut the next one short
+  const letzte: { uhr?: ReturnType<typeof setTimeout> } = {};
   const enden = () => {
-    setTimeout(() => setRuht(false), ms);
+    clearTimeout(letzte.uhr);
+    letzte.uhr = setTimeout(() => setRuht(false), ms);
   };
   if (sofort) enden();
   return {

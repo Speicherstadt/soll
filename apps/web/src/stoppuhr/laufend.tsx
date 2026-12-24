@@ -11,7 +11,7 @@ import { LaufendNotiz } from "./notiz.tsx";
 import { NotizEingabe } from "./notizEingabe.tsx";
 import type { StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
-import { buchbar, wahlText } from "./text.ts";
+import { buchbar, projektText, taetigkeitText } from "./text.ts";
 import type { Buchung, Wahl } from "./typen.ts";
 
 /**
@@ -32,10 +32,6 @@ export const LaufendKarte = (props: {
   // are the ones the booking counts
   const dauer = () =>
     laufzeitText(props.laufend ? props.quelle.jetztGenau() - props.laufend.beginn : 0);
-  const beschreibung = () =>
-    props.laufend
-      ? wahlText(props.quelle.projekte(), props.quelle.taetigkeiten(), props.laufend)
-      : "\u00A0";
   const anteil = () => {
     const ziel = props.gestempeltMinuten ?? 0;
     if (ziel <= 0) return 0;
@@ -79,7 +75,20 @@ export const LaufendKarte = (props: {
           <FarbPunkt
             farbe={props.laufend && farbeVon(props.quelle.projekte(), props.laufend.projektId)}
           />
-          <span class="wrap-anywhere line-clamp-2 sm:line-clamp-1">{beschreibung()}</span>
+          {/* a long order is cut off, never the activity after it; idle, the line keeps its height */}
+          <Show when={props.laufend} fallback={"\u00A0"}>
+            {(laufend) => (
+              <span class="flex min-w-0 flex-col sm:flex-row">
+                <span class="truncate">
+                  {projektText(props.quelle.projekte(), laufend().projektId)}
+                </span>
+                <span class="truncate sm:max-w-2/3 sm:shrink-0">
+                  <span class="whitespace-pre max-sm:sr-only"> · </span>
+                  {taetigkeitText(props.quelle.taetigkeiten(), laufend().taetigkeitId)}
+                </span>
+              </span>
+            )}
+          </Show>
         </p>
         <Show when={props.laufend}>
           <Button
@@ -136,7 +145,12 @@ export const Wechsel = (props: {
   const vorschlag = () =>
     props.zuletzt.find(
       (wahl) =>
-        buchbar(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl) &&
+        buchbar(
+          props.quelle.projekte(),
+          props.quelle.kunden(),
+          props.quelle.taetigkeiten(),
+          wahl,
+        ) &&
         !(
           props.laufend &&
           wahl.projektId === props.laufend.projektId &&
@@ -159,6 +173,7 @@ export const Wechsel = (props: {
     >
       <Auswahl
         projekte={props.quelle.projekte()}
+        kunden={props.quelle.kunden()}
         taetigkeiten={props.quelle.taetigkeiten()}
         zuletzt={props.zuletzt}
         projektId={vorschlag()?.projektId ?? null}

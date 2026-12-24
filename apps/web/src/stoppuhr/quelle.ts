@@ -29,6 +29,10 @@ const BUCHUNG_AENDERT = [
   alle(PFAD.auslastungGebucht),
 ];
 
+/** Refusals that say the orders and activities on screen are out of date */
+const VERALTET = ["archiviert", "projekt_unbekannt", "taetigkeit_unbekannt"];
+const AUSWAHL = [alle(PFAD.projekte), alle(PFAD.kunden), alle(PFAD.taetigkeiten)];
+
 /** A day as the query keeps it, with the distance of the device's clock to the server's */
 type Geladen = { antwort: Abgefragt<StoppuhrTag>; abstand: number };
 
@@ -79,7 +83,9 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
     ansicht,
     /** what adding a booking reads has answered; until then the read waits, so it belongs under `<Loading>` */
     geladen: () =>
-      [stand.data, projekte.data, taetigkeiten.data].every((antwort) => antwort !== undefined),
+      [stand.data, projekte.data, kunden.data, taetigkeiten.data].every(
+        (antwort) => antwort !== undefined,
+      ),
     /** the server's clock, at least the instant of the answer */
     jetzt: () => Math.max(jetzt(), ansicht()?.jetzt ?? 0),
     /** the server's clock to the second, for the display of the running time only */
@@ -106,7 +112,14 @@ export type BuchungFelder = Wahl & { beginn: number; ende?: number; notiz: strin
  * day and the budgets load again after each, and a refusal comes back as the answer
  */
 export const stoppuhrAktionen = () => {
-  const senden = schreiben(() => BUCHUNG_AENDERT);
+  const senden = aenderung<() => Promise<Antwort<unknown>>>(
+    (auftrag) => auftrag(),
+    (_, antwort) => {
+      if (antwort.ok) return BUCHUNG_AENDERT;
+      return VERALTET.includes(antwort.fehler) ? AUSWAHL : [];
+    },
+    { immer: true },
+  );
   const stoppen = aenderung<Record<never, never>, Gestoppt>(
     (body) => api(`${PZ}/stoppuhr/stopp`, { body }) as Promise<Antwort<Gestoppt>>,
     // refused because none runs any more (stopped on another device): what is shown is out of date

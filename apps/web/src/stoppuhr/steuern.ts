@@ -27,6 +27,8 @@ export const stoppuhrSteuern = (aktionen: StoppuhrAktionen) => {
   };
   return {
     fehler,
+    /** what runs has changed, here or elsewhere: a refusal from before no longer holds */
+    leeren: () => setFehler(""),
     /** a write is on its way, or the buttons rest after one */
     haelt: () => aktionen.arbeitet() || ruht(),
     nach,

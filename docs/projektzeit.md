@@ -157,7 +157,8 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
     - In der Pause bietet die Zeile nichts an, sonst wäre die Pause gebucht. Was läuft, bleibt auch in
       der Pause und nach „Gehen“ zu sehen: Soll stoppt die Stoppuhr nicht von selbst.
     - Nach jedem Tipp ruhen die Knöpfe zwei Sekunden, wie beim
-      [Stempeln](stempeln.md#der-knopf). Ohne Netz sagt die Zeile, dass nichts gebucht ist.
+      [Stempeln](stempeln.md#der-knopf). Ohne Netz bucht die Stoppuhr nicht, anders als das Stempeln:
+      Die Zeile meldet „Keine Verbindung zum Server“, und man tippt später noch einmal.
 - **Verweis auf die Stempelung.** Jede Buchung gehört zu einem Arbeitstag: dem Tag der Schicht, in die
   ihr Beginn fällt (eine Buchung nach Mitternacht in einer Nachtschicht zum Tag, an dem die Schicht
   beginnt), außerhalb jeder Schicht zum Kalendertag ihres Beginns. Der Arbeitstag wird beim Schreiben

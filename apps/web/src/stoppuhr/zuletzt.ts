@@ -29,8 +29,5 @@ export const angebotAus = (
   taetigkeiten: readonly Taetigkeit[],
 ): Wahl | null => {
   const wahl = zuletzt[0];
-  if (!wahl || !buchbar(projekte, taetigkeiten, wahl)) return null;
-  const kundeId = projekte.find((p) => p.projektId === wahl.projektId)?.kundeId;
-  const kunde = kunden.find((k) => k.kundeId === kundeId);
-  return kunde && kunde.archiviertAm !== null ? null : wahl;
+  return wahl && buchbar(projekte, kunden, taetigkeiten, wahl) ? wahl : null;
 };

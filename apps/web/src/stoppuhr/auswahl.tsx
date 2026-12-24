@@ -1,9 +1,9 @@
 import { createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
-import type { Projekt, Taetigkeit } from "../projekte/typen.ts";
+import type { Kunde, Projekt, Taetigkeit } from "../projekte/typen.ts";
 import { taetigkeitName } from "../projekte/werte.ts";
-import { projektText } from "./text.ts";
+import { auftragOffen, projektText } from "./text.ts";
 import type { Wahl } from "./typen.ts";
 import { zuletztAuftraege } from "./zuletzt.ts";
 
@@ -15,6 +15,7 @@ import { zuletztAuftraege } from "./zuletzt.ts";
  */
 export const Auswahl = (props: {
   projekte: readonly Projekt[];
+  kunden: readonly Kunde[];
   taetigkeiten: readonly Taetigkeit[];
   projektId?: string | null | undefined;
   taetigkeitId?: string | undefined;
@@ -22,7 +23,7 @@ export const Auswahl = (props: {
 }) => {
   const id = createUniqueId();
   const projekte = () =>
-    props.projekte.filter((p) => p.archiviertAm === null || p.projektId === props.projektId);
+    props.projekte.filter((p) => auftragOffen(p, props.kunden) || p.projektId === props.projektId);
   const taetigkeiten = () =>
     props.taetigkeiten.filter(
       (t) => t.archiviertAm === null || t.taetigkeitId === props.taetigkeitId,

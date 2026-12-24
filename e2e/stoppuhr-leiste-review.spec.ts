@@ -58,6 +58,23 @@ test("without a network Heute shows the running time the bar showed @phone", asy
   await expect(page.getByTestId("stoppuhr-zeit")).toHaveText(/^2:0\d:\d{2}$/);
 });
 
+test("a device clock 20 minutes ahead changes no time shown, without a network either @phone", async ({
+  page,
+}) => {
+  await laeuft(page);
+  await page.clock.install({ time: Date.now() + 20 * 60_000 });
+  await page.goto("/");
+  await expect(page.getByTestId("stoppuhr-laufend")).toBeVisible();
+  await page.clock.runFor(3_000);
+  await expect(page.getByTestId("stoppuhr-zeit")).toHaveText(/^0:0\d:\d{2}$/);
+  await page.route("**/api/v1/**", (route) => route.abort());
+  const gescheitert = page.waitForEvent("requestfailed", (a) => a.url().endsWith(`${PZ}/stoppuhr`));
+  await bereich(page, "nav_projekte").or(bereich(page, "nav_mehr")).first().click();
+  await gescheitert;
+  await page.clock.runFor(3_000);
+  await expect(leiste(page)).toContainText(/0:0\d:\d{2}/);
+});
+
 test("a stopwatch stopped on another device leaves the bar on Stoppen @phone", async ({ page }) => {
   await laeuft(page);
   await page.goto("/projekte");

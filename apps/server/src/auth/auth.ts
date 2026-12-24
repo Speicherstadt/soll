@@ -94,28 +94,26 @@ const registrierungZu = () =>
     message: "new accounts need an invitation",
   });
 
-/** How long a first account being written keeps others out, should its write fail */
-const ERSTES_KONTO_MS = 10_000;
+/** The request to /api/auth being served, so a mark it set goes with it */
+const anfragen = new AsyncLocalStorage<symbol>();
 
 /**
  * Right before an account is written: hashing the password takes a while, so several sign-ups on an
- * empty instance all get past the first check. Check and mark run in one go, without an await.
+ * empty instance all get past the first check. Check and mark run in one go, without an await; the
+ * mark goes when its request ends, or a sign-up whose write fails would keep the owner out.
  */
-const nurEinErstesKonto = (db: Db, jetzt: () => number, offen: boolean) => {
-  const begonnen: number[] = [];
-  return {
-    user: {
-      create: {
-        before: async () => {
-          if (offen || eingeladen.getStore()) return;
-          const laeuft = begonnen.some((seit) => jetzt() - seit < ERSTES_KONTO_MS);
-          if (laeuft || !registrierbar(db, offen)) throw registrierungZu();
-          begonnen.push(jetzt());
-        },
+const nurEinErstesKonto = (db: Db, offen: boolean, vorgemerkt: Set<symbol>) => ({
+  user: {
+    create: {
+      before: async () => {
+        if (offen || eingeladen.getStore()) return;
+        if (vorgemerkt.size > 0 || !registrierbar(db, offen)) throw registrierungZu();
+        const anfrage = anfragen.getStore();
+        if (anfrage) vorgemerkt.add(anfrage);
       },
     },
-  };
-};
+  },
+});
 
 type KontextFn = (betriebId: string) => { betriebId: string; akteur: string; jetzt: number };
 
@@ -196,16 +194,19 @@ const organisationPlugin = (
  * (BAULISTE.md S-106). Its tables stay outside the audit chain; its hooks mirror every business,
  * membership and role into Soll's tables, so these changes stand in the chain (CLAUDE.md).
  */
-const betterAuthFuer = ({
-  db,
-  schreibDb,
-  geheimerSchluessel,
-  url,
-  jetzt,
-  kennwort,
-  ratenGrenze = true,
-  registrierungOffen = true,
-}: AuthDeps) => {
+const betterAuthFuer = (
+  {
+    db,
+    schreibDb,
+    geheimerSchluessel,
+    url,
+    jetzt,
+    kennwort,
+    ratenGrenze = true,
+    registrierungOffen = true,
+  }: AuthDeps,
+  vorgemerkt: Set<symbol>,
+) => {
   const kontext: KontextFn = (betriebId) => ({
     betriebId,
     akteur: akteure.getStore() ?? AKTEUR,
@@ -239,7 +240,7 @@ const betterAuthFuer = ({
         },
         telemetry: { enabled: false },
         hooks: authHooks(db, schreibDb, kontext, registrierungOffen),
-        databaseHooks: nurEinErstesKonto(db, jetzt, registrierungOffen),
+        databaseHooks: nurEinErstesKonto(db, registrierungOffen, vorgemerkt),
       },
       { clientIpHeader: CLIENT_IP_HEADER, rateLimit: ratenGrenze },
     ),
@@ -277,7 +278,16 @@ export type Auth = {
 };
 
 export const createAuth = (deps: AuthDeps): Auth => {
-  const auth = betterAuthFuer(deps);
+  const vorgemerkt = new Set<symbol>();
+  const auth = betterAuthFuer(deps, vorgemerkt);
+  const beantworten = async (request: Request) => {
+    const anfrage = Symbol("request");
+    try {
+      return await anfragen.run(anfrage, () => auth.handler(request));
+    } finally {
+      vorgemerkt.delete(anfrage);
+    }
+  };
   return {
     handler: async (request) => {
       // without refreshing, so the session cookie is renewed only by the request itself
@@ -286,8 +296,8 @@ export const createAuth = (deps: AuthDeps): Auth => {
         query: { disableRefresh: true },
       });
       return angemeldet
-        ? akteure.run(angemeldet.user.id, () => auth.handler(request))
-        : auth.handler(request);
+        ? akteure.run(angemeldet.user.id, () => beantworten(request))
+        : beantworten(request);
     },
     sitzung: async (headers) => {
       const ergebnis = await auth.api.getSession({ headers });

@@ -50,6 +50,13 @@ describe("signing up", () => {
     expect(server.sqlite.query("SELECT count(*) AS n FROM user").get()).toEqual({ n: 1 });
   });
 
+  it("closed, a sign-up whose write fails does not keep the owner out of an empty instance", async () => {
+    const server = testServer({ registrierungOffen: false });
+    // SQLite cannot store the object, so the account is refused as late as it can be
+    expect((await konto(server, "fremd", { displayUsername: { a: 1 } })).status).toBe(422);
+    expect((await konto(server, "mia")).status).toBe(200);
+  });
+
   it("open, stays as it was", async () => {
     const server = testServer();
     expect((await konto(server, "mia")).status).toBe(200);

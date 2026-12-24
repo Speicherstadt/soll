@@ -182,15 +182,17 @@ export const Stoppuhr = () => {
                 </div>
                 <HinweisKarte tag={ansicht()} />
                 <Show
-                  when={ansicht().buchungen.length > 0}
+                  when={ansicht().buchungen.length + (ansicht().luecken?.length ?? 0) > 0}
                   fallback={<p class="text-muted-foreground">{m.stoppuhr_leer()}</p>}
                 >
                   <BuchungListe
                     quelle={quelle}
                     buchungen={ansicht().buchungen}
+                    luecken={ansicht().luecken ?? []}
                     mitSchicht={ansicht().gestempeltMinuten !== null}
                     onAendern={(buchung) => setBearbeiten({ modus: "aendern", buchung })}
                     onEntfernen={(buchung) => setLoeschen(buchung)}
+                    onBuchen={(luecke) => setBearbeiten({ modus: "luecke", luecke })}
                   />
                 </Show>
               </div>

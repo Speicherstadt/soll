@@ -58,7 +58,10 @@ export const stoppuhrRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
         return wer.status === 422
           ? c.json({ fehler: "unbekannt" }, 404)
           : c.json({ fehler: wer.fehler }, wer.status);
-      return c.json(stoppuhrTag(db, c.get("betriebId"), wer.nutzerId, eingabe.data.tag, jetzt()));
+      const { tag } = eingabe.data;
+      return c.json(
+        stoppuhrTag(db, c.get("betriebId"), wer.nutzerId, tag, jetzt(), c.get("nutzerId")),
+      );
     })
     .post("/start", async (c) => {
       const eingabe = startSchema.safeParse(await koerper(c));

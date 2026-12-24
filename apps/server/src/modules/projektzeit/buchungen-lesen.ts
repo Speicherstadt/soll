@@ -103,6 +103,27 @@ export const buchungenAm = (
     .orderBy(projektzeiten.beginn)
     .all();
 
+/** The bookings of a person that share a minute with the span, of whatever working day */
+export const buchungenIn = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  von: number,
+  bis: number,
+): BuchungZeile[] =>
+  db
+    .select()
+    .from(projektzeiten)
+    .where(
+      and(
+        eq(projektzeiten.betriebId, betriebId),
+        eq(projektzeiten.nutzerId, nutzerId),
+        lt(projektzeiten.beginn, bis),
+        or(isNull(projektzeiten.ende), gt(projektzeiten.ende, von)),
+      ),
+    )
+    .all();
+
 /**
  * A booking of the person (other than `ausser`) that shares a minute with the span: it begins
  * before the span ends and ends (or runs) after the span begins

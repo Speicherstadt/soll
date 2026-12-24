@@ -580,3 +580,76 @@ test("names an end typed before the begin as the next day @phone", async ({ page
   await dialog.getByLabel(t("buchung_ende")).fill("23:00");
   await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeHidden();
 });
+
+/** Yesterday's shift stamped by the owner for themselves: 8:00 to 12:00 and 12:30 to 15:15 */
+const gesternGestempelt = async (page: Page) => {
+  // the offset Berlin has on that day, in winter or summer time
+  const um = (zeit: string) =>
+    ["+01:00", "+02:00"]
+      .map((zone) => Date.parse(`${gestern()}T${zeit}:00${zone}`))
+      .find(
+        (ms) =>
+          new Intl.DateTimeFormat("de", { timeZone: "Europe/Berlin", timeStyle: "short" }).format(
+            ms,
+          ) === zeit,
+      );
+  for (const [art, zeit] of [
+    ["kommen", "08:00"],
+    ["pause_beginn", "12:00"],
+    ["pause_ende", "12:30"],
+    ["gehen", "15:15"],
+  ] as const)
+    await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen/nachtrag", {
+      art,
+      zeitpunkt: um(zeit),
+      grund: "Handy war leer",
+    });
+};
+
+test("shows stamped time without a booking and books it from the row @phone", async ({ page }) => {
+  await werkstatt(page);
+  await gesternGestempelt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  const luecken = bereich.getByRole("row", { name: new RegExp(t("luecke_nicht_gebucht")) });
+  await expect(luecken).toHaveCount(2);
+  await expect(luecken.nth(0)).toContainText("08:00–12:00");
+  await expect(luecken.nth(0)).toContainText("4:00");
+  await expect(luecken.nth(1)).toContainText("12:30–15:15");
+  await expect(luecken.nth(1)).toContainText("2:45");
+  await expect(bereich.getByText(t("stoppuhr_leer"))).toHaveCount(0);
+
+  const buchen = (zeit: string) =>
+    bereich.getByRole("button", { name: t("luecke_buchen_name", { zeit }), exact: true });
+  const knopf = buchen("08:00–12:00");
+  if ((page.viewportSize()?.width ?? 0) < 768)
+    expect((await knopf.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await knopf.click();
+  const dialog = page.getByRole("dialog", { name: t("buchung_titel_nachtragen") });
+  await expect(dialog.getByLabel(t("buchung_datum"))).toHaveValue(gestern());
+  await expect(dialog.getByLabel(t("buchung_beginn"))).toHaveValue("08:00");
+  await expect(dialog.getByLabel(t("buchung_ende"))).toHaveValue("12:00");
+
+  // a part of the gap booked leaves the rest
+  await dialog.getByLabel(t("buchung_ende")).fill("10:15");
+  await dialog.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: "Bad Elbhof" });
+  await dialog.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: "Montage" });
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(luecken.nth(0)).toContainText("10:15–12:00");
+  // bookings and gaps fit the screen: the table does not scroll sideways
+  const rahmen = bereich.getByRole("table").locator("..");
+  expect(await rahmen.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  for (const theme of ["light", "dark"] as const) {
+    await thema(page, theme);
+    expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
+  }
+
+  // booked as proposed, the gap is gone
+  await buchen("10:15–12:00").click();
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(luecken).toHaveCount(1);
+  await expect(luecken).toContainText("12:30–15:15");
+});

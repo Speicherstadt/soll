@@ -16,6 +16,7 @@ export {
   budgetStand,
 } from "./budget.ts";
 export { FARBWERTE, farbwert, PROJEKT_FARBEN, type ProjektFarbe } from "./farben.ts";
+export { projektzeitLuecken } from "./luecken.ts";
 export {
   type Buchung,
   type Satz,

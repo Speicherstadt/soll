@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { beginnVorschlag, dauerAus, endeNachDauer } from "./dauer.ts";
+import { beginnVorschlag, dauerAus, endeNachDauer, lueckeStart, spanneAus } from "./dauer.ts";
 
 describe("dauerAus", () => {
   it.each([
@@ -104,5 +104,35 @@ describe("beginnVorschlag", () => {
     expect(
       beginnVorschlag("2026-11-20", [buchung("2026-11-20T21:00:00", "2026-11-20T23:30:00")]),
     ).toBe("");
+  });
+});
+
+describe("lueckeStart and spanneAus", () => {
+  const formular = (felder: Record<string, string>) => {
+    const daten = new FormData();
+    for (const [name, wert] of Object.entries(felder)) daten.set(name, wert);
+    return daten;
+  };
+
+  it("fills the fields with a gap, after midnight on the date it begins", () => {
+    const luecke = { beginn: utc("2026-11-21T00:00:00"), ende: utc("2026-11-21T05:00:00") };
+    expect(lueckeStart(luecke)).toEqual({
+      tag: "2026-11-21",
+      beginn: "01:00",
+      ende: "06:00",
+      genau: luecke,
+    });
+  });
+
+  it("books a gap in the hour that comes twice as it is, a time typed as the first one", () => {
+    // 25.10.2026: 02:15 to 02:45 in winter time, the second time the clock shows them
+    const luecke = { beginn: utc("2026-10-25T01:15:00"), ende: utc("2026-10-25T01:45:00") };
+    const start = lueckeStart(luecke);
+    const felder = { datum: "2026-10-25", beginn: "02:15", ende: "02:45" };
+    expect(spanneAus(formular(felder), false, start)).toEqual(luecke);
+    expect(spanneAus(formular({ ...felder, ende: "02:40" }), false, start)).toEqual({
+      beginn: utc("2026-10-25T00:15:00"),
+      ende: utc("2026-10-25T00:40:00"),
+    });
   });
 });

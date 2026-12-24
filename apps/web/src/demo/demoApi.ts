@@ -185,6 +185,7 @@ const getProjektzeitAntwort = (pfad: string, query: URLSearchParams): unknown =>
       gestempeltMinuten: 220,
       gebuchtMinuten: 150,
       hinweis: null,
+      luecken: [],
       zuletzt: [{ projektId: "p1", taetigkeitId: "t2" }],
     } satisfies Daten<R["stoppuhr"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise")

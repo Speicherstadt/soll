@@ -69,7 +69,9 @@ test("a stop says what is booked, then the bar goes @phone", async ({ page }) =>
   await laeuft(page);
   await page.goto("/zeiten");
   await stoppen(page).click();
-  const meldung = page.getByRole("status").filter({ hasText: t("stoppuhr_leiste_ohne_minute") });
+  const meldung = page
+    .locator('[aria-live="polite"] [data-stoppuhr-leiste]')
+    .filter({ hasText: t("stoppuhr_leiste_ohne_minute") });
   await expect(meldung).toBeVisible();
   // the button is gone: the keyboard goes on in the page
   await expect(page.locator("#main")).toBeFocused();
@@ -94,7 +96,9 @@ test("a stop says what is booked, then the bar goes @phone", async ({ page }) =>
   await page.reload();
   await stoppen(page).click();
   await expect(
-    page.getByRole("status").filter({ hasText: `1:25 auf ${t("stoppuhr_ohne_auftrag")}` }),
+    page
+      .locator('[aria-live="polite"] [data-stoppuhr-leiste]')
+      .filter({ hasText: `1:25 auf ${t("stoppuhr_ohne_auftrag")}` }),
   ).toBeVisible();
 });
 

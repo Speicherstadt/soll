@@ -116,7 +116,9 @@ test("a long word in the order's name stays inside what the bar says after a sto
   await leiste(page)
     .getByRole("button", { name: t("stoppuhr_stoppen"), exact: true })
     .click();
-  const meldung = page.getByRole("status").filter({ hasText: "1:25" }).locator("p");
+  const meldung = page
+    .locator('[aria-live="polite"] [data-stoppuhr-leiste]')
+    .filter({ hasText: "1:25" });
   await expect(meldung).toBeVisible();
   const ueber = await meldung.evaluate((p) => p.scrollWidth - p.clientWidth);
   expect(ueber).toBe(0);

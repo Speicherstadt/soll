@@ -104,8 +104,9 @@ const Stand = (props: { class: string }) => {
           />
         )}
       </Show>
-      {/* always there, so a screen reader announces the text that comes into it */}
-      <div role="status">
+      {/* always there, so a screen reader announces the text that comes into it; no role status, which
+          a page has for its own messages */}
+      <div aria-live="polite">
         <Show when={!laufend() && gestoppt()}>
           <p data-stoppuhr-leiste class={props.class}>
             <span class="flex min-h-11 items-center wrap-anywhere md:min-h-8">{gestoppt()}</span>

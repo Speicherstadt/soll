@@ -130,4 +130,18 @@ describe("projektzeitLuecken", () => {
       luecke("13:00", "15:00", 120),
     ]);
   });
+
+  it("does not offer the deducted break because of minutes too few to be a gap", () => {
+    const ohnePause = [kommen(`${TAG}T07:00:00+01:00`), gehen(`${TAG}T15:30:00+01:00`)];
+    // the stopwatch started 3 minutes after Kommen and stopped 2 before Gehen: noise, no gaps
+    expect(
+      projektzeitLuecken(
+        ohnePause,
+        SPAETER,
+        TAG,
+        [buchung("07:03", "12:00"), buchung("12:30", "15:28")],
+        30,
+      ),
+    ).toEqual([]);
+  });
 });

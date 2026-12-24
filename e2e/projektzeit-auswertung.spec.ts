@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { betriebAnlegen, senden } from "./betrieb.ts";
+import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
@@ -137,4 +137,84 @@ test("sums per person only while the evaluation per person is on (BetrVG § 87)"
   const zeile = jePerson.getByRole("row", { name: /Jonas Weber/ });
   await expect(zeile).toContainText("3:30");
   await expect(zeile).toContainText("297,50");
+});
+
+/** The whole minutes of H:MM */
+const minuten = (text: string) => {
+  const [stunden = 0, rest = 0] = text.trim().split(":").map(Number);
+  return stunden * 60 + rest;
+};
+
+const verlauf = (page: Page, titel: string) => page.getByRole("region", { name: t(titel) });
+
+test("the bars per day and week add up to the hours, readable as a table @phone", async ({
+  page,
+}) => {
+  await baustelle(page);
+  await senden(page, "POST", `${PZ}/buchungen`, {
+    projektId: null,
+    taetigkeitId: "werkstatt",
+    beginn: inBerlin(gestern(), "12:00"),
+    ende: inBerlin(gestern(), "12:47"),
+  });
+  const vor = (tage: number) => tagInBerlin(Date.now() - tage * 24 * 60 * 60 * 1000);
+  for (const [tage, titel, zeilen] of [
+    [6, "auswertung_chart_je_tag", 6],
+    [60, "auswertung_chart_je_woche", undefined],
+  ] as const) {
+    await page.goto(`/projekte?reiter=auswertung&von=${vor(tage)}&bis=${gestern()}`);
+    const karte = verlauf(page, titel);
+    await expect(karte.getByRole("img", { name: /4:17/ })).toBeVisible();
+    await karte.getByText(t("auswertung_chart_tabelle")).click();
+    const tabelle = karte.getByRole("table", { name: t(titel) });
+    await expect(tabelle).toBeVisible();
+    // the header, then a row per bar: days without a booking too
+    if (zeilen) await expect(tabelle.getByRole("row")).toHaveCount(zeilen + 1);
+    const werte = await tabelle.locator("tbody td:not(:first-child)").allTextContents();
+    expect(werte.reduce((summe, wert) => summe + minuten(wert), 0)).toBe(4 * 60 + 17);
+    const breite = await page.evaluate(() => [
+      document.documentElement.scrollWidth,
+      document.documentElement.clientWidth,
+    ]);
+    expect(breite[0]).toBeLessThanOrEqual(breite[1] ?? 0);
+    await axeGruen(page);
+  }
+  // a bar names its parts under the pointer
+  const bild = verlauf(page, "auswertung_chart_je_woche").getByRole("img");
+  const kasten = await bild.locator(".u-over").boundingBox();
+  await bild.locator(".u-over").hover({ position: { x: (kasten?.width ?? 0) - 6, y: 20 } });
+  await expect(bild).toContainText("3:30");
+  await expect(bild).toContainText("0:47");
+  const summen = await page.getByTestId("auswertung-summen").boundingBox();
+  const karte = await verlauf(page, "auswertung_chart_je_woche").boundingBox();
+  expect((summen?.y ?? 0) + (summen?.height ?? 0)).toBeLessThanOrEqual(karte?.y ?? 0);
+});
+
+test("the owner sees no course of others' bookings without the evaluation per person (BetrVG § 87)", async ({
+  page,
+  browser,
+}, info) => {
+  await baustelle(page);
+  const sandra = await zweiterBrowser(browser, info);
+  const nutzerId = await einladungAnnehmen(page, sandra, "Sandra Kühn");
+  await senden(page, "POST", `${PZ}/buchungen`, {
+    nutzerId,
+    projektId: null,
+    taetigkeitId: "fahrt",
+    beginn: inBerlin(gestern(), "12:00"),
+    ende: inBerlin(gestern(), "13:00"),
+  });
+  const adresse = `/projekte?reiter=auswertung&von=${gestern()}&bis=${gestern()}`;
+  const karte = (seite: Page) => verlauf(seite, "auswertung_chart_je_tag");
+
+  await page.goto(adresse);
+  await expect(page.getByTestId("auswertung-summen")).toContainText("4:30");
+  await expect(karte(page)).toHaveCount(0);
+  // Sandra sees the course of her own
+  await sandra.goto(adresse);
+  await expect(karte(sandra).getByRole("img", { name: /1:00/ })).toBeVisible();
+
+  await senden(page, "PUT", `${PZ}/auslastung/einstellung`, { jePerson: true });
+  await page.reload();
+  await expect(karte(page).getByRole("img", { name: /4:30/ })).toBeVisible();
 });

@@ -342,6 +342,13 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
   Betrieb nicht abrechnet, hat keinen Betrag. Dazu kommen die Summe und die Summe **offen**: alles,
   was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
   steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
+- **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl,
+  abrechenbar und intern gestapelt; ist der Zeitraum länger als 31 Tage, ein Balken je Woche ab Montag.
+  Die Balken ergeben zusammen die Stundensumme, ein Tag ohne Buchung bleibt leer. „Werte als Tabelle“
+  zeigt dieselben Zahlen als Text. Geld und Personen stehen nicht im Diagramm. Über Buchungen anderer
+  erscheint es nur, solange die [Auswertung je Person](#je-person) eingeschaltet ist: Bucht nur eine
+  Person auf einen Auftrag, wäre es ihr Verlauf (§ 87 Abs. 1 Nr. 6 BetrVG). Sind alle Buchungen der
+  Auswahl die eigenen, wie im Solo-Betrieb, erscheint es immer.
 - **Wer was sieht.** Inhaber und Planer sehen die Buchungen aller Personen, mit Namen je Buchung wie
   im Nachweis. Nach einer Person filtern können sie nur, solange die
   [Auswertung je Person](#je-person) eingeschaltet ist (§ 87 Abs. 1 Nr. 6 BetrVG); sonst lehnt der

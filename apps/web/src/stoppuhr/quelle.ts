@@ -96,7 +96,9 @@ export type BuchungFelder = Wahl & { beginn: number; ende?: number; notiz: strin
 export const stoppuhrAktionen = () => {
   const senden = aenderung<() => Promise<Antwort<unknown>>, unknown>(
     (auftrag) => auftrag(),
-    () => BUCHUNG_AENDERT,
+    // refused because none runs any more (stopped on another device): what is shown is out of date
+    (_, antwort) => (antwort.ok || antwort.fehler === "laeuft_nicht" ? BUCHUNG_AENDERT : []),
+    { immer: true },
   );
   // the note of the running booking on its own, so saving it while a button is pressed does not
   // disable the buttons (`arbeitet`): a press that began before the field lost its focus would be lost

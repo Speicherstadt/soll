@@ -942,6 +942,7 @@
   "budget_verbraucht": "استُخدم {verbraucht} من {budget}",
   "budget_stufe_warnung": "تحذير",
   "budget_stufe_aufgebraucht": "مُستنفد",
+  "budget_warnungen": "التحذيرات: {anzahl}",
   "projekte_tab_nachweise": "التقارير",
   "nachweis_neu": "تقرير ساعات جديد",
   "nachweis_kein_auftrag": "يحتاج تقرير الساعات إلى طلب.",

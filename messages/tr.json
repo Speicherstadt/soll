@@ -942,6 +942,7 @@
   "budget_verbraucht": "{budget} bütçenin {verbraucht} kadarı kullanıldı",
   "budget_stufe_warnung": "Uyarı",
   "budget_stufe_aufgebraucht": "tükendi",
+  "budget_warnungen": "Uyarılar: {anzahl}",
   "projekte_tab_nachweise": "Raporlar",
   "nachweis_neu": "Yeni saat raporu",
   "nachweis_kein_auftrag": "Saat raporu için bir sipariş gerekir.",

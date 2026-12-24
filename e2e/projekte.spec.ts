@@ -158,3 +158,26 @@ test("the new-activity billable checkbox stays checked after creating an activit
     page.getByRole("dialog").getByRole("checkbox", { name: t("taetigkeit_abrechenbar") }),
   ).toBeChecked();
 });
+
+test("the overview counts the orders over their budget warning (#188)", async ({ page }) => {
+  await betriebAnlegen(page);
+  const kunde = await senden(page, "POST", "/api/v1/projektzeit/kunden", { name: "Elbhof" });
+  for (const [name, stunde] of [
+    ["Bad", 8],
+    ["Küche", 10],
+  ]) {
+    const projekt = await senden(page, "POST", "/api/v1/projektzeit/projekte", {
+      kundeId: kunde.kundeId,
+      name,
+      budgetMinuten: 60,
+    });
+    await senden(page, "POST", "/api/v1/projektzeit/buchungen", {
+      projektId: projekt.projektId,
+      taetigkeitId: "werkstatt",
+      beginn: Date.UTC(2026, 0, 5, Number(stunde)),
+      ende: Date.UTC(2026, 0, 5, Number(stunde), 59),
+    });
+  }
+  await page.goto("/projekte");
+  await expect(page.getByText(t("budget_warnungen", { anzahl: "2" }))).toBeVisible();
+});

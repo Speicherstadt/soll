@@ -942,6 +942,7 @@
   "budget_verbraucht": "{verbraucht} von {budget} verbraucht",
   "budget_stufe_warnung": "Warnung",
   "budget_stufe_aufgebraucht": "aufgebraucht",
+  "budget_warnungen": "Warnungen: {anzahl}",
   "projekte_tab_nachweise": "Nachweise",
   "nachweis_neu": "Neuer Stundennachweis",
   "nachweis_kein_auftrag": "Für einen Stundennachweis braucht es einen Auftrag.",

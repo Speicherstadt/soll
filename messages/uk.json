@@ -942,6 +942,7 @@
   "budget_verbraucht": "Використано {verbraucht} з {budget}",
   "budget_stufe_warnung": "Попередження",
   "budget_stufe_aufgebraucht": "вичерпано",
+  "budget_warnungen": "Попередження: {anzahl}",
   "projekte_tab_nachweise": "Звіти",
   "nachweis_neu": "Новий звіт про години",
   "nachweis_kein_auftrag": "Для звіту про години потрібне замовлення.",

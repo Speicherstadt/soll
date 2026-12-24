@@ -942,6 +942,7 @@
   "budget_verbraucht": "Wykorzystano {verbraucht} z {budget}",
   "budget_stufe_warnung": "Ostrzeżenie",
   "budget_stufe_aufgebraucht": "wyczerpany",
+  "budget_warnungen": "Ostrzeżenia: {anzahl}",
   "projekte_tab_nachweise": "Raporty",
   "nachweis_neu": "Nowy raport godzin",
   "nachweis_kein_auftrag": "Raport godzin wymaga zlecenia.",

@@ -25,6 +25,9 @@ dabei erhalten. Gebucht wird mit der [Stoppuhr](#stoppuhr) unter **Heute**.
 | Mitarbeiter, Lohnbüro, Betriebsrat, Externe | lesen | lesen (über die API) | nein | nein | eigene | eigene, ohne Geld | eigene, wenn eingeschaltet | eigene | nein |
 | Gerät (Terminal) | nein | nein | nein | nein | nein | nein | nein | nein | nein |
 
+Ohne Modul Arbeitszeit gibt es keine Auslastung; dort sieht jede Rolle, auch der Inhaber, nur die
+[eigenen gebuchten Stunden](#ohne-arbeitszeit).
+
 Wer bucht, muss Aufträge und Tätigkeiten sehen. Geld (Budget in Euro, Stundensätze) braucht nur, wer
 die Aufträge führt.
 
@@ -373,7 +376,7 @@ schreibt [Haben](#ubergabe-an-haben). Er ist auf Deutsch; dieselbe Auswahl ergib
 
 ## Auslastung
 
-Unter **Auswertungen** zeigt Soll, wie sich die gestempelte Arbeitszeit eines Monats auf die
+Unter **Auswertungen** zeigt Soll in einem Betrieb mit dem Modul Arbeitszeit, wie sich die gestempelte Arbeitszeit eines Monats auf die
 gebuchte Projektzeit verteilt:
 
 | Wert | Was zählt |
@@ -425,6 +428,26 @@ Solange sie an ist,
 Solange sie aus ist, lehnt der Server jede Zahl je Person ab (`403 auswertung_aus`), auch die
 eigenen.
 
+### Ohne Arbeitszeit
+
+Ein Betrieb ohne Modul Arbeitszeit, etwa ein Freelancer, hat keine gestempelte Zeit, gegen die eine
+Auslastung rechnen könnte. Dort stehen unter **Auswertungen** die eigenen **gebuchten Stunden** eines
+Monats, zuerst des laufenden:
+
+| Wert | Was zählt |
+| --- | --- |
+| Gebucht | alle eigenen Buchungen des Monats |
+| Abrechenbar, Intern | wie in der Auslastung |
+| Anteil abrechenbar | abrechenbar von gebucht, in ganzen Prozent (kaufmännisch gerundet) |
+
+Der Monat einer Buchung und die laufende Stoppuhr zählen wie in der Auslastung. Mindestgröße, Schalter
+und Hinweis gibt es hier nicht, denn jede Person sieht nur sich selbst: Bucht auch eine externe Person,
+sieht der Inhaber hier weder ihre Zahlen noch eine Summe mit ihr. Ihre Buchungen stehen weiter in der
+[Auswertung](#auswertung) der Projekte, dort aber ohne Filter und Summen je Person.
+
+War die Auswertung je Person eingeschaltet, bevor der Betrieb die Arbeitszeit abschaltet, ruht sie. Mit
+dem Modul gilt sie wieder wie vorher, und der Hinweis steht wieder auf jeder Seite.
+
 ## API
 
 Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Betrieb:
@@ -453,6 +476,7 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /auslastung?monat=JJJJ-MM` | Inhaber, Planer | das Team eines abgelaufenen Monats: `team` mit `art: "team"`, `personen` und den Werten, oder `art: "zu_klein"` mit `personen` und `mindestens`; `422 monat_laeuft` für einen laufenden Monat; dazu `jePersonSeit` |
 | `GET /auslastung/personen?monat=JJJJ-MM` | Inhaber, Planer, nur eingeschaltet | `personen` mit `nutzerId`, `name` und den Werten; sonst `403 auswertung_aus` |
 | `GET /auslastung/ich?monat=JJJJ-MM` | alle außer Geräten, nur eingeschaltet | `eigene`: die Werte der Person selbst; sonst `403 auswertung_aus` |
+| `GET /auslastung/gebucht?monat=JJJJ-MM` | alle außer Geräten, nur ohne Modul Arbeitszeit | `eigene`: `gebuchtMinuten`, `abrechenbarMinuten`, `internMinuten` und `abrechenbarProzent` (von gebucht, `null` ohne Buchung) der Person selbst; sonst `403 arbeitszeit_an` |
 | `PUT /auslastung/einstellung` | Inhaber | `{ jePerson }`: schaltet die Auswertung je Person ein oder aus, Antwort `{ jePersonSeit }` (`null`: aus) |
 | `GET /haben/zugang` | Inhaber, Planer | `zugang`: `adresse`, `tokenGesetzt`, `geaendertAm`, oder `null`; nie das Token |
 | `PUT /haben/zugang` | Inhaber | `{ adresse, token? }`: hinterlegt den Zugang; ohne `token` bleibt das hinterlegte (`422 token_fehlt` beim ersten Mal) |
@@ -475,7 +499,9 @@ und `stufe` (`ok`, `warnung`, `aufgebraucht`), die Zeile in Cent nur für Inhabe
 
 Die Werte der Auslastung heißen `anwesendMinuten`, `abrechenbarMinuten`, `internMinuten`,
 `ohneBuchungMinuten` und `abrechenbarProzent` (`null` ohne gestempelte Zeit). `GET /api/v1/betrieb`
-nennt allen Mitgliedern `auswertungJePersonSeit` (`null`: aus oder Modul Projektzeit aus).
+nennt allen Mitgliedern `auswertungJePersonSeit` (`null`: aus oder eines der Module Projektzeit und
+Arbeitszeit aus). Ohne Modul Arbeitszeit antworten `GET /auslastung` und `PUT /auslastung/einstellung`
+mit `403 modul_aus`, `/personen` und `/ich` mit `403 auswertung_aus`.
 
 Antworten: `400 ungueltig` bei falschen Angaben (auch Bruchteile von Minuten oder Cent, ein Zeitpunkt
 außerhalb der vollen Minute), `404 unbekannt` (auch für die Buchung einer anderen Person ohne Recht

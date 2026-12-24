@@ -121,6 +121,19 @@ describe("demoApi", () => {
     expect(leer.daten.buchungen).toEqual([]);
   });
 
+  test("GET /api/v1/projektzeit/auslastung/gebucht sums Jonas's own bookings of the month (#146)", async () => {
+    // his booking of yesterday, 7:00 to 11:30 on an order with a billable activity
+    const gestern = plusTage(tagInBerlin(Date.now()) as Tag, -1);
+    const antwort = await anfrage(ressourcen.auslastungGebucht(gestern.slice(0, 7)));
+    if (!antwort.ok) throw new Error("demo");
+    expect(antwort.daten.eigene).toEqual({
+      gebuchtMinuten: 270,
+      abrechenbarMinuten: 270,
+      internMinuten: 0,
+      abrechenbarProzent: 100,
+    });
+  });
+
   test("GET /api/v1/projektzeit/auswertung prices like Weber in docs/demo.md: 60 €, Wartung 65 €", async () => {
     const heute = tagInBerlin(Date.now()) as Tag;
     const antwort = await anfrage(ressourcen.auswertung({ von: plusTage(heute, -7), bis: heute }));

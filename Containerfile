@@ -6,7 +6,7 @@
 #
 # The Bun version is the one in package.json (packageManager); the release builds amd64 and arm64
 # each on its own runner (.github/workflows/release.yml), so the compile step is never emulated.
-FROM docker.io/oven/bun:1.4.5-slim AS build
+FROM docker.io/oven/bun:1.5.0-slim AS build
 WORKDIR /src
 # Manifests first: the installed packages stay cached while only the sources change
 COPY package.json bun.lock ./

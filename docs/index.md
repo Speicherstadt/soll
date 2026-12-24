@@ -23,8 +23,8 @@ pro Kopf.</p>
 
 <a href="https://soll.work/demo/" class="md-button md-button--primary">Demo ausprobieren</a> [Rundgang starten](#rundgang){ .md-button } [Installieren](installation.md){ .md-button } [Alle Funktionen im Detail](ueberblick.md){ .md-button }
 
-<p class="showcase-hinweis">Soll ist noch nicht veröffentlicht: Das Image erscheint mit dem ersten Release, bis dahin
-baust du es <a href="installation.html">selbst aus dem Repository</a>.</p>
+<p class="showcase-hinweis">Als fertiges Image für amd64 und arm64. Was neu ist, steht beim
+<a href="https://github.com/Speicherstadt/soll/releases/latest">neuesten Release</a>.</p>
 
 </div>
 
@@ -256,8 +256,7 @@ curl -fsSLO https://raw.githubusercontent.com/Speicherstadt/soll/main/deploy/com
 curl -fsSL -o soll.env https://raw.githubusercontent.com/Speicherstadt/soll/main/deploy/soll.env.example
 ```
 
-<p class="showcase-hinweis">Das Image erscheint mit dem ersten Release auf Docker Hub; bis dahin baust du es selbst.
-Das und alles Weitere (HTTPS, Podman, Sicherung) unter <a href="installation.html">Installation</a>.</p>
+<p class="showcase-hinweis">Das Image kommt von Docker Hub. Alles Weitere (HTTPS, Podman, Sicherung) unter <a href="installation.html">Installation</a>.</p>
 
 <div class="showcase-hero" markdown>
 

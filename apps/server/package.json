@@ -20,7 +20,7 @@
     "@speicherstadt/mcp": "https://github.com/Speicherstadt/bausteine/releases/download/mcp-v0.1.30/mcp.tgz",
     "better-auth": "1.7.28",
     "drizzle-orm": "0.45.4",
-    "hono": "4.13.23",
+    "hono": "4.13.26",
     "nodemailer": "10.6.1",
     "zod": "4.6.7"
   },

@@ -1492,7 +1492,7 @@ Plan“ ist umgesetzt.)
 Nicht auf dem Weg des Loops; alles erst nach der letzten Phase.
 
 - [ ] GitHub Pages mit Domain soll.work, DNS
-- [ ] Zugangsdaten für Docker Hub als Secrets im Repo, dann das erste Release: Repository
+- [x] Zugangsdaten für Docker Hub als Secrets im Repo, dann das erste Release: Repository
   `tristanteu/soll` auf Docker Hub anlegen, ein Access Token als Secret `DOCKER_PAT` (ein anderes
   Image über die Variablen `DOCKERHUB_IMAGE` und `DOCKERHUB_USER`), dann die Version in
   `package.json` setzen und Tag `v0.1.0` pushen (`.github/workflows/release.yml`,

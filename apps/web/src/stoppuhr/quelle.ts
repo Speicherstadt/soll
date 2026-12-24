@@ -42,6 +42,9 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
   });
   return {
     ansicht,
+    /** what adding a booking reads has answered; until then the read waits, so it belongs under `<Loading>` */
+    geladen: () =>
+      [stand.data, projekte.data, taetigkeiten.data].every((antwort) => antwort !== undefined),
     /** the server's clock, at least the instant of the answer */
     jetzt: () => Math.max(jetzt(), ansicht()?.jetzt ?? 0),
     /** the server's clock to the second, for the display of the running time only */

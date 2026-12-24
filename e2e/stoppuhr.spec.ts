@@ -418,6 +418,26 @@ test("a booking added right after choosing another day lands on that day", async
   await expect(bereich.getByRole("row", { name: /Bad Elbhof/ })).toContainText("08:00–09:00");
 });
 
+test("adding a booking waits for the stopwatch's first load, then opens the dialog", async ({
+  page,
+}) => {
+  await werkstatt(page);
+  let freigeben = () => {};
+  const frei = new Promise<void>((resolve) => {
+    freigeben = resolve;
+  });
+  await page.route(`**${PZ}/stoppuhr`, async (route) => {
+    await frei;
+    await route.continue();
+  });
+  await page.goto("/");
+  const knopf = stoppuhr(page).getByRole("button", { name: t("buchung_nachtragen") });
+  await expect(knopf).toBeDisabled();
+  freigeben();
+  await knopf.click();
+  await expect(page.getByRole("dialog", { name: t("buchung_titel_nachtragen") })).toBeVisible();
+});
+
 test("a booking added right after clearing the day lands on today", async ({ page }) => {
   await page.clock.install();
   await werkstatt(page);

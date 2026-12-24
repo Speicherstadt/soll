@@ -11,10 +11,10 @@ Soll ist ein Container, der alles mitbringt: den Server, die Datenbank (SQLite i
 die App für Browser, Handy und Terminal. Ein Datenbankserver ist nicht nötig. Das Image gibt es für
 amd64 (PC, Server) und arm64 (Raspberry Pi 4 und 5, viele NAS).
 
-!!! note "Noch nicht veröffentlicht"
-    Das Image erscheint auf Docker Hub (`tristanteu/soll`) und unter `ghcr.io/speicherstadt/soll`
-    mit dem ersten Release. Bis dahin baust du es selbst aus dem Repository:
-    `docker build -f Containerfile -t soll .` und trägst `soll` statt des Images von Docker Hub ein.
+Das Image liegt auf Docker Hub (`tristanteu/soll`) und unter `ghcr.io/speicherstadt/soll`; was sich je
+Version ändert, steht beim [neuesten Release](https://github.com/Speicherstadt/soll/releases/latest).
+Selbst bauen geht aus dem Repository mit `docker build -f Containerfile -t soll .`; dann trägst du
+`soll` statt des Images von Docker Hub ein.
 
 ## Was du brauchst
 

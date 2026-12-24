@@ -76,6 +76,14 @@ const Anmelden = () => {
           {m.anmelden_knopf()}
         </Button>
       </form>
+      <p>
+        <Link
+          to="/passwort-vergessen"
+          class="font-medium text-foreground underline underline-offset-2"
+        >
+          {m.anmelden_vergessen()}
+        </Link>
+      </p>
       <Loading>
         <NeuesKonto />
       </Loading>

@@ -1,4 +1,6 @@
 import { join } from "node:path";
+import { betreiberLink } from "./auth/passwort.ts";
+import { bestandPruefen, oeffneDatenbank } from "./db/oeffnen.ts";
 import { parseBetriebsEnv } from "./env.ts";
 import { DATENBANK, sichern, standardZiel, wiederherstellen } from "./modules/sicherung/index.ts";
 
@@ -8,6 +10,7 @@ export type Befehl =
   | { art: "backup"; ziel: string | null }
   | { art: "restore"; quelle: string }
   | { art: "health" }
+  | { art: "password-link"; name: string }
   | { art: "unbekannt" };
 
 export const NUTZUNG = [
@@ -15,6 +18,7 @@ export const NUTZUNG = [
   "soll backup [ziel]   consistent copy of the database (default: $SOLL_DATA_DIR/backups/)",
   "soll restore <quelle> put a backup into an empty $SOLL_DATA_DIR and check the audit chain",
   "soll health          ask /health of the running server (exit 0 when it answers ok)",
+  "soll password-link <name>  print a link to reset the password of a username or e-mail address",
 ].join("\n");
 
 export const befehlLesen = (args: readonly string[]): Befehl => {
@@ -24,6 +28,8 @@ export const befehlLesen = (args: readonly string[]): Befehl => {
   if (name === "restore" && rest.length === 1 && rest[0])
     return { art: "restore", quelle: rest[0] };
   if (name === "health" && rest.length === 0) return { art: "health" };
+  if (name === "password-link" && rest.length === 1 && rest[0]?.trim())
+    return { art: "password-link", name: rest[0] };
   return { art: "unbekannt" };
 };
 
@@ -79,6 +85,36 @@ const health = async (deps: CliDeps): Promise<number> => {
   }
 };
 
+/**
+ * The way back for an owner without e-mail whom no second owner can help (#208), beside the running
+ * server. The link goes to the operator's terminal only and is nowhere else in plain text.
+ */
+const passwortLink = (name: string, deps: CliDeps): number => {
+  const { dataDir, url } = parseBetriebsEnv(deps.env);
+  const pfad = join(dataDir, DATENBANK);
+  const scheitern = (grund: string): number => {
+    deps.fehler(JSON.stringify({ msg: "no password link", grund }));
+    return 1;
+  };
+  // opening a missing file would create an empty database there
+  if (bestandPruefen(pfad) !== "soll") return scheitern("no database of Soll in SOLL_DATA_DIR");
+  const datenbank = oeffneDatenbank(pfad, deps.jetzt());
+  try {
+    const link = betreiberLink(datenbank.schreibDb, name, deps.jetzt());
+    if (!link) return scheitern("no account with this username or e-mail address");
+    deps.ausgabe(
+      JSON.stringify({
+        msg: "password link",
+        link: `${url}/passwort/${link.token}`,
+        gueltigBis: new Date(link.gueltigBis).toISOString(),
+      }),
+    );
+    return 0;
+  } finally {
+    datenbank.schliessen();
+  }
+};
+
 /** Runs a command of the operator and returns the exit code; the server itself starts in main.ts */
 export const befehlAusfuehren = async (befehl: Befehl, deps: CliDeps): Promise<number> => {
   switch (befehl.art) {
@@ -88,6 +124,8 @@ export const befehlAusfuehren = async (befehl: Befehl, deps: CliDeps): Promise<n
       return restore(befehl.quelle, deps);
     case "health":
       return health(deps);
+    case "password-link":
+      return passwortLink(befehl.name, deps);
     case "server":
     case "unbekannt":
       deps.fehler(NUTZUNG);

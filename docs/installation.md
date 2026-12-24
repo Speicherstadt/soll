@@ -85,7 +85,7 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 | Variable | Im Image | Bedeutung |
 | --- | --- | --- |
 | `SOLL_SECRET_KEY` | – (Pflicht) | 32 Bytes in Base64; ohne startet Soll nicht |
-| `SOLL_URL` | `http://localhost:8200` | Adresse, unter der Soll erreichbar ist: Einladungslinks, Passkeys, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
+| `SOLL_URL` | `http://localhost:8200` | Adresse, unter der Soll erreichbar ist: Links zum Einladen und zum Zurücksetzen eines Passworts, Passkeys, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:passwort@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für ein unverschlüsseltes lokales Relay); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender, etwa `Soll <soll@example.de>` |
 | `SOLL_BACKUP_KEEP` | – | tägliche [Sicherung](#taeglich) durch den Server; die Zahl (1 bis 9999) sagt, wie viele Stände bleiben. Ohne sie sichert der Server nicht selbst |
@@ -166,6 +166,29 @@ Originaldateien der [Importe](umzug.md) liegen daneben unter `/data/dateien/` un
 Backup des Volumes mit; `soll backup` kopiert nur die Datenbank. Für
 Aufzeichnungen nach § 16 Abs. 2 ArbZG und § 17 MiLoG gelten zwei Jahre, für lohnrelevante Unterlagen
 sechs bis acht Jahre (§ 147 AO); so lange sollten auch Sicherungen erreichbar bleiben.
+
+## Ausgesperrter Inhaber
+
+Hat der einzige Inhaber sein Passwort vergessen und versendet der Server keine Mail, erzeugt der
+Betreiber einen Link, während Soll weiterläuft:
+
+```sh
+# E-Mail-Adresse oder Benutzername des Kontos
+docker compose exec soll soll password-link jonas@example.de
+podman exec soll soll password-link jonas@example.de
+```
+
+Die Ausgabe ist eine Zeile JSON mit dem Link und seinem Ablauf:
+
+```json
+{"msg":"password link","link":"https://soll.example.de/passwort/…","gueltigBis":"…"}
+```
+
+Der Link gilt eine Stunde und nur einmal; ihn bekommt nur die Person selbst. Der Befehl hilft jedem
+Konto, auch einem in mehreren Betrieben, und steht mit dem Akteur `betreiber` in der
+[Audit-Kette](audit-kette.md) jedes davon. Er gibt keine neue Macht: Wer ihn ausführen kann, kann auch
+die Datenbank ändern. Mehr unter
+[Passwort ändern und zurücksetzen](anmeldung.md#passwort-andern-und-zurucksetzen).
 
 ## Wiederherstellung
 

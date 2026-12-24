@@ -15,6 +15,7 @@ import {
   mitgliedschaftVon,
 } from "../modules/mitglieder/index.ts";
 import { CLIENT_IP_HEADER } from "./client-ip.ts";
+import { type PasswortDienst, passwortDienst } from "./passwort.ts";
 import { darf, istRolle, ROLLEN, rollenVon } from "./rollen.ts";
 
 export type AuthDeps = {
@@ -238,6 +239,9 @@ const betterAuthFuer = (
           enabled: true,
           ...(kennwort ? { password: kennwort } : {}),
         },
+        // Soll changes passwords itself, with a link in the audit chain (passwort.ts): the first would
+        // write none and leave the other sessions open, the second lets an open session guess faster
+        disabledPaths: ["/change-password", "/verify-password"],
         telemetry: { enabled: false },
         hooks: authHooks(db, schreibDb, kontext, registrierungOffen),
         databaseHooks: nurEinErstesKonto(db, registrierungOffen, vorgemerkt),
@@ -256,8 +260,12 @@ const betterAuthFuer = (
 export type Auth = {
   /** Better Auth's own routes under /api/auth */
   handler: (request: Request) => Promise<Response>;
-  /** The signed-in user and the business chosen in the session, or null */
-  sitzung: (headers: Headers) => Promise<{ nutzerId: string; betriebId: string | null } | null>;
+  /** The signed-in user, their session and the business chosen in it, or null */
+  sitzung: (
+    headers: Headers,
+  ) => Promise<{ nutzerId: string; sitzungId: string; betriebId: string | null } | null>;
+  /** Changing a password and resetting it by link (#208) */
+  passwort: PasswortDienst;
   /** Whether someone without an invitation may create an account now */
   registrierbar: () => boolean;
   /** An account with username and password, for a person without e-mail (invitation by link) */
@@ -304,9 +312,19 @@ export const createAuth = (deps: AuthDeps): Auth => {
       if (!ergebnis) return null;
       const aktiv = (ergebnis.session as { activeOrganizationId?: string | null })
         .activeOrganizationId;
-      return { nutzerId: ergebnis.user.id, betriebId: aktiv ?? null };
+      return {
+        nutzerId: ergebnis.user.id,
+        sitzungId: ergebnis.session.id,
+        betriebId: aktiv ?? null,
+      };
     },
     registrierbar: () => registrierbar(deps.db, deps.registrierungOffen ?? true),
+    passwort: passwortDienst(
+      deps.db,
+      deps.schreibDb,
+      deps.jetzt,
+      async () => (await auth.$context).password,
+    ),
     kontoAnlegen: async ({ benutzername, passwort, name, einladungId }) => {
       try {
         const ergebnis = await eingeladen.run(true, () =>

@@ -1,15 +1,14 @@
 import { CSV_ROLLEN, type CsvRolle } from "@soll/import";
-import { Button, Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
-import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
+import { Button, Input } from "@soll/ui";
+import { createSignal, createUniqueId, For, Show } from "solid-js";
 import type { einladungRouten } from "../../../server/src/routes/einladungen.ts";
-import { abfrage, daten } from "../abfragen/abfrage.ts";
-import { ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, route } from "../api.ts";
 import { type Einladung, LinkZeile } from "../einrichtung/einladungenSchritt.tsx";
 import { ROLLEN_NAMEN } from "../einrichtung/namen.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { PersonenListe } from "./personenListe.tsx";
 
 /** One invitation link; shown once, as in the setup's last step */
 const EINLADUNG = route<typeof einladungRouten, "/", "$post">("/api/v1/einladungen");
@@ -17,20 +16,11 @@ const EINLADUNG = route<typeof einladungRouten, "/", "$post">("/api/v1/einladung
 /** Roles a planner may invite (routes/einladungen.ts, PLANER_DARF); the owner invites every role */
 const PLANER_ROLLEN: readonly CsvRolle[] = ["mitarbeiter", "extern"];
 
-/** Better Auth joins several roles by commas (its parseRoles) */
-const rollenText = (rolle: string) =>
-  rolle
-    .split(",")
-    .map((r) => ROLLEN_NAMEN[r.trim() as CsvRolle]?.() ?? r)
-    .join(", ");
-
 /**
  * The business's people and inviting someone after the setup (#152): a name and a role give a link
  * that is shown once here, as in the setup's last step; the person joins the list on accepting it
  */
 export const Personen = (props: { inhaber: boolean }) => {
-  const abgefragt = abfrage(ressourcen.mitglieder);
-  const mitglieder = () => daten(abgefragt.data)?.mitglieder ?? [];
   const rollen = () => (props.inhaber ? CSV_ROLLEN : PLANER_ROLLEN);
   const rolleId = createUniqueId();
   const [einladungen, setEinladungen] = createSignal<Einladung[]>([]);
@@ -62,26 +52,7 @@ export const Personen = (props: { inhaber: boolean }) => {
     <section class="flex flex-col gap-3">
       <h2 class="font-semibold">{m.personen_titel()}</h2>
       <p class="text-muted-foreground">{m.personen_text()}</p>
-      <Table beschriftung={m.personen_titel()}>
-        <Thead>
-          <Tr>
-            <Th>{m.person_name()}</Th>
-            <Th>{m.person_rolle()}</Th>
-          </Tr>
-        </Thead>
-        <Tbody>
-          <Loading>
-            <For each={mitglieder()} keyed={(mitglied) => mitglied.nutzerId}>
-              {(mitglied) => (
-                <Tr>
-                  <Td>{mitglied().name}</Td>
-                  <Td>{rollenText(mitglied().rolle)}</Td>
-                </Tr>
-              )}
-            </For>
-          </Loading>
-        </Tbody>
-      </Table>
+      <PersonenListe inhaber={props.inhaber} />
       <h3 class="mt-2 font-semibold">{m.personen_einladen_titel()}</h3>
       <form class="flex flex-wrap items-end gap-3" onSubmit={absenden}>
         <Input

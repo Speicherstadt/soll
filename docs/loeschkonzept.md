@@ -50,7 +50,7 @@ bis sie hier mit ihrer Löschklasse steht.
 | Klasse | Daten | Regelfrist und Startereignis | Grundlage | Umsetzung in Soll |
 | --- | --- | --- | --- | --- |
 | M | Aufzeichnungen eines abgeschlossenen Monats | 2 Jahre, 8 Jahre, wenn das Lohnbüro aus dem Monat bucht; ab Ende des Kalenderjahres, in dem der Monat abgeschlossen wurde | § 16 Abs. 2 ArbZG, § 17 Abs. 1 MiLoG; § 147 Abs. 1 Nr. 4, Abs. 3 AO, § 257 Abs. 4 HGB | von selbst: [Aussonderung](monatsabschluss.md#aufbewahrung-und-aussonderung) (S-901), mit den gespeicherten Inhalten der Kettenglieder |
-| K | kurzlebige Daten der Anmeldung | mit ihrem Ablauf (Sitzung 7 Tage nach Voreinstellung von Better Auth, Einladung 7 Tage, Bestätigungscodes) | Art. 5 Abs. 1 lit. e DSGVO | Sitzungen löscht Better Auth beim Abmelden und wenn eine abgelaufene vorgezeigt wird; Einladungen bleiben (offener Punkt) |
+| K | kurzlebige Daten der Anmeldung | mit ihrem Ablauf (Sitzung 7 Tage nach Voreinstellung von Better Auth, Einladung 7 Tage, Link zum Zurücksetzen eines Passworts 1 oder 24 Stunden, Bestätigungscodes) | Art. 5 Abs. 1 lit. e DSGVO | Sitzungen löscht Better Auth beim Abmelden und wenn eine abgelaufene vorgezeigt wird; Einladungen bleiben (offener Punkt) |
 | Z | Zugangsmittel eines Geräts oder einer Karte | bis zum Widerruf, spätestens bis zum Austritt der Person | Art. 5 Abs. 1 lit. c und e DSGVO | Zeile oder Schlüssel wird beim Widerruf gelöscht; nach dem Austritt gilt das Mittel nicht mehr, die Zeile bleibt (offener Punkt) |
 | P | Stammdaten der Person im Betrieb | bis die letzte Aufzeichnung der Person ausgesondert ist, die sie braucht; Startereignis Austritt | Art. 5 Abs. 1 lit. e, Art. 17 Abs. 3 lit. b DSGVO | noch nicht: Soll löscht sie nicht von selbst (offener Punkt) |
 | V | Planung und Hinweise zu einem Tag | wie der Monat, zu dem der Tag gehört (Klasse M) | Art. 5 Abs. 1 lit. e DSGVO | von Hand, solange der Monat offen ist; von selbst noch nicht (offener Punkt) |
@@ -82,18 +82,19 @@ Aussonderung und beim Entziehen einer Karte (siehe [Offene Punkte](#offene-punkt
 | `audit_glieder` | A | Akteur, Zeit, Tabelle, Zeile, Aktion, Hash des Inhalts und des Vorgängers | bleibt |
 | `audit_inhalte` | A | der Inhalt jedes Glieds als JSON | entfernt bei der Aussonderung und beim Entziehen einer NFC-Karte; sonst bleibt er (offener Punkt) |
 | `audit_koepfe` | A | letztes Glied der Kette je Betrieb | bleibt |
+| `passwort_vorgaenge` | A | wer wann ein neues Passwort gesetzt oder einen Link dafür erzeugt hat und wie lange der gilt; weder Link noch Hash noch Passwort | bleibt als Nachweis |
 | `einladungen` | K | Name und Rolle, Hash des Links, gültig bis, wer angenommen hat | bleibt nach Ablauf und Annahme (offener Punkt) |
-| `session` | K | Sitzung mit Ablauf, Token, IP-Adresse und Browser | löscht Better Auth beim Abmelden und wenn eine abgelaufene vorgezeigt wird; eine nie wieder vorgezeigte bleibt (offener Punkt) |
-| `verification` | K | Bestätigungswerte von Better Auth mit Ablauf, etwa die Challenge beim Anlegen eines Passkeys | löscht Better Auth, wenn der Wert gebraucht wird; ein nie gebrauchter bleibt nach Ablauf (offener Punkt) |
+| `session` | K | Sitzung mit Ablauf, Token, IP-Adresse und Browser | löscht Better Auth beim Abmelden und wenn eine abgelaufene vorgezeigt wird, Soll beim Ändern (die anderen) und Zurücksetzen (alle) des Passworts; eine nie wieder vorgezeigte bleibt (offener Punkt) |
+| `verification` | K | Bestätigungswerte von Better Auth mit Ablauf, etwa die Challenge beim Anlegen eines Passkeys; dazu der SHA-256 eines offenen Links zum Zurücksetzen eines Passworts | löscht, wenn der Wert gebraucht wird, den Hash eines Links auch bei einem neuen Link oder Passwort; ein nie gebrauchter bleibt nach Ablauf (offener Punkt) |
 | `invitation` | K | Einladungen per Mail von Better Auth | leer: Soll lädt per Link ein (S-106) |
 | `pins` | Z | PIN als Hash (Argon2id) und Kennung (HMAC), Fehlversuche, Sperre | ersetzt beim neuen Setzen; nach dem Austritt nicht mehr erkannt, die Zeile bleibt (offener Punkt) |
 | `ausweise` | Z | Hash des QR-Codes, wer ihn wann ausgestellt hat | löscht beim Widerruf, ersetzt beim neuen Ausstellen |
 | `karten` | Z | NFC-Karte mit Art, Kennung, Schlüssel einer NTAG 424 DNA, Zähler | Entziehen löscht den Schlüssel aus der Zeile und aus allen Inhalten ihrer Glieder; die Zeile bleibt mit dem Zähler gegen Wiederholung |
 | `geraete` | Z | öffentlicher Schlüssel je Gerät für die Warteschlange ohne Netz | bleibt (offener Punkt) |
 | `push_abos` | Z | Abo für Web Push, verschlüsselt, mit Sprache | löscht beim Abmelden des Geräts und wenn der Push-Dienst es nicht mehr kennt (404, 410) |
-| `api_zugaenge` | Z | Name, SHA-256 und Anfang des Tokens, Ablauf, Tag der letzten Nutzung | löscht beim Widerruf; ein abgelaufener bleibt (offener Punkt) |
+| `api_zugaenge` | Z | Name, SHA-256 und Anfang des Tokens, Ablauf, Tag der letzten Nutzung | löscht beim Widerruf und beim Zurücksetzen des Passworts; ein abgelaufener bleibt (offener Punkt) |
 | `kalender_abos` | Z | SHA-256 des Tokens des Kalender-Feeds, Sprache | löscht beim Widerruf, ersetzt beim neuen Ausstellen |
-| `passkey` | Z | öffentlicher Schlüssel eines Passkeys mit Gerätename | bleibt; einen Weg zum Entfernen in der App gibt es nicht (offener Punkt) |
+| `passkey` | Z | öffentlicher Schlüssel eines Passkeys mit Gerätename | löscht beim Zurücksetzen des Passworts; einen anderen Weg zum Entfernen in der App gibt es nicht (offener Punkt) |
 | `user` | P | Konto mit Name, E-Mail-Adresse oder Benutzername | bleibt; ein Konto kann mehreren Betrieben angehören, Soll löscht keine Konten (offener Punkt) |
 | `account` | P | Anmeldeweg mit Passwort als Hash | bleibt mit dem Konto |
 | `member` | P | Mitgliedschaft und Rolle in Better Auth | löscht Better Auth beim Austritt |

@@ -1,7 +1,14 @@
 import { and, eq } from "drizzle-orm";
 import { account, passkey, session, user } from "../../db/auth-schema.ts";
 import type { Db } from "../../db/oeffnen.ts";
-import { apiZugaenge, einladungen, kalenderAbos, mitgliedschaften, pins } from "../../db/schema.ts";
+import {
+  apiZugaenge,
+  einladungen,
+  kalenderAbos,
+  mitgliedschaften,
+  passwortVorgaenge,
+  pins,
+} from "../../db/schema.ts";
 import { iso } from "./zeit.ts";
 
 /*
@@ -107,6 +114,30 @@ const zugaengeVon = (db: Db, betriebId: string, nutzerId: string) =>
       zuletztGenutzt: zeile.zuletztGenutzt,
     }));
 
+/** New passwords and the links made for them (#208): how, when and by whom, never the link */
+const passwortVorgaengeVon = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  name: (nutzerId: string) => string,
+) =>
+  db
+    .select()
+    .from(passwortVorgaenge)
+    .where(
+      and(eq(passwortVorgaenge.betriebId, betriebId), eq(passwortVorgaenge.nutzerId, nutzerId)),
+    )
+    .orderBy(passwortVorgaenge.erstelltAm)
+    .all()
+    .map((zeile) => ({
+      vorgangId: zeile.vorgangId,
+      art: zeile.art,
+      erstelltVon: zeile.art === "betreiber" ? "Betreiber des Servers" : name(zeile.erstelltVon),
+      erstelltAm: iso(zeile.erstelltAm),
+      gueltigBis: zeile.gueltigBis === null ? null : iso(zeile.gueltigBis),
+      gesetztAm: zeile.gesetztAm === null ? null : iso(zeile.gesetztAm),
+    }));
+
 /** The person's calendar feed (S-503): when it was issued and its language, never the hash */
 const kalenderVon = (db: Db, betriebId: string, nutzerId: string) => {
   const zeile = db
@@ -118,7 +149,12 @@ const kalenderVon = (db: Db, betriebId: string, nutzerId: string) => {
 };
 
 /** The account in the person's own copy; the owner's copy picks from it (inhaber.ts) */
-export const kontoteil = (db: Db, betriebId: string, nutzerId: string) => ({
+export const kontoteil = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  name: (nutzerId: string) => string,
+) => ({
   konto: kontoVon(db, nutzerId),
   anmeldung: anmeldewegeVon(db, nutzerId),
   sitzungen: sitzungenVon(db, betriebId, nutzerId),
@@ -126,5 +162,6 @@ export const kontoteil = (db: Db, betriebId: string, nutzerId: string) => ({
   pin: pinVon(db, betriebId, nutzerId),
   einladungen: einladungenVon(db, betriebId, nutzerId),
   zugaenge: zugaengeVon(db, betriebId, nutzerId),
+  passwortVorgaenge: passwortVorgaengeVon(db, betriebId, nutzerId, name),
   kalender: kalenderVon(db, betriebId, nutzerId),
 });

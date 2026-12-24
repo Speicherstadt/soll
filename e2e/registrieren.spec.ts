@@ -13,7 +13,7 @@ test("offers a new account only where the instance takes one @phone", async ({ p
 
   // an instance with SOLL_REGISTRIERUNG=zu, as its server answers (routes/registrieren.test.ts)
   await page.route("**/api/v1/anmeldung", (route) =>
-    route.fulfill({ json: { registrierung: false } }),
+    route.fulfill({ json: { registrierung: false, mail: false } }),
   );
   await page.route("**/api/auth/sign-up/email", (route) =>
     route.fulfill({ status: 403, json: { code: "REGISTRIERUNG_ZU", message: "" } }),

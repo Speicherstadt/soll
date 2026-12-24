@@ -50,6 +50,7 @@ import { modellRouten } from "./routes/modelle.ts";
 import { modulRouten } from "./routes/module.ts";
 import { monatRouten } from "./routes/monat.ts";
 import { openapiRouten } from "./routes/openapi.ts";
+import { kontoRouten, passwortLinkRouten, passwortVergessenRouten } from "./routes/passwort.ts";
 import { personenRouten } from "./routes/personen.ts";
 import { pinRouten } from "./routes/pins.ts";
 import { projektRouten } from "./routes/projekte.ts";
@@ -224,8 +225,13 @@ export const createApp = (deps: AppDeps) => {
 
   app.get("/health", (c) => c.json({ status: "ok", version }));
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
-  app.route("/api/v1/anmeldung", anmeldungRouten(auth));
+  app.route("/api/v1/anmeldung", anmeldungRouten(auth, deps.mail !== null));
   app.route("/api/v1/einladung", oeffentlicheEinladungRouten(db, schreibDb, auth, now));
+  app.route("/api/v1/passwort", passwortLinkRouten(auth, now));
+  app.route(
+    "/api/v1/passwort-vergessen",
+    passwortVergessenRouten(auth, now, { url, mail: deps.mail, log }),
+  );
   app.route("/api/v1/pruefen", pruefRouten(db, now));
   app.route("/api/v1/openapi.json", openapiRouten({ version, url }));
 
@@ -247,7 +253,8 @@ export const createApp = (deps: AppDeps) => {
     .route("/einrichtung", einrichtungRouten(db, schreibDb, now))
     .route("/standorte", standortRouten(db, schreibDb, now))
     .route("/einladungen", einladungRouten(schreibDb, url, now))
-    .route("/mitglieder", mitgliederRouten(db))
+    .route("/mitglieder", mitgliederRouten(db, auth, url, now))
+    .route("/konto", kontoRouten(auth, now))
     .route("/personen", personenRouten(db, schreibDb, now))
     .route("/zugaenge", zugangRouten(db, schreibDb, now))
     .route("/verfahrensdoku", verfahrensdokuRouten(db, schreibDb, now, version))

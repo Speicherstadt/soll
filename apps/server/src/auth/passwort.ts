@@ -1,0 +1,383 @@
+import { randomBytes } from "node:crypto";
+import { and, eq, inArray, like, lte, ne, or } from "drizzle-orm";
+import { account, member, passkey, session, user, verification } from "../db/auth-schema.ts";
+import type { Db, SchreibDb } from "../db/oeffnen.ts";
+import { apiZugaenge, mitgliedschaften, passwortVorgaenge } from "../db/schema.ts";
+import { type Kontext, type Schreiber, schreiben, sha256 } from "../modules/audit/index.ts";
+import { zustellbar } from "../modules/mail/index.ts";
+import { mitgliedschaftVon } from "../modules/mitglieder/index.ts";
+import { darf } from "./rollen.ts";
+
+/*
+ * Changing and resetting a password (#208). The password, the sessions and the hash of an open link
+ * lie in Better Auth's tables, who did what for whom in `passwort_vorgaenge` in the audit chain.
+ * Both are written in one transaction on the one writable connection, so a check, the use of a link
+ * and the new password can never come apart. Better Auth's own routes for it stay off: they write no
+ * link of the chain, and its reset tokens lie in the database in plain text.
+ */
+
+/** An owner hands the link over in person, so it lasts a day; a link by mail or from the shell, an hour */
+export const LINK_GUELTIG_MS = { inhaber: 24 * 60 * 60 * 1000, betreiber: 60 * 60 * 1000 } as const;
+export const MAIL_GUELTIG_MS = 60 * 60 * 1000;
+
+/** The actor of a link made on the server's shell */
+const BETREIBER = "betreiber";
+/** The actor of using a link: whoever holds it, which need not be the person it was made for */
+const EINLOESER = "anmeldung";
+
+/**
+ * How a link reached the person; with the account it is the identifier in `verification`. Anyone who
+ * knows an address can ask for a mail, so a link by mail never replaces one that was handed over.
+ */
+const WEGE = ["inhaber", "betreiber", "mail"] as const;
+type Weg = (typeof WEGE)[number];
+const ANFANG = "passwort-";
+const kennung = (weg: Weg, nutzerId: string) => `${ANFANG}${weg}:${nutzerId}`;
+
+type OffenerLink = { vorgangId: string; weg: Weg; nutzerId: string };
+
+export type PasswortLink = { token: string; gueltigBis: number };
+
+/** One transaction for several businesses and Better Auth's tables; `schreiben` nests as savepoints */
+const inEinem = <T>(schreibDb: SchreibDb, arbeit: (db: Db) => T): T =>
+  schreibDb.verbindung.transaction(() => arbeit(schreibDb.verbindung), { behavior: "immediate" });
+
+/**
+ * Every business an account belongs to, by Better Auth's members and Soll's mirror: a business that
+ * is being created stands in the first before it stands in the second
+ */
+const betriebeVon = (db: Db, nutzerId: string): string[] => [
+  ...new Set([
+    ...db
+      .select({ id: member.organizationId })
+      .from(member)
+      .where(eq(member.userId, nutzerId))
+      .all()
+      .map(({ id }) => id),
+    ...db
+      .select({ id: mitgliedschaften.betriebId })
+      .from(mitgliedschaften)
+      .where(eq(mitgliedschaften.nutzerId, nutzerId))
+      .all()
+      .map(({ id }) => id),
+  ]),
+];
+
+const nurIn = (db: Db, betriebId: string, nutzerId: string): boolean =>
+  betriebeVon(db, nutzerId).every((id) => id === betriebId);
+
+const inJedemBetrieb = (
+  schreibDb: SchreibDb,
+  nutzerId: string,
+  kontext: Omit<Kontext, "betriebId">,
+  arbeit: (s: Schreiber, betriebId: string) => void,
+): void => {
+  for (const betriebId of betriebeVon(schreibDb.verbindung, nutzerId))
+    schreiben(schreibDb, { ...kontext, betriebId }, (s) => arbeit(s, betriebId));
+};
+
+/** Stores the hash of a new link; the links it replaces and every expired one go */
+const linkAblegen = (
+  db: Db,
+  link: OffenerLink & { gueltigBis: number },
+  jetzt: number,
+): PasswortLink => {
+  const token = randomBytes(32).toString("base64url");
+  const ersetzt = link.weg === "mail" ? [link.weg] : WEGE;
+  db.delete(verification)
+    .where(
+      or(
+        inArray(
+          verification.identifier,
+          ersetzt.map((weg) => kennung(weg, link.nutzerId)),
+        ),
+        and(
+          like(verification.identifier, `${ANFANG}%`),
+          lte(verification.expiresAt, new Date(jetzt)),
+        ),
+      ),
+    )
+    .run();
+  db.insert(verification)
+    .values({
+      id: link.vorgangId,
+      identifier: kennung(link.weg, link.nutzerId),
+      value: sha256(token),
+      expiresAt: new Date(link.gueltigBis),
+      createdAt: new Date(jetzt),
+      updatedAt: new Date(jetzt),
+    })
+    .run();
+  return { token, gueltigBis: link.gueltigBis };
+};
+
+/** Whether a link made by an owner still holds: nothing it rested on may have changed since */
+const inhaberLinkGilt = (db: Db, link: OffenerLink): boolean => {
+  const vorgang = db
+    .select()
+    .from(passwortVorgaenge)
+    .where(eq(passwortVorgaenge.vorgangId, link.vorgangId))
+    .get();
+  if (!vorgang) return false;
+  const person = mitgliedschaftVon(db, vorgang.betriebId, link.nutzerId);
+  const ersteller = mitgliedschaftVon(db, vorgang.betriebId, vorgang.erstelltVon);
+  return (
+    person !== undefined &&
+    person.seit <= vorgang.erstelltAm &&
+    ersteller !== undefined &&
+    darf(ersteller.rolle, "mitglieder:passwort") &&
+    nurIn(db, vorgang.betriebId, link.nutzerId)
+  );
+};
+
+/** The open link a token names, or undefined; never why, as the page is public */
+const linkFinden = (db: Db, token: string, jetzt: number): OffenerLink | undefined => {
+  const zeile = db
+    .select()
+    .from(verification)
+    .where(eq(verification.value, sha256(token)))
+    .get();
+  if (!zeile || zeile.expiresAt.getTime() <= jetzt) return undefined;
+  const weg = WEGE.find((w) => zeile.identifier.startsWith(kennung(w, "")));
+  if (!weg) return undefined;
+  const nutzerId = zeile.identifier.slice(kennung(weg, "").length);
+  const link = { vorgangId: zeile.id, weg, nutzerId };
+  return weg !== "inhaber" || inhaberLinkGilt(db, link) ? link : undefined;
+};
+
+/** Ends every open link of the account and its sessions, except the one that changes the password */
+const offenesBeenden = (db: Db, nutzerId: string, ausser: string | null): void => {
+  db.delete(verification)
+    .where(
+      inArray(
+        verification.identifier,
+        WEGE.map((weg) => kennung(weg, nutzerId)),
+      ),
+    )
+    .run();
+  db.delete(session)
+    .where(and(eq(session.userId, nutzerId), ausser === null ? undefined : ne(session.id, ausser)))
+    .run();
+};
+
+const zugangsdaten = (nutzerId: string) =>
+  and(eq(account.userId, nutzerId), eq(account.providerId, "credential"));
+
+export type LinkErgebnis =
+  | ({ ok: true } & PasswortLink)
+  | { ok: false; grund: "unbekannt" | "eigenes_konto" | "nicht_ueber_betrieb" };
+
+/**
+ * A link an owner makes for a member. Only for an account of this business alone: the account opens
+ * every business it belongs to, and an owner may not enter another one through it. Not for oneself:
+ * a session left open would then change the password without the old one.
+ */
+export const inhaberLink = (
+  schreibDb: SchreibDb,
+  kontext: Kontext,
+  nutzerId: string,
+): LinkErgebnis =>
+  inEinem(schreibDb, (db) => {
+    if (!mitgliedschaftVon(db, kontext.betriebId, nutzerId))
+      return { ok: false, grund: "unbekannt" };
+    if (nutzerId === kontext.akteur) return { ok: false, grund: "eigenes_konto" };
+    if (!nurIn(db, kontext.betriebId, nutzerId)) return { ok: false, grund: "nicht_ueber_betrieb" };
+    const vorgangId = crypto.randomUUID();
+    const gueltigBis = kontext.jetzt + LINK_GUELTIG_MS.inhaber;
+    schreiben(schreibDb, kontext, (s) =>
+      s.einfuegen("passwortVorgaenge", {
+        betriebId: kontext.betriebId,
+        vorgangId,
+        nutzerId,
+        art: "inhaber",
+        erstelltVon: kontext.akteur,
+        erstelltAm: kontext.jetzt,
+        gueltigBis,
+      }),
+    );
+    return {
+      ok: true,
+      ...linkAblegen(db, { vorgangId, weg: "inhaber", nutzerId, gueltigBis }, kontext.jetzt),
+    };
+  });
+
+/**
+ * A link whoever runs the server makes on its shell, for an owner nobody else can help (src/cli.ts);
+ * null for an unknown username or address. They can read the database anyway, so no business is
+ * asked, but each one the account belongs to gets the link's record in its chain.
+ */
+export const betreiberLink = (
+  schreibDb: SchreibDb,
+  name: string,
+  jetzt: number,
+): PasswortLink | null =>
+  inEinem(schreibDb, (db) => {
+    const gesucht = name.trim().toLowerCase();
+    const konto = db
+      .select({ id: user.id })
+      .from(user)
+      .where(or(eq(user.username, gesucht), eq(user.email, gesucht)))
+      .get();
+    if (!konto) return null;
+    const vorgang = {
+      vorgangId: crypto.randomUUID(),
+      nutzerId: konto.id,
+      gueltigBis: jetzt + LINK_GUELTIG_MS.betreiber,
+    };
+    inJedemBetrieb(schreibDb, konto.id, { akteur: BETREIBER, jetzt }, (s, betriebId) =>
+      s.einfuegen("passwortVorgaenge", {
+        ...vorgang,
+        betriebId,
+        art: "betreiber",
+        erstelltVon: BETREIBER,
+        erstelltAm: jetzt,
+      }),
+    );
+    return linkAblegen(db, { ...vorgang, weg: "betreiber" }, jetzt);
+  });
+
+/**
+ * A link for the person's own mailbox, or null for an address without an account or one that gets no
+ * mail (.invalid). Not in the chain until it is used: strangers can ask for it as often as they like.
+ */
+const mailLink = (
+  schreibDb: SchreibDb,
+  adresse: string,
+  jetzt: number,
+): (PasswortLink & { an: string }) | null =>
+  inEinem(schreibDb, (db) => {
+    const konto = db
+      .select({ id: user.id, email: user.email })
+      .from(user)
+      .where(eq(user.email, adresse.trim().toLowerCase()))
+      .get();
+    if (!konto || !zustellbar(konto.email)) return null;
+    const link = {
+      vorgangId: crypto.randomUUID(),
+      weg: "mail",
+      nutzerId: konto.id,
+      gueltigBis: jetzt + MAIL_GUELTIG_MS,
+    } as const;
+    return { ...linkAblegen(db, link, jetzt), an: konto.email };
+  });
+
+/**
+ * Uses a link: the new password, and nothing that opened the account before opens it any longer.
+ * Sessions, passkeys and the person's API tokens go, as a reset is also the way back from someone
+ * else having had the account.
+ */
+const mitLinkSetzen = (schreibDb: SchreibDb, token: string, hash: string, jetzt: number): boolean =>
+  inEinem(schreibDb, (db) => {
+    const link = linkFinden(db, token, jetzt);
+    if (!link) return false;
+    const { nutzerId, vorgangId } = link;
+    const gesetzt = db
+      .update(account)
+      .set({ password: hash, updatedAt: new Date(jetzt) })
+      .where(zugangsdaten(nutzerId))
+      .returning({ id: account.id })
+      .all();
+    if (gesetzt.length === 0) return false;
+    offenesBeenden(db, nutzerId, null);
+    db.delete(passkey).where(eq(passkey.userId, nutzerId)).run();
+    inJedemBetrieb(schreibDb, nutzerId, { akteur: EINLOESER, jetzt }, (s, betriebId) => {
+      const vorgang = and(
+        eq(passwortVorgaenge.betriebId, betriebId),
+        eq(passwortVorgaenge.vorgangId, vorgangId),
+      );
+      if (db.select().from(passwortVorgaenge).where(vorgang).get())
+        s.aendern("passwortVorgaenge", { vorgangId }, { gesetztAm: jetzt });
+      else
+        s.einfuegen("passwortVorgaenge", {
+          betriebId,
+          vorgangId,
+          nutzerId,
+          art: link.weg,
+          erstelltVon: link.weg === "mail" ? nutzerId : BETREIBER,
+          erstelltAm: jetzt,
+          gesetztAm: jetzt,
+        });
+      const zugaenge = db
+        .select({ zugangId: apiZugaenge.zugangId })
+        .from(apiZugaenge)
+        .where(and(eq(apiZugaenge.betriebId, betriebId), eq(apiZugaenge.nutzerId, nutzerId)))
+        .all();
+      for (const { zugangId } of zugaenge) s.loeschen("apiZugaenge", { zugangId });
+    });
+    return true;
+  });
+
+/** The new password over the one just checked: false when it was set anew in the meantime */
+const selbstSetzen = (
+  schreibDb: SchreibDb,
+  wer: { nutzerId: string; sitzungId: string },
+  hash: { bisher: string; neu: string },
+  jetzt: number,
+): boolean =>
+  inEinem(schreibDb, (db) => {
+    const gesetzt = db
+      .update(account)
+      .set({ password: hash.neu, updatedAt: new Date(jetzt) })
+      .where(and(zugangsdaten(wer.nutzerId), eq(account.password, hash.bisher)))
+      .returning({ id: account.id })
+      .all();
+    if (gesetzt.length === 0) return false;
+    offenesBeenden(db, wer.nutzerId, wer.sitzungId);
+    const vorgangId = crypto.randomUUID();
+    inJedemBetrieb(schreibDb, wer.nutzerId, { akteur: wer.nutzerId, jetzt }, (s, betriebId) =>
+      s.einfuegen("passwortVorgaenge", {
+        betriebId,
+        vorgangId,
+        nutzerId: wer.nutzerId,
+        art: "selbst",
+        erstelltVon: wer.nutzerId,
+        erstelltAm: jetzt,
+        gesetztAm: jetzt,
+      }),
+    );
+    return true;
+  });
+
+type Kennwort = {
+  hash: (kennwort: string) => Promise<string>;
+  verify: (daten: { hash: string; password: string }) => Promise<boolean>;
+};
+
+/** Hashing takes its time and is asynchronous, so it happens before the transaction that decides */
+export const passwortDienst = (
+  db: Db,
+  schreibDb: SchreibDb,
+  jetzt: () => number,
+  kennwort: () => Promise<Kennwort>,
+) => ({
+  inhaberLink: (kontext: Kontext, nutzerId: string) => inhaberLink(schreibDb, kontext, nutzerId),
+  mailLink: (adresse: string) => mailLink(schreibDb, adresse, jetzt()),
+  /** What the holder of an open link signs in with, or null when the link does not hold */
+  anmeldename: (token: string): string | null => {
+    const link = linkFinden(db, token, jetzt());
+    if (!link) return null;
+    const konto = db.select().from(user).where(eq(user.id, link.nutzerId)).get();
+    return konto ? (konto.username ?? konto.email) : null;
+  },
+  mitLinkSetzen: async (token: string, passwort: string): Promise<boolean> => {
+    // an invalid link is refused before the server spends the time on a hash
+    if (!linkFinden(db, token, jetzt())) return false;
+    const hash = await (await kennwort()).hash(passwort);
+    return mitLinkSetzen(schreibDb, token, hash, jetzt());
+  },
+  aendern: async (
+    wer: { nutzerId: string; sitzungId: string },
+    passwort: { bisher: string; neu: string },
+  ): Promise<boolean> => {
+    const { hash, verify } = await kennwort();
+    const bisher = db
+      .select({ password: account.password })
+      .from(account)
+      .where(zugangsdaten(wer.nutzerId))
+      .get()?.password;
+    if (!bisher || !(await verify({ hash: bisher, password: passwort.bisher }))) return false;
+    return selbstSetzen(schreibDb, wer, { bisher, neu: await hash(passwort.neu) }, jetzt());
+  },
+});
+
+export type PasswortDienst = ReturnType<typeof passwortDienst>;

@@ -185,9 +185,10 @@ export const TagesAnsicht = (props: {
                     style={{
                       "inset-inline-start": `${(idx() / (stunden().length - 1)) * 100}%`,
                     }}
-                    dir="ltr"
                   >
-                    {String(stunde).padStart(2, "0")}:00
+                    {/* the direction of the text only: on the label itself, the position would count
+                        from the left while the bars count from the right (Arabic) */}
+                    <span dir="ltr">{String(stunde).padStart(2, "0")}:00</span>
                   </span>
                 )}
               </For>

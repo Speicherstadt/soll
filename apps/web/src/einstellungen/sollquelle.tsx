@@ -1,5 +1,5 @@
 import { tagInBerlin } from "@soll/arbeitszeit";
-import { Button, DatePicker } from "@soll/ui";
+import { Button } from "@soll/ui";
 import { createMemo, createSignal, Loading, Show } from "solid-js";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
@@ -7,6 +7,7 @@ import { api } from "../api.ts";
 import { Feld } from "../dienstplan/felder.tsx";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { istInhaber } from "../sitzung/ziel.ts";

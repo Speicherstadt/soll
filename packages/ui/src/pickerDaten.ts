@@ -89,7 +89,9 @@ export const popoverPosition = (
 };
 
 /** Returns empty string if value is empty or a valid YYYY-MM-DD within [min, max], else an error key */
-export const datumGueltig = (wert: string, min?: string, max?: string): string => {
+export type DatumFehler = "format" | "min" | "max";
+
+export const datumGueltig = (wert: string, min?: string, max?: string): DatumFehler | "" => {
   if (wert === "") return "";
   if (!ISO_DATUM.test(wert)) return "format";
   const [j, m, t] = wert.split("-").map(Number);

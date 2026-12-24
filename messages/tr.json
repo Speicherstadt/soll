@@ -1466,5 +1466,9 @@
   "konten_urlaub_fehlt_modell_ab": "Çalışma süresi modeli ancak {ab} tarihinden itibaren geçerli, {beginn} tarihinden itibaren gerekli.",
   "konten_urlaub_fehlt_arbeitstage": "Çalışma süresi modelinde iş günü yok.",
   "konten_urlaub_wer_inhaber": "Uygun modeli işletme sahibi girer.",
-  "konten_urlaub_wer_du": "Süreler altında bugünden itibaren geçerli bir model seçersin, geçmiş için yalnızca API ile olur."
+  "konten_urlaub_wer_du": "Süreler altında bugünden itibaren geçerli bir model seçersin, geçmiş için yalnızca API ile olur.",
+  "datum_ungueltig": "Bu geçerli bir gün değil. Şöyle gir: {form}",
+  "datum_fruehestens": "En erken {tag}",
+  "datum_spaetestens": "En geç {tag}",
+  "plan_fehler_tag": "Günü kontrol et."
 }

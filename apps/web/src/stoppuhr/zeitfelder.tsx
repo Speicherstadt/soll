@@ -1,6 +1,7 @@
-import { DatePicker, Input, TimePicker } from "@soll/ui";
+import { Input, TimePicker } from "@soll/ui";
 import { createSignal, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import {
   dauerAus,
   endeNachDauer,

@@ -102,6 +102,11 @@ export const zuruecksetzen = (suche: AuswertungSuche): AuswertungSuche | null =>
 
 export const monatsSpanne = (monat: Monat) => ({ von: ersterTag(monat), bis: letzterTag(monat) });
 
+/** Changes what the address names; a function gets what the router is at */
+export type SetzeSuche = (
+  teil: AuswertungSuche | ((alt: AuswertungSuche) => AuswertungSuche),
+) => void;
+
 /** The span in the address if it names both days, else the month of today */
 export const spanneVon = (suche: AuswertungSuche, heute: string) =>
   suche.von && suche.bis && istTag(suche.von) && istTag(suche.bis)

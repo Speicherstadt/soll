@@ -1,6 +1,6 @@
 import { createEffect, createSignal, Show, untrack } from "solid-js";
 import { datumLesen, datumPlatzhalter } from "./datumEingabe.ts";
-import { datumAnzeigen, datumGueltig } from "./pickerDaten.ts";
+import { type DatumFehler, datumAnzeigen, datumGueltig } from "./pickerDaten.ts";
 
 export type DatumFeldProps = {
   id?: string;
@@ -12,6 +12,8 @@ export type DatumFeldProps = {
   required?: boolean;
   disabled?: boolean;
   placeholder?: string;
+  /** what the browser says at the field: the form to type a day in, or the first or last day allowed */
+  fehler: Record<DatumFehler, (text: string) => string>;
   onValue?: (wert: string) => void;
 };
 
@@ -38,8 +40,12 @@ export const datumWert = (
   const [entwurf, setEntwurf] = createSignal<Entwurf | null>(null);
   const aktuell = () => (props.value !== undefined ? props.value : intern());
   const lesen = (text: string) => datumLesen(text, sprache()) ?? text;
-  const pruefen = (wert: string) =>
-    input()?.setCustomValidity(datumGueltig(wert, props.min, props.max));
+  const pruefen = (wert: string) => {
+    const art = datumGueltig(wert, props.min, props.max);
+    const grenze = art === "min" ? props.min : art === "max" ? props.max : undefined;
+    const text = grenze ? datumAnzeigen(grenze, sprache()) : datumPlatzhalter(sprache());
+    input()?.setCustomValidity(art === "" ? "" : props.fehler[art](text));
+  };
 
   // another day set from outside while the field has the focus replaces what was typed
   createEffect(

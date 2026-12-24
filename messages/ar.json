@@ -1466,5 +1466,9 @@
   "konten_urlaub_fehlt_modell_ab": "يسري نموذج وقت العمل اعتبارًا من {ab} فقط، وهو مطلوب اعتبارًا من {beginn}.",
   "konten_urlaub_fehlt_arbeitstage": "لا توجد أيام عمل في نموذج وقت العمل.",
   "konten_urlaub_wer_inhaber": "يُدخل المالك النموذج المناسب.",
-  "konten_urlaub_wer_du": "ضمن «الأوقات» تختار نموذجًا يسري من اليوم، أما بأثر رجعي فعبر API فقط."
+  "konten_urlaub_wer_du": "ضمن «الأوقات» تختار نموذجًا يسري من اليوم، أما بأثر رجعي فعبر API فقط.",
+  "datum_ungueltig": "هذا ليس يومًا صالحًا. أدخله هكذا: {form}",
+  "datum_fruehestens": "{tag} على أقرب تقدير",
+  "datum_spaetestens": "{tag} على أبعد تقدير",
+  "plan_fehler_tag": "تحقّق من اليوم."
 }

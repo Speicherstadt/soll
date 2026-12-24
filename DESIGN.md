@@ -180,7 +180,7 @@ Eigene Komponenten in `packages/ui`, ohne Bibliothek, auf nativen Elementen, wie
 | Button | `<button>` | Varianten `primary`, `outline`, `ghost`, `icon`; Icon-Knöpfe immer mit `aria-label` |
 | Stempelknopf | `<button>` | groß, zeigt den nächsten Schritt („Kommen“, „Pause beenden“), Zustand per `aria-pressed` |
 | Eingabe | `<input>` mit `<label>` | Uhrzeit und Dauer mit eigener Eingabe (`7:30`, `90 min`) |
-| Datumsfeld | `<input>` + Popover | Platzhalter und Tippen in der Form der Sprache (`TT.MM.JJJJ`), auch ohne Trennzeichen; `24.12.2026` und `2026-12-24` gehen in jeder Sprache; der Wert ist `JJJJ-MM-TT` |
+| Datumsfeld | `<input>` + Popover | Platzhalter und Tippen in der Form der Sprache (`TT.MM.JJJJ`), auch ohne Trennzeichen; `24.12.2026` und `2026-12-24` gehen in jeder Sprache; der Wert ist `JJJJ-MM-TT`; die Meldung des Browsers nennt die Form oder den ersten und letzten erlaubten Tag (Texte über `rahmen/datePicker.tsx`) |
 | Dialog | `<dialog>` mit `showModal()` | Fokusfalle und Esc vom Browser |
 | Menü, Popover, Tooltip | Popover-API, CSS Anchor Positioning | Tastatur selbst: Pfeile, Home/End, Esc |
 | Combobox | `<input>` + Popover | Rolle `combobox`, `aria-activedescendant`; für freien Text mit Vorschlägen `ComboboxEingabe`: ohne Treffer bleibt die Liste zu |

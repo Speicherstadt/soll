@@ -150,7 +150,7 @@ test("Dienstplan: a shift is never saved on a day that no longer stands in the f
     expect((await anfrage).postDataJSON().tag).toBe(tag);
     // the server refuses what is no day
     if (tag !== "2027-03-03")
-      await expect(dialog.getByRole("alert")).toContainText(t("plan_fehler_eingabe"));
+      await expect(dialog.getByRole("alert")).toHaveText(t("plan_fehler_tag"));
   }
   await expect(dialog).toBeHidden();
 });
@@ -176,3 +176,121 @@ test("Prüfexport: no download while a day of the period is half typed", async (
   await expect(csv).toHaveCount(0);
   await expect(page.getByText(t("pruefexport_fehler_zeitraum"))).toBeVisible();
 });
+
+/** Empties the field and types, key by key; the calendar closes */
+const ersetzen = async (feld: ReturnType<Page["getByLabel"]>, text: string) => {
+  await feld.click();
+  await feld.press("ControlOrMeta+a");
+  await feld.press("Backspace");
+  await feld.pressSequentially(text);
+  await feld.press("Escape");
+};
+
+test("Angaben: an end without a begin is refused, and nothing still says saved", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  await senden(page, "POST", "/api/v1/standorte", { name: "Elbe", land: "HH" });
+  await page.goto("/dienstplan");
+  await page.getByRole("button", { name: t("plan_angaben"), exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: t("plan_angaben") });
+  const speichern = dialog.getByRole("button", { name: t("plan_speichern") });
+  await expect(speichern).toBeEnabled();
+  const von = dialog.getByLabel(t("plan_angaben_von"), { exact: true });
+  await ersetzen(von, "01.11.2026");
+  await ersetzen(dialog.getByLabel(t("plan_angaben_bis"), { exact: true }), "24.12.2026");
+  await speichern.click();
+  const gespeichert = dialog.getByText(t("plan_angaben_gespeichert"), { exact: true });
+  await expect(gespeichert).toBeVisible();
+  await ersetzen(von, "");
+  await speichern.click();
+  await expect(dialog.getByRole("alert")).toHaveText(t("fehler_speichern"));
+  await expect(gespeichert).toHaveCount(0);
+});
+
+test("Auswertung: from and to typed one after the other both hold while it loads", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  await page.goto("/projekte?reiter=auswertung&von=2026-05-01&bis=2026-05-31");
+  const von = page.getByLabel(t("nachweis_von"), { exact: true });
+  await expect(von).toHaveValue("2026-05-01");
+  await page.waitForLoadState("networkidle");
+  await page.route(/projektzeit\/auswertung/, async (route) => {
+    await new Promise((fertig) => setTimeout(fertig, 2500));
+    await route.continue().catch(() => undefined);
+  });
+  await ersetzen(von, "01.03.2026");
+  await ersetzen(page.getByLabel(t("nachweis_bis"), { exact: true }), "30.06.2026");
+  await expect(page).toHaveURL(/bis=2026-06-30/);
+  await expect(page).toHaveURL(/von=2026-03-01/);
+});
+
+test("Haben: nothing is asked for a day half typed", async ({ page }) => {
+  const PZ = "/api/v1/projektzeit";
+  await betriebAnlegen(page);
+  const kunde = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
+  await senden(page, "POST", `${PZ}/projekte`, { kundeId: kunde.kundeId, name: "Bad Elbhof" });
+  await page.goto("/projekte");
+  await page.getByRole("tab", { name: t("projekte_tab_haben") }).click();
+  const zugang = page.getByRole("form", { name: t("haben_zugang") });
+  await zugang.getByLabel(t("haben_adresse")).fill("http://127.0.0.1:28210");
+  await zugang.getByLabel(t("haben_token")).fill("hb_e2e");
+  await zugang.getByRole("button", { name: t("haben_speichern") }).click();
+  await expect(zugang.getByText(t("haben_token_gesetzt"))).toBeVisible();
+  const anfragen: string[] = [];
+  page.on("request", (r) => {
+    const von = new URL(r.url()).searchParams.get("von");
+    if (von !== null) anfragen.push(von);
+  });
+  const von = page.getByLabel(t("nachweis_von")).last();
+  await ersetzen(von, "03.03.26");
+  // the day that follows is asked for, and it alone
+  await ersetzen(von, "04.03.2026");
+  await expect.poll(() => anfragen).toContain("2026-03-04");
+  expect(anfragen.filter((tag) => tag !== "2026-03-04")).toEqual([]);
+});
+
+test("Sollquelle: cleared and saved is refused, not saved for the day proposed", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  const feld = page.getByLabel(t("target_source_from"), { exact: true });
+  await ersetzen(feld, "");
+  await expect(feld).toHaveValue("");
+  const abschnitt = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: t("target_source_title") }) });
+  await abschnitt.getByRole("button", { name: t("plan_speichern") }).click();
+  await expect(abschnitt.getByRole("alert")).toHaveText(t("fehler_speichern"));
+});
+
+for (const locale of ["de", "ar"] as const)
+  test.describe(`the reason of the browser in ${locale}`, () => {
+    test.use({ locale });
+
+    test("names the form to type and the first day allowed", async ({ page }) => {
+      const texte = messagesOf(locale);
+      await betriebAnlegen(page);
+      await page.goto("/abwesenheiten");
+      const meldung = (feld: ReturnType<Page["getByLabel"]>) =>
+        feld.evaluate((el) => (el as HTMLInputElement).validationMessage);
+      const bis = page.getByLabel(texte.abw_krank_bis ?? "", { exact: true });
+      const form = (await bis.getAttribute("placeholder")) ?? "";
+      await ersetzen(bis, "24.12.26");
+      expect(await meldung(bis)).toBe((texte.datum_ungueltig ?? "").replace("{form}", form));
+      const heute = new Intl.DateTimeFormat(locale, {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "Europe/Berlin",
+      })
+        .format(Date.now())
+        .replace(/[\u200e\u200f]/g, "");
+      await ersetzen(bis, "01.01.2020");
+      expect(await meldung(bis)).toBe((texte.datum_fruehestens ?? "").replace("{tag}", heute));
+      await ersetzen(bis, "");
+      expect(await meldung(bis)).toBe("");
+    });
+  });

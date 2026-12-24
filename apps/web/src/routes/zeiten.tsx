@@ -1,5 +1,5 @@
 import { istTag, plusTage, type Tag, tagInBerlin } from "@soll/arbeitszeit";
-import { Button, DatePicker, Icon } from "@soll/ui";
+import { Button, Icon } from "@soll/ui";
 import { createFileRoute, useNavigate } from "@tanstack/solid-router";
 import { ChevronLeft, ChevronRight } from "lucide";
 import { createUniqueId, For, Loading, Show } from "solid-js";
@@ -7,6 +7,7 @@ import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Seite } from "../rahmen/seite.tsx";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";

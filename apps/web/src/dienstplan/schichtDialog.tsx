@@ -1,9 +1,11 @@
-import { Button, DatePicker, Dialog } from "@soll/ui";
+import { istTag } from "@soll/arbeitszeit";
+import { Button, Dialog } from "@soll/ui";
 import { createSignal, For, untrack } from "solid-js";
 import { schreiben } from "../abfragen/abfrage.ts";
 import type { Antwort } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Feld, TextFeld, ZahlFeld, ZeitFeld } from "./felder.tsx";
 import {
@@ -150,7 +152,11 @@ export const SchichtDialog = (
   /** Closes once the server took it and the week shows the change */
   const fertig = async (auftrag: () => Promise<Antwort<unknown>>) => {
     const ergebnis = await senden.mutate(auftrag);
-    if (!ergebnis.ok) return setFehler((FEHLER[ergebnis.fehler] ?? (() => m.fehler_speichern()))());
+    if (!ergebnis.ok) {
+      if (ergebnis.fehler === "ungueltig" && !istTag(werte().tag))
+        return setFehler(m.plan_fehler_tag());
+      return setFehler((FEHLER[ergebnis.fehler] ?? (() => m.fehler_speichern()))());
+    }
     setOffen(false);
   };
   const absenden = (event: SubmitEvent) => {

@@ -1466,5 +1466,9 @@
   "konten_urlaub_fehlt_modell_ab": "Das Arbeitszeitmodell gilt erst ab {ab}, gebraucht wird es ab {beginn}.",
   "konten_urlaub_fehlt_arbeitstage": "Das Arbeitszeitmodell hat keine Arbeitstage.",
   "konten_urlaub_wer_inhaber": "Das passende Modell trägt der Inhaber ein.",
-  "konten_urlaub_wer_du": "Unter Zeiten wählst du ein Modell aus, das ab heute gilt; rückwirkend geht es nur über die API."
+  "konten_urlaub_wer_du": "Unter Zeiten wählst du ein Modell aus, das ab heute gilt; rückwirkend geht es nur über die API.",
+  "datum_ungueltig": "Das ist kein gültiger Tag. Gib ihn so ein: {form}",
+  "datum_fruehestens": "Frühestens {tag}",
+  "datum_spaetestens": "Spätestens {tag}",
+  "plan_fehler_tag": "Prüfe den Tag."
 }

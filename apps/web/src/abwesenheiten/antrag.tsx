@@ -1,9 +1,10 @@
-import { Button, Checkbox, DatePicker } from "@soll/ui";
+import { Button, Checkbox } from "@soll/ui";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import type { abwesenheitRouten } from "../../../server/src/routes/abwesenheiten.ts";
 import { anfrage, route } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Karte } from "./karte.tsx";
 import { type AbwesenheitQuelle, BASIS } from "./quelle.ts";
 import { ART, tageText, tagText } from "./text.ts";

@@ -1,5 +1,6 @@
 import {
   arbeitstage,
+  aufMinute,
   monatVon,
   plusTage,
   type Stempelart,
@@ -304,7 +305,7 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
       nutzerId: "jonas",
       projektId: body.projektId ? String(body.projektId) : null,
       taetigkeitId: String(body.taetigkeitId ?? "t1"),
-      beginn: Date.now(),
+      beginn: aufMinute(Date.now()),
       ende: null,
       tag: heuteTag(),
       notiz: String(body.notiz ?? ""),
@@ -318,14 +319,14 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
     return { ok: true };
   }
   if (pfad === "/api/v1/projektzeit/stoppuhr/stopp" && zustand.stoppuhr.laufend) {
-    const ende = Date.now();
-    const minuten = Math.max(1, Math.round((ende - zustand.stoppuhr.laufend.beginn) / 60000));
-    zustand.stoppuhr.buchungen = [
-      { ...zustand.stoppuhr.laufend, ende, minuten },
-      ...zustand.stoppuhr.buchungen,
-    ];
+    const { laufend } = zustand.stoppuhr;
+    const ende = aufMinute(Date.now());
+    const minuten = (ende - laufend.beginn) / 60_000;
+    // as the server: a booking without a minute yet is not booked
+    const beendet = minuten > 0 ? { ...laufend, ende, minuten } : null;
+    if (beendet) zustand.stoppuhr.buchungen = [beendet, ...zustand.stoppuhr.buchungen];
     zustand.stoppuhr.laufend = null;
-    return { ok: true };
+    return { beendet };
   }
   const dienstplan = demoDienstplanWrite(pfad, body, methode);
   if (dienstplan !== undefined) return dienstplan;

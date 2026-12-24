@@ -108,7 +108,7 @@ const Stand = (props: { class: string }) => {
       <div role="status">
         <Show when={!laufend() && gestoppt()}>
           <p data-stoppuhr-leiste class={props.class}>
-            <span class="flex min-h-11 items-center md:min-h-8">{gestoppt()}</span>
+            <span class="flex min-h-11 items-center wrap-anywhere md:min-h-8">{gestoppt()}</span>
           </p>
         </Show>
       </div>

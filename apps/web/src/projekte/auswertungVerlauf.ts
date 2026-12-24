@@ -1,6 +1,6 @@
-import { plusTage, tageZwischen, wochenbeginn } from "@soll/arbeitszeit";
+import { wochenbeginn } from "@soll/arbeitszeit";
 import { tageVonBis } from "../abwesenheiten/kalender.ts";
-import type { Auswertung, AuswertungBuchung } from "./auswertungDaten.ts";
+import { type Auswertung, type AuswertungBuchung, nach } from "./auswertungDaten.ts";
 
 /** A longer span than a month has a bar per week, so the bars stay readable on a phone */
 const TAGE_EINZELN = 31;
@@ -21,27 +21,17 @@ const summe = (buchungen: readonly AuswertungBuchung[], abrechenbar: boolean): n
     .reduce((minuten, b) => minuten + b.minuten, 0);
 
 /** The booked minutes of the selection per day, or per week from Monday; none booked is 0 */
-export const verlaufVon = (auswertung: Pick<Auswertung, "von" | "bis" | "buchungen">): Verlauf => {
-  const { von, bis, buchungen } = auswertung;
-  const jeWoche = tageZwischen(von, bis) + 1 > TAGE_EINZELN;
+export const verlaufVon = (auswertung: Omit<Auswertung, "summe">): Verlauf => {
+  const tage = tageVonBis(auswertung.von, auswertung.bis);
+  const jeWoche = tage.length > TAGE_EINZELN;
   const beginnVon = (tag: string) => (jeWoche ? wochenbeginn(tag) : tag);
-  const nachBeginn = new Map<string, AuswertungBuchung[]>();
-  for (const buchung of buchungen) {
-    const beginn = beginnVon(buchung.tag);
-    const bisher = nachBeginn.get(beginn);
-    if (bisher) bisher.push(buchung);
-    else nachBeginn.set(beginn, [buchung]);
-  }
-  const balken = [...new Set(tageVonBis(von, bis).map(beginnVon))].map((beginn) => {
-    const ende = jeWoche ? plusTage(beginn, 6) : beginn;
-    const eigene = nachBeginn.get(beginn) ?? [];
-    return {
-      von: beginn < von ? von : beginn,
-      bis: ende > bis ? bis : ende,
-      abrechenbarMinuten: summe(eigene, true),
-      internMinuten: summe(eigene, false),
-    };
-  });
+  const buchungen = new Map(nach(auswertung.buchungen, (b) => beginnVon(b.tag)));
+  const balken = nach(tage, beginnVon).map(([beginn, eigeneTage]) => ({
+    von: eigeneTage.at(0) ?? beginn,
+    bis: eigeneTage.at(-1) ?? beginn,
+    abrechenbarMinuten: summe(buchungen.get(beginn) ?? [], true),
+    internMinuten: summe(buchungen.get(beginn) ?? [], false),
+  }));
   return { jeWoche, balken };
 };
 

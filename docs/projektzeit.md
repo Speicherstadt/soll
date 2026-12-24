@@ -343,7 +343,7 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
   was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
   steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
 - **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl,
-  abrechenbar und intern gestapelt; ist der Zeitraum länger als 31 Tage, ein Balken je Woche ab Montag.
+  abrechenbar und intern wie in der [Auslastung](#auslastung) gestapelt; ist der Zeitraum länger als 31 Tage, ein Balken je Woche ab Montag.
   Die Balken ergeben zusammen die Stundensumme, ein Tag ohne Buchung bleibt leer. „Werte als Tabelle“
   zeigt dieselben Zahlen als Text. Geld und Personen stehen nicht im Diagramm. Über Buchungen anderer
   erscheint es nur, solange die [Auswertung je Person](#je-person) eingeschaltet ist: Bucht nur eine
@@ -410,6 +410,8 @@ schaltet der Inhaber sie erneut ein, bleibt der erste Zeitpunkt.
 Solange sie an ist,
 
 - sehen Inhaber und Planer die Zahlen jeder Person, auch für den laufenden Monat;
+- sehen Inhaber und Planer in der [Auswertung](#auswertung) Filter und Summen je Person und den Verlauf
+  der Stunden über Buchungen anderer;
 - sieht jede Person unter **Auswertungen** ihre eigenen;
 - steht auf jeder Seite der App für alle: „Auswertung je Person ist eingeschaltet seit …“ mit der
   Norm.

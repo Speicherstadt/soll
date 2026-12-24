@@ -15,9 +15,10 @@ export type Balken = {
 
 export type Verlauf = { jeWoche: boolean; balken: Balken[] };
 
+/** Billable is what is on an order with a billable activity, internal all else (docs, "Auslastung") */
 const summe = (buchungen: readonly AuswertungBuchung[], abrechenbar: boolean): number =>
   buchungen
-    .filter((b) => b.taetigkeit.abrechenbar === abrechenbar)
+    .filter((b) => (b.auftrag !== null && b.taetigkeit.abrechenbar) === abrechenbar)
     .reduce((minuten, b) => minuten + b.minuten, 0);
 
 /** The booked minutes of the selection per day, or per week from Monday; none booked is 0 */

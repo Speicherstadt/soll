@@ -16,7 +16,7 @@ const buchung = (
   notiz: "",
   person: { nutzerId, name: nutzerId },
   kunde: null,
-  auftrag: null,
+  auftrag: { projektId: "p", name: "Bad", nummer: "" },
   taetigkeit: { taetigkeitId: "t", name: "Montage", abrechenbar },
   stand: "offen",
 });
@@ -40,6 +40,15 @@ describe("verlaufVon (#196)", () => {
       { von: "2026-10-02", bis: "2026-10-02", abrechenbarMinuten: 0, internMinuten: 0 },
       { von: "2026-10-03", bis: "2026-10-03", abrechenbarMinuten: 37, internMinuten: 45 },
     ]);
+  });
+
+  it("counts time without an order as internal, whatever the activity, as the utilisation does", () => {
+    const { balken } = verlaufVon({
+      von: "2026-10-01",
+      bis: "2026-10-01",
+      buchungen: [{ ...buchung("2026-10-01", 25), auftrag: null }],
+    });
+    expect(balken).toMatchObject([{ abrechenbarMinuten: 0, internMinuten: 25 }]);
   });
 
   it("has a bar per week from Monday above 31 days, cut to the span, an empty week at 0", () => {

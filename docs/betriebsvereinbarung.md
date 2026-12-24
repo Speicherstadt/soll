@@ -134,7 +134,7 @@ festgelegt; eine Änderung braucht die Zustimmung des Betriebsrats.
 | Schichttausch ohne Freigabe | eine übernommene Schicht gilt sofort, wenn die Regeln für die übernehmende Person keinen Verstoß finden; sonst geben Inhaber oder Planer jeden Tausch frei | [ ] mit Freigabe [ ] ohne Freigabe |
 | Modul Projektzeit | Zeit auf Aufträge buchen, Stoppuhr, Stundennachweis mit Unterschrift des Kunden | [ ] an [ ] aus |
 | Auslastung des Teams | anwesend gegen gebucht als Summe über den ganzen Betrieb, nur für abgelaufene Monate, erst ab drei Personen | [ ] genutzt [ ] nicht genutzt |
-| Auswertung je Person | Auslastung jeder Person für Inhaber und Planer; jede Person sieht ihre eigene; ein Hinweis mit Datum steht auf jeder Seite für alle | [ ] aus [ ] an ab [Datum], nur für [Zweck], nur Monate ab [Datum] |
+| Auswertung je Person | Auslastung jeder Person für Inhaber und Planer, in der Auswertung der Projektzeit Filter und Summen je Person und der Verlauf der Stunden über Buchungen anderer; jede Person sieht ihre eigene; ein Hinweis mit Datum steht auf jeder Seite für alle | [ ] aus [ ] an ab [Datum], nur für [Zweck], nur Monate ab [Datum] |
 | Modul Terminal | Tablet am Eingang, PIN, QR-Code, NFC-Karte (§ 4 Abs. 2) | [ ] an [ ] aus |
 | Erinnerungen | Hinweis per Push oder Mail: Ausstempeln vergessen, Pause fällig, Monat bestätigen; jede Person schaltet sie für sich ab | [ ] an mit den Zeiten [Zeiten] |
 | Zugänge zur API und MCP-Server | eine Person legt Tokens an, die mit den Rechten ihrer Rolle lesen und stempeln; ein Token von Inhaber, Planer oder Lohnbüro liest die Daten anderer | [ ] für alle Rollen [ ] nur für die eigene Person; Tokens von Inhaber, Planer und Lohnbüro nur für [Zweck, etwa Lohnabrechnung] |

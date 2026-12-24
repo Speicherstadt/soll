@@ -31,8 +31,8 @@ const optionen = (
   const hoechste = Math.max(...balken.map(gesamt)) / 60;
   const teil = (label: string, farbe: string, minuten: (b: Balken) => number): uPlot.Series => ({
     label,
-    stroke: farben.background,
-    width: 1,
+    // no outline: it would paint over a bar of 2 px, a short booking beside a full week
+    width: 0,
     fill: farbe,
     ...(paths ? { paths } : {}),
     points: { show: false },

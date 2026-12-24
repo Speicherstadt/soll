@@ -15,6 +15,7 @@ const pages = [
   "/einstellungen",
   "/mehr",
   "/monat",
+  "/monat?alle=true",
   "/export",
   "/verfahrensdoku",
   "/umzug",

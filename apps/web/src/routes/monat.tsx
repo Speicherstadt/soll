@@ -1,6 +1,6 @@
 import { istMonat, type Monat } from "@soll/arbeitszeit";
 import { Button } from "@soll/ui";
-import { createFileRoute, useNavigate } from "@tanstack/solid-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/solid-router";
 import { createSignal, Loading, Show } from "solid-js";
 import { daten } from "../abfragen/abfrage.ts";
 import { demoStundenzettelPdf } from "../demo/demoPdf.ts";
@@ -15,18 +15,20 @@ import { Startsalden } from "../monat/startsalden.tsx";
 import { Gegeneintraege, Summen, TageTabelle } from "../monat/tabelle.tsx";
 import { datumText, monatText, tageText, zeitpunktText } from "../monat/text.ts";
 import type { MonatAnsicht } from "../monat/typen.ts";
-import { zeilenDesMonats } from "../monat/zeilen.ts";
+import { UebersichtSeite } from "../monat/uebersicht.tsx";
+import { vormonat, zeilenDesMonats } from "../monat/zeilen.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Seite } from "../rahmen/seite.tsx";
+import { hatRolle } from "../sitzung/rolle.ts";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { ZeitenWechsler } from "../zeiten/ansichtWechsler.tsx";
 
-const hatRolle = (...rollen: string[]) =>
-  (aktuellerBetrieb()?.rolle ?? "").split(",").some((rolle) => rollen.includes(rolle.trim()));
-
 /** A month that has ended and is not closed yet (a removed month was closed, S-901) */
 const offen = (a: MonatAnsicht) => a.vorbei && a.abschluss === null && a.ausgesondert === null;
+
+/** Who gets the list of everyone's month: the roles that may correct others' times (rollen.ts) */
+const siehtAlle = () => hatRolle("inhaber", "planer");
 
 const istDemo = import.meta.env.VITE_DEMO === "1";
 
@@ -140,15 +142,22 @@ const MonatSeite = () => {
       }
     >
       <ZeitenWechsler aktiv="monat" />
-      <Loading>
-        <Auswahl
-          personen={daten(q.personen.data)?.personen ?? []}
-          nutzerId={q.nutzerId() ?? ansicht()?.nutzerId}
-          monat={q.monat()}
-          onPerson={q.setNutzerId}
-          onMonat={q.setMonat}
-        />
-      </Loading>
+      <div class="flex flex-wrap items-end gap-3">
+        <Loading>
+          <Auswahl
+            personen={daten(q.personen.data)?.personen ?? []}
+            nutzerId={q.nutzerId() ?? ansicht()?.nutzerId}
+            monat={q.monat()}
+            onPerson={q.setNutzerId}
+            onMonat={q.setMonat}
+          />
+        </Loading>
+        <Show when={siehtAlle()}>
+          <Link to="/monat" search={{ alle: true, monat: q.monat() }} class={knopfLink}>
+            {m.monat_alle_titel()}
+          </Link>
+        </Show>
+      </div>
       <Fehler text={q.fehler()} />
       <Show when={q.meldung()}>
         <p role="status">{q.meldung()}</p>
@@ -221,12 +230,33 @@ const MonatSeite = () => {
   );
 };
 
+/** One person's month, or for owner and planner everyone's (#213) */
+const MonatRoute = () => {
+  const suche = Route.useSearch();
+  const navigate = useNavigate();
+  return (
+    <Show when={suche().alle && siehtAlle()} fallback={<MonatSeite />}>
+      <UebersichtSeite
+        monat={suche().monat ?? vormonat(Date.now())}
+        onMonat={(monat) =>
+          void navigate({ to: "/monat", search: { alle: true, monat }, replace: true })
+        }
+      />
+    </Show>
+  );
+};
+
 export const Route = createFileRoute("/monat")({
-  component: MonatSeite,
+  component: MonatRoute,
   // a link may name the person and the month; without them the page shows one's own last month
   validateSearch: (
     suche: Record<string, unknown>,
-  ): { monat?: Monat | undefined; person?: string | undefined } => ({
+  ): {
+    monat?: Monat | undefined;
+    person?: string | undefined;
+    alle?: true | undefined;
+  } => ({
+    ...(suche.alle === true ? { alle: true as const } : {}),
     ...(typeof suche.monat === "string" && istMonat(suche.monat) ? { monat: suche.monat } : {}),
     ...(typeof suche.person === "string" && suche.person ? { person: suche.person } : {}),
   }),

@@ -137,6 +137,17 @@ export const ressourcen = {
     mitParametern(route<typeof zeitRouten, "/tag">(PFAD.tag), parameter),
   monat: (parameter: { monat: string; nutzerId?: string | undefined }) =>
     mitParametern(route<typeof monatRouten, "/">(PFAD.monat), parameter),
+  /** everyone's month (#213); its key lies below the month's, as whatever changes one changes the list */
+  monatsuebersicht: (monat: string) => {
+    const ressource = mitParametern(
+      route<typeof monatRouten, "/uebersicht">(`${PFAD.monat}/uebersicht`),
+      { monat },
+    );
+    return {
+      ...ressource,
+      schluessel: [PFAD.monat, ...ressource.schluessel] as typeof ressource.schluessel,
+    };
+  },
   /** a week of a person (#139); its key lies below the month's, as whatever changes a month changes its weeks */
   arbeitswoche: (parameter: { tag: string; nutzerId?: string | undefined }) => {
     const ressource = mitParametern(route<typeof zeitRouten, "/woche">(`${AZ}/woche`), parameter);

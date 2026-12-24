@@ -119,7 +119,12 @@ Monatstabelle öffnet ihn unter Zeiten.
 Hauptaktion, für die Person „Monat bestätigen“, für den Inhaber „Monat abschließen“; darunter die
 Summen, die Tabelle der Tage mit Beginn, Ende, Pause, Dauer, Soll, Saldo und Hinweis, Feiertag und
 Gutschrift wie in der Woche, Änderungen von Hand markiert, und der Prüfwert. Bewusst anders als im
-Mockup: die Tabelle zeigt nur Tage mit Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder
+Mockup: Inhaber und Planer öffnen mit „Alle Personen“ die Liste des Monats (kein Screen im Mockup): eine
+Tabelle nach Namen, nie nach einer Zahl sortierbar, mit dem Stand als Badges und dem Saldo; am Handy steht
+der Stand unter dem Namen. Ein Kästchen steht nur an Monaten, die sich gesammelt abschließen lassen, nichts
+ist vorausgewählt; „Alle unauffälligen“ und die Hauptaktion mit der Anzahl bleiben beim Scrollen oben stehen.
+Die Rückfrage zeigt den Fortschritt, danach nennt die Seite die offenen Personen mit Grund. Ebenfalls anders:
+die Tabelle zeigt nur Tage mit Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder
 Änderung statt einer zugeklappten Zeile, und am Handy fehlen die Spalten Pause, Soll und Saldo. Die **Prüfseite**
 steht wie Anmelden als eine Karte ohne Seitenleiste.
 

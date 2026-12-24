@@ -51,6 +51,32 @@ ab, und die Arbeitszeit bliebe unaufgezeichnet. Bis dahin steht unter dem Stand 
 …“ mit Datum und Uhrzeit. Eine Stempelung ohne Netz aus diesen 9 Stunden, die erst nach dem Abschluss
 ankommt, lehnt der Server ab; sie wird als Gegeneintrag erfasst.
 
+## Alle Personen auf einmal
+
+Inhaber und Planer öffnen unter **Zeiten → Monatsabschluss** mit **Alle Personen** die Liste des Monats:
+je Person, ob sie bestätigt hat, ob abgeschlossen ist, offene Schichten, die Zahl der Verstöße und
+Hinweise und der Saldo. Ein Klick auf den Namen öffnet den Monat der Person. In der Liste stehen alle, die
+bis zum Ende des Monats im Betrieb waren und stempeln, und wer im Monat gestempelt hat, auch wenn die
+Person inzwischen ausgeschieden ist.
+
+Der Inhaber wählt mehrere Monate aus und schließt sie zusammen ab. Das tut je Person dasselbe wie
+**Monat abschließen**: Jeder Monat wird für sich geprüft, bekommt seinen eigenen Prüfwert, und der
+Stundenzettel geht per Mail raus. Wird einer abgelehnt, bleiben die anderen abgeschlossen, und die Seite
+nennt die Person und den Grund. **Anhalten** beendet den Lauf nach dem Monat, der gerade abgeschlossen wird;
+auch wer die Seite verlässt, lässt die übrigen Monate offen.
+
+- **Auswählen lässt sich nur, was unauffällig ist**: von der Person gültig bestätigt, ohne offene Schicht,
+  ohne Befund und mit hinterlegtem Soll. Alle anderen Monate öffnet der Inhaber einzeln. Bekommt ein Monat
+  einen Befund, nachdem die Liste geladen wurde, lehnt der Server ihn im Sammelabschluss ab.
+- **Nichts ist vorausgewählt**, auch kein unauffälliger Monat: Ein Abschluss lässt sich nicht zurücknehmen.
+- **Einen gemeinsamen Grund gibt es nicht.** Ohne Bestätigung wird ein Monat nur einzeln abgeschlossen.
+- **Das Lohnbüro bekommt die Liste nicht**, obwohl es den Monat jeder Person einzeln lesen darf: Es braucht
+  sie nicht, um Lohn abzurechnen, und eine Gegenüberstellung aller Personen soll so wenige wie möglich
+  erreichen.
+- Die Liste ist nach Namen sortiert und lässt sich nicht nach Saldo oder Befunden ordnen; sie zeigt keine
+  Zahl, die nicht im Monat der Person steht (§ 87 Abs. 1 Nr. 6 BetrVG). Wer Krankheit nicht sehen darf,
+  sieht auch keinen Hinweis, der sie verriete.
+
 ## Danach ist der Monat gesperrt
 
 Der Server lehnt jede Schreiboperation ab, die den abgeschlossenen Monat der Person ändern würde:
@@ -204,9 +230,10 @@ Arbeitszeit aus ist; die Prüfseite liegt außerhalb davon.
 | Endpunkt | Was | Wer |
 | --- | --- | --- |
 | `GET /monat?monat=JJJJ-MM&nutzerId=` | der Monat: Inhalt (abgeschlossen oder heute), offene Tage, Bestätigung, Abschluss mit Prüfwert, geänderte Tage, `tageswerte` (je Tag `sollMinuten`, `feiertag` und `gutschriftMinuten` nach R-33, beim Lesen berechnet und nicht Teil des Inhalts), `abschliessbarAb` (vor diesem Zeitpunkt kein Abschluss, sonst `null`), `ausgesondert` (`am`, `abgeschlossenAm`, `jahre` nach der Aussonderung, sonst `null`) | selbst; andere: Inhaber, Planer, Lohnbüro |
+| `GET /monat/uebersicht?monat=JJJJ-MM` | der Stand aller Personen, nach Namen: `bestaetigung` (`am`, `gueltig`), `abgeschlossenAm`, `offeneTage`, `abschliessbarAb`, `verstoesse`, `hinweise`, `saldoMinuten`, `gesammelt` (darf mit anderen zusammen abgeschlossen werden). Mit 50 Personen und fast zwei Jahren Stempelungen 1 bis 2 s; zwischen zwei Personen lässt der Server andere Anfragen vor | Inhaber, Planer |
 | `GET /monat/stundenzettel?monat=&nutzerId=` | der Stundenzettel als PDF; `410 ausgesondert` nach der Aussonderung | wie oben |
 | `POST /monat/bestaetigen` | `{ monat }`: der eigene Monat, wie er heute steht | selbst |
-| `POST /monat/abschliessen` | `{ monat, nutzerId, grund? }`, schickt den Stundenzettel per Mail; Antwort mit `mail`; vor `abschliessbarAb` 409 `{ fehler: "schicht_kann_weiterlaufen", ab }` | Inhaber |
+| `POST /monat/abschliessen` | `{ monat, nutzerId, grund?, gesammelt? }`, schickt den Stundenzettel per Mail; Antwort mit `mail`; mit `gesammelt: true` (aus der Liste, eine Anfrage je Person, ohne `grund`) 409 `auffaellig` bei einem Befund oder ohne Soll; vor `abschliessbarAb` 409 `{ fehler: "schicht_kann_weiterlaufen", ab }` | Inhaber |
 | `POST /monat/gegeneintrag` | `{ nutzerId, tag, minuten, grund }` zu einem Tag eines abgeschlossenen Monats | Inhaber, Planer |
 | `POST /api/v1/pruefen` | `{ betriebId, pruefwert }` → `uebereinstimmend`, `abweichung` (mit `grund` und `tage`), `ausgesondert` (mit `monat`, `abgeschlossenAm`, `ausgesondertAm`, `jahre`), `unlesbar`, `unbekannt` | alle, ohne Anmeldung |
 

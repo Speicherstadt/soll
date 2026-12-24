@@ -46,6 +46,13 @@ export {
   type SchrittErgebnis,
 } from "./monatsabschluss.ts";
 export type { Monatsinhalt, Tagesabwesenheit } from "./monatsinhalt.ts";
+export {
+  auffaellig,
+  gesammeltAbschliessbar,
+  hatAufzeichnungen,
+  type MonatsPerson,
+  personenDesMonats,
+} from "./monatspersonen.ts";
 export { pruefexportPerson } from "./pruefexport.ts";
 export { type Pruefung, pruefwertEinesMonats } from "./pruefseite.ts";
 export {

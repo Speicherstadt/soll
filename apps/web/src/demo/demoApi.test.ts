@@ -268,4 +268,18 @@ describe("demoApi", () => {
       vi.useRealTimers();
     }
   });
+
+  test("the list of everyone's month closes what may be closed together (#213)", async () => {
+    const lesen = async () => {
+      const antwort = await anfrage(ressourcen.monatsuebersicht("2026-10"));
+      return antwort.ok ? antwort.daten.personen : [];
+    };
+    const bereit = (await lesen()).filter((person) => person.gesammelt);
+    expect(bereit.map((person) => person.nutzerId)).toEqual(["anna", "jonas"]);
+    await demoAntwort("/api/v1/arbeitszeit/monat/abschliessen", {
+      body: { monat: "2026-10", nutzerId: "anna", gesammelt: true },
+    });
+    const anna = (await lesen()).find((person) => person.nutzerId === "anna");
+    expect(anna).toMatchObject({ abgeschlossenAm: expect.any(Number), gesammelt: false });
+  });
 });

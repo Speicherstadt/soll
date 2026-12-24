@@ -109,6 +109,13 @@ export const ARBEITSZEIT: readonly Operation[] = (
     },
     {
       methode: "get",
+      pfad: "/monat/uebersicht",
+      zusammenfassung:
+        "Der Stand des Monats aller Personen: bestätigt, abgeschlossen, offene Tage, Befunde, Saldo (Inhaber, Planer)",
+      abfrage: monat.uebersichtSchema,
+    },
+    {
+      methode: "get",
       pfad: "/monat/stundenzettel",
       zusammenfassung: "Der Stundenzettel eines Monats als PDF",
       abfrage: monat.lesenSchema,

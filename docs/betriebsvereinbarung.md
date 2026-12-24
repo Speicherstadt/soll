@@ -109,7 +109,7 @@ Anlage 3):
 | Rolle | Personen | Sieht und darf |
 | --- | --- | --- |
 | Inhaber | [Namen] | alles, auch Krankheit und Löhne |
-| Planer | [Namen oder Funktion] | Zeiten aller, Korrektur mit Grund, Urlaub freigeben, Dienstplan, Mitarbeiter und Externe einladen, Kunden, Aufträge und Stundensätze pflegen; Krankheit anderer nur als „abwesend“ |
+| Planer | [Namen oder Funktion] | Zeiten aller, die Liste zum Monatsabschluss (§ 7 Abs. 1 Nr. 3), Korrektur mit Grund, Urlaub freigeben, Dienstplan, Mitarbeiter und Externe einladen, Kunden, Aufträge und Stundensätze pflegen; Krankheit anderer nur als „abwesend“ |
 | Lohnbüro | [Namen oder Funktion] | Zeiten aller, Löhne, Krankheit und Bescheinigung, DATEV-Export, Aufträge lesen |
 | Betriebsrat | die Mitglieder des Betriebsrats | die Mitgliederliste, den veröffentlichten Dienstplan, Kunden, Aufträge und Tätigkeiten (ohne Sätze), die eigenen Zeiten |
 | Mitarbeiter | alle anderen Beschäftigten | die eigenen Daten, Aufträge und Tätigkeiten zum Buchen, den veröffentlichten Dienstplan |
@@ -149,9 +149,12 @@ festgelegt; eine Änderung braucht die Zustimmung des Betriebsrats.
 
 1. die Prüfung jedes Tages nach § 2 Abs. 1 Nr. 2 mit Befunden, die die Person selbst sieht,
 2. der Monat jeder Person mit Soll, Ist und Konten für Arbeitgeber, Lohnbüro und die Person,
-3. der Prüfexport für eine Behörde (Zoll, Arbeitsschutz); er ist keine
+3. die Liste zum Monatsabschluss für Inhaber und Planer: je Person bestätigt, abgeschlossen, offene
+   Schichten, Zahl der Befunde und Saldo des Monats; sie ist nach Namen sortiert, dient nur dem Abschluss
+   und ist keine Rangliste,
+4. der Prüfexport für eine Behörde (Zoll, Arbeitsschutz); er ist keine
    Rangliste und kein Vergleich von Personen,
-4. die Auswertungen, die § 6 erlaubt.
+5. die Auswertungen, die § 6 erlaubt.
 
 (2) Andere Auswertungen, insbesondere Vergleiche von Personen, Ranglisten und Auswertungen außerhalb
 von Soll mit exportierten Daten, sind ausgeschlossen.
@@ -246,7 +249,7 @@ Was die Rechte bedeuten:
 | `pin:pruefen` | eine PIN am Terminal prüfen (nur das Gerät) |
 | `stempeln` | selbst stempeln |
 | `zeiten:alle` | die Zeiten aller sehen |
-| `zeiten:korrigieren` | Zeiten anderer mit Grund ändern |
+| `zeiten:korrigieren` | Zeiten anderer mit Grund ändern, die Liste zum Monatsabschluss sehen |
 | `modelle:zuordnen` | einer Person ein Arbeitszeitmodell zuordnen |
 | `monat:abschliessen` | den Monat für den Betrieb bestätigen und abschließen, Gegeneinträge buchen |
 | `abwesenheiten:freigeben` | Urlaub freigeben, ablehnen und stornieren |

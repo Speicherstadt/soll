@@ -21,6 +21,7 @@ import {
   mitUhr,
 } from "./demoDaten.ts";
 import { demoDienstplanGet, demoDienstplanWrite } from "./demoDienstplan.ts";
+import { demoAbschliessen, demoUebersicht } from "./demoMonat.ts";
 
 const zustand = demoStartzustand();
 
@@ -241,6 +242,8 @@ const getAntwort = (pfad: string, query: URLSearchParams): unknown => {
     return { quellen: [], fruehestens: null } satisfies Daten<R["sollquellen"]>;
   if (pfad === "/api/v1/arbeitszeit/tag") return tagDaten(query.get("datum") ?? heuteTag());
   if (pfad === "/api/v1/arbeitszeit/monat") return monatDaten(query.get("monat") ?? "2026-11");
+  if (pfad === "/api/v1/arbeitszeit/monat/uebersicht")
+    return demoUebersicht(query.get("monat") ?? "2026-11");
   if (pfad === "/api/v1/arbeitszeit/woche") return wocheDaten(query.get("tag") ?? heuteTag());
   if (pfad === "/api/v1/arbeitszeit/abwesenheiten")
     return {
@@ -294,6 +297,8 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
     ];
     return { ok: true };
   }
+  if (pfad === "/api/v1/arbeitszeit/monat/abschliessen" && body.gesammelt)
+    return demoAbschliessen(body);
   if (pfad === "/api/v1/betrieb/module") {
     zustand.betrieb = {
       ...zustand.betrieb,

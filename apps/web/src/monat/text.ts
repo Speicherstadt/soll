@@ -69,5 +69,6 @@ export const FEHLER: Record<string, () => string> = {
   schicht_kann_weiterlaufen: () => m.monat_fehler_weiterlaufen(),
   abgeschlossen: () => m.monat_fehler_abgeschlossen(),
   bestaetigung_fehlt: () => m.monat_fehler_bestaetigung(),
+  auffaellig: () => m.monat_fehler_auffaellig(),
   offen: () => m.monat_fehler_gegeneintrag_offen(),
 };

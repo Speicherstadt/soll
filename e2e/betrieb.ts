@@ -133,3 +133,27 @@ export const weberMitSandra = async (sandra: Page, browser: Browser, info: TestI
   });
   return { jonas, nutzerId };
 };
+
+/**
+ * The person has a published shift of 8:00 today and the Soll comes from the plan. That makes today
+ * a working day on any date: on a holiday the model has no Soll (§ 2 Abs. 1 EntgFG), so checks on
+ * the Soll of today, or on a certificate due today (R-27), would fail there.
+ */
+export const heuteImDienst = async (jonas: Page, nutzerId: string) => {
+  const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(Date.now());
+  const { standortId } = await senden(jonas, "POST", "/api/v1/standorte", {
+    name: "Elbe",
+    land: "HH",
+  });
+  await senden(jonas, "POST", "/api/v1/dienstplan/schichten", {
+    standortId,
+    nutzerId,
+    tag,
+    beginnMinute: 9 * 60,
+    endeMinute: 17 * 60 + 30,
+    pauseMinuten: 30,
+    rolle: "Service",
+  });
+  await senden(jonas, "POST", "/api/v1/dienstplan/veroeffentlichen", { standortId, tag });
+  await senden(jonas, "PUT", "/api/v1/arbeitszeit/sollquellen", { quelle: "plan", ab: tag });
+};

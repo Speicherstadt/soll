@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { senden, weberMitSandra } from "./betrieb.ts";
+import { heuteImDienst, senden, weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
 test.use({ locale: "de" });
@@ -84,7 +84,8 @@ test("Sandra reports sick; the team sees only „abwesend“, the owner the eAU 
   page,
   browser,
 }) => {
-  const { jonas } = await weberMitSandra(page, browser, test.info());
+  const { jonas, nutzerId } = await weberMitSandra(page, browser, test.info());
+  await heuteImDienst(jonas, nutzerId);
   // the business wants the certificate from the first day (§ 5 Abs. 1 Satz 3 EntgFG)
   await senden(jonas, "PUT", "/api/v1/arbeitszeit/abwesenheiten/einstellungen", {
     bescheinigungAbTag: 1,

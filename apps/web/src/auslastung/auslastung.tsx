@@ -4,6 +4,7 @@ import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { Auswahl } from "../monat/auswahl.tsx";
 import { m } from "../paraglide/messages.js";
+import { verwaltetAuslastung } from "../rahmen/auswertungen.ts";
 import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { AuslastungPersonenChart } from "./auslastungChart.tsx";
@@ -12,11 +13,7 @@ import { PersonenTabelle } from "./personen.tsx";
 import { JePersonSchalter } from "./schalter.tsx";
 import { teamZustand } from "./zustand.ts";
 
-/** Owner and planner see the team and the people (rollen.ts on the server checks it again) */
-export const verwaltet = () =>
-  (aktuellerBetrieb()?.rolle ?? "")
-    .split(",")
-    .some((rolle) => ["inhaber", "planer"].includes(rolle.trim()));
+const verwaltet = () => verwaltetAuslastung(aktuellerBetrieb());
 
 export const jePersonAn = () => (aktuellerBetrieb()?.auswertungJePersonSeit ?? null) !== null;
 

@@ -1,4 +1,4 @@
-import type { BudgetZeile } from "@soll/arbeitszeit";
+import type { BudgetStufe, BudgetZeile } from "@soll/arbeitszeit";
 import type { Kunde, Projekt, Taetigkeit } from "./typen.ts";
 
 export type KundenChip = { kundeId: string; name: string; auftraege: number };
@@ -8,7 +8,10 @@ export type ProjekteUebersicht = {
   budgetWarnungen: number;
   budgetVerbrauchtMinuten: number;
   budgetGesamtMinuten: number;
+  /** above 100 once the budgets are overrun */
   budgetAnteilProzent: number | null;
+  /** of the hours in total; a warning too while a single order warns or is used up */
+  budgetStufe: BudgetStufe;
   aktiveKunden: number;
   topKunden: KundenChip[];
   aktiveTaetigkeiten: number;
@@ -45,8 +48,14 @@ export const projekteUebersichtDaten = (daten: {
   }
   const budgetAnteilProzent =
     budgetGesamtMinuten > 0
-      ? Math.min(100, Math.round((budgetVerbrauchtMinuten / budgetGesamtMinuten) * 100))
+      ? Math.round((budgetVerbrauchtMinuten / budgetGesamtMinuten) * 100)
       : null;
+  const budgetStufe: BudgetStufe =
+    budgetGesamtMinuten > 0 && budgetVerbrauchtMinuten >= budgetGesamtMinuten
+      ? "aufgebraucht"
+      : budgetWarnungen > 0
+        ? "warnung"
+        : "ok";
 
   const aktiveKundenListe = daten.kunden.filter((k) => k.archiviertAm === null);
   const auftraegeJeKunde = new Map<string, number>();
@@ -76,6 +85,7 @@ export const projekteUebersichtDaten = (daten: {
     budgetVerbrauchtMinuten,
     budgetGesamtMinuten,
     budgetAnteilProzent,
+    budgetStufe,
     aktiveKunden: aktiveKundenListe.length,
     topKunden,
     aktiveTaetigkeiten: aktiveTaetigkeitenListe.length,

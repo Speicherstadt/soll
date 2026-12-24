@@ -105,6 +105,10 @@ Satz, der an ihrem Arbeitstag gilt. Minuten ohne Satz („nicht hinterlegt“) z
 Die Liste der Aufträge zeigt „verbraucht von Budget“ je Budget, dazu „Warnung“ oder „aufgebraucht“;
 den Teil in Euro sehen nur Inhaber und Planer.
 
+Über den Reitern steht ein Ring mit dem Anteil aller Stundenbudgets zusammen. Er nennt auch mehr als
+100 %; dann ist er voll. Er ist rot, wenn die Stunden zusammen aufgebraucht sind, und gelb, solange
+ein einzelnes Budget warnt oder aufgebraucht ist.
+
 ## Stoppuhr
 
 Unter **Heute** steht die Stoppuhr, für alle, die Projektzeit buchen (alle Rollen außer Geräten); mit
@@ -397,7 +401,9 @@ erkennbar wird (§ 87 Abs. 1 Nr. 6 BetrVG, Art. 5 Abs. 1 lit. c DSGVO), gilt:
   was eine einzelne Person in der Zwischenzeit gestempelt oder gebucht hat.
 - **Keine Tage, keine Namen.** Das Team ist eine Summe über den ganzen Monat.
 
-Andere Rollen sehen die Auslastung des Teams nicht.
+Andere Rollen sehen die Auslastung des Teams nicht. Der Menüpunkt **Auswertungen** steht bei ihnen
+erst, wenn die Auswertung je Person eingeschaltet ist, oder beim Lohnbüro wegen des
+[Lohnexports](datev.md).
 
 ### Je Person
 

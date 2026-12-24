@@ -129,7 +129,10 @@ rechnet Soll bei jedem Aufruf aus, gespeichert werden nur Anpassungen von Hand.
 
 Fehlt ein Wert (ein Arbeitszeitmodell, ein abgeschlossener Monat ohne Summen) oder wurde ein Monat
 nach Ablauf der Frist [ausgesondert](monatsabschluss.md#aufbewahrung-und-aussonderung), steht „nicht hinterlegt“ statt einer falschen
-Zahl.
+Zahl. Beim Resturlaub steht darunter, was fehlt: ein Arbeitszeitmodell, ein Modell ab dem ersten Tag
+der Beschäftigung (oder des Kontos) oder eines mit Arbeitstagen, und wer es einträgt, nämlich der
+Inhaber. Unter **Zeiten** gilt ein Modell ab heute, rückwirkend geht es nur über die API
+(`PUT /api/v1/arbeitszeit/personen/:nutzerId/modell` mit `gueltigAb`).
 
 Wer alle Zeiten sieht (Inhaber, Planer, Lohnbüro), wählt die Person über „Konten von“. Eine Liste
 der Konten aller Personen gibt es nicht (keine Auswertung je Person, BetrVG § 87 Abs. 1 Nr. 6). Der
@@ -223,7 +226,7 @@ weder Soll noch Ist und steht deshalb nicht im Inhalt.
 
 | API (unter `/api/v1/arbeitszeit/konten`) | Was |
 | --- | --- |
-| `GET /?nutzerId` | Resturlaub (`urlaub`) mit Jahren und Verfall, Überstunden (`ueberstunden`), Hinweise und Anpassungen; die eigenen oder mit `zeiten:alle` die einer Person |
+| `GET /?nutzerId` | Resturlaub (`urlaub`) mit Jahren und Verfall oder, ohne Wert, dem Grund (`grund`) und was am Arbeitszeitmodell fehlt (`fehlt`: `art` `modell`, `modell_ab` oder `arbeitstage`, dazu `beginn` und `ab`), Überstunden (`ueberstunden`), Hinweise und Anpassungen; die eigenen oder mit `zeiten:alle` die einer Person |
 | `POST /:nutzerId/hinweise` | `tag` des Hinweises auf Verfall (nur Inhaber, `konten:pflegen`); 422 in der Zukunft, vor dem Eintritt oder vor dem Beginn des Kontos, 409 zweimal am selben Tag |
 | `POST /:nutzerId/anpassungen` | `art` (`startsaldo`, `auszahlung`, `korrektur` mit `monat` und `minuten`; `urlaub_stichtag` mit `monat` und `halbtage`, [Salden zum Stichtag](konten.md#salden-zum-stichtag); `urlaub_start`, `urlaub_korrektur` mit `jahr` und `halbtage`) und `grund` (nur Inhaber); 409 für einen zweiten Beginn oder einen Stichtag in oder nach einem abgeschlossenen Monat, 409 für Resturlaub vor Soll aus einem Jahr nach dem ersten Hinweis, 422 für einen Monat oder ein Jahr außerhalb des Kontos |
 

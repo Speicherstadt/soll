@@ -129,7 +129,7 @@ test("a colleague sees neither the export nor the mapping", async ({ page, brows
   const jonas = await zweiterBrowser(browser, test.info());
   await weberAbgeschlossen(jonas, page);
   await page.goto("/auswertungen");
-  await expect(page.getByText(t("seite_leer"))).toBeVisible();
+  await expect(page.getByText(t("auswertungen_leer_person"))).toBeVisible();
   await expect(page.getByRole("button", { name: t("datev_herunterladen") })).toHaveCount(0);
   await page.goto("/einstellungen");
   await page.getByRole("tab", { name: t("einstellungen_tab_konto") }).click();

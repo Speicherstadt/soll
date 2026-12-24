@@ -32,6 +32,22 @@ export const lueckeText = (luecke: Luecke): string =>
     ? m.konten_ausgesondert({ monate: luecke.monate.join(", ") })
     : m.abw_nicht_hinterlegt();
 
+/** What the leave account lacks and who enters it: the owner, told how, or everyone else (#216) */
+export const fehltText = (luecke: Luecke, inhaber: boolean): string | null => {
+  if (luecke.fehlt === undefined) return null;
+  const { fehlt } = luecke;
+  const was =
+    fehlt.art === "modell"
+      ? m.konten_urlaub_fehlt_modell({ beginn: tagText(fehlt.beginn, true) })
+      : fehlt.art === "modell_ab"
+        ? m.konten_urlaub_fehlt_modell_ab({
+            ab: tagText(fehlt.ab, true),
+            beginn: tagText(fehlt.beginn, true),
+          })
+        : m.konten_urlaub_fehlt_arbeitstage();
+  return `${was} ${inhaber ? m.konten_urlaub_wer_du() : m.konten_urlaub_wer_inhaber()}`;
+};
+
 type TopfWerte = { jahr: string; tage: string; datum: string; norm: string };
 
 const TEXT: Record<VerfallBefund["art"], (werte: TopfWerte) => string> = {

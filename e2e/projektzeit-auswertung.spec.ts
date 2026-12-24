@@ -225,3 +225,75 @@ test("the owner sees no course of others' bookings without the evaluation per pe
   await page.reload();
   await expect(karte(page).getByRole("img", { name: /4:30/ })).toBeVisible();
 });
+
+/**
+ * What is drawn in the middle of each of `anzahl` bars, from the foot up: the parts by their color
+ * in the legend, with their height in CSS pixels
+ */
+const gezeichnet = (page: Page, anzahl: number) =>
+  verlauf(page, "auswertung_chart_je_woche")
+    .getByRole("img")
+    .evaluate((bild, bars) => {
+      const flaeche = bild.querySelector("canvas") as HTMLCanvasElement;
+      const feld = bild.querySelector<HTMLElement>(".u-over") as HTMLElement;
+      const dichte = flaeche.width / flaeche.clientWidth;
+      // the colors as the canvas paints them
+      const probe = new OffscreenCanvas(1, 1).getContext("2d") as OffscreenCanvasRenderingContext2D;
+      const farben = [...bild.querySelectorAll<HTMLElement>(".u-legend .u-marker")]
+        .slice(1)
+        .map((marke) => {
+          probe.fillStyle = getComputedStyle(marke).backgroundColor;
+          probe.fillRect(0, 0, 1, 1);
+          return probe.getImageData(0, 0, 1, 1).data.join();
+        });
+      const kontext = flaeche.getContext("2d") as CanvasRenderingContext2D;
+      return Array.from({ length: bars }, (_, i) => {
+        const x = Math.round((feld.offsetLeft + (feld.clientWidth * (i + 0.5)) / bars) * dichte);
+        const [oben, hoehe] = [feld.offsetTop, feld.clientHeight].map((w) =>
+          Math.round(w * dichte),
+        );
+        const { data } = kontext.getImageData(x, oben ?? 0, 1, hoehe ?? 0);
+        const punkte = Array.from({ length: hoehe ?? 0 }, (_, y) =>
+          data.slice(y * 4, y * 4 + 4).join(),
+        );
+        const [intern = 0, abrechenbar = 0] = farben.map(
+          (farbe) => punkte.filter((punkt) => punkt === farbe).length / dichte,
+        );
+        return {
+          intern,
+          abrechenbar,
+          fuss: farben.indexOf(punkte.findLast((punkt) => farben.includes(punkt)) ?? ""),
+        };
+      });
+    }, anzahl);
+
+test("a bar shows both parts at their height, and a short booking beside a full week @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  const montage = await senden(page, "POST", `${PZ}/taetigkeiten`, { name: "Montage" });
+  const buchen = (tag: string, taetigkeitId: string, von: string, bis: string) =>
+    senden(page, "POST", `${PZ}/buchungen`, {
+      projektId: null,
+      taetigkeitId,
+      beginn: inBerlin(tag, von),
+      ende: inBerlin(tag, bis),
+    });
+  // the week from 6 July: 40 hours, half of them billable; the week from 20 July: 30 minutes
+  for (const tag of ["2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10"]) {
+    await buchen(tag, montage.taetigkeitId, "08:00", "12:00");
+    await buchen(tag, "werkstatt", "13:00", "17:00");
+  }
+  await buchen("2026-07-21", "werkstatt", "08:00", "08:30");
+  await page.goto("/projekte?reiter=auswertung&von=2026-06-29&bis=2026-08-23");
+  await expect(
+    verlauf(page, "auswertung_chart_je_woche").getByRole("img", { name: /40:30/ }),
+  ).toBeVisible();
+  await expect.poll(async () => (await gezeichnet(page, 8))[1]?.intern).toBeGreaterThan(0);
+
+  const [leer, voll, , kurz] = await gezeichnet(page, 8);
+  expect(leer).toMatchObject({ intern: 0, abrechenbar: 0 });
+  expect(voll?.fuss).toBe(1);
+  expect(Math.abs((voll?.intern ?? 0) - (voll?.abrechenbar ?? 0))).toBeLessThanOrEqual(4);
+  expect(kurz?.intern).toBeGreaterThan(0);
+});

@@ -6,6 +6,7 @@ import { stundenAchseText } from "../charts/achsen.ts";
 import { type ChartFarben, UPlotChart } from "../charts/uplotChart.tsx";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import { getLocale } from "../paraglide/runtime.js";
 import type { Auswertung } from "./auswertungDaten.ts";
 import { achsenTag, ohneRichtung, spanneText } from "./auswertungTage.ts";
 import { type Balken, verlaufVon } from "./auswertungVerlauf.ts";
@@ -57,7 +58,7 @@ const optionen = (
         values: (_u, werte) =>
           werte.map((wert) => {
             const gewaehlt = balken[wert];
-            return gewaehlt ? achsenTag(gewaehlt.von) : "";
+            return gewaehlt ? achsenTag(gewaehlt.von, getLocale()) : "";
           }),
       },
       {
@@ -76,7 +77,7 @@ const optionen = (
         label: spalte,
         value: (_u, wert) => {
           const gewaehlt = wert == null ? undefined : balken[wert];
-          return gewaehlt ? ohneRichtung(spanneText(gewaehlt)) : "–";
+          return gewaehlt ? ohneRichtung(spanneText(gewaehlt, getLocale())) : "–";
         },
       },
       // drawn first, under the billable part, but named after it in the legend
@@ -115,7 +116,7 @@ const Werte = (props: { balken: Balken[]; titel: string; spalte: string }) => (
       <For each={props.balken}>
         {(balken) => (
           <Tr>
-            <Td class="py-1.5">{spanneText(balken)}</Td>
+            <Td class="py-1.5">{spanneText(balken, getLocale())}</Td>
             <Zeit minuten={balken.abrechenbarMinuten} />
             <Zeit minuten={balken.internMinuten} />
           </Tr>

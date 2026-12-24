@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mitProjektzeit } from "./projektzeit-testhilfen.ts";
+import { json, mitProjektzeit } from "./projektzeit-testhilfen.ts";
 import { buchen, stand, starten, stempeln, um, werkstatt } from "./stoppuhr-testhilfen.ts";
 
 const fahrt = { projektId: null, taetigkeitId: "fahrt" };
@@ -63,5 +63,48 @@ describe("stamped time without a booking (#197)", () => {
     expect((await stand(sandra, "tag=2026-11-20")).luecken).toEqual([
       { beginn: um("23:00"), ende: um("00:30", "2026-11-21"), minuten: 90 },
     ]);
+  });
+
+  it("takes only the person's own bookings out of their gaps", async () => {
+    const { weber, sandra } = await mitLuecke();
+    await buchen(weber, { ...fahrt, beginn: um("10:15"), ende: um("11:30") });
+    expect((await stand(sandra, "tag=2026-11-20")).luecken).toEqual([
+      { beginn: um("10:15"), ende: um("12:00"), minuten: 105 },
+    ]);
+  });
+
+  it("offers no gap for the break the working-time model deducts", async () => {
+    const { server, weber, sandra } = await werkstatt();
+    await stempeln(sandra, "kommen");
+    server.stelleUhr(um("15:00"));
+    await stempeln(sandra, "gehen");
+    await buchen(sandra, { ...fahrt, beginn: um("07:00"), ende: um("12:00") });
+    await buchen(sandra, { ...fahrt, beginn: um("12:30"), ende: um("15:00") });
+    expect((await stand(sandra, "tag=2026-11-20")).luecken).toEqual([
+      { beginn: um("12:00"), ende: um("12:30"), minuten: 30 },
+    ]);
+    const modell = await json(
+      await weber.anfrage("/api/v1/arbeitszeit/modelle", {
+        body: {
+          name: "Vollzeit mit Pausenabzug",
+          sollMinuten: [480, 480, 480, 480, 480, 0, 0],
+          lohnArt: "monat",
+          lohnCent: null,
+          minijob: false,
+          pausenabzug: true,
+          gueltigAb: "2026-01-01",
+        },
+      }),
+    );
+    const zugewiesen = await weber.anfrage(
+      `/api/v1/arbeitszeit/personen/${sandra.nutzerId}/modell`,
+      { method: "PUT", body: { modellId: modell.modellId, gueltigAb: "2026-11-01" } },
+    );
+    expect(zugewiesen.status).toBe(200);
+    // 8:00 without a stamped break: 30 minutes deducted (§ 4 Satz 1 ArbZG)
+    expect(await stand(sandra, "tag=2026-11-20")).toMatchObject({
+      gestempeltMinuten: 450,
+      luecken: [],
+    });
   });
 });

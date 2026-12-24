@@ -15,6 +15,11 @@ export const BUCHUNGEN: readonly Operation[] = unter("/api/v1/projektzeit", "Pro
     abfrage: stoppuhr.tagSchema,
   },
   {
+    methode: "get",
+    pfad: "/stoppuhr/notizen",
+    zusammenfassung: "Die Notizen der letzten eigenen Buchungen, als Vorschläge beim Tippen",
+  },
+  {
     methode: "post",
     pfad: "/stoppuhr/start",
     zusammenfassung: "Die Stoppuhr starten oder auf einen anderen Auftrag wechseln",

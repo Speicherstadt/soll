@@ -653,3 +653,16 @@ test("shows stamped time without a booking and books it from the row @phone", as
   await expect(luecken).toHaveCount(1);
   await expect(luecken).toContainText("12:30–15:15");
 });
+
+test("a stamp on Heute loads the stopwatch's day again, so its gaps follow", async ({ page }) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await expect(stoppuhr(page).getByText(t("stoppuhr_leer"))).toBeVisible();
+  const geladen = page.waitForResponse(
+    (antwort) =>
+      antwort.request().method() === "GET" && new URL(antwort.url()).pathname === `${PZ}/stoppuhr`,
+    { timeout: 10_000 },
+  );
+  await page.getByRole("button", { name: t("stempeln_kommen"), exact: true }).click();
+  expect((await geladen).ok()).toBe(true);
+});

@@ -49,6 +49,38 @@ describe("the notes of earlier bookings (#195)", () => {
     expect(await notizen(mia)).toEqual({ notizen: [] });
   });
 
+  it("stay in the business they were written in, for a person who belongs to two", async () => {
+    const { weber } = await amAbend();
+    await mitNotiz(weber, "08", "Angebot Weber");
+    const neu = await weber.anfrage("/api/auth/organization/create", {
+      body: { name: "Weber Solar", slug: "solar" },
+    });
+    const { id } = (await neu.json()) as { id: string };
+    const wechseln = async (organizationId: string) => {
+      const aktiv = await weber.anfrage("/api/auth/organization/set-active", {
+        body: { organizationId },
+      });
+      expect(aktiv.status).toBe(200);
+    };
+    await wechseln(id);
+    const module = { method: "PATCH", body: { projektzeit: true } };
+    expect((await weber.anfrage("/api/v1/betrieb/module", module)).status).toBe(200);
+    await mitNotiz(weber, "09", "Angebot Solar");
+    expect(await notizen(weber)).toEqual({
+      notizen: [{ notiz: "Angebot Solar", projektId: null }],
+    });
+    await wechseln(weber.betriebId);
+    expect(await notizen(weber)).toEqual({
+      notizen: [{ notiz: "Angebot Weber", projektId: null }],
+    });
+  });
+
+  it("are refused to a device", async () => {
+    const { server, weber } = await amAbend();
+    const tablet = await server.eingeladen(weber, "geraet", "tablet");
+    expect((await tablet.anfrage(`${PZ}/stoppuhr/notizen`)).status).toBe(403);
+  });
+
   it("go with a deleted booking unless another one carries the same", async () => {
     const { sandra } = await amAbend();
     const erste = await mitNotiz(sandra, "08", "Vorwand");

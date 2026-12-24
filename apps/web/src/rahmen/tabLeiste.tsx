@@ -25,7 +25,7 @@ export const TabLeiste = () => {
               to={tab.pfad}
               activeOptions={{ exact: true }}
               aria-current={aktiv() === tab.pfad ? "page" : undefined}
-              class="flex min-h-14 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 px-1 text-[12px] text-muted-foreground focus-visible:outline-2 focus-visible:outline-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+              class="flex min-h-14 min-w-[44px] flex-auto flex-col items-center justify-center gap-0.5 px-1 text-[12px] text-muted-foreground focus-visible:outline-2 focus-visible:outline-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
             >
               <Icon icon={tab.icon} size={22} />
               {tab.name()}

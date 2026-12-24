@@ -67,6 +67,10 @@ test("the running stopwatch shows on every page but Heute, leads there and stops
 test("a stop says what is booked, then the bar goes @phone", async ({ page }) => {
   await page.clock.install({ time: Date.now() });
   await laeuft(page);
+  // stopped in its first minute, also when the clock turned to the next one while the page loaded
+  await page.route(`**${PZ}/stoppuhr/stopp`, async (route) =>
+    route.fulfill({ response: await route.fetch(), json: { beendet: null } }),
+  );
   await page.goto("/zeiten");
   await stoppen(page).click();
   const meldung = page

@@ -7,6 +7,8 @@ import type { dienstplanRouten } from "../../../server/src/routes/dienstplan.ts"
 import type { personenRouten } from "../../../server/src/routes/personen.ts";
 import { PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, route } from "../api.ts";
+import type { Gestoppt } from "../stoppuhr/quelle.ts";
+import { gestopptText } from "../stoppuhr/text.ts";
 import { demoAntwort } from "./demoApi.ts";
 
 // the demo answers through `anfrage()` as in the app, with the type the server's route gives
@@ -237,5 +239,27 @@ describe("demoApi", () => {
     expect(woche.daten.nichtHinterlegt).toEqual([]);
     // Soll Mo–Fr 7:48; worked 9th 7:50, 12th 8:27, 13th 7:46, 14th 7:06, 15th 8:02
     expect(woche.daten.summen).toEqual({ sollMinuten: 2340, istMinuten: 2351, saldoMinuten: 11 });
+  });
+
+  // tdd-review finding: the demo answered a stop with `{ ok: true }`, without the ended booking, so
+  // `gestopptText` in stoppuhr/leiste.tsx read `ende` of undefined and the bar said nothing
+  test("a stop answers with the booking it ended, on whole minutes as the server does", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 0, 5, 8, 0, 40) });
+    try {
+      const start = { projektId: "p1", taetigkeitId: "t2" };
+      await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
+      vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 10));
+      const stopp = await demoAntwort("/api/v1/projektzeit/stoppuhr/stopp", { body: {} });
+      if (!stopp.ok) throw new Error(stopp.fehler);
+      const { beendet } = stopp.daten as Gestoppt;
+      expect(gestopptText("Elbhof", beendet)).toContain("1:25");
+
+      await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
+      vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 30));
+      const kurz = await demoAntwort("/api/v1/projektzeit/stoppuhr/stopp", { body: {} });
+      expect(kurz).toMatchObject({ ok: true, daten: { beendet: null } });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

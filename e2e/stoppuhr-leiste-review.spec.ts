@@ -94,3 +94,30 @@ test("the bar is not printed, like the tab bar @phone", async ({ page }) => {
   await page.emulateMedia({ media: "print" });
   await expect(leiste(page)).toBeHidden();
 });
+
+test("a long word in the order's name stays inside what the bar says after a stop", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  const kunde = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
+  const { projektId } = await senden(page, "POST", `${PZ}/projekte`, {
+    kundeId: kunde.kundeId,
+    name: "Mehrfamilienhausfassadensanierung Elbhof",
+    farbe: "blau",
+  });
+  await senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId, taetigkeitId: "werkstatt" });
+  await page.route(`**${PZ}/stoppuhr/stopp`, async (route) => {
+    const antwort = await route.fetch();
+    const beginn = Date.UTC(2026, 0, 5, 8);
+    const beendet = { projektId, taetigkeitId: "werkstatt", beginn, ende: beginn + 5_100_000 };
+    await route.fulfill({ response: antwort, json: { beendet } });
+  });
+  await page.goto("/projekte");
+  await leiste(page)
+    .getByRole("button", { name: t("stoppuhr_stoppen"), exact: true })
+    .click();
+  const meldung = page.getByRole("status").filter({ hasText: "1:25" }).locator("p");
+  await expect(meldung).toBeVisible();
+  const ueber = await meldung.evaluate((p) => p.scrollWidth - p.clientWidth);
+  expect(ueber).toBe(0);
+});

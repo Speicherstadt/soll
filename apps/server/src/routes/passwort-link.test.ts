@@ -223,4 +223,18 @@ describe("what a reset ends and leaves behind (#208)", () => {
     );
     expect(kopie).not.toHaveProperty("passwortVorgaenge");
   });
+
+  it("a link an intruder made in an owner's account ends with that owner's reset", async () => {
+    const w = await weber();
+    const anna = await w.server.eingeladen(w.jonas, "inhaber", "anna");
+    // the intruder sits in Anna's session and prepares a link for Sandra
+    const vomEindringling = await w.link(
+      { ...anna, betriebId: w.jonas.betriebId },
+      w.sandra.nutzerId,
+    );
+    const fuerAnna = await w.link(w.jonas, anna.nutzerId);
+    expect(await w.setzen(fuerAnna.token)).toBe(200);
+    expect(await w.setzen(vomEindringling.token, "vom-eindringling-1")).toBe(404);
+    expect(await w.anmelden("sandra", ALT)).toBe(200);
+  });
 });

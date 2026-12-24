@@ -75,8 +75,9 @@ Auch was beim Ändern oder Zurücksetzen gerade läuft, überlebt es nicht: Eine
 Passwort oder einem gelöschten Passkey lehnt der Server ab, ebenso einen Passkey oder Zugang zur API,
 den eine beendete Sitzung noch anlegen will.
 
-Einladungen, die ein Eindringling im Konto eines Inhabers oder Planers erzeugt hat, gelten nach dem
-Zurücksetzen weiter, bis sie nach sieben Tagen ablaufen.
+Links zum Zurücksetzen, die im Konto eines Inhabers für andere erzeugt wurden, enden mit, sobald dieses
+Konto zurückgesetzt wird. Einladungen, die ein Eindringling dort oder im Konto eines Planers erzeugt
+hat, gelten dagegen weiter, bis sie nach sieben Tagen ablaufen.
 
 ### Was ein Inhaber nicht kann
 

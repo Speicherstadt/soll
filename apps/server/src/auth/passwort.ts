@@ -160,6 +160,15 @@ const offenesBeenden = (db: Db, nutzerId: string, ausser: string | null): void =
     .run();
 };
 
+/** Ends every open link the account made for others: whoever was in the account may hold one */
+const erstellteBeenden = (db: Db, nutzerId: string): void => {
+  const erstellt = db
+    .select({ id: passwortVorgaenge.vorgangId })
+    .from(passwortVorgaenge)
+    .where(eq(passwortVorgaenge.erstelltVon, nutzerId));
+  db.delete(verification).where(inArray(verification.id, erstellt)).run();
+};
+
 const zugangsdaten = (nutzerId: string) =>
   and(eq(account.userId, nutzerId), eq(account.providerId, "credential"));
 
@@ -263,8 +272,8 @@ const mailLink = (
 
 /**
  * Uses a link: the new password, and nothing that opened the account before opens it any longer.
- * Sessions, passkeys and the person's API tokens go, as a reset is also the way back from someone
- * else having had the account.
+ * Sessions, passkeys, the person's API tokens and the links they made for others go, as a reset is
+ * also the way back from someone else having had the account.
  */
 const mitLinkSetzen = (schreibDb: SchreibDb, token: string, hash: string, jetzt: number): boolean =>
   inEinem(schreibDb, (db) => {
@@ -279,6 +288,7 @@ const mitLinkSetzen = (schreibDb: SchreibDb, token: string, hash: string, jetzt:
       .all();
     if (gesetzt.length === 0) return false;
     offenesBeenden(db, nutzerId, null);
+    erstellteBeenden(db, nutzerId);
     db.delete(passkey).where(eq(passkey.userId, nutzerId)).run();
     inJedemBetrieb(schreibDb, nutzerId, { akteur: EINLOESER, jetzt }, (s, betriebId) => {
       const vorgang = and(

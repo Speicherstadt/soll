@@ -206,3 +206,23 @@ test("the stopwatch does not wait for the earlier notes", async ({ page }) => {
   await expect(vorschlaege(page)).toHaveText(["Lager geräumt"]);
   await expect(notiz).toHaveValue("lag");
 });
+
+test("the first arrow after a choice marks what goes on from the note chosen", async ({ page }) => {
+  await mitNotizen(page);
+  const beginn = Math.floor((Date.now() - 4 * TAG_MS) / TAG_MS) * TAG_MS + TAG_MS / 2;
+  await senden(page, "POST", `${PZ}/buchungen`, {
+    projektId: null,
+    taetigkeitId: "werkstatt",
+    beginn,
+    ende: beginn + 30 * 60_000,
+    notiz: "Lager",
+  });
+  await page.reload();
+  const notiz = formular(page).getByRole("combobox", { name: t("stoppuhr_notiz") });
+  await notiz.fill("lag");
+  await vorschlaege(page).getByText("Lager", { exact: true }).click();
+  await expect(notiz).toHaveValue("Lager");
+  await notiz.press("ArrowDown");
+  await expect(vorschlaege(page)).toHaveText(["Lager geräumt"]);
+  await expect(vorschlaege(page).first()).toHaveAttribute("aria-selected", "true");
+});

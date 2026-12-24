@@ -48,7 +48,8 @@ const OHNE_MODUL: readonly string[] = [
   "GET /api/v1/verfahrensdoku",
   "GET /api/v1/verfahrensdoku/datei",
   "PUT /api/v1/verfahrensdoku/angaben",
-  // public: an invitation and the check page of a Prüfwert (docs/plan.md, "Prüfseite")
+  // public: whether one may sign up, an invitation and the check page of a Prüfwert (docs/plan.md, "Prüfseite")
+  "GET /api/v1/anmeldung",
   "GET /api/v1/einladung/:token",
   "POST /api/v1/einladung/:token/annehmen",
   "POST /api/v1/pruefen",

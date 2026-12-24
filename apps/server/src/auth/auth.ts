@@ -88,15 +88,41 @@ const eingeladen = new AsyncLocalStorage<true>();
 const registrierbar = (db: Db, offen: boolean): boolean =>
   offen || db.select({ id: authSchema.user.id }).from(authSchema.user).limit(1).all().length === 0;
 
+const registrierungZu = () =>
+  new APIError("FORBIDDEN", {
+    code: "REGISTRIERUNG_ZU",
+    message: "new accounts need an invitation",
+  });
+
+/** How long a first account being written keeps others out, should its write fail */
+const ERSTES_KONTO_MS = 10_000;
+
+/**
+ * Right before an account is written: hashing the password takes a while, so several sign-ups on an
+ * empty instance all get past the first check. Check and mark run in one go, without an await.
+ */
+const nurEinErstesKonto = (db: Db, jetzt: () => number, offen: boolean) => {
+  const begonnen: number[] = [];
+  return {
+    user: {
+      create: {
+        before: async () => {
+          if (offen || eingeladen.getStore()) return;
+          const laeuft = begonnen.some((seit) => jetzt() - seit < ERSTES_KONTO_MS);
+          if (laeuft || !registrierbar(db, offen)) throw registrierungZu();
+          begonnen.push(jetzt());
+        },
+      },
+    },
+  };
+};
+
 type KontextFn = (betriebId: string) => { betriebId: string; akteur: string; jetzt: number };
 
 const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn, offen: boolean) => ({
   before: createAuthMiddleware(async (ctx) => {
     if (ctx.path === "/sign-up/email" && !eingeladen.getStore() && !registrierbar(db, offen))
-      throw new APIError("FORBIDDEN", {
-        code: "REGISTRIERUNG_ZU",
-        message: "new accounts need an invitation",
-      });
+      throw registrierungZu();
     if (!MITGLIEDER_LESEN.includes(ctx.path)) return;
     const sitzung = await getSessionFromCtx(ctx);
     if (!sitzung) return;
@@ -213,6 +239,7 @@ const betterAuthFuer = ({
         },
         telemetry: { enabled: false },
         hooks: authHooks(db, schreibDb, kontext, registrierungOffen),
+        databaseHooks: nurEinErstesKonto(db, jetzt, registrierungOffen),
       },
       { clientIpHeader: CLIENT_IP_HEADER, rateLimit: ratenGrenze },
     ),

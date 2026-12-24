@@ -37,6 +37,19 @@ describe("signing up", () => {
     expect((await konto(server, "mia")).status).toBe(403);
   });
 
+  it("closed, gives an empty instance one first account even when several sign up at once", async () => {
+    const server = testServer({ registrierungOffen: false });
+    const antworten = await Promise.all(
+      ["mia", "fremd", "noch-fremd"].map((name) =>
+        server.browser().anfrage("/api/auth/sign-up/email", {
+          body: { email: `${name}@elbblick.test`, password: "geheim-geheim-123", name },
+        }),
+      ),
+    );
+    expect(antworten.map((a) => a.status).sort()).toEqual([200, 403, 403]);
+    expect(server.sqlite.query("SELECT count(*) AS n FROM user").get()).toEqual({ n: 1 });
+  });
+
   it("open, stays as it was", async () => {
     const server = testServer();
     expect((await konto(server, "mia")).status).toBe(200);

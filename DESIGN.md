@@ -77,7 +77,7 @@ Farbe und Icon.
 **Laufende Stoppuhr** auf jeder Seite außer Heute, nur solange eine Buchung läuft: am Desktop als
 Karte unten in der Seitenleiste, am Handy als eine Zeile über der Tab-Leiste, die den Inhalt nicht
 verdeckt. Punkt und Name des Auftrags (Link zu Heute), die Zeit in Mono ohne Ansage für Screenreader,
-„Stoppen“ umrandet.
+„Stoppen“ umrandet. Nach dem Stoppen steht dort fünf Sekunden, was gebucht ist.
 
 **Terminal (Tablet quer, 1280 × 800)**: links die Uhr und „Karte auflegen oder PIN eingeben“, rechts
 das Ziffernfeld; nach dem Erkennen Name, Kommen oder Gehen, Saldo des Tages und der nächste Befund,

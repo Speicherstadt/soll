@@ -890,6 +890,8 @@
   "luecke_buchen_name": "Записати {zeit}",
   "stoppuhr_leiste": "Запущений секундомір",
   "stoppuhr_leiste_zu_heute": "{name}: до секундоміра",
+  "stoppuhr_leiste_gestoppt": "Зупинено: {dauer} на {name}",
+  "stoppuhr_leiste_ohne_minute": "Менше хвилини, нічого не записано",
   "buchung_aendern": "Змінити {name}",
   "buchung_titel_aendern": "Змінити запис",
   "buchung_titel_nachtragen": "Додати запис",

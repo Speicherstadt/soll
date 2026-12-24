@@ -890,6 +890,8 @@
   "luecke_buchen_name": "{zeit} için kaydet",
   "stoppuhr_leiste": "Çalışan kronometre",
   "stoppuhr_leiste_zu_heute": "{name}: kronometreye git",
+  "stoppuhr_leiste_gestoppt": "Durduruldu: {name} için {dauer}",
+  "stoppuhr_leiste_ohne_minute": "Bir dakikadan az, hiçbir şey kaydedilmedi",
   "buchung_aendern": "{name} değiştir",
   "buchung_titel_aendern": "Kaydı değiştir",
   "buchung_titel_nachtragen": "Kayıt ekle",

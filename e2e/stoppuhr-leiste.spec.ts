@@ -64,6 +64,38 @@ test("the running stopwatch shows on every page but Heute, leads there and stops
   expect(laufend).toBeNull();
 });
 
+test("a stop says what is booked, then the bar goes @phone", async ({ page }) => {
+  await page.clock.install({ time: Date.now() });
+  await laeuft(page);
+  await page.goto("/zeiten");
+  await stoppen(page).click();
+  const meldung = page.getByRole("status").filter({ hasText: t("stoppuhr_leiste_ohne_minute") });
+  await expect(meldung).toBeVisible();
+  await page.clock.runFor(6_000);
+  await expect(meldung).toHaveCount(0);
+  // a stop after 85 minutes
+  await page.route(`**${PZ}/stoppuhr/stopp`, async (route) => {
+    const antwort = await route.fetch();
+    const beginn = Date.UTC(2026, 0, 5, 8);
+    const beendet = {
+      projektId: null,
+      taetigkeitId: "werkstatt",
+      beginn,
+      ende: beginn + 5_100_000,
+    };
+    await route.fulfill({ response: antwort, json: { beendet } });
+  });
+  await senden(page, "POST", `${PZ}/stoppuhr/start`, {
+    projektId: null,
+    taetigkeitId: "werkstatt",
+  });
+  await page.reload();
+  await stoppen(page).click();
+  await expect(
+    page.getByRole("status").filter({ hasText: `1:25 auf ${t("stoppuhr_ohne_auftrag")}` }),
+  ).toBeVisible();
+});
+
 test("a refused stop is named beside the button @phone", async ({ page }) => {
   await laeuft(page);
   await page.route(`**${PZ}/stoppuhr/stopp`, (route) => route.abort());

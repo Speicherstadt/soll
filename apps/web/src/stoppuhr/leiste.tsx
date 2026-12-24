@@ -10,8 +10,11 @@ import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { buchtProjektzeit } from "./bucht.ts";
 import { SEKUNDE_MS, stoppuhrAktionen, stoppuhrStand } from "./quelle.ts";
-import { buchungFehler, projektText } from "./text.ts";
+import { buchungFehler, gestopptText, projektText } from "./text.ts";
 import type { Buchung } from "./typen.ts";
+
+/** How long the bar says what a stop booked */
+const GESTOPPT_MS = 5_000;
 
 /** The time since the begin, counted on each second while it is shown; never read out by itself */
 const Laufzeit = (props: { beginn: number; abstand: number }) => {
@@ -28,15 +31,24 @@ const Laufzeit = (props: { beginn: number; abstand: number }) => {
 };
 
 /** The running booking: its order leads to Heute, and Stoppen does what it does there */
-const Laufend = (props: { buchung: Buchung; abstand: number; class: string }) => {
+const Laufend = (props: {
+  buchung: Buchung;
+  abstand: number;
+  class: string;
+  onGestoppt: (text: string) => void;
+}) => {
   const projekte = abfrage(ressourcen.projekte);
   const aktionen = stoppuhrAktionen();
   const [fehler, setFehler] = createSignal("");
   const liste = () => daten(projekte.data)?.projekte ?? [];
   const name = () => projektText(liste(), props.buchung.projektId);
   const stoppen = async () => {
+    // read before: once stopped, this part and its booking are gone
+    const { onGestoppt } = props;
+    const auftrag = name();
     const antwort = await aktionen.stoppen();
-    setFehler(antwort.ok ? "" : buchungFehler(antwort.fehler));
+    if (antwort.ok) onGestoppt(gestopptText(auftrag, antwort.daten.beendet));
+    else setFehler(buchungFehler(antwort.fehler));
   };
   return (
     <section aria-label={m.stoppuhr_leiste()} data-stoppuhr-leiste class={props.class}>
@@ -60,19 +72,42 @@ const Laufend = (props: { buchung: Buchung; abstand: number; class: string }) =>
           {m.stoppuhr_stoppen()}
         </Button>
       </div>
-      <Fehler text={fehler()} />
+      <div class="md:mt-1">
+        <Fehler text={fehler()} />
+      </div>
     </section>
   );
 };
 
 const Stand = (props: { class: string }) => {
   const stand = stoppuhrStand(() => undefined);
+  const [gestoppt, setGestoppt] = createSignal("");
+  const melden = (text: string) => {
+    setGestoppt(text);
+    setTimeout(() => setGestoppt(""), GESTOPPT_MS);
+  };
+  const laufend = () => daten(stand.data.antwort)?.laufend;
   return (
-    <Show when={daten(stand.data.antwort)?.laufend}>
-      {(laufend) => (
-        <Laufend buchung={laufend()} abstand={stand.data.abstand} class={props.class} />
-      )}
-    </Show>
+    <>
+      <Show when={laufend()}>
+        {(buchung) => (
+          <Laufend
+            buchung={buchung()}
+            abstand={stand.data.abstand}
+            class={props.class}
+            onGestoppt={melden}
+          />
+        )}
+      </Show>
+      {/* always there, so a screen reader announces the text that comes into it */}
+      <div role="status">
+        <Show when={!laufend() && gestoppt()}>
+          <p data-stoppuhr-leiste class={props.class}>
+            <span class="flex min-h-11 items-center md:min-h-8">{gestoppt()}</span>
+          </p>
+        </Show>
+      </div>
+    </>
   );
 };
 

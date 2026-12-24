@@ -890,6 +890,8 @@
   "luecke_buchen_name": "Book {zeit}",
   "stoppuhr_leiste": "Running stopwatch",
   "stoppuhr_leiste_zu_heute": "{name}: go to the stopwatch",
+  "stoppuhr_leiste_gestoppt": "Stopped: {dauer} on {name}",
+  "stoppuhr_leiste_ohne_minute": "Less than a minute, nothing booked",
   "buchung_aendern": "Change {name}",
   "buchung_titel_aendern": "Change booking",
   "buchung_titel_nachtragen": "Add a booking",

@@ -10,7 +10,7 @@ import {
 } from "../abfragen/abfrage.ts";
 import { alle, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { type Antwort, anfrage, api } from "../api.ts";
-import type { StoppuhrTag, Wahl } from "./typen.ts";
+import type { Buchung, StoppuhrTag, Wahl } from "./typen.ts";
 
 const PZ = "/api/v1/projektzeit";
 
@@ -86,6 +86,9 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
 
 export type StoppuhrQuelle = ReturnType<typeof stoppuhrQuelle>;
 
+/** The booking a stop ended; null when it had no minute yet, so nothing is booked */
+export type Gestoppt = { beendet: Buchung | null };
+
 /** A booking's fields as the dialog sends them */
 export type BuchungFelder = Wahl & { beginn: number; ende?: number; notiz: string };
 
@@ -94,8 +97,9 @@ export type BuchungFelder = Wahl & { beginn: number; ende?: number; notiz: strin
  * day and the budgets load again after each, and a refusal comes back as the answer
  */
 export const stoppuhrAktionen = () => {
-  const senden = aenderung<() => Promise<Antwort<unknown>>, unknown>(
-    (auftrag) => auftrag(),
+  const senden = schreiben(() => BUCHUNG_AENDERT);
+  const stoppen = aenderung<Record<never, never>, Gestoppt>(
+    (body) => api<Gestoppt>(`${PZ}/stoppuhr/stopp`, { body }),
     // refused because none runs any more (stopped on another device): what is shown is out of date
     (_, antwort) => (antwort.ok || antwort.fehler === "laeuft_nicht" ? BUCHUNG_AENDERT : []),
     { immer: true },
@@ -104,12 +108,12 @@ export const stoppuhrAktionen = () => {
   // disable the buttons (`arbeitet`): a press that began before the field lost its focus would be lost
   const notizSenden = schreiben(() => BUCHUNG_AENDERT);
   return {
-    arbeitet: () => senden.isPending,
+    arbeitet: () => senden.isPending || stoppen.isPending,
     starten: (wahl: Wahl, notiz = "") =>
       senden.mutate(() =>
         api(`${PZ}/stoppuhr/start`, { body: notiz === "" ? wahl : { ...wahl, notiz } }),
       ),
-    stoppen: () => senden.mutate(() => api(`${PZ}/stoppuhr/stopp`, { body: {} })),
+    stoppen: () => stoppen.mutate({}),
     aendern: (buchungId: string, felder: Partial<BuchungFelder>) =>
       senden.mutate(() => api(`${PZ}/buchungen/${buchungId}`, { method: "PATCH", body: felder })),
     notizAendern: (buchungId: string, notiz: string) =>

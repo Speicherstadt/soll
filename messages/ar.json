@@ -890,6 +890,8 @@
   "luecke_buchen_name": "تسجيل {zeit}",
   "stoppuhr_leiste": "ساعة الإيقاف الجارية",
   "stoppuhr_leiste_zu_heute": "{name}: إلى ساعة الإيقاف",
+  "stoppuhr_leiste_gestoppt": "تم الإيقاف: {dauer} على {name}",
+  "stoppuhr_leiste_ohne_minute": "أقل من دقيقة، لم يُسجَّل شيء",
   "buchung_aendern": "تعديل {name}",
   "buchung_titel_aendern": "تعديل التسجيل",
   "buchung_titel_nachtragen": "إضافة تسجيل",

@@ -695,3 +695,37 @@ test("bookings and gaps stand in one list in time order", async ({ page }) => {
     "12:30–15:15",
   ]);
 });
+
+test("takes a double tap on Starten as one and keeps the order @phone", async ({ page }) => {
+  await werkstatt(page);
+  // two orders booked before: the form would offer to switch to the other one
+  const { projekte } = await (await page.request.get(`${PZ}/projekte`)).json();
+  const { taetigkeiten } = await (await page.request.get(`${PZ}/taetigkeiten`)).json();
+  const taetigkeitId = taetigkeiten.find(
+    (x: { name: string }) => x.name === "Montage",
+  ).taetigkeitId;
+  const zweites = await senden(page, "POST", `${PZ}/projekte`, {
+    kundeId: projekte[0].kundeId,
+    name: "Küche Alster",
+  });
+  for (const projektId of [projekte[0].projektId, zweites.projektId])
+    await senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId, taetigkeitId });
+  await senden(page, "POST", `${PZ}/stoppuhr/stopp`, {});
+  const starts: string[] = [];
+  page.on("request", (anfrage) => {
+    if (anfrage.url().endsWith("/stoppuhr/start")) starts.push(anfrage.postData() ?? "");
+  });
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  const knopf = bereich.getByRole("button", { name: t("stoppuhr_starten"), exact: true });
+  await knopf.scrollIntoViewIfNeeded();
+  const feld = await knopf.boundingBox();
+  if (!feld) throw new Error("no button to tap");
+  const [x, y] = [feld.x + feld.width / 2, feld.y + feld.height / 2];
+  await page.mouse.click(x, y);
+  const wechseln = bereich.getByRole("button", { name: t("stoppuhr_wechseln"), exact: true });
+  await expect(wechseln).toHaveAttribute("aria-disabled", "true");
+  await page.mouse.click(x, y);
+  await expect(wechseln).not.toHaveAttribute("aria-disabled", "true");
+  expect(starts).toHaveLength(1);
+});

@@ -73,7 +73,9 @@ export const offlineSchlange = (konto: () => Konto | null, abstand: () => number
   };
   const auffrischen = async () => {
     const k = schluessel();
-    setEintraege(schlange && k ? await schlange.eintraege(k).catch(() => []) : []);
+    const liste = schlange && k ? await schlange.eintraege(k).catch(() => []) : [];
+    setEintraege(liste);
+    return liste;
   };
   /** The stamp in the queue, or null where there is none (then the caller stamps live) */
   const aufnehmen = async (art: Stempelart): Promise<Eintrag | null> => {
@@ -83,7 +85,8 @@ export const offlineSchlange = (konto: () => Konto | null, abstand: () => number
   };
   /**
    * Sends what waits; `danach` reloads the day once something went out, before the queue shows its
-   * new state, so a stamp moves from waiting to the server's list without showing twice or not at all
+   * new state, so a stamp moves from waiting to the server's list without showing twice or not at
+   * all. Resolves with whether the server refused the stamp `live`.
    */
   const senden = async (danach: () => Promise<void>, live: number | null = null) => {
     const k = schluessel();
@@ -94,7 +97,7 @@ export const offlineSchlange = (konto: () => Konto | null, abstand: () => number
             .catch((): Versand => ({ uebertragen: 0, wartend: wartende(eintraege()).length }))
         : { uebertragen: 0, wartend: 0 };
     if (versand.uebertragen > 0) await danach();
-    await auffrischen();
+    return abgelehnte(await auffrischen()).some((eintrag) => eintrag.nummer === live);
   };
   const offline: Offline = {
     wartende: (): Stempel[] => {

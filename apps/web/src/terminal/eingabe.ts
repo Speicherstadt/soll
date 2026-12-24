@@ -29,6 +29,9 @@ export const codeAnzeige = (code: string): string => {
   return rein.length > 4 ? `${rein.slice(0, 4)}-${rein.slice(4, 8)}` : rein;
 };
 
+/** How long the stamp buttons rest once a person is recognised; short, as others wait in line */
+export const RUHE_TERMINAL_MS = 1_000;
+
 /** Whole seconds left until an instant, never below zero, rounded up so 0 means over */
 export const sekundenBis = (bis: number, jetzt: number): number =>
   Math.max(0, Math.ceil((bis - jetzt) / 1000));

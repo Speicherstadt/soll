@@ -1,3 +1,4 @@
+import type { Stempelart } from "@soll/arbeitszeit";
 import { Button, Icon } from "@soll/ui";
 import { LogIn, LogOut, Pause, Play, Plus } from "lucide";
 import { createSignal, Loading, Show } from "solid-js";
@@ -30,6 +31,14 @@ export const Stempeln = () => {
   const { quelle, schlange, fehler, arbeitet, stempeln } = heuteStempeln();
   const [korrektur, setKorrektur] = createSignal<Korrektur | null>(null);
   const aktionen = () => aktionenFuer(quelle.stand()?.zustand ?? "aus");
+  let hauptknopf: HTMLButtonElement | undefined;
+  const tippen = async (art: Stempelart) => {
+    const mitFokus = document.activeElement !== document.body;
+    await stempeln(art);
+    // Gehen goes with its own tap and took the focus with it: the next step gets it
+    if (mitFokus && document.activeElement === document.body)
+      hauptknopf?.focus({ preventScroll: true });
+  };
   return (
     <Loading>
       <Show
@@ -72,6 +81,9 @@ export const Stempeln = () => {
                     aktionen={
                       <>
                         <Button
+                          ref={(el) => {
+                            hauptknopf = el;
+                          }}
                           class="h-14 w-full rounded-xl text-[18px] sm:h-11 sm:w-auto sm:min-w-[148px] sm:rounded-lg sm:px-5 sm:text-[15px]"
                           aria-pressed={
                             aktionen().haupt.name.startsWith("pause")
@@ -79,7 +91,7 @@ export const Stempeln = () => {
                               : undefined
                           }
                           aria-disabled={arbeitet() ? "true" : undefined}
-                          onClick={() => stempeln(aktionen().haupt.art)}
+                          onClick={() => tippen(aktionen().haupt.art)}
                         >
                           <Icon icon={ICONS[aktionen().haupt.name]} size={18} />
                           {NAMEN[aktionen().haupt.name]()}
@@ -90,7 +102,7 @@ export const Stempeln = () => {
                               variant="outline"
                               class="h-12 w-full rounded-xl text-[15px] sm:h-11 sm:w-auto sm:rounded-lg sm:px-4"
                               aria-disabled={arbeitet() ? "true" : undefined}
-                              onClick={() => stempeln(neben().art)}
+                              onClick={() => tippen(neben().art)}
                             >
                               <Icon icon={ICONS[neben().name]} size={18} />
                               {NAMEN[neben().name]()}

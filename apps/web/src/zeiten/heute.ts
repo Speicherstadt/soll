@@ -4,14 +4,9 @@ import { createSignal, onSettled } from "solid-js";
 import { api } from "../api.ts";
 import { offlineSchlange } from "../offline/schlange.ts";
 import { m } from "../paraglide/messages.js";
+import { ruhe } from "../rahmen/ruhe.ts";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { TAG_AENDERT, tagQuelle } from "./quelle.ts";
-
-/**
- * How long the buttons rest after a stamp: the next step takes the place of the last one, so a
- * double tap on Kommen would start a break at once
- */
-const RUHE_MS = 2_000;
 
 /**
  * Stamping on Heute: the running day from the server, the device's offline queue beside it (S-305),
@@ -31,12 +26,9 @@ export const heuteStempeln = () => {
   const tag = tagQuelle(() => ({}), schlange.offline);
   quelle = tag;
   const [fehler, setFehler] = createSignal("");
-  const [ruht, setRuht] = createSignal(false);
-  /** Before the mutation ends, so no tap slips in between; a stamp that failed can be tapped again */
-  const ruhen = () => {
-    setRuht(true);
-    setTimeout(() => setRuht(false), RUHE_MS);
-  };
+  // a double tap on Kommen would start a break at once; `ruhen` runs before the mutation ends, so no
+  // tap slips in between, and only for a stamp that counts: one that failed can be tapped again
+  const { ruht, ruhen } = ruhe();
 
   /** What a stamp changes: the day (here and on Zeiten) and its month */
   const neuLaden = async () => {
@@ -57,8 +49,8 @@ export const heuteStempeln = () => {
     mutationFn: async (art: Stempelart): Promise<string> => {
       const eintrag = await schlange.aufnehmen(art);
       if (eintrag) {
-        await schlange.senden(neuLaden, eintrag.nummer);
-        ruhen();
+        const abgelehnt = await schlange.senden(neuLaden, eintrag.nummer);
+        if (!abgelehnt) ruhen();
         return "";
       }
       const antwort = await api("/api/v1/arbeitszeit/stempelungen", {

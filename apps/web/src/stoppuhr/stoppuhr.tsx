@@ -6,6 +6,7 @@ import type { Antwort } from "../api.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { ruhe } from "../rahmen/ruhe.ts";
 import { beginnVorschlag } from "./dauer.ts";
 import { type BuchungBearbeiten, BuchungDialog } from "./dialog.tsx";
 import { LaufendKarte, Wechsel } from "./laufend.tsx";
@@ -110,14 +111,20 @@ export const Stoppuhr = () => {
   const [loeschen, setLoeschen] = createSignal<Buchung | null>(null);
   const quelle = stoppuhrQuelle(tag);
   const aktionen = stoppuhrAktionen();
+  // „Wechseln“ takes the place of „Starten“: a double tap would switch to another order at once
+  const { ruht, ruhen } = ruhe();
   const nach = async (schreiben: Promise<Antwort<unknown>>) => {
     const antwort = await schreiben;
     setFehler(antwort.ok ? "" : buchungFehler(antwort.fehler));
     return antwort.ok;
   };
-  const starten = (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
+  const starten = async (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
     const buchungId = notizAn(laufend, wahl, notiz);
-    return nach(buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz));
+    const ok = await nach(
+      buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz),
+    );
+    if (ok) ruhen();
+    return ok;
   };
   const nachtragen = () => {
     const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
@@ -163,7 +170,7 @@ export const Stoppuhr = () => {
                 quelle={quelle}
                 zuletzt={ansicht().zuletzt}
                 laufend={ansicht().laufend}
-                arbeitet={aktionen.arbeitet()}
+                arbeitet={aktionen.arbeitet() || ruht()}
                 onStarten={(wahl, notiz) => starten(ansicht().laufend, wahl, notiz)}
               />
               <Fehler text={fehler()} />

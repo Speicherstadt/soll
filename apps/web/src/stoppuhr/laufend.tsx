@@ -144,6 +144,7 @@ export const Wechsel = (props: {
       class="grid grid-cols-1 gap-3 rounded-lg bg-muted/25 p-3.5 sm:grid-cols-2 sm:items-end"
       onSubmit={async (event) => {
         event.preventDefault();
+        if (props.arbeitet) return;
         const formular = event.currentTarget;
         const daten = new FormData(formular);
         if (!(await props.onStarten(wahlAus(daten), notizAus(daten)))) return;
@@ -174,7 +175,7 @@ export const Wechsel = (props: {
         type="submit"
         variant="outline"
         class="min-h-11 w-full sm:col-span-2 sm:w-auto sm:justify-self-end sm:px-4 md:h-9 md:min-h-9"
-        disabled={props.arbeitet}
+        aria-disabled={props.arbeitet ? "true" : undefined}
       >
         <Icon icon={Play} size={15} />
         {props.laufend ? m.stoppuhr_wechseln() : m.stoppuhr_starten()}

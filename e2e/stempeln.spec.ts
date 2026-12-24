@@ -119,6 +119,51 @@ for (const netz of [true, false])
     await expect(page.getByTestId("zustand")).toHaveText(/^In Pause seit/);
   });
 
+test("a stamp the server refuses can be tapped again at once @phone", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) =>
+    route.fulfill({ status: 422, json: { fehler: "signatur" } }),
+  );
+  await knopf(page, "stempeln_kommen").click();
+  await expect(page.getByRole("heading", { name: t("offline_abgelehnt_titel") })).toBeVisible();
+  await expect(knopf(page, "stempeln_kommen")).not.toHaveAttribute("aria-disabled", "true", {
+    timeout: 500,
+  });
+});
+
+test("without the device's queue a failed stamp repeats at once and a double tap counts once @phone", async ({
+  page,
+  browser,
+}) => {
+  await page.addInitScript(() => Object.defineProperty(window, "indexedDB", { value: undefined }));
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  const kommen = knopf(page, "stempeln_kommen");
+  await expect(kommen).toBeVisible();
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) => route.abort());
+  await kommen.click();
+  await expect(page.getByText(t("stempeln_fehler"))).toBeVisible();
+  await expect(kommen).not.toHaveAttribute("aria-disabled", "true", { timeout: 500 });
+  await page.unroute("**/api/v1/arbeitszeit/stempelungen");
+  await kommen.click();
+  await expect(knopf(page, "stempeln_pause_starten")).toHaveAttribute("aria-disabled", "true");
+});
+
+test("Gehen by keyboard hands the focus to the next step @phone", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await knopf(page, "stempeln_kommen").click();
+  const gehen = knopf(page, "stempeln_gehen");
+  await expect(gehen).toBeVisible();
+  await expect(gehen).not.toHaveAttribute("aria-disabled", "true");
+  await gehen.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("zustand")).toHaveText(t("stempeln_zustand_aus"));
+  await expect(knopf(page, "stempeln_kommen")).toBeFocused();
+});
+
 test("shows the employee a correction by the owner: who, what, when and why @phone", async ({
   page,
   browser,

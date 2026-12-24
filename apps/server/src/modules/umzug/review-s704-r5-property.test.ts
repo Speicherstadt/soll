@@ -150,6 +150,18 @@ describe("review S-704 r5: closed months decided as Soll decides them", () => {
             ],
             ["2026-10"],
           ],
+          // the refused 29th is free once the run has taken the evening of the 30th
+          [
+            [
+              [96, 1],
+              [65, 14],
+            ],
+            [
+              [39, 9],
+              [87, 1],
+            ],
+            ["2026-10"],
+          ],
         ],
       },
     );

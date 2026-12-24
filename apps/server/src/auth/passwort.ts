@@ -1,11 +1,12 @@
 import { randomBytes } from "node:crypto";
 import { and, eq, inArray, like, lte, ne, or } from "drizzle-orm";
-import { account, member, passkey, session, user, verification } from "../db/auth-schema.ts";
+import { account, passkey, session, user, verification } from "../db/auth-schema.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { apiZugaenge, mitgliedschaften, passwortVorgaenge } from "../db/schema.ts";
+import { apiZugaenge, passwortVorgaenge } from "../db/schema.ts";
 import { type Kontext, type Schreiber, schreiben, sha256 } from "../modules/audit/index.ts";
 import { zustellbar } from "../modules/mail/index.ts";
-import { mitgliedschaftVon } from "../modules/mitglieder/index.ts";
+import { aktivesMitglied } from "../modules/mitglieder/index.ts";
+import { ausgeschieden, betriebeVon } from "./betriebe.ts";
 import { darf } from "./rollen.ts";
 
 /*
@@ -39,32 +40,11 @@ type OffenerLink = { vorgangId: string; weg: Weg; nutzerId: string };
 export type PasswortLink = { token: string; gueltigBis: number };
 
 /** One transaction for several businesses and Better Auth's tables; `schreiben` nests as savepoints */
-const inEinem = <T>(schreibDb: SchreibDb, arbeit: (db: Db) => T): T =>
+export const inEinem = <T>(schreibDb: SchreibDb, arbeit: (db: Db) => T): T =>
   schreibDb.verbindung.transaction(() => arbeit(schreibDb.verbindung), { behavior: "immediate" });
 
-/**
- * Every business an account belongs to, by Better Auth's members and Soll's mirror: a business that
- * is being created stands in the first before it stands in the second
- */
-const betriebeVon = (db: Db, nutzerId: string): string[] => [
-  ...new Set([
-    ...db
-      .select({ id: member.organizationId })
-      .from(member)
-      .where(eq(member.userId, nutzerId))
-      .all()
-      .map(({ id }) => id),
-    ...db
-      .select({ id: mitgliedschaften.betriebId })
-      .from(mitgliedschaften)
-      .where(eq(mitgliedschaften.nutzerId, nutzerId))
-      .all()
-      .map(({ id }) => id),
-  ]),
-];
-
-const nurIn = (db: Db, betriebId: string, nutzerId: string): boolean =>
-  betriebeVon(db, nutzerId).every((id) => id === betriebId);
+const nurIn = (db: Db, betriebId: string, nutzerId: string, jetzt: number): boolean =>
+  betriebeVon(db, nutzerId, jetzt).every((id) => id === betriebId);
 
 const inJedemBetrieb = (
   schreibDb: SchreibDb,
@@ -72,7 +52,7 @@ const inJedemBetrieb = (
   kontext: Omit<Kontext, "betriebId">,
   arbeit: (s: Schreiber, betriebId: string) => void,
 ): void => {
-  for (const betriebId of betriebeVon(schreibDb.verbindung, nutzerId))
+  for (const betriebId of betriebeVon(schreibDb.verbindung, nutzerId, kontext.jetzt))
     schreiben(schreibDb, { ...kontext, betriebId }, (s) => arbeit(s, betriebId));
 };
 
@@ -112,21 +92,21 @@ const linkAblegen = (
 };
 
 /** Whether a link made by an owner still holds: nothing it rested on may have changed since */
-const inhaberLinkGilt = (db: Db, link: OffenerLink): boolean => {
+const inhaberLinkGilt = (db: Db, link: OffenerLink, jetzt: number): boolean => {
   const vorgang = db
     .select()
     .from(passwortVorgaenge)
     .where(eq(passwortVorgaenge.vorgangId, link.vorgangId))
     .get();
   if (!vorgang) return false;
-  const person = mitgliedschaftVon(db, vorgang.betriebId, link.nutzerId);
-  const ersteller = mitgliedschaftVon(db, vorgang.betriebId, vorgang.erstelltVon);
+  const person = aktivesMitglied(db, vorgang.betriebId, link.nutzerId, jetzt);
+  const ersteller = aktivesMitglied(db, vorgang.betriebId, vorgang.erstelltVon, jetzt);
   return (
     person !== undefined &&
     person.seit <= vorgang.erstelltAm &&
     ersteller !== undefined &&
     darf(ersteller.rolle, "mitglieder:passwort") &&
-    nurIn(db, vorgang.betriebId, link.nutzerId)
+    nurIn(db, vorgang.betriebId, link.nutzerId, jetzt)
   );
 };
 
@@ -142,7 +122,8 @@ const linkFinden = (db: Db, token: string, jetzt: number): OffenerLink | undefin
   if (!weg) return undefined;
   const nutzerId = zeile.identifier.slice(kennung(weg, "").length);
   const link = { vorgangId: zeile.id, weg, nutzerId };
-  return weg !== "inhaber" || inhaberLinkGilt(db, link) ? link : undefined;
+  if (ausgeschieden(db, nutzerId, jetzt)) return undefined;
+  return weg !== "inhaber" || inhaberLinkGilt(db, link, jetzt) ? link : undefined;
 };
 
 /** Ends every open link of the account and its sessions, except the one that changes the password */
@@ -187,10 +168,11 @@ export const inhaberLink = (
   nutzerId: string,
 ): LinkErgebnis =>
   inEinem(schreibDb, (db) => {
-    if (!mitgliedschaftVon(db, kontext.betriebId, nutzerId))
+    if (!aktivesMitglied(db, kontext.betriebId, nutzerId, kontext.jetzt))
       return { ok: false, grund: "unbekannt" };
     if (nutzerId === kontext.akteur) return { ok: false, grund: "eigenes_konto" };
-    if (!nurIn(db, kontext.betriebId, nutzerId)) return { ok: false, grund: "nicht_ueber_betrieb" };
+    if (!nurIn(db, kontext.betriebId, nutzerId, kontext.jetzt))
+      return { ok: false, grund: "nicht_ueber_betrieb" };
     const vorgangId = crypto.randomUUID();
     const gueltigBis = kontext.jetzt + LINK_GUELTIG_MS.inhaber;
     schreiben(schreibDb, kontext, (s) =>
@@ -260,7 +242,7 @@ const mailLink = (
       .from(user)
       .where(eq(user.email, adresse.trim().toLowerCase()))
       .get();
-    if (!konto || !zustellbar(konto.email)) return null;
+    if (!konto || !zustellbar(konto.email) || ausgeschieden(db, konto.id, jetzt)) return null;
     const link = {
       vorgangId: crypto.randomUUID(),
       weg: "mail",
@@ -307,13 +289,13 @@ const mitLinkSetzen = (schreibDb: SchreibDb, token: string, hash: string, jetzt:
           erstelltAm: jetzt,
           gesetztAm: jetzt,
         });
-      const zugaenge = db
-        .select({ zugangId: apiZugaenge.zugangId })
-        .from(apiZugaenge)
-        .where(and(eq(apiZugaenge.betriebId, betriebId), eq(apiZugaenge.nutzerId, nutzerId)))
-        .all();
-      for (const { zugangId } of zugaenge) s.loeschen("apiZugaenge", { zugangId });
     });
+    // also in a business the person left: taking the leaving back would bring them to life again
+    const zugaenge = db.select().from(apiZugaenge).where(eq(apiZugaenge.nutzerId, nutzerId)).all();
+    for (const { betriebId, zugangId } of zugaenge)
+      schreiben(schreibDb, { betriebId, akteur: EINLOESER, jetzt }, (s) =>
+        s.loeschen("apiZugaenge", { zugangId }),
+      );
     return true;
   });
 

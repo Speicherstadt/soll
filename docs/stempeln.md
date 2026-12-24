@@ -103,6 +103,9 @@ dem Ger채t und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
 - Lehnt der Server eine Stempelung ab (etwa weil der Monat schon abgeschlossen ist), bleibt sie unter
   **Nicht angenommen** sichtbar; sie wird nicht noch einmal gesendet und l채sst sich mit Grund
   nachtragen.
+- Nach dem [letzten Tag im Betrieb](anmeldung.md#austritt) nimmt der Server nichts mehr an, auch keine
+  채lteren Stempelungen. Was noch wartet, bleibt auf dem Ger채t; der Betrieb tr채gt die Zeiten mit Grund
+  nach.
 
 Soll stempelt auch ohne Netz **nie selbst aus**: In der Warteschlange steht nur, was die Person
 getippt hat.

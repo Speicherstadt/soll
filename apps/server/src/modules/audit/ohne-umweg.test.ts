@@ -19,6 +19,9 @@ const ERLAUBT = new Set([
   // a new password, the end of its sessions and the hash of a reset link lie in Better Auth's tables
   // too, in one transaction with their link of the chain (#208)
   "auth/passwort.ts",
+  // roles, last days and accepted invitations: Better Auth's member and session, in one transaction
+  // with their link of the chain (#180)
+  "auth/mitglieder.ts",
 ]);
 
 const TABELLEN = Object.keys(schema).join("|");

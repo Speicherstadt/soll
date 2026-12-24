@@ -116,24 +116,8 @@ describe("a link whose ground is gone (#208)", () => {
   it("does not hold after the person left", async () => {
     const w = await weber();
     const { token } = await w.link(w.jonas, w.sandra.nutzerId);
-    const weg = await w.sandra.anfrage("/api/auth/organization/leave", {
-      body: { organizationId: w.jonas.betriebId },
-    });
-    expect(weg.status).toBe(200);
-    expect(await w.setzen(token)).toBe(404);
-  });
-
-  it("does not hold after the owner removed the person", async () => {
-    const w = await weber();
-    const { token } = await w.link(w.jonas, w.sandra.nutzerId);
-    const { members } = (await json(
-      await w.jonas.anfrage("/api/auth/organization/list-members"),
-    )) as { members: { id: string; userId: string }[] };
-    const mitglied = members.find((m) => m.userId === w.sandra.nutzerId);
-    const weg = await w.jonas.anfrage("/api/auth/organization/remove-member", {
-      body: { memberIdOrEmail: mitglied?.id, organizationId: w.jonas.betriebId },
-    });
-    expect(weg.status).toBe(200);
+    const weg = await w.server.ausscheiden(w.jonas, w.sandra.nutzerId);
+    expect(weg.status).toBe(204);
     expect(await w.setzen(token)).toBe(404);
   });
 
@@ -142,10 +126,8 @@ describe("a link whose ground is gone (#208)", () => {
     const anna = await w.server.eingeladen(w.jonas, "inhaber", "anna");
     const { token } = await w.link({ ...anna, betriebId: w.jonas.betriebId }, w.sandra.nutzerId);
     expect((await w.lesen(token)).status).toBe(200);
-    const weg = await anna.anfrage("/api/auth/organization/leave", {
-      body: { organizationId: w.jonas.betriebId },
-    });
-    expect(weg.status).toBe(200);
+    const weg = await w.server.ausscheiden(w.jonas, anna.nutzerId);
+    expect(weg.status).toBe(204);
     expect(await w.setzen(token)).toBe(404);
   });
 });

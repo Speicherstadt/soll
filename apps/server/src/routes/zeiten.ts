@@ -24,7 +24,7 @@ import {
   tagLesen,
   wocheJetzt,
 } from "../modules/arbeitszeit/index.ts";
-import { mitgliederMitNamen, mitgliedschaftVon, namenVon } from "../modules/mitglieder/index.ts";
+import { mitgliederAm, mitgliedschaftVon, namenVon } from "../modules/mitglieder/index.ts";
 import { inhaltSicht, siehtGesundheit } from "./abwesenheit-sicht.ts";
 import { type Anfrage, recht } from "./kontext.ts";
 import { geraeteRouten, offlineRouten, signaturFehler, signiertSchema } from "./offline.ts";
@@ -254,11 +254,13 @@ const personenRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
       const heute = tagInBerlin(jetzt());
       const betriebId = c.get("betriebId");
       return c.json({
-        personen: mitgliederMitNamen(db, betriebId)
+        personen: mitgliederAm(db, betriebId, heute)
           .filter(({ rolle }) => darf(rolle, "stempeln"))
-          .map((mitglied) => ({
-            ...mitglied,
-            modellId: modellAm(db, betriebId, mitglied.nutzerId, heute)?.modellId ?? null,
+          .map(({ nutzerId, name, rolle }) => ({
+            nutzerId,
+            name,
+            rolle,
+            modellId: modellAm(db, betriebId, nutzerId, heute)?.modellId ?? null,
           })),
       });
     })

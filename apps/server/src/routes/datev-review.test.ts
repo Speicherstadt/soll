@@ -7,18 +7,8 @@ import { json, nachtrag, um } from "./monat-testhilfen.ts";
 type Welt = Awaited<ReturnType<typeof weberMitOktober>>;
 
 const entfernen = async (w: Welt, nutzerId: string) => {
-  const organisation = await json(
-    await w.jonas.anfrage(
-      `/api/auth/organization/get-full-organization?organizationId=${w.jonas.betriebId}`,
-    ),
-  );
-  const mitglied = (organisation.members as { id: string; userId: string }[]).find(
-    (m) => m.userId === nutzerId,
-  );
-  const weg = await w.jonas.anfrage("/api/auth/organization/remove-member", {
-    body: { memberIdOrEmail: mitglied?.id, organizationId: w.jonas.betriebId },
-  });
-  expect(weg.status).toBe(200);
+  const weg = await w.server.ausscheiden(w.jonas, nutzerId);
+  expect(weg.status).toBe(204);
 };
 
 describe("personnel numbers", () => {

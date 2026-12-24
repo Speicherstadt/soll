@@ -71,7 +71,11 @@ const zeile = (
   betriebId: string,
   angaben: SchichtAngaben,
 ): Exclude<SchichtErgebnis, { ok: true }> | { ok: true; werte: Omit<PlanSchicht, "schichtId"> } => {
-  const fehler = verweisFehler(db, betriebId, angaben);
+  const fehler = verweisFehler(db, betriebId, {
+    standortId: angaben.standortId,
+    schicht: angaben,
+    vorlageId: angaben.vorlageId,
+  });
   if (fehler) return { ok: false, grund: fehler };
   const zeiten = schichtZeiten(angaben.tag, angaben.beginnMinute, angaben.endeMinute);
   if (!zeiten) return { ok: false, grund: "zeit_gibt_es_nicht" };

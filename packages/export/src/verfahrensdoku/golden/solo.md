@@ -78,7 +78,7 @@ Mehrere Betriebe können eine Instanz teilen: Jede Tabelle von Soll trägt die K
 
 ## 7\. Betriebsdokumentation: Zugänge und Rechte
 
-Personen melden sich mit Passkey oder Passwort an. Wer den Betrieb nicht selbst angelegt hat, kommt nur über eine Einladung hinein; jede Einladung gilt für eine Rolle. Der Server prüft Rolle und Modul bei jeder Anfrage; ein abgeschaltetes Modul lehnt er ab, statt es nur auszublenden. Jede Änderung der Mitgliedschaft und der Rolle steht in der Audit-Kette (GoBD Rz. 100 und 103).
+Personen melden sich mit Passkey oder Passwort an. Wer den Betrieb nicht selbst angelegt hat, kommt nur über eine Einladung hinein; jede Einladung gilt für eine Rolle. Scheidet jemand aus, trägt der Inhaber den letzten Tag ein; danach nimmt der Server von dieser Person nichts mehr an, ihre Aufzeichnungen bleiben. Der Server prüft Rolle und Modul bei jeder Anfrage; ein abgeschaltetes Modul lehnt er ab, statt es nur auszublenden. Jede Änderung der Mitgliedschaft und der Rolle steht in der Audit-Kette (GoBD Rz. 100 und 103).
 
 Ihr Passwort ändert jede Person selbst. Zurücksetzen lässt es sich nur mit einem einmaligen, befristeten Link: Der Inhaber erzeugt ihn für eine Person, deren Konto allein zu seinem Betrieb gehört, Soll schickt ihn an die eigene E-Mail-Adresse der Person, wenn der Server Mail versendet, oder wer den Server betreibt, erzeugt ihn dort. Danach enden alle Sitzungen, Passkeys und API-Zugänge der Person. Jedes neue Passwort und jeder vom Inhaber oder Betreiber erzeugte Link steht in der Audit-Kette, nie das Passwort oder der Link selbst.
 

@@ -8,7 +8,7 @@ import {
 } from "@soll/arbeitszeit";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
-import { mitgliederMitNamen, namenVon } from "../mitglieder/index.ts";
+import { mitgliederAm, namenVon } from "../mitglieder/index.ts";
 import { type Feiertagsname, feiertageAm, standorteLesen } from "../standorte/index.ts";
 import { bedarfeLesen } from "./bedarf.ts";
 import { type WochenBefund, wochenBefunde } from "./pruefung.ts";
@@ -70,7 +70,7 @@ export const planerWoche = (
     plusTage(tage[0] ?? tag, -1),
     plusTage(tage[6] ?? tag, 1),
   );
-  const personen = mitgliederMitNamen(db, betriebId)
+  const personen = mitgliederAm(db, betriebId, tage[0] ?? tag)
     .filter(({ rolle }) => darf(rolle, "stempeln"))
     .map(({ nutzerId, name }) => ({ nutzerId, name }));
   const gezeigt = ohneAlte(alle, tage);

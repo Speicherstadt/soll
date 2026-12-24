@@ -164,6 +164,14 @@ export const rollenVon = (rolle: string): string[] => rolle.split(",").map((teil
 export const darf = (rolle: string, recht: Recht): boolean =>
   rollenVon(rolle).some((teil) => istRolle(teil) && RECHTE_JE_ROLLE[teil].includes(recht));
 
+/** Roles whoever may invite but is no owner may give; the owner gives all of them (S-106) */
+const PLANER_DARF: readonly string[] = ["mitarbeiter", "extern"];
+
+/** Whether someone may invite people with a role, and change people to it who have such a role */
+export const darfEinladen = (rolleDesAufrufers: string, rolle: string): boolean =>
+  darf(rolleDesAufrufers, "mitglieder:einladen") &&
+  (rollenVon(rolleDesAufrufers).includes("inhaber") || PLANER_DARF.includes(rolle));
+
 /**
  * Roles of people who work for the business: while one of them is a member, working time cannot be
  * switched off (docs/plan.md, "Module"). The owner alone, external staff and devices are not.

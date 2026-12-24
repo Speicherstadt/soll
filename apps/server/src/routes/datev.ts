@@ -1,4 +1,4 @@
-import { istMonat } from "@soll/arbeitszeit";
+import { istMonat, tagInBerlin } from "@soll/arbeitszeit";
 import { DATEV_FORMAT, type Fehlend, POSTENARTEN } from "@soll/export";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
@@ -6,7 +6,7 @@ import { istBeschaeftigt, rollenVon } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import { mitAbschluss } from "../modules/arbeitszeit/index.ts";
 import { datevDatei, einstellungenLesen, einstellungenSetzen } from "../modules/datev/index.ts";
-import { mitgliederMitNamen, namenVon } from "../modules/mitglieder/index.ts";
+import { mitgliederAm, namenVon } from "../modules/mitglieder/index.ts";
 import { type Anfrage, recht } from "./kontext.ts";
 
 /** A number of a given form, or null (or empty) for "nicht hinterlegt" */
@@ -45,8 +45,9 @@ const personenVon = (
   db: Db,
   betriebId: string,
   personalnummern: Readonly<Record<string, string>>,
+  jetzt: number,
 ) => {
-  const mitglieder = mitgliederMitNamen(db, betriebId);
+  const mitglieder = mitgliederAm(db, betriebId, tagInBerlin(jetzt));
   const dabei = new Set(mitglieder.map((m) => m.nutzerId));
   const gegangen = mitAbschluss(db, betriebId).filter((id) => !dabei.has(id));
   const namen = namenVon(db, gegangen);
@@ -58,14 +59,14 @@ const personenVon = (
   ].map((p) => ({ ...p, personalnummer: personalnummern[p.nutzerId] ?? null }));
 };
 
-const ansicht = (db: Db, betriebId: string) => {
+const ansicht = (db: Db, betriebId: string, jetzt: number) => {
   const einstellungen = einstellungenLesen(db, betriebId);
   return {
     beraterNr: einstellungen.beraterNr,
     mandantenNr: einstellungen.mandantenNr,
     lohnarten: einstellungen.lohnarten,
     postenarten: POSTENARTEN,
-    personen: personenVon(db, betriebId, einstellungen.personalnummern),
+    personen: personenVon(db, betriebId, einstellungen.personalnummern, jetzt),
   };
 };
 
@@ -91,14 +92,14 @@ const kontextVon = (c: Context<Anfrage>, jetzt: () => number) => ({
 export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .use(recht("lohn:datev"))
-    .get("/", (c) => c.json(ansicht(db, c.get("betriebId"))))
+    .get("/", (c) => c.json(ansicht(db, c.get("betriebId"), jetzt())))
     .put("/", async (c) => {
       const eingabe = einstellungenSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       const ergebnis = einstellungenSetzen(db, schreibDb, kontextVon(c, jetzt), eingabe.data);
       if (!ergebnis.ok)
         return c.json({ fehler: ergebnis.grund }, ergebnis.grund === "unbekannt" ? 404 : 409);
-      return c.json(ansicht(db, c.get("betriebId")));
+      return c.json(ansicht(db, c.get("betriebId"), jetzt()));
     })
     .get("/export", (c) => {
       const eingabe = exportSchema.safeParse(c.req.query());

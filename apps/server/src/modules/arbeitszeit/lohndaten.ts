@@ -4,13 +4,14 @@ import { and, eq, gte, lt, lte } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import {
   aussonderungen,
-  mitgliedschaften,
   modellzuordnungen,
   monatsabschluesse,
   stempelungen,
 } from "../../db/schema.ts";
+import { istDabei, mitgliedschaftenIn } from "../mitglieder/index.ts";
 import { standortVon } from "./grundlagen.ts";
 import type { Monatsinhalt } from "./monatsinhalt.ts";
+import { abwesendIn } from "./monatspersonen.ts";
 import { lohnmodelle } from "./zuordnungen.ts";
 
 /*
@@ -56,16 +57,6 @@ const mitModell = (db: Db, betriebId: string, monat: Monat): string[] =>
     .all()
     .map(({ nutzerId }) => nutzerId);
 
-const mitglieder = (db: Db, betriebId: string): Set<string> =>
-  new Set(
-    db
-      .select({ nutzerId: mitgliedschaften.nutzerId })
-      .from(mitgliedschaften)
-      .where(eq(mitgliedschaften.betriebId, betriebId))
-      .all()
-      .map(({ nutzerId }) => nutzerId),
-  );
-
 /** Persons who stamped in the month: someone who left since worked in it all the same */
 const mitStempeln = (db: Db, betriebId: string, monat: Monat): Set<string> =>
   new Set(
@@ -85,16 +76,23 @@ const mitStempeln = (db: Db, betriebId: string, monat: Monat): Set<string> =>
   );
 
 /**
- * Persons whose month is payroll's business: the members with a model by the month's end, and
- * whoever left since but stamped in it, with a model or without, so a file never leaves out someone
- * who worked (docs/plan.md, "Was der DATEV-Export liest"); a month without a model is then "nicht
- * hinterlegt" once it is closed
+ * Persons whose month is payroll's business: the members of the month with a model by its end, and
+ * whoever left (with a last day, or before Soll knew one) but stamped or was absent in it, with a
+ * model or without, so a file never leaves out someone with wages (docs/plan.md, "Was der
+ * DATEV-Export liest"); a month without a model is then "nicht hinterlegt" once it is closed
  */
 const beschaeftigt = (db: Db, betriebId: string, monat: Monat): string[] => {
-  const dabei = mitglieder(db, betriebId);
-  const gegangen = [...mitStempeln(db, betriebId, monat)].filter((id) => !dabei.has(id));
+  const mitglieder = mitgliedschaftenIn(db, betriebId);
+  const imMonat = mitglieder.filter((m) => istDabei(m, ersterTag(monat)));
+  const dabei = new Set(imMonat.map(({ nutzerId }) => nutzerId));
+  const letzterTagVon = new Map(mitglieder.map((m) => [m.nutzerId, m.letzterTag]));
   const mitgliederMitModell = mitModell(db, betriebId, monat).filter((id) => dabei.has(id));
-  return [...mitgliederMitModell, ...gegangen];
+  const gegangen = [
+    ...mitStempeln(db, betriebId, monat),
+    // leave planned past the last day is no work of the months after it
+    ...abwesendIn(db, betriebId, monat).filter((id) => dabei.has(id) || !letzterTagVon.has(id)),
+  ].filter((id) => letzterTagVon.get(id) !== null);
+  return [...new Set([...mitgliederMitModell, ...gegangen])];
 };
 
 /** Whether a month of the person was ever closed in the business, also after they left */

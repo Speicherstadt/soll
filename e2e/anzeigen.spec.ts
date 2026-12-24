@@ -45,7 +45,7 @@ const bereiche = async (page: Page, mobil: boolean) => {
   return ort.getByRole("link", { name: t("nav_auswertungen") });
 };
 
-test("Auswertungen is offered only to whom it shows something, also without the server @phone", async ({
+test("Auswertungen is offered only to whom it shows something @phone", async ({
   page: jonas,
   browser,
   isMobile,
@@ -61,6 +61,16 @@ test("Auswertungen is offered only to whom it shows something, also without the 
   await expect(main).not.toContainText("kommt bald");
   await axe(sandra);
 
+  await senden(jonas, "PUT", "/api/v1/projektzeit/auslastung/einstellung", { jePerson: true });
+  await expect(await bereiche(sandra, isMobile)).toBeVisible();
+});
+
+test("without the server Auswertungen stays with whom it was last offered @phone", async ({
+  page: jonas,
+  browser,
+  isMobile,
+}, info) => {
+  const { sandra } = await weber(jonas, browser, info);
   await senden(jonas, "PUT", "/api/v1/projektzeit/auslastung/einstellung", { jePerson: true });
   await expect(await bereiche(sandra, isMobile)).toBeVisible();
   // the device keeps what the business was last seen as

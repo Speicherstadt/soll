@@ -376,8 +376,8 @@ schreibt [Haben](#ubergabe-an-haben). Er ist auf Deutsch; dieselbe Auswahl ergib
 
 ## Auslastung
 
-Unter **Auswertungen** zeigt Soll in einem Betrieb mit dem Modul Arbeitszeit, wie sich die gestempelte Arbeitszeit eines Monats auf die
-gebuchte Projektzeit verteilt:
+Unter **Auswertungen** zeigt Soll in einem Betrieb mit dem Modul Arbeitszeit, wie sich die gestempelte
+Arbeitszeit eines Monats auf die gebuchte Projektzeit verteilt:
 
 | Wert | Was zählt |
 | --- | --- |
@@ -443,10 +443,14 @@ Monats, zuerst des laufenden:
 Der Monat einer Buchung und die laufende Stoppuhr zählen wie in der Auslastung. Mindestgröße, Schalter
 und Hinweis gibt es hier nicht, denn jede Person sieht nur sich selbst: Bucht auch eine externe Person,
 sieht der Inhaber hier weder ihre Zahlen noch eine Summe mit ihr. Ihre Buchungen stehen weiter in der
-[Auswertung](#auswertung) der Projekte, dort aber ohne Filter und Summen je Person.
+[Auswertung](#auswertung) der Projekte, dort aber ohne Filter und Summen je Person. Die Stunden einer
+externen Person stehen im [Stundennachweis](#stundennachweis), der sich auf eine Person beschränken lässt,
+und in der CSV der Auswertung mit ihrem Namen in der Spalte Person.
 
-War die Auswertung je Person eingeschaltet, bevor der Betrieb die Arbeitszeit abschaltet, ruht sie. Mit
-dem Modul gilt sie wieder wie vorher, und der Hinweis steht wieder auf jeder Seite.
+War die Auswertung je Person eingeschaltet, bevor der Betrieb die Arbeitszeit abschaltet, ruht sie. Geht
+die Arbeitszeit wieder an, auch weil die erste beschäftigte Person dazukommt, ist sie aus: Der Inhaber
+entscheidet neu (§ 87 Abs. 1 Nr. 6 BetrVG). Soll schreibt das mit dem Modul in die
+[Audit-Kette](audit-kette.md).
 
 ## API
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { kettePruefen } from "../modules/audit/index.ts";
 import { testServer } from "../test-server.ts";
 import { AL, einstellen, MONAT, novemberBeiWeber } from "./auslastung-testhilfen.ts";
 import { anlegen, json, mitProjektzeit, PZ } from "./projektzeit-testhilfen.ts";
@@ -97,11 +98,6 @@ describe("one's own booked month without Arbeitszeit (#146)", () => {
     expect((await mara.anfrage(`${AL}/personen?monat=${MONAT}`)).status).toBe(403);
     const einzeln = `${PZ}/auswertung?von=2026-11-01&bis=2026-11-30&nutzerId=${ole.nutzerId}`;
     expect((await mara.anfrage(einzeln)).status).toBe(403);
-    // with working time on again it stands as it was switched
-    await arbeitszeit(mara, true);
-    expect((await json(await ole.anfrage("/api/v1/betrieb"))).auswertungJePersonSeit).toBe(
-      um("18:00"),
-    );
   });
 
   it("follows a corrected and a removed booking", async () => {
@@ -156,5 +152,66 @@ describe("one's own booked month without Arbeitszeit (#146)", () => {
       .query("UPDATE projektzeiten SET nutzer_id = ? WHERE nutzer_id = ?")
       .run(jan.nutzerId, mara.nutzerId);
     expect(await werte(jan)).toMatchObject({ gebuchtMinuten: 0 });
+  });
+});
+
+describe("the evaluation per person once Arbeitszeit comes on (#146, § 87 Abs. 1 Nr. 6 BetrVG)", () => {
+  const seit = async (person: Person) =>
+    (await json(await person.anfrage("/api/v1/betrieb"))).auswertungJePersonSeit;
+  const einrichten = async (inhaber: Person, beschaeftigte: boolean) => {
+    const fragen = { beschaeftigte, schichten: false, kunden: true, stempelort: false };
+    const body = { name: "Studio Mara", land: "HH", fragen };
+    const antwort = await inhaber.anfrage("/api/v1/einrichtung/betrieb", { method: "PUT", body });
+    expect(antwort.status).toBe(200);
+  };
+  /** The per person view switched on, at 18:00, in a business with Arbeitszeit */
+  const eingeschaltet = async () => {
+    const { server, mara } = await solo();
+    await arbeitszeit(mara, true);
+    expect((await einstellen(mara, true)).status).toBe(200);
+    expect(await seit(mara)).toBe(um("18:00"));
+    return { server, mara };
+  };
+  /** The last write of the business in the audit chain */
+  const letztes = (server: ReturnType<typeof testServer>, betriebId: string) => {
+    const { inhalt } = server.sqlite
+      .query(
+        "SELECT i.inhalt FROM audit_glieder g JOIN audit_inhalte i USING (betrieb_id, seq) WHERE g.betrieb_id = ? AND g.tabelle = 'betriebe' ORDER BY g.seq DESC LIMIT 1",
+      )
+      .get(betriebId) as { inhalt: string };
+    return JSON.parse(inhalt);
+  };
+
+  it("is off until the owner decides again, whichever way Arbeitszeit came on", async () => {
+    const { server, mara } = await eingeschaltet();
+    const wege = [
+      () => arbeitszeit(mara, true),
+      () => einrichten(mara, true),
+      // the first employee: Soll switches Arbeitszeit on itself
+      async () => {
+        await server.eingeladen(mara, "mitarbeiter", "tom");
+      },
+    ];
+    for (const einschalten of wege) {
+      await einstellen(mara, true);
+      await arbeitszeit(mara, false);
+      await einschalten();
+      expect(await seit(mara)).toBeNull();
+      // in the same write as the module, in the chain
+      expect(letztes(server, mara.betriebId)).toMatchObject({
+        modulArbeitszeit: true,
+        auswertungJePersonSeit: null,
+      });
+    }
+    expect((await mara.anfrage(`${AL}/personen?monat=${MONAT}`)).status).toBe(403);
+    expect(kettePruefen(server.db, mara.betriebId)).toEqual([]);
+  });
+
+  it("stays on when Arbeitszeit is saved again while it is on", async () => {
+    const { server, mara } = await eingeschaltet();
+    await arbeitszeit(mara, true);
+    await einrichten(mara, true);
+    await server.eingeladen(mara, "mitarbeiter", "tom");
+    expect(await seit(mara)).toBe(um("18:00"));
   });
 });

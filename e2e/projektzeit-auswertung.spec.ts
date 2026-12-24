@@ -271,20 +271,26 @@ test("a bar shows both parts at their height, and a short booking beside a full 
   page,
 }) => {
   await betriebAnlegen(page);
+  const kunde = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
+  const bad = await senden(page, "POST", `${PZ}/projekte`, {
+    kundeId: kunde.kundeId,
+    name: "Bad Elbhof",
+  });
   const montage = await senden(page, "POST", `${PZ}/taetigkeiten`, { name: "Montage" });
-  const buchen = (tag: string, taetigkeitId: string, von: string, bis: string) =>
+  const buchen = (tag: string, wahl: object, von: string, bis: string) =>
     senden(page, "POST", `${PZ}/buchungen`, {
-      projektId: null,
-      taetigkeitId,
+      ...wahl,
       beginn: inBerlin(tag, von),
       ende: inBerlin(tag, bis),
     });
+  const abrechenbar = { projektId: bad.projektId, taetigkeitId: montage.taetigkeitId };
+  const intern = { projektId: null, taetigkeitId: "werkstatt" };
   // the week from 6 July: 40 hours, half of them billable; the week from 20 July: 30 minutes
   for (const tag of ["2026-07-06", "2026-07-07", "2026-07-08", "2026-07-09", "2026-07-10"]) {
-    await buchen(tag, montage.taetigkeitId, "08:00", "12:00");
-    await buchen(tag, "werkstatt", "13:00", "17:00");
+    await buchen(tag, abrechenbar, "08:00", "12:00");
+    await buchen(tag, intern, "13:00", "17:00");
   }
-  await buchen("2026-07-21", "werkstatt", "08:00", "08:30");
+  await buchen("2026-07-21", intern, "08:00", "08:30");
   await page.goto("/projekte?reiter=auswertung&von=2026-06-29&bis=2026-08-23");
   await expect(
     verlauf(page, "auswertung_chart_je_woche").getByRole("img", { name: /40:30/ }),

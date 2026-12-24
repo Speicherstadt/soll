@@ -869,6 +869,7 @@
   "stoppuhr_taetigkeit": "Faaliyet",
   "stoppuhr_notiz": "Not",
   "stoppuhr_notiz_platzhalter": "İsteğe bağlı, örn. ara duvarı monte et",
+  "stoppuhr_notiz_vorschlaege": "Önceki kayıtlardan öneriler",
   "stoppuhr_notiz_laufend": "Çalışan kayıt için not",
   "stoppuhr_notiz_laufend_platzhalter": "Not ekle",
   "stoppuhr_tag": "Gün",

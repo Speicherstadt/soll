@@ -869,6 +869,7 @@
   "stoppuhr_taetigkeit": "النشاط",
   "stoppuhr_notiz": "ملاحظة",
   "stoppuhr_notiz_platzhalter": "اختياري، مثل تركيب الحاجز",
+  "stoppuhr_notiz_vorschlaege": "اقتراحات من حجوزات سابقة",
   "stoppuhr_notiz_laufend": "ملاحظة على التسجيل الجاري",
   "stoppuhr_notiz_laufend_platzhalter": "أضف ملاحظة",
   "stoppuhr_tag": "اليوم",

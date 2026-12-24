@@ -2,7 +2,13 @@ export { Badge, type BadgeProps } from "./badge.tsx";
 export { Button, type ButtonProps } from "./button.tsx";
 export { Checkbox, type CheckboxProps } from "./checkbox.tsx";
 export { type ClassValue, cn } from "./cn.ts";
-export { Combobox, type ComboboxProps, type Option } from "./combobox.tsx";
+export {
+  Combobox,
+  ComboboxEingabe,
+  type ComboboxEingabeProps,
+  type ComboboxProps,
+  type Option,
+} from "./combobox.tsx";
 export { DatePicker, type DatePickerProps } from "./datePicker.tsx";
 export { Dialog, type DialogProps } from "./dialog.tsx";
 export { Icon, type IconNode, type IconProps } from "./icon.tsx";

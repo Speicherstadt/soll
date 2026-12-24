@@ -126,6 +126,10 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
   wo sie sich ohne Dialog ändern lässt (Enter oder das Feld verlassen speichert). Wählt das Formular
   dieselbe Auftrag-Tätigkeit-Kombination wie die laufende Buchung, startet nichts Neues, die Notiz
   kommt dann an die laufende Buchung.
+- **Frühere Notizen.** Beim Tippen schlägt jedes Notizfeld (Start, laufende Buchung, Dialog) bis zu
+  fünf eigene Notizen vor, die den Text enthalten, die des gewählten Auftrags zuerst. Gesucht wird in
+  den letzten 100 eigenen Buchungen; auch Inhaber und Planer sehen dort nur ihre eigenen. Ein Vorschlag
+  füllt nur den Text, Auftrag und Tätigkeit bleiben.
 - **Ganze Minuten.** Beginn und Ende gelten auf die volle Minute (die Sekunden fallen weg), die Dauer
   hat ganze Minuten. Eine Buchung, die in ihrer ersten Minute gestoppt oder gewechselt wird, hat keine
   Minute und wird nicht gebucht. Die Nacht der Zeitumstellung zählt ihre echten Minuten.
@@ -418,6 +422,7 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /saetze/personen` | Inhaber, Planer | die Personen, die ein Satz nennen kann |
 | `GET /saetze/gilt?projektId=&taetigkeitId=&nutzerId=&tag=` | Inhaber, Planer | der Satz, der für eine Buchung gilt, oder `nicht_hinterlegt` |
 | `GET /stoppuhr?tag=&nutzerId=` | alle außer Geräten (eine andere Person nur Inhaber und Planer) | der Arbeitstag (ohne `tag` der der laufenden Buchung, sonst der heutige): `laufend`, `buchungen` mit `minuten` und `kommen`, `gebuchtMinuten`, `gestempeltMinuten` (`null` ohne Erfassung), `hinweis`, `luecken` mit `beginn`, `ende` und `minuten` (`null` ohne Erfassung und für eine andere Person), `zuletzt` |
+| `GET /stoppuhr/notizen` | alle außer Geräten | `notizen`: Notizen der letzten 100 eigenen Buchungen mit `notiz` und `projektId`, neueste zuerst, je Auftrag einmal; nie die einer anderen Person |
 | `POST /stoppuhr/start` | alle außer Geräten | `{ projektId, taetigkeitId, notiz? }`: startet die eigene Stoppuhr, `201` mit `laufend` und der beendeten Buchung `beendet`; dieselbe Kombination noch einmal ändert nichts (`200`) |
 | `POST /stoppuhr/stopp` | alle außer Geräten | stoppt die eigene Stoppuhr; `beendet` ist `null` für eine Buchung ohne Minute, `409 laeuft_nicht` ohne laufende |
 | `POST /buchungen` | alle außer Geräten (`nutzerId` einer anderen Person nur Inhaber und Planer) | `{ projektId, taetigkeitId, beginn, ende, notiz? }` in UTC-Millisekunden auf der vollen Minute: eine Buchung von Hand |

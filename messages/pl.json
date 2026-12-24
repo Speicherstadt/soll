@@ -869,6 +869,7 @@
   "stoppuhr_taetigkeit": "Czynność",
   "stoppuhr_notiz": "Notatka",
   "stoppuhr_notiz_platzhalter": "Opcjonalnie, np. montaż ścianki",
+  "stoppuhr_notiz_vorschlaege": "Podpowiedzi z wcześniejszych wpisów",
   "stoppuhr_notiz_laufend": "Notatka do trwającego wpisu",
   "stoppuhr_notiz_laufend_platzhalter": "Dodaj notatkę",
   "stoppuhr_tag": "Dzień",

@@ -1,0 +1,124 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+import { betriebAnlegen, senden } from "./betrieb.ts";
+import { messagesOf } from "./locales.ts";
+import { thema } from "./thema.ts";
+
+test.use({ locale: "de", timezoneId: "Europe/Berlin" });
+const de = messagesOf("de");
+const t = (key: string) => de[key] ?? key;
+const PZ = "/api/v1/projektzeit";
+const TAG_MS = 24 * 60 * 60 * 1000;
+
+/** Two days ago: a booking with a note on the order, and two on internal time */
+const mitNotizen = async (page: Page) => {
+  await betriebAnlegen(page);
+  const kunde = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
+  const projekt = await senden(page, "POST", `${PZ}/projekte`, {
+    kundeId: kunde.kundeId,
+    name: "Bad Elbhof",
+  });
+  const mittag = Math.floor((Date.now() - 2 * TAG_MS) / TAG_MS) * TAG_MS + TAG_MS / 2;
+  const eintraege = [
+    { projektId: projekt.projektId, notiz: "Vorwand montiert" },
+    { projektId: null, notiz: "Vorrat gezählt" },
+    { projektId: null, notiz: "Lager geräumt" },
+  ];
+  for (const [i, eintrag] of eintraege.entries()) {
+    const beginn = mittag + i * 60 * 60_000;
+    await senden(page, "POST", `${PZ}/buchungen`, {
+      ...eintrag,
+      taetigkeitId: "werkstatt",
+      beginn,
+      ende: beginn + 30 * 60_000,
+    });
+  }
+  await page.goto("/");
+};
+
+const stoppuhr = (page: Page) => page.getByRole("region", { name: t("stoppuhr_titel") });
+const formular = (page: Page) => stoppuhr(page).locator("form");
+const vorschlaege = (page: Page) =>
+  page.getByRole("listbox", { name: t("stoppuhr_notiz_vorschlaege") }).getByRole("option");
+const laufende = async (page: Page) =>
+  (await (await page.request.get(`${PZ}/stoppuhr`)).json()).laufend;
+
+test("the start form proposes own notes, the chosen order's first, and fills the text only @phone", async ({
+  page,
+}) => {
+  await mitNotizen(page);
+  const auftrag = formular(page).getByLabel(t("stoppuhr_auftrag"));
+  await auftrag.selectOption({ label: "Bad Elbhof" });
+  const taetigkeit = formular(page).getByLabel(t("stoppuhr_taetigkeit"));
+  await taetigkeit.selectOption({ label: t("taetigkeit_fahrt") });
+  const notiz = formular(page).getByRole("combobox", { name: t("stoppuhr_notiz") });
+  await notiz.pressSequentially("vor");
+  await expect(vorschlaege(page)).toHaveText(["Vorwand montiert", "Vorrat gezählt"]);
+  for (const theme of ["light", "dark"] as const) {
+    await thema(page, theme);
+    expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
+  }
+
+  // Esc closes the list and leaves the text, the arrows open it again, Enter chooses
+  await notiz.press("Escape");
+  await expect(vorschlaege(page)).toHaveCount(0);
+  await expect(notiz).toHaveValue("vor");
+  await notiz.press("ArrowDown");
+  await expect(vorschlaege(page).filter({ hasText: "Vorwand montiert" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await notiz.press("ArrowDown");
+  await notiz.press("Enter");
+  await expect(notiz).toHaveValue("Vorrat gezählt");
+  await expect(auftrag.locator("option:checked")).toHaveText("Bad Elbhof");
+  await expect(taetigkeit.locator("option:checked")).toHaveText(t("taetigkeit_fahrt"));
+  expect(await laufende(page)).toBeNull();
+
+  // Enter with nothing marked starts, as without proposals
+  await notiz.fill("Vor Ort");
+  await notiz.press("Enter");
+  await expect.poll(async () => (await laufende(page))?.notiz).toBe("Vor Ort");
+});
+
+test("the running booking takes a proposal and saves it once @phone", async ({ page }) => {
+  await mitNotizen(page);
+  await formular(page)
+    .getByRole("button", { name: t("stoppuhr_starten") })
+    .click();
+  const notiz = stoppuhr(page).getByLabel(t("stoppuhr_notiz_laufend"));
+  const geschrieben: string[] = [];
+  page.on("request", (anfrage) => {
+    if (anfrage.method() === "PATCH") geschrieben.push(String(anfrage.postData()));
+  });
+  await notiz.pressSequentially("lager");
+  await vorschlaege(page).filter({ hasText: "Lager geräumt" }).click();
+  await expect(notiz).toHaveValue("Lager geräumt");
+  await expect.poll(async () => (await laufende(page))?.notiz).toBe("Lager geräumt");
+  await stoppuhr(page)
+    .getByRole("heading", { name: t("stoppuhr_titel") })
+    .click();
+  await expect(notiz).toHaveValue("Lager geräumt");
+  expect(geschrieben).toHaveLength(1);
+});
+
+test("the dialog proposes above itself, and Esc closes the list before the dialog @phone", async ({
+  page,
+}) => {
+  await mitNotizen(page);
+  await stoppuhr(page)
+    .getByRole("button", { name: t("buchung_nachtragen") })
+    .click();
+  const dialog = page.getByRole("dialog", { name: t("buchung_titel_nachtragen") });
+  const notiz = dialog.getByLabel(t("stoppuhr_notiz"));
+  await notiz.pressSequentially("lag");
+  const vorschlag = vorschlaege(page).filter({ hasText: "Lager geräumt" });
+  await expect(vorschlag).toBeVisible();
+  await notiz.press("Escape");
+  await expect(vorschlag).toBeHidden();
+  await expect(dialog).toBeVisible();
+  await notiz.press("ArrowDown");
+  await vorschlag.click();
+  await expect(notiz).toHaveValue("Lager geräumt");
+  await expect(dialog).toBeVisible();
+});

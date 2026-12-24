@@ -149,6 +149,9 @@ export const ueberschneidende = (
     )
     .get();
 
+/** How many of the person's last bookings the proposals look at: orders, activities and notes */
+const ZULETZT_BUCHUNGEN = 100;
+
 export type Wahl = { projektId: string | null; taetigkeitId: string };
 
 /** The orders and activities the person booked last, newest first, each once: one tap to switch */
@@ -158,7 +161,7 @@ export const zuletztVon = (db: Db, betriebId: string, nutzerId: string, anzahl =
     .from(projektzeiten)
     .where(and(eq(projektzeiten.betriebId, betriebId), eq(projektzeiten.nutzerId, nutzerId)))
     .orderBy(desc(projektzeiten.beginn))
-    .limit(100)
+    .limit(ZULETZT_BUCHUNGEN)
     .all();
   const gesehen = new Set<string>();
   return zeilen
@@ -169,4 +172,24 @@ export const zuletztVon = (db: Db, betriebId: string, nutzerId: string, anzahl =
       return true;
     })
     .slice(0, anzahl);
+};
+
+/** A note the person wrote before, with the order it was on (null: internal time) */
+export type FruehereNotiz = { notiz: string; projektId: string | null };
+
+/** The notes of the person's last bookings, newest first, each once per order, none empty (#195) */
+export const notizenVon = (db: Db, betriebId: string, nutzerId: string): FruehereNotiz[] => {
+  const zeilen = db
+    .select({ notiz: projektzeiten.notiz, projektId: projektzeiten.projektId })
+    .from(projektzeiten)
+    .where(and(eq(projektzeiten.betriebId, betriebId), eq(projektzeiten.nutzerId, nutzerId)))
+    .orderBy(desc(projektzeiten.beginn))
+    .limit(ZULETZT_BUCHUNGEN)
+    .all();
+  const jeEinmal = new Map(
+    zeilen
+      .filter((zeile) => zeile.notiz !== "")
+      .map((zeile) => [JSON.stringify([zeile.projektId, zeile.notiz]), zeile] as const),
+  );
+  return [...jeEinmal.values()];
 };

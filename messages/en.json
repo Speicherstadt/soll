@@ -869,6 +869,7 @@
   "stoppuhr_taetigkeit": "Activity",
   "stoppuhr_notiz": "Note",
   "stoppuhr_notiz_platzhalter": "Optional, e.g. fit the partition wall",
+  "stoppuhr_notiz_vorschlaege": "Suggestions from earlier bookings",
   "stoppuhr_notiz_laufend": "Note on the running booking",
   "stoppuhr_notiz_laufend_platzhalter": "Add a note",
   "stoppuhr_tag": "Day",

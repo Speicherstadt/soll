@@ -21,7 +21,12 @@ const TAKT_MS = 15_000;
 export const SEKUNDE_MS = 1_000;
 
 /** A booking changes the stopwatch's days and the budgets of the orders */
-const BUCHUNG_AENDERT = [alle(PFAD.stoppuhr), alle(PFAD.projekte), alle(PFAD.auswertung)];
+const BUCHUNG_AENDERT = [
+  alle(PFAD.stoppuhr),
+  alle(PFAD.notizen),
+  alle(PFAD.projekte),
+  alle(PFAD.auswertung),
+];
 
 /** A day as the query keeps it, with the distance of the device's clock to the server's */
 type Geladen = { antwort: Abgefragt<StoppuhrTag>; abstand: number };
@@ -56,6 +61,7 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
   const projekte = abfrage(ressourcen.projekte);
   const kunden = abfrage(ressourcen.kunden);
   const taetigkeiten = abfrage(ressourcen.taetigkeiten);
+  const notizen = abfrage(ressourcen.notizen);
   const [jetzt, setJetzt] = createSignal(Date.now());
   const [genau, setGenau] = createSignal(Date.now());
   const ansicht = createMemo(() => daten(stand.data.antwort) ?? null);
@@ -80,6 +86,8 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
     projekte: () => daten(projekte.data)?.projekte ?? [],
     kunden: () => daten(kunden.data)?.kunden ?? [],
     taetigkeiten: () => daten(taetigkeiten.data)?.taetigkeiten ?? [],
+    /** the person's earlier notes; without them the note is typed as ever */
+    notizen: () => daten(notizen.data)?.notizen ?? [],
     fehler: () => !stand.data.antwort.ok || !projekte.data.ok || !taetigkeiten.data.ok,
   };
 };

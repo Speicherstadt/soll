@@ -168,7 +168,7 @@ Eigene Komponenten in `packages/ui`, ohne Bibliothek, auf nativen Elementen, wie
 | Eingabe | `<input>` mit `<label>` | Uhrzeit und Dauer mit eigener Eingabe (`7:30`, `90 min`) |
 | Dialog | `<dialog>` mit `showModal()` | Fokusfalle und Esc vom Browser |
 | Menü, Popover, Tooltip | Popover-API, CSS Anchor Positioning | Tastatur selbst: Pfeile, Home/End, Esc |
-| Combobox | `<input>` + Popover | Rolle `combobox`, `aria-activedescendant` |
+| Combobox | `<input>` + Popover | Rolle `combobox`, `aria-activedescendant`; für freien Text mit Vorschlägen `ComboboxEingabe`: ohne Treffer bleibt die Liste zu |
 | Toast | eigener Bereich mit `aria-live="polite"` | |
 | Befund | Icon + Text + Norm | Schwere als Farbe und Wort („Hinweis“, „Verstoß“) |
 | Ziffernfeld | Raster aus Buttons | für PIN am Terminal, mit Tastatur bedienbar |

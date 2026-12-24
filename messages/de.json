@@ -869,6 +869,7 @@
   "stoppuhr_taetigkeit": "Tätigkeit",
   "stoppuhr_notiz": "Notiz",
   "stoppuhr_notiz_platzhalter": "Optional, z. B. Vorwand montieren",
+  "stoppuhr_notiz_vorschlaege": "Vorschläge aus früheren Buchungen",
   "stoppuhr_notiz_laufend": "Notiz zur laufenden Buchung",
   "stoppuhr_notiz_laufend_platzhalter": "Notiz hinzufügen",
   "stoppuhr_tag": "Tag",

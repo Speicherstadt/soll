@@ -193,6 +193,12 @@ const getProjektzeitAntwort = (pfad: string, query: URLSearchParams): unknown =>
       ],
       zuletzt: [{ projektId: "p1", taetigkeitId: "t2" }],
     } satisfies Daten<R["stoppuhr"]>;
+  if (pfad === "/api/v1/projektzeit/stoppuhr/notizen")
+    return {
+      notizen: zustand.stoppuhr.buchungen
+        .filter((buchung) => buchung.notiz !== "")
+        .map(({ notiz, projektId }) => ({ notiz, projektId })),
+    } satisfies Daten<R["notizen"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise")
     return { nachweise: [] } satisfies Daten<R["nachweise"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise/vorschau") {

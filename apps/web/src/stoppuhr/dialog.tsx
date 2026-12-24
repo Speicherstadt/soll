@@ -7,6 +7,7 @@ import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
 import { lueckeStart, uhrzeitFeld } from "./dauer.ts";
+import { NotizEingabe } from "./notizEingabe.tsx";
 import type { BuchungFelder, StoppuhrAktionen, StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
 import { buchungFehler } from "./text.ts";
@@ -85,12 +86,12 @@ export const BuchungDialog = (props: {
           <label for={`${id}-notiz`} class="font-medium">
             {m.stoppuhr_notiz()}
           </label>
-          <input
+          <NotizEingabe
             id={`${id}-notiz`}
             name="notiz"
             class={feld}
-            maxlength={500}
             value={buchung()?.notiz ?? ""}
+            notizen={props.quelle.notizen()}
           />
         </div>
         <Fehler text={fehler()} />

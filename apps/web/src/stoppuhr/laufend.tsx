@@ -8,6 +8,7 @@ import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
 import { LaufendNotiz } from "./notiz.tsx";
+import { NotizEingabe } from "./notizEingabe.tsx";
 import type { StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
 import { buchbar, wahlText } from "./text.ts";
@@ -91,7 +92,11 @@ export const LaufendKarte = (props: {
           {m.stoppuhr_stoppen()}
         </Button>
       </div>
-      <LaufendNotiz laufend={props.laufend} onSpeichern={props.onNotiz} />
+      <LaufendNotiz
+        laufend={props.laufend}
+        notizen={props.quelle.notizen()}
+        onSpeichern={props.onNotiz}
+      />
       <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div
           class="h-full rounded-full bg-foreground/80 transition-[width] duration-300"
@@ -157,13 +162,12 @@ export const Wechsel = (props: {
         <label for={`${id}-notiz`} class="font-medium">
           {m.stoppuhr_notiz()}
         </label>
-        <input
+        <NotizEingabe
           id={`${id}-notiz`}
           name="notiz"
           class={feld}
-          maxlength={500}
-          autocomplete="off"
           placeholder={m.stoppuhr_notiz_platzhalter()}
+          notizen={props.quelle.notizen()}
         />
       </div>
       <Button

@@ -1,4 +1,4 @@
-import { createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
 import { verankert } from "./popover.tsx";
 import { naechsterIndex } from "./tastatur.ts";
 
@@ -12,98 +12,130 @@ export type ComboboxProps = {
   onWaehlen: (wert: string) => void;
 };
 
+export type ComboboxEingabeProps = {
+  id: string;
+  class: string;
+  /** written to the field when it changes; in between the field keeps what is typed */
+  value?: string | undefined;
+  name?: string | undefined;
+  placeholder?: string | undefined;
+  maxlength?: number | undefined;
+  onChange?: ((text: string) => void) | undefined;
+  /** the name of the list, as the field's label says it */
+  listenname: string;
+  /** what the text typed matches; the caller filters */
+  treffer: readonly Option[];
+  /** Shown when nothing matches; without it the list stays closed then */
+  leer?: string;
+  onText: (text: string, eingabe: HTMLInputElement) => void;
+  onWaehlen: (option: Option, eingabe: HTMLInputElement) => void;
+  /** Esc while the list is closed; without it the key keeps its meaning (closing a dialog) */
+  onEscape?: () => void;
+};
+
 /**
- * A field that filters a list as you type: role combobox with aria-activedescendant, so focus stays
- * in the field while the arrows move through the list; Enter chooses, Esc closes (ARIA Authoring
- * Practices, combobox with list autocomplete).
+ * The field and the list of a combobox, for a caller with its own label and its own search: role
+ * combobox with aria-activedescendant, so focus stays in the field while the arrows move through the
+ * list; Enter chooses what is marked and else does what it does in any field, Esc closes the list
+ * (ARIA Authoring Practices, combobox with list autocomplete).
  */
-export const Combobox = (props: ComboboxProps) => {
-  const id = createUniqueId();
-  const anker = `--combobox-${id}`;
-  const [text, setText] = createSignal("");
+export const ComboboxEingabe = (props: ComboboxEingabeProps) => {
+  const anker = () => `--combobox-${props.id}`;
   const [offen, setOffen] = createSignal(false);
   const [markiert, setMarkiert] = createSignal(-1);
   let liste: HTMLDivElement | undefined;
-  const treffer = createMemo(() =>
-    props.optionen.filter((option) =>
-      option.label.toLocaleLowerCase().includes(text().toLocaleLowerCase()),
-    ),
+  let eingabe: HTMLInputElement | undefined;
+  const sichtbar = createMemo(
+    () => offen() && (props.treffer.length > 0 || props.leer !== undefined),
   );
+  // written on a change only: as an attribute it is written again with every other attribute of the
+  // field, which would undo what is typed into a field without a value of its own
+  createEffect(
+    () => props.value,
+    (wert) => {
+      if (eingabe && wert !== undefined) eingabe.value = wert;
+    },
+  );
+  createEffect(sichtbar, (auf) => {
+    if (auf !== liste?.matches(":popover-open")) liste?.togglePopover(auf);
+  });
   const oeffnen = (auf: boolean) => {
     setOffen(auf);
-    if (auf && !liste?.matches(":popover-open")) liste?.showPopover();
-    if (!auf && liste?.matches(":popover-open")) liste.hidePopover();
-    if (!auf) setMarkiert(-1);
+    setMarkiert(-1);
   };
   const waehlen = (option: Option) => {
-    setText(option.label);
     oeffnen(false);
-    props.onWaehlen(option.wert);
+    if (eingabe) props.onWaehlen(option, eingabe);
+  };
+  const taste = (event: KeyboardEvent) => {
+    if (event.key === "Escape") {
+      if (!sichtbar() && !props.onEscape) return;
+      event.preventDefault();
+      if (sichtbar()) oeffnen(false);
+      else props.onEscape?.();
+      return;
+    }
+    if (event.key === "Enter") {
+      const option = sichtbar() ? props.treffer[markiert()] : undefined;
+      if (option) event.preventDefault();
+      if (option) waehlen(option);
+      else oeffnen(false);
+      return;
+    }
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+    event.preventDefault();
+    setOffen(true);
+    const ziel = naechsterIndex(event.key, markiert(), props.treffer.length, "vertikal");
+    if (ziel !== undefined) setMarkiert(ziel);
   };
   return (
-    <div class="flex flex-col gap-1.5">
-      <label for={id} class="font-medium">
-        {props.label}
-      </label>
+    <>
       <input
-        id={id}
-        role="combobox"
         autocomplete="off"
+        id={props.id}
+        class={props.class}
+        name={props.name}
+        placeholder={props.placeholder}
+        maxlength={props.maxlength}
+        ref={(el) => {
+          eingabe = el;
+        }}
+        role="combobox"
         aria-autocomplete="list"
-        aria-expanded={offen() ? "true" : "false"}
-        aria-controls={`${id}-liste`}
-        aria-activedescendant={markiert() >= 0 ? `${id}-option-${markiert()}` : undefined}
-        value={text()}
-        style={{ "anchor-name": anker }}
-        class="h-9 rounded-md border border-control-border bg-background px-3 outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground"
+        aria-expanded={sichtbar() ? "true" : "false"}
+        aria-controls={`${props.id}-liste`}
+        aria-activedescendant={
+          sichtbar() && markiert() >= 0 ? `${props.id}-option-${markiert()}` : undefined
+        }
+        style={{ "anchor-name": anker() }}
         onInput={(event) => {
-          setText(event.currentTarget.value);
-          setMarkiert(-1);
+          props.onText(event.currentTarget.value, event.currentTarget);
           oeffnen(true);
         }}
+        onChange={(event) => props.onChange?.(event.currentTarget.value)}
         onBlur={() => oeffnen(false)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") {
-            event.preventDefault();
-            if (offen()) oeffnen(false);
-            else setText("");
-            return;
-          }
-          if (event.key === "Enter") {
-            const option = treffer()[markiert()];
-            if (offen() && option) {
-              event.preventDefault();
-              waehlen(option);
-            }
-            return;
-          }
-          if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
-          event.preventDefault();
-          if (!offen()) oeffnen(true);
-          const ziel = naechsterIndex(event.key, markiert(), treffer().length, "vertikal");
-          if (ziel !== undefined) setMarkiert(ziel);
-        }}
+        onKeyDown={taste}
       />
       <div
         ref={(el) => {
           liste = el;
         }}
         popover="manual"
-        style={{ ...verankert(anker), "min-width": "anchor-size(width)" }}
+        style={{ ...verankert(anker()), "min-width": "anchor-size(width)" }}
         class="max-h-64 overflow-y-auto overscroll-contain rounded-lg border border-border bg-background p-1 text-foreground shadow-lg"
       >
         {/* a listbox may own options only, so the note for no match sits next to it (axe aria-required-children) */}
-        <div id={`${id}-liste`} role="listbox" aria-label={props.label}>
-          <For each={treffer()}>
+        <div id={`${props.id}-liste`} role="listbox" aria-label={props.listenname}>
+          <For each={props.treffer}>
             {(option, index) => (
               // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the field, aria-activedescendant points here (ARIA combobox pattern)
               // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard choice runs via Enter on the combobox input (ARIA combobox pattern)
               <div
-                id={`${id}-option-${index()}`}
+                id={`${props.id}-option-${index()}`}
                 role="option"
                 aria-selected={markiert() === index() ? "true" : "false"}
                 class={[
-                  "flex min-h-11 items-center rounded-sm px-2 md:min-h-8",
+                  "flex min-h-11 items-center break-words rounded-sm px-2 md:min-h-8",
                   { "bg-accent": markiert() === index() },
                 ]}
                 onMouseDown={(event) => {
@@ -117,10 +149,42 @@ export const Combobox = (props: ComboboxProps) => {
             )}
           </For>
         </div>
-        <Show when={treffer().length === 0}>
+        <Show when={props.treffer.length === 0 && props.leer}>
           <p class="px-2 py-1.5 text-muted-foreground">{props.leer}</p>
         </Show>
       </div>
+    </>
+  );
+};
+
+/** A field that filters a list as you type and keeps the option chosen */
+export const Combobox = (props: ComboboxProps) => {
+  const id = createUniqueId();
+  const [text, setText] = createSignal("");
+  const treffer = createMemo(() =>
+    props.optionen.filter((option) =>
+      option.label.toLocaleLowerCase().includes(text().toLocaleLowerCase()),
+    ),
+  );
+  return (
+    <div class="flex flex-col gap-1.5">
+      <label for={id} class="font-medium">
+        {props.label}
+      </label>
+      <ComboboxEingabe
+        id={id}
+        listenname={props.label}
+        treffer={treffer()}
+        leer={props.leer}
+        value={text()}
+        class="h-9 rounded-md border border-control-border bg-background px-3 outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground"
+        onText={setText}
+        onEscape={() => setText("")}
+        onWaehlen={(option) => {
+          setText(option.label);
+          props.onWaehlen(option.wert);
+        }}
+      />
     </div>
   );
 };

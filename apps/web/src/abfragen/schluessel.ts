@@ -85,6 +85,7 @@ export const PFAD = {
   terminalPersonen: `${TERMINAL}/personen`,
   terminalKarten: `${TERMINAL}/karten`,
   stoppuhr: `${PZ}/stoppuhr`,
+  notizen: `${PZ}/stoppuhr/notizen`,
   // the kiosk's own state, asked with its device token instead of a session (terminal/ablauf.ts)
   kiosk: "/api/v1/kiosk",
   nachweise: `${PZ}/stundennachweise`,
@@ -178,6 +179,8 @@ export const ressourcen = {
   terminalKarten: () => einfach(route<typeof kartenRouten, "/">(PFAD.terminalKarten)),
   stoppuhr: (parameter: { tag?: string | undefined }) =>
     mitParametern(route<typeof stoppuhrRouten, "/">(PFAD.stoppuhr), parameter),
+  /** the notes the person wrote on earlier bookings (#195) */
+  notizen: () => einfach(route<typeof stoppuhrRouten, "/notizen">(PFAD.notizen)),
   nachweise: () => einfach(route<typeof stundennachweisRouten, "/">(PFAD.nachweise)),
   nachweisVorschau: (parameter: {
     projektId: string;

@@ -97,6 +97,10 @@ Der Stundenzettel ist ein PDF (A4, Deutsch) mit den Tagen und ihren genehmigten 
 lädt ihn jederzeit unter **Stundenzettel (PDF)** herunter; vor dem Abschluss ist er als Entwurf
 gekennzeichnet und trägt noch keinen Prüfwert.
 
+Soll rechnet die Tageszeilen bei jedem Herunterladen neu, auch für abgeschlossene Monate. Ein erneut
+heruntergeladener Zettel kann deshalb anders aussehen als der damals verschickte; der gespeicherte
+Inhalt des Abschlusses und der Prüfwert bleiben unverändert.
+
 Beim Abschluss schickt Soll den Stundenzettel per Mail an die Person, wenn die Instanz Mail
 eingerichtet hat und die Person eine E-Mail-Adresse hat (wer per Link ohne E-Mail eingeladen
 wurde, hat keine). Die App sagt dem Inhaber, ob die Mail rausging.

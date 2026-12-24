@@ -205,8 +205,8 @@ const CAFE: Fall = {
     "nav_auswertungen",
     "nav_einstellungen",
   ],
-  tabs: ["nav_heute", "nav_plan", "nav_abwesenheit", "nav_mehr"],
-  mehr: ["nav_zeiten", "nav_auswertungen", "nav_einstellungen"],
+  tabs: ["nav_heute", "nav_zeiten", "nav_plan", "nav_abwesenheit", "nav_mehr"],
+  mehr: ["nav_auswertungen", "nav_einstellungen"],
   module: {
     modul_arbeitszeit: true,
     modul_dienstplan: true,
@@ -234,8 +234,8 @@ const SHK: Fall = {
     "nav_auswertungen",
     "nav_einstellungen",
   ],
-  tabs: ["nav_heute", "nav_abwesenheit", "nav_projekte", "nav_mehr"],
-  mehr: ["nav_zeiten", "nav_auswertungen", "nav_einstellungen"],
+  tabs: ["nav_heute", "nav_zeiten", "nav_abwesenheit", "nav_projekte", "nav_mehr"],
+  mehr: ["nav_auswertungen", "nav_einstellungen"],
   module: {
     modul_arbeitszeit: true,
     modul_dienstplan: false,
@@ -272,8 +272,8 @@ const ALLE: Fall = {
     "nav_auswertungen",
     "nav_einstellungen",
   ],
-  tabs: ["nav_heute", "nav_plan", "nav_abwesenheit", "nav_mehr"],
-  mehr: ["nav_zeiten", "nav_projekte", "nav_auswertungen", "nav_einstellungen"],
+  tabs: ["nav_heute", "nav_zeiten", "nav_plan", "nav_abwesenheit", "nav_mehr"],
+  mehr: ["nav_projekte", "nav_auswertungen", "nav_einstellungen"],
   module: {
     modul_arbeitszeit: true,
     modul_dienstplan: true,

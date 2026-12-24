@@ -50,10 +50,16 @@ describe("the areas of a business's modules", () => {
     expect(sichtbar(CAFE, "/monat")).toBe(true);
   });
 
-  it("fills the tab bar with Heute, two areas of the modules and Mehr", () => {
-    expect(tabPfade(ALLE_MODULE)).toEqual(["/", "/dienstplan", "/abwesenheiten", "/mehr"]);
-    expect(tabPfade(CAFE)).toEqual(["/", "/dienstplan", "/abwesenheiten", "/mehr"]);
-    expect(tabPfade(SHK)).toEqual(["/", "/abwesenheiten", "/projekte", "/mehr"]);
+  it("fills the tab bar with Heute, Zeiten, two areas of the modules and Mehr", () => {
+    expect(tabPfade(ALLE_MODULE)).toEqual([
+      "/",
+      "/zeiten",
+      "/dienstplan",
+      "/abwesenheiten",
+      "/mehr",
+    ]);
+    expect(tabPfade(CAFE)).toEqual(["/", "/zeiten", "/dienstplan", "/abwesenheiten", "/mehr"]);
+    expect(tabPfade(SHK)).toEqual(["/", "/zeiten", "/abwesenheiten", "/projekte", "/mehr"]);
     expect(tabPfade(FREELANCER)).toEqual(["/", "/projekte", "/mehr"]);
   });
 
@@ -72,8 +78,8 @@ describe("the areas of a business's modules", () => {
   it("highlights the matching phone tab or falls back to Mehr for overflow routes (#118)", () => {
     expect(aktiverTab("/", ALLE_MODULE)).toBe("/");
     expect(aktiverTab("/dienstplan", ALLE_MODULE)).toBe("/dienstplan");
-    expect(aktiverTab("/monat", ALLE_MODULE)).toBe("/mehr");
-    expect(aktiverTab("/zeiten", ALLE_MODULE)).toBe("/mehr");
+    expect(aktiverTab("/monat", ALLE_MODULE)).toBe("/zeiten");
+    expect(aktiverTab("/zeiten", ALLE_MODULE)).toBe("/zeiten");
     expect(aktiverTab("/umzug", ALLE_MODULE)).toBe("/mehr");
     expect(aktiverTab("/monat", NUR_ZEIT)).toBe("/zeiten");
   });

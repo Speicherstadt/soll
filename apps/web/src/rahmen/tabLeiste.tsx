@@ -17,8 +17,7 @@ export const TabLeiste = () => {
       <StoppuhrLeiste class="border-t border-border px-4 py-1" />
       <nav
         aria-label={m.nav_bereiche()}
-        class="grid border-t border-border pb-[env(safe-area-inset-bottom)]"
-        style={{ "grid-template-columns": `repeat(${tabs().length}, minmax(0, 1fr))` }}
+        class="flex border-t border-border pb-[env(safe-area-inset-bottom)]"
       >
         <For each={tabs()}>
           {(tab) => (
@@ -26,7 +25,7 @@ export const TabLeiste = () => {
               to={tab.pfad}
               activeOptions={{ exact: true }}
               aria-current={aktiv() === tab.pfad ? "page" : undefined}
-              class="flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] text-muted-foreground focus-visible:outline-2 focus-visible:outline-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+              class="flex min-h-14 min-w-11 flex-auto flex-col items-center justify-center gap-0.5 px-1 text-[12px] text-muted-foreground focus-visible:outline-2 focus-visible:outline-foreground aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
             >
               <Icon icon={tab.icon} size={22} />
               {tab.name()}

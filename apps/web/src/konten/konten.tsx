@@ -165,7 +165,11 @@ const Pflege = (props: { k: KontenDaten; onMeldung: (text: string) => void }) =>
   return (
     <>
       <div class="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => setDialog("hinweis")}>
+        <Button
+          variant="outline"
+          class="h-auto! min-h-9 max-w-full whitespace-normal! py-1.5"
+          onClick={() => setDialog("hinweis")}
+        >
           {m.konten_hinweis_geben()}
         </Button>
         <Button variant="outline" onClick={() => setDialog("anpassung")}>

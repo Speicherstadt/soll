@@ -136,7 +136,7 @@ Sitzung zur Anmeldung, ein Konto ohne Betrieb und einen Inhaber vor dem Abschlus
 (`apps/web/src/sitzung/ziel.ts`). Ist der Server nicht erreichbar, öffnet sie sich mit dem zuletzt
 gesehenen Betrieb, damit sie offline startet. Sie hat am Desktop eine Seitenleiste mit den
 Bereichen Heute, Zeiten, Abwesenheiten, Dienstplan, Projekte, Auswertungen und Einstellungen, am
-Handy eine Tab-Leiste mit Heute, Plan, Abwesenheit und Mehr; beide zeigen nur die Bereiche der
+Handy eine Tab-Leiste mit Heute, Zeiten, Plan, Abwesenheit und Mehr; beide zeigen nur die Bereiche der
 Module des Betriebs. Unter „Mehr“ und in den Einstellungen stehen Farben (hell, dunkel, wie das
 Gerät) und Sprache; beides merkt sich der Browser. Die Routen liegen in `apps/web/src/routes/`, der
 Routenbaum `routeTree.gen.ts` entsteht beim Build oder im Entwicklungsserver neu und ist

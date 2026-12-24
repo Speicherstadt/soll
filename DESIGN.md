@@ -66,9 +66,9 @@ Dienstplan, Projekte, Auswertungen, Einstellungen) · Inhalt mit Kopf (Titel, Ze
 Seitenleiste und Tab-Leiste zeigen nur die Bereiche der Module des Betriebs; das Terminal hat keinen
 Bereich.
 
-**Handy (unter `md`)**: ein Screen zur Zeit; Tab-Leiste mit Heute, Plan, Abwesenheit, Mehr. Fehlt
-ein Modul, rücken die nächsten Bereiche nach (Projekte, Zeiten): Heute, höchstens zwei Bereiche,
-Mehr.
+**Handy (unter `md`)**: ein Screen zur Zeit; Tab-Leiste mit Heute, Zeiten, Plan,
+Abwesenheit, Mehr. Zeiten hat mit dem Modul Arbeitszeit einen festen Platz; fehlt der Dienstplan,
+rückt Projekte nach. Höchstens fünf Einträge.
 „Heute“ zeigt den Stempelknopf, die laufende Zeit, Soll und Ist des Tages und den nächsten Befund.
 Berührungsziele mindestens 44 px. In der Liste der Buchungen steht gestempelte Zeit ohne Buchung als
 Zeile in `--muted-foreground` mit dem umrandeten Knopf „Buchen“: ein Angebot, kein Befund, also ohne

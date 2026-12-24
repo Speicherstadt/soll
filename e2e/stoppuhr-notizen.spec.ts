@@ -122,3 +122,34 @@ test("the dialog proposes above itself, and Esc closes the list before the dialo
   await expect(notiz).toHaveValue("Lager geräumt");
   await expect(dialog).toBeVisible();
 });
+
+test("long notes stay in the width of the field, and the marked one in sight @phone", async ({
+  page,
+}) => {
+  await mitNotizen(page);
+  const beginn = Math.floor((Date.now() - 4 * TAG_MS) / TAG_MS) * TAG_MS + TAG_MS / 4;
+  for (const nummer of [0, 1, 2, 3, 4]) {
+    await senden(page, "POST", `${PZ}/buchungen`, {
+      projektId: null,
+      taetigkeitId: "werkstatt",
+      beginn: beginn + nummer * 60 * 60_000,
+      ende: beginn + nummer * 60 * 60_000 + 30 * 60_000,
+      notiz: `Plan ${nummer} https://beispiel.example/${"bauabschnitt-".repeat(18)}`,
+    });
+  }
+  await page.reload();
+  const notiz = formular(page).getByRole("combobox", { name: t("stoppuhr_notiz") });
+  await notiz.pressSequentially("plan");
+  await expect(vorschlaege(page)).toHaveCount(5);
+  const feld = await notiz.boundingBox();
+  const liste = await page
+    .getByRole("listbox", { name: t("stoppuhr_notiz_vorschlaege") })
+    .boundingBox();
+  expect(liste?.width).toBeLessThanOrEqual(feld?.width ?? 0);
+  for (const nummer of [0, 1, 2, 3, 4]) {
+    await notiz.press("ArrowDown");
+    const markiert = vorschlaege(page).nth(nummer);
+    await expect(markiert).toHaveAttribute("aria-selected", "true");
+    await expect(markiert).toBeInViewport({ ratio: 0.9 });
+  }
+});

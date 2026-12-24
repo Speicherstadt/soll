@@ -47,12 +47,12 @@ const Liste = (props: {
   <div
     ref={props.onListe}
     popover="manual"
-    style={{ ...verankert(props.anker), "min-width": "anchor-size(width)" }}
+    style={{ ...verankert(props.anker), width: "anchor-size(width)" }}
     class="max-h-64 overflow-y-auto overscroll-contain rounded-lg border border-border bg-background p-1 text-foreground shadow-lg"
   >
     {/* a listbox may own options only, so the note for no match sits next to it (axe aria-required-children) */}
     <div id={`${props.id}-liste`} role="listbox" aria-label={props.name}>
-      <For each={props.treffer}>
+      <For each={props.treffer} keyed={(option) => option.wert}>
         {(option, index) => (
           // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the field, aria-activedescendant points here (ARIA combobox pattern)
           // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard choice runs via Enter on the combobox input (ARIA combobox pattern)
@@ -61,16 +61,16 @@ const Liste = (props: {
             role="option"
             aria-selected={props.markiert === index() ? "true" : "false"}
             class={[
-              "flex min-h-11 items-center break-words rounded-sm px-2 md:min-h-8",
-              { "bg-accent": props.markiert === index() },
+              "flex min-h-11 items-center rounded-sm px-2 py-1.5 hover:bg-accent md:min-h-8",
+              { "bg-accent outline-1 outline-control-border": props.markiert === index() },
             ]}
             onMouseDown={(event) => {
               // keep focus in the field on mouse and touch taps so blur does not close the list before click
               event.preventDefault();
             }}
-            onClick={() => props.onWaehlen(option)}
+            onClick={() => props.onWaehlen(option())}
           >
-            {option.label}
+            <span class="line-clamp-2 min-w-0 wrap-anywhere">{option().label}</span>
           </div>
         )}
       </For>
@@ -106,6 +106,10 @@ export const ComboboxEingabe = (props: ComboboxEingabeProps) => {
   );
   createEffect(sichtbar, (auf) => {
     if (auf !== liste?.matches(":popover-open")) liste?.togglePopover(auf);
+  });
+  // the focus stays in the field, so the browser does not scroll the list by itself
+  createEffect(markiert, (index) => {
+    liste?.querySelectorAll('[role="option"]')[index]?.scrollIntoView({ block: "nearest" });
   });
   const oeffnen = (auf: boolean) => {
     setOffen(auf);

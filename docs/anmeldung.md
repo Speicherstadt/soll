@@ -38,19 +38,21 @@ Wer einen Betrieb einrichtet, legt ein Konto mit E-Mail-Adresse und einem Passwo
 12 Zeichen an und wird Inhaber des Betriebs, den er in der [Einrichtung](einrichtung.md) anlegt.
 Neue Konten ohne Einladung lassen sich mit `SOLL_REGISTRIERUNG=zu` abschalten
 ([Einstellungen](installation.md#einstellungen)); eingeladene Personen bekommen weiter eins.
-Angemeldet wird mit E-Mail-Adresse oder Benutzernamen. Gehört ein Konto zu einem Betrieb, wählt
+Angemeldet wird mit E-Mail-Adresse oder Benutzernamen und Passwort oder mit einem
+[Passkey](#passkeys). Gehört ein Konto zu einem Betrieb, wählt
 die App ihn bei der Anmeldung; ohne Betrieb führt sie in die Einrichtung. Aufrufe unter `/api/auth/*`
 (Anmeldung, Registrierung) begrenzt der Server je Client-IP (`SOLL_TRUSTED_PROXIES`, siehe
 [Einstellungen](installation.md#einstellungen)); die direkten Better-Auth-Routen zum Ändern von
 Benutzerdaten (`/update-user`, `/change-email`) und des Passworts (`/change-password`,
 `/verify-password`) sind gesperrt, ebenso die für Einladungen, Rollen und das Entfernen oder Verlassen
-eines Betriebs: Dafür gibt es nur die Wege unten.
+eines Betriebs und die zum Verwalten von Passkeys: Dafür gibt es nur die Wege unten.
 
 ## Passwort ändern und zurücksetzen
 
 **Ändern**: Unter **Einstellungen › Konto** setzt jede Person mit ihrem bisherigen Passwort ein neues.
 Alle anderen Sitzungen enden, die eigene bleibt; offene Links zum Zurücksetzen gelten nicht mehr.
-Zugänge zur API und Passkeys bleiben. Nach fünf Versuchen in einer Minute muss man warten.
+Zugänge zur API und Passkeys bleiben. Nach fünf Versuchen in einer Minute muss man warten;
+Versuche beim Anlegen eines Passkeys zählen mit.
 
 **Zurücksetzen** geht nur über einen einmaligen Link, mit dem ein neues Passwort gesetzt wird. Er ist nur
 für die Person bestimmt: Wer ihn öffnet, bestimmt das Passwort. Erzeugen und Einlösen stehen in der
@@ -110,6 +112,34 @@ oder ein Passwort. Eine Anfrage per Mail steht erst darin, wenn der Link benutzt
 Fremde die Kette füllen. Akteur beim Einlösen ist `anmeldung`, nicht die Person: Bewiesen ist nur, dass
 jemand den Link hatte. Im Log steht der Link nicht.
 
+## Passkeys
+
+Mit einem Passkey meldet sich eine Person ohne Benutzername und Passwort an: mit Fingerabdruck, Gesicht
+oder PIN ihres Handys, Rechners oder Sicherheitsschlüssels. Das prüft nur ihr Gerät; Soll bekommt davon
+nichts und speichert nur den öffentlichen Schlüssel. Passkeys sind freiwillig, das Passwort gilt immer
+weiter. Am [Terminal](terminal.md) gibt es keine.
+
+- **Anlegen**: unter **Einstellungen › Konto** mit einem Namen und dem eigenen Passwort. Auf der
+  Anmeldeseite steht dann „Mit Passkey anmelden“.
+- **Umbenennen und entfernen**: an derselben Stelle, nur die eigenen; auch ein Inhaber sieht und entfernt
+  keine fremden. Wo die Person schon angemeldet ist, bleibt sie es. Ist ein Gerät verloren, ändert sie
+  deshalb auch ihr Passwort, das beendet alle anderen Sitzungen.
+- **Passwort vergessen**: Ein neuer Passkey geht ohne Passwort nicht, und das
+  [Zurücksetzen](#passwort-andern-und-zurucksetzen) entfernt alle Passkeys der Person.
+
+Zum Anlegen verlangt der Server das Passwort, eine offene Sitzung reicht nicht: Sonst könnte jemand an
+einem unbeaufsichtigten Gerät still einen bleibenden Zugang schaffen. Für das Passwort gelten dieselben
+fünf Versuche in der Minute wie beim Ändern. Danach bleiben fünf Minuten, und nur dieselbe Sitzung kann
+abschließen. Das Gerät muss die Person jedes Mal prüfen; ein Sicherheitsschlüssel ohne PIN genügt nicht,
+weil der Passkey allein das Konto öffnet. Entfernen geht ohne Passwort, denn es öffnet nichts.
+
+Anlegen und Entfernen stehen in der [Audit-Kette](audit-kette.md) jedes Betriebs des Kontos, ohne den
+Namen des Passkeys. Umbenennen steht nicht darin.
+
+Passkeys brauchen einen aktuellen Browser und eine Adresse mit HTTPS und einem Namen, nicht einer
+IP-Adresse; fehlt etwas davon, bietet Soll sie nicht an. Sie gelten nur unter dem Namen aus `SOLL_URL`:
+Ändert er sich, meldet sich jede Person mit dem Passwort an und legt neue an.
+
 ## Einladung ohne E-Mail
 
 Der Inhaber (oder für Mitarbeiter und Externe ein Planer) legt eine Einladung mit Name und Rolle an,
@@ -117,7 +147,7 @@ unter **Einstellungen › Personen**, in der Einrichtung auch für eine ganze Li
 bekommt einen Link, den er weitergibt. Wer ihn öffnet, wählt einen
 Benutzernamen und ein Passwort (mindestens 12 Zeichen) und meldet sich danach damit an; eine
 E-Mail-Adresse braucht es nicht. Ein Link gilt sieben Tage und nur einmal. Gespeichert wird nur der
-Hash des Links, nicht der Link selbst. Passkeys lassen sich danach zum Konto hinzufügen. Unter
+Hash des Links, nicht der Link selbst. [Passkeys](#passkeys) lassen sich danach zum Konto hinzufügen. Unter
 **Einstellungen › Personen** steht auch, wer zum Betrieb gehört, mit Name und Rolle; der Inhaber sieht
 unter „Bearbeiten“ auch den Benutzernamen, falls ihn jemand vergessen hat.
 

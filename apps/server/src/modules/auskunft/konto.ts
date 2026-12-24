@@ -113,7 +113,7 @@ const zugaengeVon = (db: Db, betriebId: string, nutzerId: string) =>
       zuletztGenutzt: zeile.zuletztGenutzt,
     }));
 
-/** New passwords and the links made for them (#208): how, when and by whom, never the link */
+/** New passwords, the links made for them and passkeys (#208, #211): how, when and by whom, never the link */
 const passwortVorgaengeVon = (
   db: Db,
   betriebId: string,

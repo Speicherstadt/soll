@@ -5,7 +5,7 @@ Pflicht zur Arbeitszeiterfassung (BAG, 13.09.2022, 1 ABR 22/21). Stempeln im Web
 jeder Tag wird gegen das Arbeitszeitgesetz geprüft, mit dem Paragrafen in jedem Befund; der Monat wird abgeschlossen,
 und jede Person behält einen Prüfwert, der jede spätere Änderung zeigt; Lohndaten gehen an DATEV, Projektzeit an
 Haben. Teil der Speicherstadt, kennt aber keine andere App: Jede Verbindung läuft über einen offenen Standard oder
-eine dokumentierte API (OpenID Connect, REST, ICS). Monorepo mit Bun-Workspaces: Regeln ohne Datenbank in
+eine dokumentierte API (REST, ICS). Monorepo mit Bun-Workspaces: Regeln ohne Datenbank in
 `packages/arbeitszeit`, Hono-Server in `apps/server`, Solid-2-SPA/PWA mit Terminal in `apps/web`.
 
 Die Regeln stehen einmal, in [`docs/mitwirken.md`](docs/mitwirken.md) (Beitragen) und

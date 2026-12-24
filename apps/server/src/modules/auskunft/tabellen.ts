@@ -43,7 +43,7 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
     "ausgenommen: Berater, Mandant und Lohnarten des Betriebs, keine Daten der Person",
   datev_personalnummern: "personalnummer",
   passwort_vorgaenge:
-    "passwortVorgaenge (wann ein Passwort gesetzt oder ein Link dafür erzeugt wurde und von wem, ohne den Link)",
+    "passwortVorgaenge (wann ein Passwort gesetzt, ein Link dafür erzeugt oder ein Passkey angelegt oder entfernt wurde und von wem, ohne den Link)",
   api_zugaenge: "zugaenge (ohne Hash und Anfang des Tokens)",
   kalender_abos: "kalender (wann ausgestellt und in welcher Sprache, ohne Hash des Tokens)",
   terminals: "ausgenommen: Tablets des Betriebs am Eingang, keine Daten der Person",
@@ -138,7 +138,9 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
   datev_personalnummern: frei(
     "Personalnummer, die der Inhaber in den Einstellungen für DATEV festlegt",
   ),
-  passwort_vorgaenge: aus("wann die Person selbst ihr Passwort ändert, sieht der Inhaber nirgends"),
+  passwort_vorgaenge: aus(
+    "wann die Person selbst ihr Passwort ändert oder einen Passkey anlegt, sieht der Inhaber nirgends",
+  ),
   api_zugaenge: aus("Zugänge der Person zur API sieht der Inhaber sonst nirgends"),
   kalender_abos: aus("ob die Person ihre Schichten abonniert, sieht der Inhaber sonst nirgends"),
   terminals: aus("keine Daten der Person (Tablets des Betriebs)"),

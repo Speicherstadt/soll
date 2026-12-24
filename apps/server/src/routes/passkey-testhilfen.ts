@@ -1,6 +1,7 @@
 import { createHash, generateKeyPairSync, randomBytes, sign } from "node:crypto";
 import type { testServer } from "../test-server.ts";
 import { TEST_URL } from "../test-server.ts";
+import { ALT } from "./passwort-testhilfen.ts";
 
 /* An authenticator in software: one passkey (ES256, attestation "none"), as WebAuthn describes it */
 
@@ -20,8 +21,8 @@ const cbor = (wert: Cbor): Buffer => {
   return Buffer.concat([Buffer.from([0xa0 + wert.size]), ...teile]);
 };
 
-const clientDaten = async (browser: Browser, pfad: string, type: string) => {
-  const { challenge } = (await (await browser.anfrage(pfad)).json()) as { challenge: string };
+const clientDaten = async (optionen: Response, type: string) => {
+  const { challenge } = (await optionen.json()) as { challenge: string };
   return Buffer.from(JSON.stringify({ type, challenge, origin: TEST_URL }));
 };
 
@@ -31,20 +32,45 @@ export const passkeyGeraet = () => {
   const kennung = randomBytes(32);
   const id = b64(kennung);
   const rp = sha256(new URL(TEST_URL).hostname);
-  const senden = (browser: Browser, pfad: string, response: Record<string, string>) =>
+  const senden = (
+    browser: Browser,
+    pfad: string,
+    response: Record<string, string>,
+    weiteres: Record<string, unknown> = {},
+  ) =>
     browser.anfrage(pfad, {
       body: {
+        ...weiteres,
         response: { id, rawId: id, type: "public-key", clientExtensionResults: {}, response },
       },
     });
   return {
-    /** Adds the passkey to the account signed in there */
-    eintragen: async (browser: Browser) => {
-      const daten = await clientDaten(
-        browser,
-        "/api/auth/passkey/generate-register-options",
-        "webauthn.create",
-      );
+    id,
+    /**
+     * Adds the passkey to the account signed in there, or answers with the refusal of the password.
+     * `optionen` came from another browser, `geprueft` says whether the device checked its user.
+     */
+    eintragen: async (
+      browser: Browser,
+      {
+        passwort = ALT,
+        name = "Handy",
+        optionen,
+        geprueft = true,
+        ...weiteres
+      }: {
+        passwort?: string;
+        name?: string | undefined;
+        optionen?: Response;
+        geprueft?: boolean;
+        createSession?: boolean;
+      } = {},
+    ) => {
+      const erlaubt =
+        optionen ??
+        (await browser.anfrage("/api/v1/konto/passkeys/optionen", { body: { passwort } }));
+      if (!erlaubt.ok) return erlaubt;
+      const daten = await clientDaten(erlaubt, "webauthn.create");
       const schluessel = cbor(
         new Map<number, Cbor>([
           [1, 2],
@@ -56,7 +82,7 @@ export const passkeyGeraet = () => {
       );
       const authData = Buffer.concat([
         rp,
-        Buffer.from([0x45, 0, 0, 0, 0]),
+        Buffer.from([geprueft ? 0x45 : 0x41, 0, 0, 0, 0]),
         Buffer.alloc(16),
         Buffer.from([0, kennung.length]),
         kennung,
@@ -67,19 +93,18 @@ export const passkeyGeraet = () => {
         ["attStmt", new Map()],
         ["authData", authData],
       ]);
-      return senden(browser, "/api/auth/passkey/verify-registration", {
-        clientDataJSON: b64(daten),
-        attestationObject: b64(cbor(nachweis)),
-      });
+      return senden(
+        browser,
+        "/api/auth/passkey/verify-registration",
+        { clientDataJSON: b64(daten), attestationObject: b64(cbor(nachweis)) },
+        { name, ...weiteres },
+      );
     },
     /** Signs in with it */
-    anmelden: async (browser: Browser) => {
-      const daten = await clientDaten(
-        browser,
-        "/api/auth/passkey/generate-authenticate-options",
-        "webauthn.get",
-      );
-      const authData = Buffer.concat([rp, Buffer.from([0x05, 0, 0, 0, 0])]);
+    anmelden: async (browser: Browser, geprueft = true) => {
+      const optionen = await browser.anfrage("/api/auth/passkey/generate-authenticate-options");
+      const daten = await clientDaten(optionen, "webauthn.get");
+      const authData = Buffer.concat([rp, Buffer.from([geprueft ? 0x05 : 0x01, 0, 0, 0, 0])]);
       const signatur = sign("sha256", Buffer.concat([authData, sha256(daten)]), privateKey);
       return senden(browser, "/api/auth/passkey/verify-authentication", {
         clientDataJSON: b64(daten),

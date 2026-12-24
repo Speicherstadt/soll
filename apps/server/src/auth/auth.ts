@@ -14,6 +14,15 @@ import { aktivesMitglied, mitgliedschaftSpiegeln } from "../modules/mitglieder/i
 import { ausgeschieden } from "./betriebe.ts";
 import { CLIENT_IP_HEADER } from "./client-ip.ts";
 import { type MitgliederDienst, mitgliederDienst } from "./mitglieder.ts";
+import {
+  PASSKEY_NEU,
+  PASSKEY_REGELN,
+  PASSKEY_ROUTEN_AUS,
+  type PasskeyDienst,
+  passkeyDienst,
+  passkeyName,
+  passkeyVermerken,
+} from "./passkeys.ts";
 import { type PasswortDienst, passwortDienst } from "./passwort.ts";
 import { darf, ROLLEN } from "./rollen.ts";
 import { type AuthAnfrage, anfragen, mitGemerktemHash, ueberholt } from "./ueberholt.ts";
@@ -56,7 +65,7 @@ const KEINE_RECHTE = {
  * Better Auth's routes that stay off. For passwords: the first would write no link of the audit
  * chain and leave the other sessions open, the second lets an open session guess faster
  * (passwort.ts). For members and invitations: they know neither the last owner nor a last day
- * (mitglieder.ts), and `leave` asks for no right at all.
+ * (mitglieder.ts), and `leave` asks for no right at all. For passkeys: see passkeys.ts.
  */
 const AUS = [
   "/change-password",
@@ -68,6 +77,7 @@ const AUS = [
   "/organization/cancel-invitation",
   "/organization/accept-invitation",
   "/organization/reject-invitation",
+  ...PASSKEY_ROUTEN_AUS,
 ];
 
 /**
@@ -144,6 +154,8 @@ const authHooks = (db: Db, schreibDb: SchreibDb, jetzt: () => number, offen: boo
   before: createAuthMiddleware(async (ctx) => {
     if (ctx.path === "/sign-up/email" && !eingeladen.getStore() && !registrierbar(db, offen))
       throw registrierungZu();
+    if (ctx.path === PASSKEY_NEU && !passkeyName.safeParse(ctx.body?.name).success)
+      throw new APIError("BAD_REQUEST", { message: "a passkey needs a name" });
     if (!MITGLIEDER_LESEN.includes(ctx.path)) return;
     const sitzung = await getSessionFromCtx(ctx);
     if (!sitzung) return;
@@ -174,13 +186,15 @@ const authHooks = (db: Db, schreibDb: SchreibDb, jetzt: () => number, offen: boo
     const stand = { path: ctx.path, body: ctx.body, nutzerId: newSession?.user.id };
     if (erfolg && ueberholt(schreibDb.verbindung, stand)) {
       if (newSession) await internalAdapter.deleteSession(newSession.session.token);
-      if (ctx.path === "/passkey/verify-registration")
+      if (ctx.path === PASSKEY_NEU)
         await adapter.delete({
           model: "passkey",
           where: [{ field: "id", value: (returned as { id: string }).id }],
         });
       throw new APIError("UNAUTHORIZED", { message: "the password changed in the meantime" });
     }
+    if (erfolg && ctx.path === PASSKEY_NEU)
+      passkeyVermerken(schreibDb, returned as { id: string; userId: string }, jetzt());
   }),
 });
 
@@ -251,7 +265,7 @@ const betterAuthFuer = (
     ),
     plugins: [
       username(),
-      passkey({ rpID: new URL(url).hostname, rpName: "Soll", origin: url }),
+      passkey({ rpID: new URL(url).hostname, rpName: "Soll", origin: url, ...PASSKEY_REGELN }),
       organisationPlugin(db, schreibDb, kontext),
     ],
   });
@@ -269,6 +283,8 @@ export type Auth = {
   passwort: PasswortDienst;
   /** Role changes, leaving and accepting an invitation (#180) */
   mitglieder: Omit<MitgliederDienst, "vollziehen">;
+  /** One's own passkeys (#211) */
+  passkeys: PasskeyDienst;
   /** Whether someone without an invitation may create an account now */
   registrierbar: () => boolean;
   /** An account with username and password, for a person without e-mail (invitation by link) */
@@ -326,6 +342,14 @@ export const createAuth = (deps: AuthDeps): Auth => {
       deps.jetzt,
       async () => (await auth.$context).password,
     ),
+    passkeys: passkeyDienst(deps.db, deps.schreibDb, deps.jetzt, async (headers, name) => {
+      const begonnen = await auth.api.generatePasskeyRegistrationOptions({
+        headers,
+        query: { name },
+        returnHeaders: true,
+      });
+      return { optionen: begonnen.response, headers: begonnen.headers };
+    }),
     kontoAnlegen: async ({ benutzername, passwort, name, einladungId }) => {
       try {
         const ergebnis = await eingeladen.run(true, () =>

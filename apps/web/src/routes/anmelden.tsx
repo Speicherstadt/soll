@@ -4,6 +4,7 @@ import { createSignal, Loading, Show } from "solid-js";
 import { abfrage, daten as geladen } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
+import { PasskeyAnmelden } from "../konto/passkeyAnmelden.tsx";
 import { m } from "../paraglide/messages.js";
 import { Fehler, KartenSeite } from "../rahmen/karte.tsx";
 import { sitzungNeu } from "../sitzung/sitzung.ts";
@@ -39,6 +40,11 @@ const Anmelden = () => {
   const navigate = useNavigate();
   const [fehler, setFehler] = createSignal("");
   const [laeuft, setLaeuft] = createSignal(false);
+  const weiter = async () => {
+    await sitzungNeu();
+    // the router leads on: to the setup, or to Heute
+    await navigate({ to: "/" });
+  };
   const absenden = async (event: SubmitEvent) => {
     event.preventDefault();
     if (laeuft()) return;
@@ -51,9 +57,7 @@ const Anmelden = () => {
         String(daten.get("passwort")),
       );
       if (!antwort.ok) return setFehler((FEHLER[antwort.fehler] ?? m.anmelden_fehler)());
-      await sitzungNeu();
-      // the router leads on: to the setup, or to Heute
-      await navigate({ to: "/" });
+      await weiter();
     } finally {
       setLaeuft(false);
     }
@@ -81,6 +85,7 @@ const Anmelden = () => {
           {m.anmelden_knopf()}
         </Button>
       </form>
+      <PasskeyAnmelden onAngemeldet={weiter} />
       <p>
         <Link
           to="/passwort-vergessen"

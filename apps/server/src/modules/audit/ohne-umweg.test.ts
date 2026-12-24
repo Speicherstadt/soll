@@ -22,6 +22,8 @@ const ERLAUBT = new Set([
   // roles, last days and accepted invitations: Better Auth's member and session, in one transaction
   // with their link of the chain (#180)
   "auth/mitglieder.ts",
+  // one's own passkeys as well: renaming one, and removing one together with its link (#211)
+  "auth/passkeys.ts",
 ]);
 
 const TABELLEN = Object.keys(schema).join("|");

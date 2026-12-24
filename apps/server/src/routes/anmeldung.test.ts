@@ -349,21 +349,6 @@ describe("modules", () => {
   });
 });
 
-describe("passkeys", () => {
-  it("are offered to a signed-in account for this instance", async () => {
-    const server = testServer();
-    const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
-    const optionen = await weber.anfrage("/api/auth/passkey/generate-register-options");
-    expect(optionen.status).toBe(200);
-    const daten = await json(optionen);
-    expect(daten).toMatchObject({ rp: { id: "localhost", name: "Soll" } });
-    expect(typeof daten.challenge).toBe("string");
-    expect(
-      (await server.browser().anfrage("/api/auth/passkey/generate-register-options")).status,
-    ).toBe(401);
-  });
-});
-
 describe("removing a member", () => {
   it("is open to the owner, follows in the mirror and the chain, and closed to everyone else", async () => {
     const server = testServer();

@@ -47,7 +47,7 @@ export const inEinem = <T>(schreibDb: SchreibDb, arbeit: (db: Db) => T): T =>
 const nurIn = (db: Db, betriebId: string, nutzerId: string): boolean =>
   alleBetriebeVon(db, nutzerId).every((id) => id === betriebId);
 
-const inJedemBetrieb = (
+export const inJedemBetrieb = (
   schreibDb: SchreibDb,
   nutzerId: string,
   kontext: Omit<Kontext, "betriebId">,
@@ -336,6 +336,21 @@ type Kennwort = {
   verify: (daten: { hash: string; password: string }) => Promise<boolean>;
 };
 
+/** The stored hash the password matches, or null */
+const geltenderHash = async (
+  db: Db,
+  nutzerId: string,
+  passwort: string,
+  { verify }: Pick<Kennwort, "verify">,
+): Promise<string | null> => {
+  const hash = db
+    .select({ password: account.password })
+    .from(account)
+    .where(zugangsdaten(nutzerId))
+    .get()?.password;
+  return hash && (await verify({ hash, password: passwort })) ? hash : null;
+};
+
 /** Hashing takes its time and is asynchronous, so it happens before the transaction that decides */
 export const passwortDienst = (
   db: Db,
@@ -358,17 +373,16 @@ export const passwortDienst = (
     const hash = await (await kennwort()).hash(passwort);
     return mitLinkSetzen(schreibDb, token, hash, jetzt());
   },
+  /** Whether it is the account's password now */
+  stimmt: async (nutzerId: string, passwort: string): Promise<boolean> =>
+    (await geltenderHash(db, nutzerId, passwort, await kennwort())) !== null,
   aendern: async (
     wer: { nutzerId: string; sitzungId: string },
     passwort: { bisher: string; neu: string },
   ): Promise<boolean> => {
     const { hash, verify } = await kennwort();
-    const bisher = db
-      .select({ password: account.password })
-      .from(account)
-      .where(zugangsdaten(wer.nutzerId))
-      .get()?.password;
-    if (!bisher || !(await verify({ hash: bisher, password: passwort.bisher }))) return false;
+    const bisher = await geltenderHash(db, wer.nutzerId, passwort.bisher, { verify });
+    if (bisher === null) return false;
     return selbstSetzen(schreibDb, wer, { bisher, neu: await hash(passwort.neu) }, jetzt());
   },
 });

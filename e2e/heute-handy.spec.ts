@@ -356,6 +356,42 @@ test("a refusal goes as what runs changes, and is there for a stop too late @pho
   await expect(meldung).toHaveText(t("buchung_fehler_laeuft_nicht"));
 });
 
+test("a second tap on a refused start does not book the order in its place @phone", async ({
+  page,
+}) => {
+  const { projektId, taetigkeitId, kundeId } = await werkstatt(page);
+  const heizung = { kundeId, name: "Heizung Kuhn", farbe: "blau" };
+  const { projektId: davor } = await senden(page, "POST", `${PZ}/projekte`, heizung);
+  const ende = Math.floor(Date.now() / 60_000) * 60_000 - 30 * 3_600_000;
+  const spanne = { beginn: ende - 3_600_000, ende, notiz: "" };
+  await senden(page, "POST", `${PZ}/buchungen`, { projektId: davor, taetigkeitId, ...spanne });
+  await page.goto("/");
+  const starten = in_(page.getByRole("form", { name: t("stoppuhr_neu") }), "stoppuhr_starten");
+  await expect(starten).toBeVisible();
+  const gesendet = schreibt(page);
+  await archivieren(page, `projekte/${projektId}`);
+  await starten.click();
+  await expect(page.getByText(t("fehler_archiviert"))).toBeVisible();
+  await starten.click({ force: true });
+  await page.waitForTimeout(1_000);
+  expect(gesendet).toMatchObject([{ pfad: "/stoppuhr/start", body: { projektId } }]);
+});
+
+test("a refusal from before the break is gone after it @phone", async ({ page }) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  await frei(in_(zeile(page), "stoppuhr_starten"));
+  await page.route("**/stoppuhr/start", (route) => route.abort(), { times: 1 });
+  await in_(zeile(page), "stoppuhr_starten").click();
+  await expect(zeile(page).getByRole("alert")).toBeVisible();
+  await in_(page, "stempeln_pause_starten").click();
+  await frei(in_(page, "stempeln_pause_beenden"));
+  await in_(page, "stempeln_pause_beenden").click();
+  await expect(zeile(page)).toBeVisible();
+  await expect(zeile(page).getByRole("alert")).toHaveCount(0);
+});
+
 test("a stopwatch that does not load holds up no stamp @phone", async ({ page }) => {
   await werkstatt(page);
   await page.route(`**${PZ}/stoppuhr`, () => undefined);

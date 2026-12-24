@@ -1,7 +1,7 @@
 import { createSignal } from "solid-js";
 import type { Antwort } from "../api.ts";
 import { ruhe } from "../rahmen/ruhe.ts";
-import type { StoppuhrAktionen } from "./quelle.ts";
+import { type StoppuhrAktionen, VERALTET } from "./quelle.ts";
 import { notizAn } from "./start.ts";
 import { buchungFehler } from "./text.ts";
 import type { Buchung, Wahl } from "./typen.ts";
@@ -16,8 +16,8 @@ export const stoppuhrSteuern = (aktionen: StoppuhrAktionen) => {
   const nach = async (schreiben: Promise<Antwort<unknown>>) => {
     const antwort = await schreiben;
     setFehler(antwort.ok ? "" : buchungFehler(antwort.fehler));
-    // stopped on another device: the next step shows as well
-    if (!antwort.ok && antwort.fehler === "laeuft_nicht") ruhen();
+    // stopped on another device, or the choice is gone: another step or order shows in its place
+    if (!antwort.ok && ["laeuft_nicht", ...VERALTET].includes(antwort.fehler)) ruhen();
     return antwort.ok;
   };
   const mitRuhe = async (schreiben: Promise<Antwort<unknown>>) => {

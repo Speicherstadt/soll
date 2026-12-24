@@ -30,7 +30,7 @@ const BUCHUNG_AENDERT = [
 ];
 
 /** Refusals that say the orders and activities on screen are out of date */
-const VERALTET = ["archiviert", "projekt_unbekannt", "taetigkeit_unbekannt"];
+export const VERALTET = ["archiviert", "projekt_unbekannt", "taetigkeit_unbekannt"];
 const AUSWAHL = [alle(PFAD.projekte), alle(PFAD.kunden), alle(PFAD.taetigkeiten)];
 
 /** A day as the query keeps it, with the distance of the device's clock to the server's */

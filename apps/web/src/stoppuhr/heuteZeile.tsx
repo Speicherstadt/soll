@@ -89,74 +89,78 @@ const Zeile = (props: ZeileProps) => {
     else if (wahl) void starten(null, wahl, "");
   };
   return (
-    // out, only what still runs; on a break nothing is offered, it would book the break
-    <Show when={quelle.ansicht() && (laufend() || props.zustand === "arbeit")}>
-      <section
-        aria-label={m.stoppuhr_zeile()}
-        class="flex flex-col gap-2.5 rounded-lg border border-border p-3"
-      >
-        <BeiWechsel wert={laufend()?.buchungId ?? ""} onWechsel={leeren} />
-        <Stand quelle={quelle} laufend={laufend()} angebot={angebot()} />
-        {/* one button for start and stop, so it keeps the focus as its meaning changes */}
-        <div class="flex flex-wrap gap-2">
-          <Show when={Boolean(laufend() ?? angebot())}>
+    <>
+      {/* outside of what a break hides, or a refusal from before it would be back after it */}
+      <BeiWechsel wert={props.zustand} onWechsel={leeren} />
+      {/* out, only what still runs; on a break nothing is offered, it would book the break */}
+      <Show when={quelle.ansicht() && (laufend() || props.zustand === "arbeit")}>
+        <section
+          aria-label={m.stoppuhr_zeile()}
+          class="flex flex-col gap-2.5 rounded-lg border border-border p-3"
+        >
+          <BeiWechsel wert={laufend()?.buchungId ?? ""} onWechsel={leeren} />
+          <Stand quelle={quelle} laufend={laufend()} angebot={angebot()} />
+          {/* one button for start and stop, so it keeps the focus as its meaning changes */}
+          <div class="flex flex-wrap gap-2">
+            <Show when={Boolean(laufend() ?? angebot())}>
+              <Button
+                variant="outline"
+                class="min-h-11 grow px-3!"
+                aria-disabled={gehalten() ? "true" : undefined}
+                onClick={tippen}
+              >
+                <Icon icon={laufend() ? Square : Play} size={16} />
+                {laufend() ? m.stoppuhr_stoppen() : m.stoppuhr_starten()}
+              </Button>
+            </Show>
             <Button
+              id={`${id}-waehlen`}
               variant="outline"
               class="min-h-11 grow px-3!"
+              aria-haspopup="dialog"
               aria-disabled={gehalten() ? "true" : undefined}
-              onClick={tippen}
-            >
-              <Icon icon={laufend() ? Square : Play} size={16} />
-              {laufend() ? m.stoppuhr_stoppen() : m.stoppuhr_starten()}
-            </Button>
-          </Show>
-          <Button
-            id={`${id}-waehlen`}
-            variant="outline"
-            class="min-h-11 grow px-3!"
-            aria-haspopup="dialog"
-            aria-disabled={gehalten() ? "true" : undefined}
-            onClick={() => {
-              if (!gehalten()) setWaehlt(true);
-            }}
-          >
-            <Icon icon={ListChecks} size={16} />
-            {laufend() ? m.stoppuhr_wechseln() : m.stoppuhr_waehlen()}
-          </Button>
-        </div>
-        <Show when={!waehlt()}>
-          <Fehler text={fehler()} />
-        </Show>
-        <Dialog
-          offen={waehlt()}
-          titel={laufend() ? m.stoppuhr_wechseln() : m.stoppuhr_neu()}
-          onSchliessen={() => setWaehlt(false)}
-          aktionen={
-            <Button variant="outline" class="min-h-11" onClick={() => setWaehlt(false)}>
-              {m.abbrechen()}
-            </Button>
-          }
-        >
-          <Show when={waehlt()}>
-            <Wechsel
-              quelle={quelle}
-              zuletzt={quelle.ansicht()?.zuletzt ?? []}
-              laufend={laufend()}
-              arbeitet={haelt()}
-              onStarten={async (wahl, notiz) => {
-                const ok = await starten(laufend(), wahl, notiz);
-                if (ok) {
-                  props.onGewechselt();
-                  setWaehlt(false);
-                }
-                return ok;
+              onClick={() => {
+                if (!gehalten()) setWaehlt(true);
               }}
-            />
+            >
+              <Icon icon={ListChecks} size={16} />
+              {laufend() ? m.stoppuhr_wechseln() : m.stoppuhr_waehlen()}
+            </Button>
+          </div>
+          <Show when={!waehlt()}>
             <Fehler text={fehler()} />
           </Show>
-        </Dialog>
-      </section>
-    </Show>
+          <Dialog
+            offen={waehlt()}
+            titel={laufend() ? m.stoppuhr_wechseln() : m.stoppuhr_neu()}
+            onSchliessen={() => setWaehlt(false)}
+            aktionen={
+              <Button variant="outline" class="min-h-11" onClick={() => setWaehlt(false)}>
+                {m.abbrechen()}
+              </Button>
+            }
+          >
+            <Show when={waehlt()}>
+              <Wechsel
+                quelle={quelle}
+                zuletzt={quelle.ansicht()?.zuletzt ?? []}
+                laufend={laufend()}
+                arbeitet={haelt()}
+                onStarten={async (wahl, notiz) => {
+                  const ok = await starten(laufend(), wahl, notiz);
+                  if (ok) {
+                    props.onGewechselt();
+                    setWaehlt(false);
+                  }
+                  return ok;
+                }}
+              />
+              <Fehler text={fehler()} />
+            </Show>
+          </Dialog>
+        </section>
+      </Show>
+    </>
   );
 };
 

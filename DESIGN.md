@@ -80,6 +80,11 @@ was läuft mit Zeit, „Stoppen“ und „Wechseln“ (öffnet Auftrag und Täti
 gebucht“ mit „Starten“ und „Auftrag wählen“, alle Knöpfe umrandet. Die Stempelungen sind dann
 eingeklappt (`details` mit Anzahl), Befunde und Änderungen nie.
 
+Ohne das Modul Arbeitszeit (Solo) hat die Stoppuhr auf Heute die volle Breite. Unter dem Formular steht
+„Diese Woche“ mit der Summe in Mono und sieben umrandeten Knöpfen (Wochentag, Datum, gebuchte Zeit), am
+Handy in zwei Reihen, damit jeder 44 px breit bleibt; der gewählte Tag hat den Rand in `--foreground` auf
+`--accent` und `aria-pressed`, darunter stehen seine Buchungen.
+
 **Laufende Stoppuhr** auf jeder Seite außer Heute, nur solange eine Buchung läuft: am Desktop als
 Karte unten in der Seitenleiste, am Handy als eine Zeile über der Tab-Leiste, die den Inhalt nicht
 verdeckt. Punkt und Name des Auftrags (Link zu Heute), die Zeit in Mono ohne Ansage für Screenreader,

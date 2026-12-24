@@ -100,6 +100,31 @@ describe("GET /projektzeit/auswertung for owner and planner (#140)", () => {
     expect((await auswertung(b.weber)).summe.minuten).toBe(375);
   });
 
+  // the week of Heute (#143) asks for Monday to Sunday; 25.10.2026 is a Sunday and its hour 2:00 to
+  // 3:00 comes twice: from 23:00 (21:00Z) on 24.10. to 4:00 (3:00Z) are six real hours
+  it("counts a booking over midnight on the day it begins, with the real minutes of the night", async () => {
+    const b = await abgerechneteBaustelle();
+    const lager = { projektId: null, taetigkeitId: "lager" };
+    await buchen(b.weber, {
+      ...lager,
+      beginn: Date.UTC(2026, 9, 24, 21),
+      ende: Date.UTC(2026, 9, 25, 3),
+    });
+    // Sunday 23:00 to Monday 1:00, in winter time: all of it in the week that ends
+    await buchen(b.weber, {
+      ...lager,
+      beginn: Date.UTC(2026, 9, 25, 22),
+      ende: Date.UTC(2026, 9, 26, 0),
+    });
+    const woche = await auswertung(b.weber, { von: "2026-10-19", bis: "2026-10-25" });
+    expect(woche.buchungen).toMatchObject([
+      { tag: "2026-10-24", minuten: 360 },
+      { tag: "2026-10-25", minuten: 120 },
+    ]);
+    const naechste = await auswertung(b.weber, { von: "2026-10-26", bis: "2026-11-01" });
+    expect(naechste.summe.minuten).toBe(0);
+  });
+
   it("filters by customer, order, activity and state", async () => {
     const b = await abgerechneteBaustelle();
     const minuten = async (filter: Record<string, string>) =>

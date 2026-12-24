@@ -12,10 +12,11 @@ import { beginnVorschlag } from "./dauer.ts";
 import { type BuchungBearbeiten, BuchungDialog } from "./dialog.tsx";
 import { LaufendKarte, Wechsel } from "./laufend.tsx";
 import { BuchungListe } from "./liste.tsx";
-import { stoppuhrAktionen, stoppuhrQuelle } from "./quelle.ts";
+import { type StoppuhrQuelle, stoppuhrAktionen, stoppuhrQuelle } from "./quelle.ts";
 import { stoppuhrSteuern } from "./steuern.ts";
 import { wahlText } from "./text.ts";
 import type { Buchung, StoppuhrTag } from "./typen.ts";
+import { WochenKarte } from "./wochenKarte.tsx";
 
 /** More project time than stamped working time on the day: a hint with both sums, never a block */
 const HinweisKarte = (props: { tag: StoppuhrTag }) => (
@@ -48,7 +49,7 @@ const summeText = (tag: StoppuhrTag) =>
 
 const BuchungLoeschenDialog = (props: {
   ziel: Buchung | null;
-  quelle: ReturnType<typeof stoppuhrQuelle>;
+  quelle: StoppuhrQuelle;
   arbeitet: boolean;
   onAbbrechen: () => void;
   onBestaetigen: (buchungId: string) => void;
@@ -87,6 +88,44 @@ const BuchungLoeschenDialog = (props: {
   </Dialog>
 );
 
+/** The day to look at with its bookings, the hint, changes and the offer to book its gaps */
+const TagBuchungen = (props: {
+  quelle: StoppuhrQuelle;
+  ansicht: StoppuhrTag;
+  onTag: (tag: string) => void;
+  onBearbeiten: (bearbeiten: BuchungBearbeiten) => void;
+  onEntfernen: (buchung: Buchung) => void;
+}) => {
+  const id = createUniqueId();
+  return (
+    <div class="flex flex-col gap-4 border-border border-t pt-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-col gap-1.5">
+          <label for={id} class="font-medium text-[13px]">
+            {m.stoppuhr_tag()}
+          </label>
+          <DatePicker id={id} value={props.ansicht.tag} onValue={(wert) => props.onTag(wert)} />
+        </div>
+      </div>
+      <HinweisKarte tag={props.ansicht} />
+      <Show
+        when={props.ansicht.buchungen.length + (props.ansicht.luecken?.length ?? 0) > 0}
+        fallback={<p class="text-muted-foreground">{m.stoppuhr_leer()}</p>}
+      >
+        <BuchungListe
+          quelle={props.quelle}
+          buchungen={props.ansicht.buchungen}
+          luecken={props.ansicht.luecken ?? []}
+          mitSchicht={props.ansicht.gestempeltMinuten !== null}
+          onAendern={(buchung) => props.onBearbeiten({ modus: "aendern", buchung })}
+          onEntfernen={(buchung) => props.onEntfernen(buchung)}
+          onBuchen={(luecke) => props.onBearbeiten({ modus: "luecke", luecke })}
+        />
+      </Show>
+    </div>
+  );
+};
+
 /** Adds a booking by hand; disabled until the stopwatch is loaded, a press before would be lost */
 const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => (
   <Button
@@ -102,9 +141,10 @@ const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => 
 
 /**
  * The stopwatch (S-602) on Heute: the running booking with Stoppen, the switch in one tap, and the
- * bookings of a day with their sums, the hint, changes and bookings by hand
+ * bookings of a day with their sums, the hint, changes and bookings by hand. `mitWoche` adds the
+ * running week (#143), for Heute without working time.
  */
-export const Stoppuhr = () => {
+export const Stoppuhr = (props: { mitWoche?: boolean }) => {
   const id = createUniqueId();
   const [tag, setTag] = createSignal<string | undefined>(undefined);
   const [bearbeiten, setBearbeiten] = createSignal<BuchungBearbeiten | null>(null);
@@ -162,38 +202,16 @@ export const Stoppuhr = () => {
               />
               <BeiWechsel wert={ansicht().laufend?.buchungId ?? ""} onWechsel={leeren} />
               <Fehler text={fehler()} />
-              <div class="flex flex-col gap-4 border-border border-t pt-4">
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                  <div class="flex flex-col gap-1.5">
-                    <label for={`${id}-tag`} class="font-medium text-[13px]">
-                      {m.stoppuhr_tag()}
-                    </label>
-                    <DatePicker
-                      id={`${id}-tag`}
-                      value={ansicht().tag}
-                      onValue={(wert) => {
-                        // cleared: today
-                        if (wert === "" || istTag(wert)) setTag(wert || undefined);
-                      }}
-                    />
-                  </div>
-                </div>
-                <HinweisKarte tag={ansicht()} />
-                <Show
-                  when={ansicht().buchungen.length + (ansicht().luecken?.length ?? 0) > 0}
-                  fallback={<p class="text-muted-foreground">{m.stoppuhr_leer()}</p>}
-                >
-                  <BuchungListe
-                    quelle={quelle}
-                    buchungen={ansicht().buchungen}
-                    luecken={ansicht().luecken ?? []}
-                    mitSchicht={ansicht().gestempeltMinuten !== null}
-                    onAendern={(buchung) => setBearbeiten({ modus: "aendern", buchung })}
-                    onEntfernen={(buchung) => setLoeschen(buchung)}
-                    onBuchen={(luecke) => setBearbeiten({ modus: "luecke", luecke })}
-                  />
-                </Show>
-              </div>
+              <Show when={props.mitWoche}>
+                <WochenKarte ansicht={ansicht()} jetzt={quelle.jetzt()} onTag={setTag} />
+              </Show>
+              <TagBuchungen
+                quelle={quelle}
+                ansicht={ansicht()}
+                onTag={(wert) => setTag(wert || undefined)}
+                onBearbeiten={setBearbeiten}
+                onEntfernen={setLoeschen}
+              />
             </>
           )}
         </Show>

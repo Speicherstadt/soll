@@ -146,6 +146,20 @@ describe("demoApi", () => {
       );
   });
 
+  test("the stopwatch's day and the evaluation agree on Jonas's bookings, for the week of Heute (#143)", async () => {
+    const gestern = plusTage(tagInBerlin(Date.now()) as Tag, -1);
+    const tag = await anfrage(ressourcen.stoppuhr({ tag: gestern }));
+    const auswertung = await anfrage(ressourcen.auswertung({ von: gestern, bis: gestern }));
+    if (!tag.ok || !auswertung.ok) throw new Error("demo");
+    expect(tag.daten.tag).toBe(gestern);
+    expect(tag.daten.gebuchtMinuten).toBe(270);
+    expect(tag.daten.buchungen.map((b) => b.buchungId)).toEqual(
+      auswertung.daten.buchungen
+        .filter((b) => b.person.nutzerId === tag.daten.nutzerId)
+        .map((b) => b.buchungId),
+    );
+  });
+
   test("GET /api/v1/projektzeit/stundennachweise/vorschau matches Vorschau shape", async () => {
     const antwort = await anfrage(
       ressourcen.nachweisVorschau({ projektId: "p1", von: "2026-11-26", bis: "2026-11-26" }),

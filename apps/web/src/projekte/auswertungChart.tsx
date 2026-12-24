@@ -9,14 +9,12 @@ import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
 import type { Auswertung } from "./auswertungDaten.ts";
 import { achsenTag, ohneRichtung, spanneText } from "./auswertungTage.ts";
-import { type Balken, verlaufVon } from "./auswertungVerlauf.ts";
+import { type Balken, gesamtMinuten, verlaufVon } from "./auswertungVerlauf.ts";
 
 const ACHSEN_FONT = "11px Geist Mono Variable, ui-monospace, monospace";
 
 /** Hours to draw; none for 0, whose empty bar would cut the baseline */
 const hoehe = (minuten: number): number | null => (minuten === 0 ? null : minuten / 60);
-
-const gesamt = (balken: Balken): number => balken.abrechenbarMinuten + balken.internMinuten;
 
 /**
  * Stacked by drawing: the whole bar in the color of internal time, the billable part over its foot.
@@ -28,7 +26,7 @@ const optionen = (
   farben: ChartFarben,
 ): Omit<uPlot.Options, "width" | "height"> => {
   const paths = uPlot.paths.bars?.({ size: [0.7, 24] });
-  const hoechste = Math.max(...balken.map(gesamt)) / 60;
+  const hoechste = Math.max(...balken.map(gesamtMinuten)) / 60;
   const teil = (label: string, farbe: string, minuten: (b: Balken) => number): uPlot.Series => ({
     label,
     // no outline: it would paint over a bar of 2 px, a short booking beside a full week
@@ -137,7 +135,7 @@ export const AuswertungChart = (props: { auswertung: Auswertung }) => {
     const { balken } = verlauf();
     return [
       balken.map((_, index) => index),
-      balken.map((b) => hoehe(gesamt(b))),
+      balken.map((b) => hoehe(gesamtMinuten(b))),
       balken.map((b) => hoehe(b.abrechenbarMinuten)),
     ];
   };

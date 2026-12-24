@@ -146,7 +146,6 @@ export const TagesAnsicht = (props: {
               <button
                 type="button"
                 aria-pressed={aktiv() ? "true" : "false"}
-                aria-label={tagLang(tag)}
                 onClick={() => props.onTag(tag)}
                 class={cn(
                   "flex min-h-11 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-foreground md:min-h-8",

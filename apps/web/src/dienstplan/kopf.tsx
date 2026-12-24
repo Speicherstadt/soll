@@ -14,6 +14,7 @@ import { feld } from "../einrichtung/stil.ts";
 import { monatText } from "../monat/text.ts";
 import { m } from "../paraglide/messages.js";
 import type { PlanAnsicht } from "./farben.ts";
+import { Feiertag } from "./feiertag.tsx";
 import { Feld } from "./felder.tsx";
 import { tagLang, zeitraumText } from "./text.ts";
 import type { Standort, Woche } from "./typen.ts";
@@ -131,6 +132,13 @@ export const PlanKopf = (props: PlanKopfProps) => {
             <Show when={props.ansicht === "woche" && hatEntwurf(props.woche)}>
               {" · "}
               {m.plan_entwurf()}
+            </Show>
+            <Show when={props.ansicht === "tag"}>
+              <Feiertag
+                feiertage={props.woche?.feiertage ?? []}
+                tag={props.tag}
+                class="block font-medium text-foreground"
+              />
             </Show>
           </p>
         </Show>

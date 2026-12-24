@@ -2,9 +2,11 @@ import type { Tag } from "@soll/arbeitszeit";
 import { Button, cn, Icon } from "@soll/ui";
 import { Plus } from "lucide";
 import { createMemo, For, Show } from "solid-js";
+import { feiertageText } from "../abwesenheiten/text.ts";
 import { m } from "../paraglide/messages.js";
 import { befundeDer } from "./befunde.ts";
 import { BefundIcon, befundeText, blockText } from "./block.tsx";
+import { Feiertag } from "./feiertag.tsx";
 import { spanneText, tagDerZahl, tagLang, wochentagKurz } from "./text.ts";
 import type { PlanBefund, Schicht, Vorlage, Woche, Ziel } from "./typen.ts";
 import { planzeilen } from "./zeilen.ts";
@@ -51,7 +53,13 @@ export const TagListe = (props: {
           )}
         </For>
       </fieldset>
-      <h2 class="font-semibold text-[17px]">{tagLang(props.tag)}</h2>
+      <Show when={props.woche.feiertage.length > 0}>
+        <p class="text-[13px] text-muted-foreground">{feiertageText(props.woche.feiertage)}</p>
+      </Show>
+      <div class="flex flex-col gap-0.5">
+        <h2 class="font-semibold text-[17px]">{tagLang(props.tag)}</h2>
+        <Feiertag feiertage={props.woche.feiertage} tag={props.tag} class="font-medium" />
+      </div>
       <Show
         when={eintraege().length > 0}
         fallback={<p class="text-muted-foreground">{m.plan_tag_leer()}</p>}

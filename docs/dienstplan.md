@@ -44,6 +44,17 @@ Standorte, wählt der Kopf den Standort; jede Schicht gehört zu genau einem.
 Am Handy zeigt der Plan einen Tag zur Zeit: oben die sieben Tage der Woche zum Antippen, darunter,
 wer an dem Tag arbeitet.
 
+### Feiertage
+
+Ein [gesetzlicher Feiertag](feiertage.md) steht mit Namen im Kopf seines Tages: in Tag, Woche und Monat, im
+Vollbild und im Ausdruck. Am Handy nennt die Woche ihre Feiertage zusätzlich in einer Zeile unter den sieben
+Tagen. Alle, die den Plan lesen, sehen sie, auch wenn noch keine Schicht veröffentlicht ist.
+
+Maßgeblich ist der Standort des Plans mit seinem Bundesland und seinen Regionen: Wechselt der Kopf von Hamburg
+nach München, erscheint der 6. Januar als „Heilige Drei Könige“. Heiligabend und Silvester sind keine
+gesetzlichen Feiertage und stehen deshalb nicht da. Für ein Jahr, das nicht hinterlegt ist (vor 1995), zeigt der
+Plan keinen Feiertag. Die Namen sind in jeder Sprache deutsch, wie in der Monatsübersicht.
+
 ## Schichtvorlagen
 
 Unter **Vorlagen** legt der Planer Schichten an, die immer wiederkehren, etwa „Früh“ 7:00 bis 15:00

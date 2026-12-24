@@ -158,6 +158,14 @@ describe("demoApi", () => {
     }
   });
 
+  test("GET /api/v1/dienstplan/woche names the holidays of the week", async () => {
+    const antwort = await anfrage(ressourcen.woche({ standortId: "st1", tag: "2026-12-25" }));
+    expect(antwort.ok && antwort.daten.feiertage).toEqual([
+      { tag: "2026-12-25", name: "1. Weihnachtstag" },
+      { tag: "2026-12-26", name: "2. Weihnachtstag" },
+    ]);
+  });
+
   // tdd-review finding: `demoApi.ts:107,125` introduces unlocalized German umlaut strings
   // ("Frühschicht", "Spätschicht") which fail CI `bunx checks` i18n check.
   test("demoApi.ts contains no unlocalized German umlaut strings flagged by checks i18n", () => {

@@ -98,6 +98,8 @@ unter dem Plan. Darunter steht der Bedarf der Woche je Rolle mit „gedeckt“ o
 liegen die Vorlagen zum Ziehen; jeder Block hat einen Griff, der ihn mit der Tastatur aufnimmt
 (Enter, Pfeile, Enter, Esc), und jede Zelle ein „+“, das erst bei Hover oder Fokus erscheint. Am
 Handy ein Tag zur Zeit: die sieben Tage als Knöpfe, darunter die Schichten des Tages als Liste.
+Ein Feiertag steht als Name im Kopf des Tages (im Monat in der Zelle), umbrochen statt gekürzt, und tönt in der
+Woche die Spalte wie ein Wochenende.
 Bewusst anders als im Mockup: der Wochenend-Kopf und die Bezeichnung im Block stehen auf
 `--muted` beziehungsweise in `--foreground`, weil `--muted-foreground` auf `--accent` keine 4,5:1
 erreicht. „Veröffentlichen“ ist die Hauptaktion im Kopf, nur für Inhaber und Planer und nur, solange die Woche einen Entwurf hat; daneben öffnet „Kalender“ für alle den Dialog mit dem eigenen Kalender-Link (S-503). Ein Block mit Befund behält `--accent` und

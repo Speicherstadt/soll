@@ -11,7 +11,7 @@ import { Raster } from "./kalenderRaster.tsx";
 import { Karte } from "./karte.tsx";
 import { GrundFuer } from "./offen.tsx";
 import { teamZeitraum } from "./quelle.ts";
-import { ART, tagText, zeitraumText } from "./text.ts";
+import { ART, feiertageText, tagText, zeitraumText } from "./text.ts";
 import type { TeamEintrag } from "./typen.ts";
 
 type Standort = Daten<typeof ressourcen.standorte>["standorte"][number];
@@ -127,13 +127,7 @@ const Kalender = (props: {
                 <Raster team={t()} />
               </div>
               <Show when={t().feiertage.length > 0}>
-                <p>
-                  {m.abw_team_feiertage({
-                    feiertage: t()
-                      .feiertage.map((f) => `${tagText(f.tag)} ${f.name}`)
-                      .join(" · "),
-                  })}
-                </p>
+                <p>{feiertageText(t().feiertage)}</p>
               </Show>
               <Liste eintraege={t().abwesenheiten} onStorno={props.onStorno} />
             </>

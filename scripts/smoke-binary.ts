@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -32,6 +32,7 @@ console.log("binary refuses to start without SOLL_SECRET_KEY");
 const server = Bun.spawn([binary], {
   env: {
     ...umgebung,
+    SOLL_BACKUP_KEEP: "1",
     SOLL_SECRET_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
   },
   stdout: "inherit",
@@ -48,6 +49,16 @@ const health = async (attempt = 0): Promise<Response> => {
   }
 };
 
+/** The daily backup starts the binary a second time (apps/server/src/modules/sicherung/taeglich.ts) */
+const tagessicherung = async (attempt = 0): Promise<void> => {
+  const ordner = join(dataDir, "backups");
+  if (existsSync(ordner) && readdirSync(ordner).some((name) => /^soll-auto-.*Z\.db$/.test(name)))
+    return;
+  if (attempt >= 100) throw new Error("no daily backup in the data directory");
+  await Bun.sleep(100);
+  return tagessicherung(attempt + 1);
+};
+
 try {
   const res = await health();
   const body = (await res.json()) as { status?: string };
@@ -56,6 +67,8 @@ try {
   console.log("binary answers /health");
   if (!existsSync(join(dataDir, "soll.db"))) throw new Error("no database in the data directory");
   console.log("binary created its database");
+  await tagessicherung();
+  console.log("binary started itself for the daily backup");
 } finally {
   server.kill();
   rmSync(dataDir, { recursive: true, force: true });

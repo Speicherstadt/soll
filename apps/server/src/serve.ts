@@ -14,6 +14,7 @@ import {
 } from "./modules/erinnerungen/index.ts";
 import { smtpMailer } from "./modules/mail/index.ts";
 import { DATENBANK } from "./modules/sicherung/index.ts";
+import { sicherungsSchleife } from "./modules/sicherung/taeglich.ts";
 import {
   CLOCKODO_API,
   dateispeicher,
@@ -40,7 +41,6 @@ const lesen = () => {
   }
 };
 
-/** Starts the server: settings, database with its migrations, VAPID keys, reminders, HTTP */
 /** The shift planners' addresses, or all of one stand-in, whose paths do not overlap (S-706) */
 const adressenVon = (ersatz: string | null): SchichtplanerAdressen =>
   ersatz === null
@@ -52,6 +52,12 @@ const adressenVon = (ersatz: string | null): SchichtplanerAdressen =>
         crewmeister: ersatz,
       };
 
+/** This program itself: the compiled binary, or Bun with src/main.ts from the sources */
+const PROGRAMM = Bun.isStandaloneExecutable
+  ? [process.execPath]
+  : [process.execPath, join(import.meta.dir, "main.ts")];
+
+/** Starts the server: settings, database with its migrations, VAPID keys, reminders, HTTP */
 export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   const env = lesen();
   mkdirSync(env.dataDir, { recursive: true });
@@ -127,6 +133,14 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   aussonderungsSchleife(db, schreibDb, Date.now, (zeile) => console.log(zeile), undefined, {
     dateiLoeschen: (sha) => void dateien.loeschen(sha),
   });
+
+  // A checked backup a day, only when the operator asks for it (#218)
+  if (env.sicherungenBehalten !== null)
+    sicherungsSchleife(
+      { datenVerzeichnis: env.dataDir, behalten: env.sicherungenBehalten, programm: PROGRAMM },
+      Date.now,
+      (zeile) => console.log(zeile),
+    );
 
   const clientIp = clientIpErmittler(env.trustedProxies);
   const server = Bun.serve({

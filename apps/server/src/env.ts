@@ -86,6 +86,14 @@ const envSchema = betriebsSchema
     SOLL_IMPORT_ALLOWED_ORIGINS: z.string().optional(),
     // who may create an account without an invitation; "zu" still lets an empty instance start
     SOLL_REGISTRIERUNG: z.enum(["offen", "zu"]).default("offen"),
+    // the server backs up itself once a day and keeps this many; unset, it does not (#218)
+    SOLL_BACKUP_KEEP: z
+      .string()
+      .regex(/^[1-9]\d{0,3}$/, {
+        message: "SOLL_BACKUP_KEEP must be a whole number from 1 to 9999",
+      })
+      .transform(Number)
+      .optional(),
     // reverse proxies whose X-Forwarded-For header is trusted (IPs or CIDRs, comma/space separated)
     SOLL_TRUSTED_PROXIES: z.string().optional(),
   })
@@ -121,6 +129,8 @@ export type Env = {
   importErlaubt: ReadonlySet<string>;
   /** Whether anyone may create an account, not only the first and the invited (SOLL_REGISTRIERUNG) */
   registrierungOffen: boolean;
+  /** How many daily backups the server keeps, or null when it makes none (#218) */
+  sicherungenBehalten: number | null;
   /** Trusted reverse proxies (IPs or CIDRs) for X-Forwarded-For; empty means header is ignored */
   trustedProxies: readonly string[];
 };
@@ -148,6 +158,7 @@ export const parseEnv = (source: Record<string, string | undefined>): Env => {
     clockifyApi: parsed.SOLL_CLOCKIFY_API ?? null,
     importErlaubt: erlaubteUrspruenge(parsed.SOLL_IMPORT_ALLOWED_ORIGINS),
     registrierungOffen: parsed.SOLL_REGISTRIERUNG === "offen",
+    sicherungenBehalten: parsed.SOLL_BACKUP_KEEP ?? null,
     trustedProxies: proxysLesen(parsed.SOLL_TRUSTED_PROXIES),
   };
 };

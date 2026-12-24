@@ -246,6 +246,7 @@ Der Server liest seine Einstellungen aus der Umgebung:
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:geheim@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für unverschlüsselte lokale Relays); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender der Mails, etwa `Soll <soll@example.de>`; seine Adresse ist auch der Kontakt für die Push-Dienste ([Erinnerungen](erinnerungen.md)) |
 | `SOLL_REGISTRIERUNG` | `offen` | `zu` nimmt neue Konten nur mit Einladung, das erste einer leeren Instanz ausgenommen |
+| `SOLL_BACKUP_KEEP` | – | tägliche Sicherung durch den Server, mit der Zahl der Stände, die bleiben ([Installation](installation.md#taeglich)); er startet dafür sich selbst als `soll backup`, weil `VACUUM INTO` den Prozess anhält, in dem es läuft |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IP-Adressen oder CIDR-Netze, mit Komma oder Leerzeichen getrennt), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |
 
 Neben dem Server kennt das Binary drei Befehle für den Betrieb, die ohne `SOLL_SECRET_KEY`

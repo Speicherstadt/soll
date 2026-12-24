@@ -109,7 +109,7 @@ Docker (mit Compose) oder Podman ab 4.4, eine Adresse mit HTTPS davor, denn Pass
 nur über HTTPS, und einen Schlüssel (`openssl rand -base64 32`).
 
 - **Docker Compose:** `compose.yaml` und `soll.env.example` (als `soll.env`) aus `deploy/` holen, `SOLL_SECRET_KEY` und
-  `SOLL_URL` eintragen, dann `docker compose up -d`. Die Befehle stehen unter
+  `SOLL_URL` eintragen, dann `docker compose up -d`. Der Server sichert sich täglich selbst. Die Befehle stehen unter
   [Docker Compose](https://soll.work/installation.html#docker-compose).
 - **Podman Quadlet:** Container, Volume und tägliche Sicherung als systemd-Timer unter
   [Podman Quadlet](https://soll.work/installation.html#podman-quadlet).

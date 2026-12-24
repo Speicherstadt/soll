@@ -52,6 +52,15 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ SOLL_SECRET_KEY: "kein-schluessel!" })).toThrow(/32 bytes/);
   });
 
+  it("backs up daily only when SOLL_BACKUP_KEEP says how many to keep", () => {
+    const behalten = (wert?: string) =>
+      parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_BACKUP_KEEP: wert }).sicherungenBehalten;
+    expect(behalten()).toBeNull();
+    expect(behalten("14")).toBe(14);
+    for (const wert of ["", "0", "-1", "1.5", "viele", "10000"])
+      expect(() => behalten(wert)).toThrow(/SOLL_BACKUP_KEEP must be/);
+  });
+
   it("reads SMTP for mail only with a sender, and none without both", () => {
     expect(parseEnv({ SOLL_SECRET_KEY: KEY }).smtp).toBeNull();
     expect(

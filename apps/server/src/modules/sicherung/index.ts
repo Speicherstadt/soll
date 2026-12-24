@@ -16,11 +16,11 @@ export type Wiederherstellung =
   | { ok: false; grund: "quelle_fehlt" | "ziel_vorhanden" | "kaputt" | "keine_soll_datenbank" };
 
 /** `backups/soll-2026-11-20T03-15-07Z.db` in the data directory: sorts by time, no colons */
-export const standardZiel = (datenVerzeichnis: string, jetzt: number): string =>
+export const standardZiel = (datenVerzeichnis: string, jetzt: number, name = "soll"): string =>
   join(
     datenVerzeichnis,
     "backups",
-    `soll-${new Date(jetzt).toISOString().slice(0, 19).replaceAll(":", "-")}Z.db`,
+    `${name}-${new Date(jetzt).toISOString().slice(0, 19).replaceAll(":", "-")}Z.db`,
   );
 
 /**

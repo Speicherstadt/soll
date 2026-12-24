@@ -25,10 +25,15 @@ const JETZT = Date.UTC(2026, 10, 20, 3, 0, 0);
 const HEUTE = "soll-auto-2026-11-20T03-00-00Z.db";
 const TAG = 86_400_000;
 
-const instanz = (rest: Partial<TaeglichDeps> = {}) => {
+/** A live data directory with Weber Haustechnik, or with the empty database of a first start */
+const instanz = (rest: Partial<TaeglichDeps> = {}, leer = false) => {
   const daten = temporaerOrdner("soll-taeglich-");
   const offen = oeffneDatenbank(join(daten, "soll.db"), JETZT);
   nachDemTest(() => offen.schliessen());
+  if (!leer)
+    offen.sqlite.run(
+      "INSERT INTO betriebe (betrieb_id, name, angelegt_am, eingerichtet_am) VALUES ('weber', 'Weber Haustechnik', 1, 2)",
+    );
   const ordner = join(daten, "backups");
   const deps: TaeglichDeps = {
     datenVerzeichnis: daten,
@@ -36,7 +41,7 @@ const instanz = (rest: Partial<TaeglichDeps> = {}) => {
     programm: [process.execPath, MAIN],
     ...rest,
   };
-  return { daten, ordner, deps, dateien: () => readdirSync(ordner).sort() };
+  return { daten, sqlite: offen.sqlite, ordner, deps, dateien: () => readdirSync(ordner).sort() };
 };
 
 /** A program in place of `soll` that runs `code`; `ziel` is the file it was asked to write */
@@ -136,6 +141,19 @@ describe("taeglichSichern", () => {
     expect(dateien()).toEqual([]);
   });
 
+  it("does not call the database damaged when the disk fills up while it is written", async () => {
+    // every write beyond 100 kB fails, as on a full disk; the database itself is intact
+    const grenze = `trap '' XFSZ; ulimit -f 100; exec "$@"`;
+    const { deps, dateien } = instanz({
+      programm: ["/bin/bash", "-c", grenze, "soll", process.execPath, MAIN],
+    });
+    expect(await taeglichSichern(deps, JETZT)).toEqual({
+      art: "fehlgeschlagen",
+      grund: "nicht_schreibbar",
+    });
+    expect(dateien()).toEqual([]);
+  });
+
   it("clears the part a crash left and does not take it for today's backup", async () => {
     const { ordner, deps, dateien } = instanz();
     const teil = "soll-auto-2026-11-20T02-20-00Z.db.teil";
@@ -157,7 +175,8 @@ describe("aufraeumen", () => {
       "x-soll-auto-2020-01-01T03-15-00Z.db",
     ];
     ablegen(ordner, ...fremd, "soll-auto-2026-11-18T02-15-00Z.db");
-    ablegen(ordner, "soll-auto-2026-11-19T02-15-00Z.db", HEUTE);
+    ablegen(ordner, "soll-auto-2026-11-19T02-15-00Z.db");
+    instanz().sqlite.run("VACUUM INTO ?", [join(ordner, HEUTE)]);
     const unterordner = join(ordner, "soll-auto-2020-01-02T03-15-00Z.db");
     ablegen(unterordner, "soll-auto-2020-01-01T03-15-00Z.db");
     symlinkSync(
@@ -176,9 +195,25 @@ describe("aufraeumen", () => {
 
   it("keeps the new backup, also beside one a wrong clock dated later", () => {
     const ordner = temporaerOrdner("soll-aufraeumen-");
-    ablegen(ordner, HEUTE, "soll-auto-2031-01-01T02-15-00Z.db");
+    ablegen(ordner, "soll-auto-2031-01-01T02-15-00Z.db");
+    instanz().sqlite.run("VACUUM INTO ?", [join(ordner, HEUTE)]);
     aufraeumen(join(ordner, HEUTE), 1);
     expect(readdirSync(ordner)).toEqual([HEUTE]);
+  });
+
+  it("removes nothing for the backup of a database without a business set up", async () => {
+    for (const angefangen of [false, true]) {
+      const { sqlite, ordner, deps, dateien } = instanz({ behalten: 1 }, true);
+      if (angefangen)
+        sqlite.run(
+          "INSERT INTO betriebe (betrieb_id, name, angelegt_am) VALUES ('neu', 'Halb eingerichtet', 1)",
+        );
+      const mitDaten = "soll-auto-2026-11-19T02-15-00Z.db";
+      ablegen(ordner, mitDaten);
+      expect((await taeglichSichern(deps, JETZT)).art).toBe("geschrieben");
+      expect(aufraeumen(join(ordner, HEUTE), 1)).toBe(0);
+      expect(dateien()).toEqual([mitDaten, HEUTE]);
+    }
   });
 });
 

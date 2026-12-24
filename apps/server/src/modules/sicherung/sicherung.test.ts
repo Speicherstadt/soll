@@ -86,6 +86,22 @@ describe("sichern", () => {
     expect(readFileSync(ziel, "utf8")).toBe("eine ältere Sicherung");
   });
 
+  it("tells a target it cannot write from a damaged database", () => {
+    const server = laufenderServer();
+    const datei = join(ordner(), "datei");
+    writeFileSync(datei, "kein Ordner");
+    // /proc takes no new file, not even from root
+    for (const ziel of [join(datei, "sicherung.db"), "/proc/soll-sicherung.db"])
+      expect(sichern(server.pfad, ziel)).toEqual({ ok: false, grund: "nicht_schreibbar" });
+    expect(readFileSync(datei, "utf8")).toBe("kein Ordner");
+
+    const kaputt = join(ordner(), "soll.db");
+    writeFileSync(kaputt, "das ist keine Datenbank, nur Text ".repeat(100));
+    const ziel = join(ordner(), "sicherung.db");
+    expect(sichern(kaputt, ziel)).toEqual({ ok: false, grund: "kaputt" });
+    expect(existsSync(ziel)).toBe(false);
+  });
+
   it("refuses a missing database instead of creating an empty one", () => {
     const daten = ordner();
     const ziel = join(ordner(), "sicherung.db");

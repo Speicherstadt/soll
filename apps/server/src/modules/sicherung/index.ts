@@ -9,7 +9,7 @@ export const DATENBANK = "soll.db";
 
 export type Sicherung =
   | { ok: true; ziel: string; bytes: number }
-  | { ok: false; grund: "quelle_fehlt" | "ziel_vorhanden" | "kaputt" };
+  | { ok: false; grund: "quelle_fehlt" | "ziel_vorhanden" | "nicht_schreibbar" | "kaputt" };
 
 export type Wiederherstellung =
   | { ok: true; ziel: string; betriebe: { betriebId: string; befunde: number }[] }
@@ -23,6 +23,23 @@ export const standardZiel = (datenVerzeichnis: string, jetzt: number, name = "so
     `${name}-${new Date(jetzt).toISOString().slice(0, 19).replaceAll(":", "-")}Z.db`,
   );
 
+/** The codes with which SQLite could not write the copy; any other error is about the source */
+const SCHREIBFEHLER =
+  /^SQLITE_(FULL|CANTOPEN|READONLY|PERM|IOERR_(WRITE|FSYNC|DIR_FSYNC|TRUNCATE|DELETE|CLOSE))/;
+
+const kopierGrund = (fehler: unknown): "nicht_schreibbar" | "kaputt" =>
+  SCHREIBFEHLER.test(String((fehler as { code?: unknown }).code)) ? "nicht_schreibbar" : "kaputt";
+
+/** Creates a directory with its parents, or says that it cannot */
+export const ordnerAnlegen = (ordner: string): boolean => {
+  try {
+    mkdirSync(ordner, { recursive: true });
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Writes a consistent copy of the live database to `ziel` (VACUUM INTO, also while the server
  * writes) and checks it; an existing file is never overwritten, a missing database never created
@@ -30,12 +47,12 @@ export const standardZiel = (datenVerzeichnis: string, jetzt: number, name = "so
 export const sichern = (quelle: string, ziel: string): Sicherung => {
   if (!existsSync(quelle)) return { ok: false, grund: "quelle_fehlt" };
   if (existsSync(ziel)) return { ok: false, grund: "ziel_vorhanden" };
-  mkdirSync(dirname(ziel), { recursive: true });
+  if (!ordnerAnlegen(dirname(ziel))) return { ok: false, grund: "nicht_schreibbar" };
   try {
     datenbankKopieren(quelle, ziel);
-  } catch {
+  } catch (fehler) {
     rmSync(ziel, { force: true });
-    return { ok: false, grund: "kaputt" };
+    return { ok: false, grund: kopierGrund(fehler) };
   }
   if (bestandPruefen(ziel) !== "soll") {
     rmSync(ziel, { force: true });

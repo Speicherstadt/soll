@@ -137,10 +137,19 @@ SOLL_BACKUP_KEEP=14
 - **Was gelöscht wird:** nach einer gelungenen Sicherung die ältesten Dateien mit genau diesem Namen,
   bis die eingestellte Zahl übrig ist. Sicherungen von Hand (`soll-…` ohne `auto`, eigene Namen),
   Unterordner und Verknüpfungen bleiben liegen. Einen Stand, der länger bleiben soll, benennst du um.
+  Solange in der Datenbank kein Betrieb fertig eingerichtet ist, löscht Soll nichts: Startet es nach
+  einem Verlust mit leerer Datenbank, bleiben die alten Stände.
+- **Mehrere Instanzen:** Je Instanz ein eigener Ordner `backups/`. In einem gemeinsamen hält eine den
+  Stand der anderen für ihren.
+- **Abschalten:** Ohne `SOLL_BACKUP_KEEP` löscht Soll auch nichts mehr. Die Dateien `soll-auto-…`,
+  die noch da sind, räumst du dann selbst weg.
 - **Wenn es scheitert:** Im Log steht `{"msg":"backup failed","grund":"…"}`, Soll läuft weiter,
-  löscht nichts und versucht es nach einer Stunde wieder. `kein_platz` heißt: Auf dem Datenträger
-  ist weniger frei, als die Datenbank groß ist, plus 32 MB Reserve. Gelingt es, steht dort
-  `backup written`.
+  löscht nichts und versucht es nach einer Stunde wieder. Gelingt es, steht dort `backup written`.
+    - `kein_platz`: Es ist weniger frei, als die Datenbank groß ist, plus 32 MB Reserve. Eine
+      kleinere Zahl hilft dann nicht, weil Soll erst nach einer gelungenen Sicherung löscht; schaffe
+      von Hand Platz.
+    - `nicht_schreibbar`: Der Datenträger ist voll, oder Soll darf in den Ordner nicht schreiben.
+    - `kaputt`: SQLite findet Schäden in der Datenbank oder in der Kopie.
 
 Mit Podman übernimmt das `soll-backup.timer`; die Einstellung bleibt dann weg, sonst entstehen zwei
 Sicherungen am Tag. Wer schon einen cron-Eintrag für `soll backup` hat, behält ihn oder ersetzt ihn

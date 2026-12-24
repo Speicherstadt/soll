@@ -1,17 +1,12 @@
-import {
-  existsSync,
-  lstatSync,
-  mkdirSync,
-  readdirSync,
-  renameSync,
-  rmSync,
-  statSync,
-} from "node:fs";
+import { existsSync, lstatSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
 import { open, statfs } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { setTimeout as warten } from "node:timers/promises";
 import { minuteInBerlin, plusTage, type Tag, tagInBerlin } from "@soll/arbeitszeit";
-import { DATENBANK, standardZiel } from "./index.ts";
+import { isNotNull } from "drizzle-orm";
+import { nurLesendOeffnen } from "../../db/oeffnen.ts";
+import { betriebe } from "../../db/schema.ts";
+import { DATENBANK, ordnerAnlegen, standardZiel } from "./index.ts";
 
 const MINUTE = 60_000;
 const STUNDE = 60 * MINUTE;
@@ -106,7 +101,7 @@ export const taeglichSichern = async (
   if (staende.some((stand) => !stand.teil && sicherungstag(stand.zeit) === heute))
     return { art: "vorhanden" };
 
-  mkdirSync(ordner, { recursive: true });
+  if (!ordnerAnlegen(ordner)) return { art: "fehlgeschlagen", grund: "nicht_schreibbar" };
   for (const { pfad } of staende.filter((stand) => stand.teil)) rmSync(pfad, { force: true });
   const quelle = join(deps.datenVerzeichnis, DATENBANK);
   const noetig = groesse(quelle) + groesse(`${quelle}-wal`) + RESERVE;
@@ -126,11 +121,24 @@ export const taeglichSichern = async (
   }
 };
 
+/** Whether a backup holds a business whose setup is finished */
+const hatBetrieb = (pfad: string): boolean => {
+  const { db, schliessen } = nurLesendOeffnen(pfad);
+  try {
+    return db.select().from(betriebe).where(isNotNull(betriebe.eingerichtetAm)).get() !== undefined;
+  } finally {
+    schliessen();
+  }
+};
+
 /**
  * Removes the server's own backups beyond `behalten` and returns how many. `neu`, just written and
  * checked, always stays, also when a clock once set wrong left files with a later name.
+ * Without a business in `neu` nothing goes: after a lost volume the server starts with an empty
+ * database, and the older files are then the only ones with data.
  */
 export const aufraeumen = (neu: string, behalten: number): number => {
+  if (!hatBetrieb(neu)) return 0;
   const zuViele = eigeneStaende(dirname(neu))
     .filter((stand) => !stand.teil && stand.pfad !== neu)
     .sort((a, b) => b.zeit - a.zeit)

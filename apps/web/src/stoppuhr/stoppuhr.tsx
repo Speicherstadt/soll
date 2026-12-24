@@ -99,6 +99,23 @@ const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => 
   </Button>
 );
 
+/** Starts or switches; then „Wechseln“ rests in the place of „Starten“, or a double tap would switch */
+const startMitRuhe = (
+  aktionen: ReturnType<typeof stoppuhrAktionen>,
+  nach: (schreiben: Promise<Antwort<unknown>>) => Promise<boolean>,
+) => {
+  const { ruht, ruhen } = ruhe();
+  const starten = async (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
+    const buchungId = notizAn(laufend, wahl, notiz);
+    const ok = await nach(
+      buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz),
+    );
+    if (ok) ruhen();
+    return ok;
+  };
+  return { ruht, starten };
+};
+
 /**
  * The stopwatch (S-602) on Heute: the running booking with Stoppen, the switch in one tap, and the
  * bookings of a day with their sums, the hint, changes and bookings by hand
@@ -111,21 +128,12 @@ export const Stoppuhr = () => {
   const [loeschen, setLoeschen] = createSignal<Buchung | null>(null);
   const quelle = stoppuhrQuelle(tag);
   const aktionen = stoppuhrAktionen();
-  // „Wechseln“ takes the place of „Starten“: a double tap would switch to another order at once
-  const { ruht, ruhen } = ruhe();
   const nach = async (schreiben: Promise<Antwort<unknown>>) => {
     const antwort = await schreiben;
     setFehler(antwort.ok ? "" : buchungFehler(antwort.fehler));
     return antwort.ok;
   };
-  const starten = async (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
-    const buchungId = notizAn(laufend, wahl, notiz);
-    const ok = await nach(
-      buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz),
-    );
-    if (ok) ruhen();
-    return ok;
-  };
+  const { ruht, starten } = startMitRuhe(aktionen, nach);
   const nachtragen = () => {
     const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
     const geladen = quelle.ansicht();

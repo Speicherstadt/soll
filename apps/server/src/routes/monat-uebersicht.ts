@@ -16,8 +16,10 @@ import type { Anfrage } from "./kontext.ts";
 const zeile = (c: Context<Anfrage>, { nutzerId, name }: MonatsPerson, stand: MonatStatus) => {
   // neither the count nor `gesammelt` tells a sickness to whoever may not see it (Art. 9 DSGVO)
   const inhalt = inhaltSicht(stand.inhalt, siehtGesundheit(c, nutzerId));
+  // after the retention period a sickness into a later month may remain: the month shows none of it
+  const befunde = stand.ausgesondert ? [] : inhalt.befunde;
   const anzahl = (schwere: "verstoss" | "hinweis") =>
-    inhalt.befunde.filter((befund) => befund.schwere === schwere).length;
+    befunde.filter((befund) => befund.schwere === schwere).length;
   return {
     nutzerId,
     name,

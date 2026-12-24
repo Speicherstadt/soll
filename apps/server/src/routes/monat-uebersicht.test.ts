@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { aussondern } from "../modules/arbeitszeit/index.ts";
 import type { Nachricht } from "../modules/mail/index.ts";
 import { testServer } from "../test-server.ts";
 import { angelegt, genehmigt, krank, weberMitAbwesenheiten } from "./abwesenheit-testhilfen.ts";
@@ -124,6 +125,23 @@ describe("everyone's month in one list (#213)", () => {
     const planer = await zeile(w.anna, w.sandra.nutzerId);
     const summe = (z: Json | undefined) => Number(z?.verstoesse) + Number(z?.hinweise);
     expect(summe(inhaber)).toBe(summe(planer) + 1);
+  });
+
+  it("counts no finding for a month whose content was removed (S-901)", async () => {
+    const w = await weberMitAbwesenheiten();
+    await genehmigt(w, w.sandra, { von: "2026-10-26", bis: "2026-11-06" });
+    w.server.stelleUhr(um("2026-10-29T08:00:00+01:00"));
+    await angelegt(krank(w.sandra, { art: "krank", bis: "2026-11-03" }));
+    w.server.stelleUhr(JETZT);
+    await bestaetigen(w.sandra);
+    expect((await abschliessen(w.jonas, w.sandra.nutzerId)).status).toBe(201);
+    const neujahr = um("2029-01-01T00:00:00+01:00");
+    expect(aussondern(w.server.db, w.server.schreibDb, neujahr).ausgesondert).toHaveLength(1);
+    expect(await zeile(w.jonas, w.sandra.nutzerId)).toMatchObject({
+      saldoMinuten: null,
+      verstoesse: 0,
+      hinweise: 0,
+    });
   });
 });
 

@@ -21,6 +21,13 @@ export const ALLGEMEIN: readonly Operation[] = [
   },
   {
     methode: "get",
+    pfad: `${V1}/anmeldung`,
+    zusammenfassung: "Ob sich ein Konto ohne Einladung anlegen lässt",
+    bereich: "Öffentlich",
+    oeffentlich: true,
+  },
+  {
+    methode: "get",
     pfad: `${V1}/einladung/:token`,
     zusammenfassung: "Eine Einladung lesen: Betrieb, Name und Rolle",
     bereich: "Öffentlich",

@@ -66,11 +66,18 @@ Dienstplan, Projekte, Auswertungen, Einstellungen) · Inhalt mit Kopf (Titel, Ze
 Seitenleiste und Tab-Leiste zeigen nur die Bereiche der Module des Betriebs; das Terminal hat keinen
 Bereich.
 
-**Handy (unter `md`)**: ein Screen zur Zeit; Tab-Leiste mit Heute, Plan, Abwesenheit, Mehr. Fehlt
-ein Modul, rücken die nächsten Bereiche nach (Projekte, Zeiten): Heute, höchstens zwei Bereiche,
-Mehr.
+**Handy (unter `md`)**: ein Screen zur Zeit; Tab-Leiste mit Heute, Zeiten, Plan,
+Abwesenheit, Mehr. Zeiten hat mit dem Modul Arbeitszeit einen festen Platz; fehlt der Dienstplan,
+rückt Projekte nach. Höchstens fünf Einträge.
 „Heute“ zeigt den Stempelknopf, die laufende Zeit, Soll und Ist des Tages und den nächsten Befund.
-Berührungsziele mindestens 44 px.
+Berührungsziele mindestens 44 px. In der Liste der Buchungen steht gestempelte Zeit ohne Buchung als
+Zeile in `--muted-foreground` mit dem umrandeten Knopf „Buchen“: ein Angebot, kein Befund, also ohne
+Farbe und Icon.
+
+**Laufende Stoppuhr** auf jeder Seite außer Heute, nur solange eine Buchung läuft: am Desktop als
+Karte unten in der Seitenleiste, am Handy als eine Zeile über der Tab-Leiste, die den Inhalt nicht
+verdeckt. Punkt und Name des Auftrags (Link zu Heute), die Zeit in Mono ohne Ansage für Screenreader,
+„Stoppen“ umrandet. Nach dem Stoppen steht dort fünf Sekunden, was gebucht ist.
 
 **Terminal (Tablet quer, 1280 × 800)**: links die Uhr und „Karte auflegen oder PIN eingeben“, rechts
 das Ziffernfeld; nach dem Erkennen Name, Kommen oder Gehen, Saldo des Tages und der nächste Befund,
@@ -91,6 +98,8 @@ unter dem Plan. Darunter steht der Bedarf der Woche je Rolle mit „gedeckt“ o
 liegen die Vorlagen zum Ziehen; jeder Block hat einen Griff, der ihn mit der Tastatur aufnimmt
 (Enter, Pfeile, Enter, Esc), und jede Zelle ein „+“, das erst bei Hover oder Fokus erscheint. Am
 Handy ein Tag zur Zeit: die sieben Tage als Knöpfe, darunter die Schichten des Tages als Liste.
+Ein Feiertag steht als Name im Kopf des Tages (im Monat in der Zelle), umbrochen statt gekürzt, und tönt in der
+Woche die Spalte wie ein Wochenende.
 Bewusst anders als im Mockup: der Wochenend-Kopf und die Bezeichnung im Block stehen auf
 `--muted` beziehungsweise in `--foreground`, weil `--muted-foreground` auf `--accent` keine 4,5:1
 erreicht. „Veröffentlichen“ ist die Hauptaktion im Kopf, nur für Inhaber und Planer und nur, solange die Woche einen Entwurf hat; daneben öffnet „Kalender“ für alle den Dialog mit dem eigenen Kalender-Link (S-503). Ein Block mit Befund behält `--accent` und
@@ -110,7 +119,12 @@ Monatstabelle öffnet ihn unter Zeiten.
 Hauptaktion, für die Person „Monat bestätigen“, für den Inhaber „Monat abschließen“; darunter die
 Summen, die Tabelle der Tage mit Beginn, Ende, Pause, Dauer, Soll, Saldo und Hinweis, Feiertag und
 Gutschrift wie in der Woche, Änderungen von Hand markiert, und der Prüfwert. Bewusst anders als im
-Mockup: die Tabelle zeigt nur Tage mit Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder
+Mockup: Inhaber und Planer öffnen mit „Alle Personen“ die Liste des Monats (kein Screen im Mockup): eine
+Tabelle nach Namen, nie nach einer Zahl sortierbar, mit dem Stand als Badges und dem Saldo; am Handy steht
+der Stand unter dem Namen. Ein Kästchen steht nur an Monaten, die sich gesammelt abschließen lassen, nichts
+ist vorausgewählt; „Alle unauffälligen“ und die Hauptaktion mit der Anzahl bleiben beim Scrollen oben stehen.
+Die Rückfrage zeigt den Fortschritt, danach nennt die Seite die offenen Personen mit Grund. Ebenfalls anders:
+die Tabelle zeigt nur Tage mit Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder
 Änderung statt einer zugeklappten Zeile, und am Handy fehlen die Spalten Pause, Soll und Saldo. Die **Prüfseite**
 steht wie Anmelden als eine Karte ohne Seitenleiste.
 
@@ -120,8 +134,10 @@ Felder nebeneinander, am Handy untereinander), darunter die Tabelle; Archivieren
 Entfernen als Icon-Knöpfe am Ende der Zeile, „archiviert“ als Badge. Die festen internen Tätigkeiten
 tragen das Badge „intern“ und am Ende der Zeile nur den Icon-Knopf zum Aus- und Einblenden;
 ausgeblendet dazu das Badge „ausgeblendet“. Der Reiter **Auswertung** (für alle, die buchen) zeigt
-oben den Monat mit zurück und vor wie in der Auslastung, darunter die Summen groß in Mono (mit
-eingeschalteter Auswertung je Person eine Tabelle je Person), dann die Filter in einem `details`
+oben den Monat mit zurück und vor wie in der Auslastung, darunter die Summen groß in Mono, eine Karte mit einem Balken je Tag oder
+Woche (uPlot, abrechenbar in `--primary` am Fuß, intern in `--muted-foreground` darüber) samt Legende
+und den Werten in einem `details`, mit
+eingeschalteter Auswertung je Person eine Tabelle je Person, dann die Filter in einem `details`
 „Filter“, am Desktop offen mit Von, Bis und den nativen Auswahlen in einer Reihe, am Handy
 zugeklappt und untereinander, dann CSV und Stundenzettel als umrandete Links und, wenn ein Filter
 gesetzt ist, „Filter zurücksetzen“ als Ghost-Knopf; darunter je Kunde eine Überschrift mit Stunden und Betrag rechts und je
@@ -162,7 +178,7 @@ Eigene Komponenten in `packages/ui`, ohne Bibliothek, auf nativen Elementen, wie
 | Eingabe | `<input>` mit `<label>` | Uhrzeit und Dauer mit eigener Eingabe (`7:30`, `90 min`) |
 | Dialog | `<dialog>` mit `showModal()` | Fokusfalle und Esc vom Browser |
 | Menü, Popover, Tooltip | Popover-API, CSS Anchor Positioning | Tastatur selbst: Pfeile, Home/End, Esc |
-| Combobox | `<input>` + Popover | Rolle `combobox`, `aria-activedescendant` |
+| Combobox | `<input>` + Popover | Rolle `combobox`, `aria-activedescendant`; für freien Text mit Vorschlägen `ComboboxEingabe`: ohne Treffer bleibt die Liste zu |
 | Toast | eigener Bereich mit `aria-live="polite"` | |
 | Befund | Icon + Text + Norm | Schwere als Farbe und Wort („Hinweis“, „Verstoß“) |
 | Ziffernfeld | Raster aus Buttons | für PIN am Terminal, mit Tastatur bedienbar |

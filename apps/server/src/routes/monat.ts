@@ -1,9 +1,10 @@
-import { ersterTag, istMonat, istTag, letzterTag } from "@soll/arbeitszeit";
+import { ersterTag, istMonat, istTag, letzterTag, type Monat } from "@soll/arbeitszeit";
 import { monatText, type Stundenzettel, stundenzettelPdf } from "@soll/export";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import {
+  auffaellig,
   gegeneintragAnlegen,
   type MonatStatus,
   monatAbschliessen,
@@ -13,11 +14,13 @@ import {
   stundenzettelAus,
   tageswerteDesInhalts,
 } from "../modules/arbeitszeit/index.ts";
+import type { Kontext } from "../modules/audit/index.ts";
 import { betriebLesen } from "../modules/betrieb/index.ts";
 import { type Mailer, zustellbar } from "../modules/mail/index.ts";
 import { adresseVon, namenVon } from "../modules/mitglieder/index.ts";
 import { inhaltSicht, siehtGesundheit } from "./abwesenheit-sicht.ts";
 import { type Anfrage, recht } from "./kontext.ts";
+import { monatsuebersicht } from "./monat-uebersicht.ts";
 import { koerper, kontextVon } from "./stempel-antwort.ts";
 import { geaenderteTage, liestEigene, person } from "./zeiten.ts";
 
@@ -27,9 +30,18 @@ const grund = z.string().trim().min(1).max(500);
 
 export const lesenSchema = z.object({ monat, nutzerId: id.optional() }).strict();
 export const bestaetigenSchema = z.object({ monat }).strict();
+export const uebersichtSchema = z.object({ monat }).strict();
 export const abschliessenSchema = z
-  .object({ monat, nutzerId: id, grund: grund.optional() })
-  .strict();
+  .object({
+    monat,
+    nutzerId: id,
+    grund: grund.optional(),
+    // one of several closed from the list (#213): refused if the month needs a look first
+    gesammelt: z.literal(true).optional(),
+  })
+  .strict()
+  // a reason belongs to one person's month, never to several
+  .refine((wert) => !(wert.gesammelt && wert.grund !== undefined));
 export const gegeneintragSchema = z
   .object({
     nutzerId: id,
@@ -161,8 +173,8 @@ const zettelSenden = async (
 
 /**
  * Closing a month, below /api/v1/arbeitszeit/monat (S-306): reading a month and its time sheet as
- * the day view allows, confirming one's own month, closing by the owner, counter-entries to closed
- * months by owner and planner.
+ * the day view allows, everyone's state for owner and planner (#213), confirming one's own month,
+ * closing by the owner, counter-entries to closed months by owner and planner.
  */
 export const monatRouten = (
   db: Db,
@@ -182,57 +194,73 @@ export const monatRouten = (
     return { ok: true as const, nutzerId: wer.nutzerId, status };
   };
 
-  return new Hono<Anfrage>()
-    .get("/", (c) => {
-      const gelesen = lesbar(c);
-      if (!gelesen.ok) return c.json({ fehler: gelesen.fehler }, gelesen.status);
-      return c.json(ansicht(db, c, gelesen.nutzerId, gelesen.status));
-    })
-    .get("/stundenzettel", async (c) => {
-      const gelesen = lesbar(c);
-      if (!gelesen.ok) return c.json({ fehler: gelesen.fehler }, gelesen.status);
-      // the content is gone after the retention period (S-901): no sheet to make from it
-      if (gelesen.status.ausgesondert) return c.json({ fehler: "ausgesondert" }, 410);
-      const zettel = zettelVon(db, c, gelesen.nutzerId, gelesen.status, optionen.url, jetzt());
-      const pdf = await stundenzettelPdf(zettel);
-      return c.body(pdf.slice().buffer, 200, {
-        "content-type": "application/pdf",
-        "content-disposition": `attachment; filename="stundenzettel-${zettel.monat}.pdf"`,
-      });
-    })
-    .post("/bestaetigen", recht("stempeln"), async (c) => {
-      const eingabe = await koerper(c, bestaetigenSchema);
-      if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
-      const ergebnis = monatBestaetigen(db, schreibDb, kontextVon(c, jetzt), eingabe.data.monat);
-      return schrittAntwort(db, c, c.get("nutzerId"), ergebnis);
-    })
-    .post("/abschliessen", recht("monat:abschliessen"), async (c) => {
-      const eingabe = await koerper(c, abschliessenSchema);
-      if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
-      const wer = person(db, c, eingabe.data.nutzerId, "zeiten:alle");
-      if (!wer.ok) return c.json({ fehler: wer.fehler }, wer.status);
-      const kontext = kontextVon(c, jetzt);
-      const ergebnis = monatAbschliessen(db, schreibDb, kontext, {
-        nutzerId: wer.nutzerId,
-        monat: eingabe.data.monat,
-        grund: eingabe.data.grund ?? null,
-      });
-      if (!ergebnis.ok)
-        return c.json({ fehler: ergebnis.grund, ab: ergebnis.ab }, STATUS[ergebnis.grund]);
-      const zettel = zettelVon(db, c, wer.nutzerId, ergebnis.status, optionen.url, kontext.jetzt);
-      const mail = await zettelSenden(db, optionen.mail, wer.nutzerId, zettel);
-      return c.json({ ...ansicht(db, c, wer.nutzerId, ergebnis.status), mail }, 201);
-    })
-    .post("/gegeneintrag", recht("zeiten:korrigieren"), async (c) => {
-      const eingabe = await koerper(c, gegeneintragSchema);
-      if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
-      const wer = person(db, c, eingabe.data.nutzerId, "zeiten:alle");
-      if (!wer.ok) return c.json({ fehler: wer.fehler }, wer.status);
-      const ergebnis = gegeneintragAnlegen(db, schreibDb, kontextVon(c, jetzt), {
-        ...eingabe.data,
-        nutzerId: wer.nutzerId,
-      });
-      if (!ergebnis.ok) return c.json({ fehler: ergebnis.grund }, 409);
-      return c.json({ korrekturId: ergebnis.korrekturId }, 201);
-    });
+  /** An open month with a finding is closed on its own only, also if the list showed it without */
+  const brauchtBlick = ({ betriebId, jetzt: am }: Kontext, nutzerId: string, von: Monat) => {
+    const status = monatStatus(db, betriebId, nutzerId, von, am);
+    return status.abschluss === null && status.ausgesondert === null && auffaellig(status);
+  };
+
+  return (
+    new Hono<Anfrage>()
+      .get("/", (c) => {
+        const gelesen = lesbar(c);
+        if (!gelesen.ok) return c.json({ fehler: gelesen.fehler }, gelesen.status);
+        return c.json(ansicht(db, c, gelesen.nutzerId, gelesen.status));
+      })
+      // the state of everyone's month (#213): owner and planner, who follow the closing up
+      .get("/uebersicht", recht("zeiten:korrigieren"), async (c) => {
+        const eingabe = uebersichtSchema.safeParse(c.req.query());
+        if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
+        return c.json(await monatsuebersicht(db, c, eingabe.data.monat, jetzt()));
+      })
+      .get("/stundenzettel", async (c) => {
+        const gelesen = lesbar(c);
+        if (!gelesen.ok) return c.json({ fehler: gelesen.fehler }, gelesen.status);
+        // the content is gone after the retention period (S-901): no sheet to make from it
+        if (gelesen.status.ausgesondert) return c.json({ fehler: "ausgesondert" }, 410);
+        const zettel = zettelVon(db, c, gelesen.nutzerId, gelesen.status, optionen.url, jetzt());
+        const pdf = await stundenzettelPdf(zettel);
+        return c.body(pdf.slice().buffer, 200, {
+          "content-type": "application/pdf",
+          "content-disposition": `attachment; filename="stundenzettel-${zettel.monat}.pdf"`,
+        });
+      })
+      .post("/bestaetigen", recht("stempeln"), async (c) => {
+        const eingabe = await koerper(c, bestaetigenSchema);
+        if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
+        const ergebnis = monatBestaetigen(db, schreibDb, kontextVon(c, jetzt), eingabe.data.monat);
+        return schrittAntwort(db, c, c.get("nutzerId"), ergebnis);
+      })
+      .post("/abschliessen", recht("monat:abschliessen"), async (c) => {
+        const eingabe = await koerper(c, abschliessenSchema);
+        if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
+        const wer = person(db, c, eingabe.data.nutzerId, "zeiten:alle");
+        if (!wer.ok) return c.json({ fehler: wer.fehler }, wer.status);
+        const kontext = kontextVon(c, jetzt);
+        if (eingabe.data.gesammelt && brauchtBlick(kontext, wer.nutzerId, eingabe.data.monat))
+          return c.json({ fehler: "auffaellig" }, 409);
+        const ergebnis = monatAbschliessen(db, schreibDb, kontext, {
+          nutzerId: wer.nutzerId,
+          monat: eingabe.data.monat,
+          grund: eingabe.data.grund ?? null,
+        });
+        if (!ergebnis.ok)
+          return c.json({ fehler: ergebnis.grund, ab: ergebnis.ab }, STATUS[ergebnis.grund]);
+        const zettel = zettelVon(db, c, wer.nutzerId, ergebnis.status, optionen.url, kontext.jetzt);
+        const mail = await zettelSenden(db, optionen.mail, wer.nutzerId, zettel);
+        return c.json({ ...ansicht(db, c, wer.nutzerId, ergebnis.status), mail }, 201);
+      })
+      .post("/gegeneintrag", recht("zeiten:korrigieren"), async (c) => {
+        const eingabe = await koerper(c, gegeneintragSchema);
+        if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
+        const wer = person(db, c, eingabe.data.nutzerId, "zeiten:alle");
+        if (!wer.ok) return c.json({ fehler: wer.fehler }, wer.status);
+        const ergebnis = gegeneintragAnlegen(db, schreibDb, kontextVon(c, jetzt), {
+          ...eingabe.data,
+          nutzerId: wer.nutzerId,
+        });
+        if (!ergebnis.ok) return c.json({ fehler: ergebnis.grund }, 409);
+        return c.json({ korrekturId: ergebnis.korrekturId }, 201);
+      })
+  );
 };

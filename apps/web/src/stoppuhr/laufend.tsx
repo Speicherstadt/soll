@@ -8,6 +8,7 @@ import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
 import { LaufendNotiz } from "./notiz.tsx";
+import { NotizEingabe } from "./notizEingabe.tsx";
 import type { StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
 import { buchbar, wahlText } from "./text.ts";
@@ -91,7 +92,11 @@ export const LaufendKarte = (props: {
           {m.stoppuhr_stoppen()}
         </Button>
       </div>
-      <LaufendNotiz laufend={props.laufend} onSpeichern={props.onNotiz} />
+      <LaufendNotiz
+        laufend={props.laufend}
+        notizen={props.quelle.notizen()}
+        onSpeichern={props.onNotiz}
+      />
       <div class="h-1.5 w-full overflow-hidden rounded-full bg-muted" aria-hidden="true">
         <div
           class="h-full rounded-full bg-foreground/80 transition-[width] duration-300"
@@ -139,6 +144,7 @@ export const Wechsel = (props: {
       class="grid grid-cols-1 gap-3 rounded-lg bg-muted/25 p-3.5 sm:grid-cols-2 sm:items-end"
       onSubmit={async (event) => {
         event.preventDefault();
+        if (props.arbeitet) return;
         const formular = event.currentTarget;
         const daten = new FormData(formular);
         if (!(await props.onStarten(wahlAus(daten), notizAus(daten)))) return;
@@ -157,20 +163,19 @@ export const Wechsel = (props: {
         <label for={`${id}-notiz`} class="font-medium">
           {m.stoppuhr_notiz()}
         </label>
-        <input
+        <NotizEingabe
           id={`${id}-notiz`}
           name="notiz"
           class={feld}
-          maxlength={500}
-          autocomplete="off"
           placeholder={m.stoppuhr_notiz_platzhalter()}
+          notizen={props.quelle.notizen()}
         />
       </div>
       <Button
         type="submit"
         variant="outline"
         class="min-h-11 w-full sm:col-span-2 sm:w-auto sm:justify-self-end sm:px-4 md:h-9 md:min-h-9"
-        disabled={props.arbeitet}
+        aria-disabled={props.arbeitet ? "true" : undefined}
       >
         <Icon icon={Play} size={15} />
         {props.laufend ? m.stoppuhr_wechseln() : m.stoppuhr_starten()}

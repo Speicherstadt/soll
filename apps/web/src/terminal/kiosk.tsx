@@ -119,6 +119,7 @@ export const Kiosk = () => {
                   bis={a().bis}
                   jetzt={kiosk.jetzt()}
                   beschaeftigt={kiosk.beschaeftigt()}
+                  mitPin={"pin" in a().ausweis}
                   onStempeln={kiosk.stempeln}
                   onFertig={kiosk.zurueck}
                 />
@@ -133,6 +134,7 @@ export const Kiosk = () => {
                   bis={a().bis}
                   jetzt={kiosk.jetzt()}
                   beschaeftigt={kiosk.beschaeftigt()}
+                  mitPin={"pin" in a().ausweis}
                   onStempeln={kiosk.stempeln}
                   onFertig={kiosk.zurueck}
                 />

@@ -1,4 +1,4 @@
-import { eingabeInBerlin, minuteInBerlin, tagInBerlin } from "@soll/arbeitszeit";
+import { eingabeInBerlin, minuteInBerlin, plusTage, tagInBerlin } from "@soll/arbeitszeit";
 import { minuteAus } from "../zeiten/aktionen.ts";
 
 const zwei = (zahl: number) => String(zahl).padStart(2, "0");
@@ -49,6 +49,65 @@ export const endeNachDauer = (datum: string, beginnFeld: string, dauerFeld: stri
   if (beginn === null) return null;
   const ende = beginn + minuten * 60_000;
   return { beginn, ende, feld: uhrzeitFeld(ende), naechsterTag: tagInBerlin(ende) !== datum };
+};
+
+/**
+ * What the fields of a booking begin with (times as HH:MM or empty). `genau` are the instants behind
+ * them, where the clock alone cannot name them: of the hour that comes twice in October a time typed
+ * is always the first.
+ */
+export type ZeitStart = {
+  tag: string;
+  beginn: string;
+  ende: string;
+  genau?: { beginn: number; ende: number };
+};
+
+/** The fields for a gap: on the date it begins, past midnight in a night shift too */
+export const lueckeStart = ({ beginn, ende }: { beginn: number; ende: number }): ZeitStart => ({
+  tag: tagInBerlin(beginn),
+  beginn: uhrzeitFeld(beginn),
+  ende: uhrzeitFeld(ende),
+  genau: { beginn, ende },
+});
+
+/** The exact instants of a start whose fields are left as they began, else nothing */
+const unveraendert = (start: ZeitStart, tag: string, beginn: string, ende: string) =>
+  tag === start.tag && beginn === start.beginn && ende === start.ende ? start.genau : undefined;
+
+/** Whether the end typed lies on the day after `tag`: not after the begin, unless `genau` says it */
+export const endetAmNaechstenTag = (
+  start: ZeitStart,
+  tag: string,
+  beginn: string,
+  ende: string,
+): boolean => {
+  const genau = unveraendert(start, tag, beginn, ende);
+  if (genau) return tagInBerlin(genau.ende) !== tag;
+  const von = minuteAus(beginn);
+  const bis = minuteAus(ende);
+  return von !== null && bis !== null && bis <= von;
+};
+
+/**
+ * The instants a form names on a Berlin clock: an end before the begin lies on the next day (a
+ * night shift); null for a time the day does not have. Fields left as they began name `genau`.
+ */
+export const spanneAus = (daten: FormData, laeuft: boolean, start: ZeitStart) => {
+  const [datum, beginnFeld, endeFeld] = ["datum", "beginn", "ende"].map((name) =>
+    String(daten.get(name) ?? ""),
+  ) as [string, string, string];
+  const genau = unveraendert(start, datum, beginnFeld, endeFeld);
+  if (genau) return genau;
+  const von = minuteAus(beginnFeld);
+  if (von === null) return null;
+  const beginn = eingabeInBerlin(datum, von);
+  if (beginn === null) return null;
+  if (laeuft) return { beginn };
+  const bis = minuteAus(endeFeld);
+  if (bis === null) return null;
+  const ende = eingabeInBerlin(bis <= von ? plusTage(datum, 1) : datum, bis);
+  return ende === null ? null : { beginn, ende };
 };
 
 /** The begin to propose for a booking added on a day: where the day's last finished one ended */

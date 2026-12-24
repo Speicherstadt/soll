@@ -5,6 +5,7 @@ import { darf } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import {
   bucht,
+  notizenVon,
   stoppuhrStarten,
   stoppuhrStoppen,
   stoppuhrTag,
@@ -58,8 +59,15 @@ export const stoppuhrRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
         return wer.status === 422
           ? c.json({ fehler: "unbekannt" }, 404)
           : c.json({ fehler: wer.fehler }, wer.status);
-      return c.json(stoppuhrTag(db, c.get("betriebId"), wer.nutzerId, eingabe.data.tag, jetzt()));
+      const { tag } = eingabe.data;
+      return c.json(
+        stoppuhrTag(db, c.get("betriebId"), wer.nutzerId, tag, jetzt(), c.get("nutzerId")),
+      );
     })
+    // always the caller's own, for owner and planner too: a help for typing, not a view of others
+    .get("/notizen", (c) =>
+      c.json({ notizen: notizenVon(db, c.get("betriebId"), c.get("nutzerId")) }),
+    )
     .post("/start", async (c) => {
       const eingabe = startSchema.safeParse(await koerper(c));
       if (!eingabe.success) return ungueltig(c);

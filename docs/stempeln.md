@@ -32,6 +32,10 @@ Es zählt die Uhr des Servers, nicht die des Geräts: Wer um 7:58 Uhr auf „Kom
 Uhr eingestempelt, auch wenn das Handy falsch geht. Die Zeit des Geräts speichert Soll daneben, für
 das [Stempeln ohne Netz](#ohne-netz).
 
+Nach jeder Stempelung ruhen die Knöpfe zwei Sekunden. Der nächste Schritt steht an derselben Stelle, und ein
+versehentlicher Doppeltipp auf „Kommen“ würde sonst gleich eine Pause beginnen. Aus demselben Grund
+ruht am Terminal die Auswahl nach einer getippten PIN eine Sekunde, nach QR-Code oder Karte nicht.
+
 Soll stempelt **nie selbst aus**. Wer das Gehen vergisst, bleibt eingestempelt; ab Mitternacht (bei
 einer Nachtschicht 16 Stunden nach Beginn) zeigt Heute den Hinweis „Gehen fehlt“ mit
 § 3 Abs. 2 Nr. 1 ArbSchG, bis die Zeit nachgetragen ist. Vorher erinnert Soll per Benachrichtigung

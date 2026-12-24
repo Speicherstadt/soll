@@ -18,6 +18,13 @@ describe("parseEnv", () => {
     expect(parseEnv({ SOLL_PORT: "28200", SOLL_SECRET_KEY: KEY }).port).toBe(28200);
   });
 
+  it("takes new accounts unless SOLL_REGISTRIERUNG is zu, and refuses a typo", () => {
+    const offen = (wert?: string) =>
+      parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_REGISTRIERUNG: wert }).registrierungOffen;
+    expect([offen(), offen("offen"), offen("zu")]).toEqual([true, true, false]);
+    expect(() => offen("nein")).toThrow(/SOLL_REGISTRIERUNG/);
+  });
+
   it("refuses a port out of range", () => {
     expect(() => parseEnv({ SOLL_PORT: "70000", SOLL_SECRET_KEY: KEY })).toThrow();
   });
@@ -43,6 +50,15 @@ describe("parseEnv", () => {
       /32 bytes/,
     );
     expect(() => parseEnv({ SOLL_SECRET_KEY: "kein-schluessel!" })).toThrow(/32 bytes/);
+  });
+
+  it("backs up daily only when SOLL_BACKUP_KEEP says how many to keep", () => {
+    const behalten = (wert?: string) =>
+      parseEnv({ SOLL_SECRET_KEY: KEY, SOLL_BACKUP_KEEP: wert }).sicherungenBehalten;
+    expect(behalten()).toBeNull();
+    expect(behalten("14")).toBe(14);
+    for (const wert of ["", "0", "-1", "1.5", "viele", "10000"])
+      expect(() => behalten(wert)).toThrow(/SOLL_BACKUP_KEEP must be/);
   });
 
   it("reads SMTP for mail only with a sender, and none without both", () => {

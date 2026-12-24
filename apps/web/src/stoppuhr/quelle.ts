@@ -1,8 +1,16 @@
+import { useQuery } from "@tanstack/solid-query";
 import { createMemo, createSignal, onSettled } from "solid-js";
-import { abfrage, aenderung, daten, schreiben } from "../abfragen/abfrage.ts";
+import {
+  type Abgefragt,
+  abfrage,
+  aenderung,
+  behalten,
+  daten,
+  schreiben,
+} from "../abfragen/abfrage.ts";
 import { alle, PFAD, ressourcen } from "../abfragen/schluessel.ts";
-import { type Antwort, api } from "../api.ts";
-import type { Wahl } from "./typen.ts";
+import { type Antwort, anfrage, api } from "../api.ts";
+import type { Buchung, StoppuhrTag, Wahl } from "./typen.ts";
 
 const PZ = "/api/v1/projektzeit";
 
@@ -10,10 +18,38 @@ const PZ = "/api/v1/projektzeit";
 const TAKT_MS = 15_000;
 
 /** How often the running booking's seconds count on: only the display reads them */
-const SEKUNDE_MS = 1_000;
+export const SEKUNDE_MS = 1_000;
 
 /** A booking changes the stopwatch's days and the budgets of the orders */
-const BUCHUNG_AENDERT = [alle(PFAD.stoppuhr), alle(PFAD.projekte), alle(PFAD.auswertung)];
+const BUCHUNG_AENDERT = [
+  alle(PFAD.stoppuhr),
+  alle(PFAD.notizen),
+  alle(PFAD.projekte),
+  alle(PFAD.auswertung),
+];
+
+/** A day as the query keeps it, with the distance of the device's clock to the server's */
+type Geladen = { antwort: Abgefragt<StoppuhrTag>; abstand: number };
+
+/**
+ * The stopwatch's day. The distance to the server's clock is taken when the server answers and stays
+ * with the day: the day may be read from the cache hours later, or be kept through a failed load.
+ */
+export const stoppuhrStand = (tag: () => string | undefined) =>
+  useQuery(() => {
+    const r = ressourcen.stoppuhr({ tag: tag() });
+    return {
+      queryKey: r.schluessel,
+      queryFn: async ({ client, queryKey }): Promise<Geladen> => {
+        const neu = await anfrage(r);
+        const vorher = client.getQueryData<Geladen>(queryKey);
+        return {
+          antwort: behalten(neu, vorher?.antwort),
+          abstand: neu.ok ? neu.daten.jetzt - Date.now() : (vorher?.abstand ?? 0),
+        };
+      },
+    };
+  });
 
 /**
  * The stopwatch's day (a query per day) with the orders, customers and activities to choose from,
@@ -21,17 +57,15 @@ const BUCHUNG_AENDERT = [alle(PFAD.stoppuhr), alle(PFAD.projekte), alle(PFAD.aus
  * server's to count the running booking on. Read under `<Loading>`.
  */
 export const stoppuhrQuelle = (tag: () => string | undefined) => {
-  const stand = abfrage(() => ressourcen.stoppuhr({ tag: tag() }));
+  const stand = stoppuhrStand(tag);
   const projekte = abfrage(ressourcen.projekte);
   const kunden = abfrage(ressourcen.kunden);
   const taetigkeiten = abfrage(ressourcen.taetigkeiten);
+  const notizen = abfrage(ressourcen.notizen);
   const [jetzt, setJetzt] = createSignal(Date.now());
   const [genau, setGenau] = createSignal(Date.now());
-  const ansicht = createMemo(() => daten(stand.data) ?? null);
-  const abstand = createMemo(() => {
-    const geladen = ansicht();
-    return geladen ? geladen.jetzt - Date.now() : 0;
-  });
+  const ansicht = createMemo(() => daten(stand.data.antwort) ?? null);
+  const abstand = createMemo(() => stand.data.abstand);
   onSettled(() => {
     const takt = setInterval(() => setJetzt(Date.now() + abstand()), TAKT_MS);
     const sekunden = setInterval(() => setGenau(Date.now() + abstand()), SEKUNDE_MS);
@@ -52,11 +86,16 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
     projekte: () => daten(projekte.data)?.projekte ?? [],
     kunden: () => daten(kunden.data)?.kunden ?? [],
     taetigkeiten: () => daten(taetigkeiten.data)?.taetigkeiten ?? [],
-    fehler: () => !stand.data.ok || !projekte.data.ok || !taetigkeiten.data.ok,
+    /** the person's earlier notes; until they are there the note is typed as ever, nothing waits */
+    notizen: () => (notizen.isPending ? [] : (daten(notizen.data)?.notizen ?? [])),
+    fehler: () => !stand.data.antwort.ok || !projekte.data.ok || !taetigkeiten.data.ok,
   };
 };
 
 export type StoppuhrQuelle = ReturnType<typeof stoppuhrQuelle>;
+
+/** The booking a stop ended; null when it had no minute yet, so nothing is booked */
+export type Gestoppt = { beendet: Buchung | null };
 
 /** A booking's fields as the dialog sends them */
 export type BuchungFelder = Wahl & { beginn: number; ende?: number; notiz: string };
@@ -66,20 +105,23 @@ export type BuchungFelder = Wahl & { beginn: number; ende?: number; notiz: strin
  * day and the budgets load again after each, and a refusal comes back as the answer
  */
 export const stoppuhrAktionen = () => {
-  const senden = aenderung<() => Promise<Antwort<unknown>>, unknown>(
-    (auftrag) => auftrag(),
-    () => BUCHUNG_AENDERT,
+  const senden = schreiben(() => BUCHUNG_AENDERT);
+  const stoppen = aenderung<Record<never, never>, Gestoppt>(
+    (body) => api(`${PZ}/stoppuhr/stopp`, { body }) as Promise<Antwort<Gestoppt>>,
+    // refused because none runs any more (stopped on another device): what is shown is out of date
+    (_, antwort) => (antwort.ok || antwort.fehler === "laeuft_nicht" ? BUCHUNG_AENDERT : []),
+    { immer: true },
   );
   // the note of the running booking on its own, so saving it while a button is pressed does not
   // disable the buttons (`arbeitet`): a press that began before the field lost its focus would be lost
   const notizSenden = schreiben(() => BUCHUNG_AENDERT);
   return {
-    arbeitet: () => senden.isPending,
+    arbeitet: () => senden.isPending || stoppen.isPending,
     starten: (wahl: Wahl, notiz = "") =>
       senden.mutate(() =>
         api(`${PZ}/stoppuhr/start`, { body: notiz === "" ? wahl : { ...wahl, notiz } }),
       ),
-    stoppen: () => senden.mutate(() => api(`${PZ}/stoppuhr/stopp`, { body: {} })),
+    stoppen: () => stoppen.mutate({}),
     aendern: (buchungId: string, felder: Partial<BuchungFelder>) =>
       senden.mutate(() => api(`${PZ}/buchungen/${buchungId}`, { method: "PATCH", body: felder })),
     notizAendern: (buchungId: string, notiz: string) =>

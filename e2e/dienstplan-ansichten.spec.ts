@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { betriebAnlegen, senden } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
+import { betriebMitPlan, planen } from "./plan.ts";
 
 test.use({ locale: "de", viewport: { width: 1440, height: 1000 } });
 const de = messagesOf("de");
@@ -94,4 +95,21 @@ test("Terminal settings page prints visibly when the QR card dialog is closed", 
   });
   expect(openState.h1Visibility).toBe("hidden");
   expect(openState.cardVisibility).toBe("visible");
+});
+
+test("the bar of a shift from 08:00 starts below the label 08:00 from right to left", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.addInitScript(() => localStorage.setItem("PARAGLIDE_LOCALE", "ar"));
+  const ort = await betriebMitPlan(page);
+  await planen(page, ort, "2026-12-22", "08:00", "14:00");
+  await page.goto("/dienstplan?tag=2026-12-22");
+  await page
+    .getByRole("button", { name: messagesOf("ar").plan_ansicht_tag ?? "", exact: true })
+    .click();
+  const kopf = await page.getByText("08:00", { exact: true }).boundingBox();
+  const balken = await page.getByRole("button", { name: /08:00–14:00/ }).boundingBox();
+  const rechts = (k: typeof kopf) => (k ? k.x + k.width : 0);
+  expect(Math.abs(rechts(kopf) - rechts(balken))).toBeLessThan(20);
 });

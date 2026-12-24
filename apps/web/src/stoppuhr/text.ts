@@ -1,13 +1,23 @@
+import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import type { Projekt, Taetigkeit } from "../projekte/typen.ts";
 import { taetigkeitName } from "../projekte/werte.ts";
-import type { Wahl } from "./typen.ts";
+import type { Buchung, Wahl } from "./typen.ts";
 
 /** The order of a booking by its name, or "ohne Auftrag" for internal time */
 export const projektText = (projekte: readonly Projekt[], projektId: string | null): string =>
   projektId === null
     ? m.stoppuhr_ohne_auftrag()
     : (projekte.find((projekt) => projekt.projektId === projektId)?.name ?? "");
+
+/** What a stop booked: the time and the order, or that the booking had no minute yet */
+export const gestopptText = (name: string, beendet: Buchung | null): string =>
+  beendet === null || beendet.ende === null
+    ? m.stoppuhr_leiste_ohne_minute()
+    : m.stoppuhr_leiste_gestoppt({
+        dauer: dauerText((beendet.ende - beendet.beginn) / 60_000),
+        name,
+      });
 
 /** What a booking is on, as one line: order · activity */
 export const wahlText = (
@@ -40,6 +50,7 @@ const FEHLER: Record<string, () => string> = {
   abgerechnet: m.buchung_fehler_abgerechnet,
   unterschrieben: m.buchung_fehler_unterschrieben,
   laeuft: m.buchung_fehler_laeuft,
+  laeuft_nicht: m.buchung_fehler_laeuft_nicht,
   archiviert: m.fehler_archiviert,
   netz: m.fehler_netz,
 };

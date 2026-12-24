@@ -1,5 +1,6 @@
 import {
   arbeitstage,
+  aufMinute,
   monatVon,
   plusTage,
   type Stempelart,
@@ -17,8 +18,10 @@ import {
   DEMO_TAETIGKEITEN,
   demoStartzustand,
   heuteTag,
+  mitUhr,
 } from "./demoDaten.ts";
 import { demoDienstplanGet, demoDienstplanWrite } from "./demoDienstplan.ts";
+import { demoAbschliessen, demoUebersicht } from "./demoMonat.ts";
 
 const zustand = demoStartzustand();
 
@@ -185,8 +188,18 @@ const getProjektzeitAntwort = (pfad: string, query: URLSearchParams): unknown =>
       gestempeltMinuten: 220,
       gebuchtMinuten: 150,
       hinweis: null,
+      luecken: [
+        { beginn: mitUhr(7, 3), ende: mitUhr(7, 15), minuten: 12 },
+        { beginn: mitUhr(9, 45), ende: mitUhr(10, 43), minuten: 58 },
+      ],
       zuletzt: [{ projektId: "p1", taetigkeitId: "t2" }],
     } satisfies Daten<R["stoppuhr"]>;
+  if (pfad === "/api/v1/projektzeit/stoppuhr/notizen")
+    return {
+      notizen: zustand.stoppuhr.buchungen
+        .filter((buchung) => buchung.notiz !== "")
+        .map(({ notiz, projektId }) => ({ notiz, projektId })),
+    } satisfies Daten<R["notizen"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise")
     return { nachweise: [] } satisfies Daten<R["nachweise"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise/vorschau") {
@@ -229,6 +242,8 @@ const getAntwort = (pfad: string, query: URLSearchParams): unknown => {
     return { quellen: [], fruehestens: null } satisfies Daten<R["sollquellen"]>;
   if (pfad === "/api/v1/arbeitszeit/tag") return tagDaten(query.get("datum") ?? heuteTag());
   if (pfad === "/api/v1/arbeitszeit/monat") return monatDaten(query.get("monat") ?? "2026-11");
+  if (pfad === "/api/v1/arbeitszeit/monat/uebersicht")
+    return demoUebersicht(query.get("monat") ?? "2026-11");
   if (pfad === "/api/v1/arbeitszeit/woche") return wocheDaten(query.get("tag") ?? heuteTag());
   if (pfad === "/api/v1/arbeitszeit/abwesenheiten")
     return {
@@ -282,6 +297,8 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
     ];
     return { ok: true };
   }
+  if (pfad === "/api/v1/arbeitszeit/monat/abschliessen" && body.gesammelt)
+    return demoAbschliessen(body);
   if (pfad === "/api/v1/betrieb/module") {
     zustand.betrieb = {
       ...zustand.betrieb,
@@ -299,7 +316,7 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
       nutzerId: "jonas",
       projektId: body.projektId ? String(body.projektId) : null,
       taetigkeitId: String(body.taetigkeitId ?? "t1"),
-      beginn: Date.now(),
+      beginn: aufMinute(Date.now()),
       ende: null,
       tag: heuteTag(),
       notiz: String(body.notiz ?? ""),
@@ -313,14 +330,14 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
     return { ok: true };
   }
   if (pfad === "/api/v1/projektzeit/stoppuhr/stopp" && zustand.stoppuhr.laufend) {
-    const ende = Date.now();
-    const minuten = Math.max(1, Math.round((ende - zustand.stoppuhr.laufend.beginn) / 60000));
-    zustand.stoppuhr.buchungen = [
-      { ...zustand.stoppuhr.laufend, ende, minuten },
-      ...zustand.stoppuhr.buchungen,
-    ];
+    const { laufend } = zustand.stoppuhr;
+    const ende = aufMinute(Date.now());
+    const minuten = (ende - laufend.beginn) / 60_000;
+    // as the server: a booking without a minute yet is not booked
+    const beendet = minuten > 0 ? { ...laufend, ende, minuten } : null;
+    if (beendet) zustand.stoppuhr.buchungen = [beendet, ...zustand.stoppuhr.buchungen];
     zustand.stoppuhr.laufend = null;
-    return { ok: true };
+    return { beendet };
   }
   const dienstplan = demoDienstplanWrite(pfad, body, methode);
   if (dienstplan !== undefined) return dienstplan;

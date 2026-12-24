@@ -41,6 +41,15 @@ export const tagText = (tag: Tag, mitJahr = false): string =>
     numberingSystem: "latn",
   }).format(Date.parse(`${tag}T12:00:00Z`));
 
+/**
+ * "Feiertage: 25.12. 1. Weihnachtstag · 26.12. 2. Weihnachtstag"; the German names stand in a
+ * Unicode isolate, else a right-to-left page tears "1." from its name
+ */
+export const feiertageText = (feiertage: readonly { tag: Tag; name: string }[]): string =>
+  m.abw_team_feiertage({
+    feiertage: feiertage.map((f) => `${tagText(f.tag)} \u2068${f.name}\u2069`).join(" · "),
+  });
+
 /** The span of an absence: one day, from–to, or from with an open end */
 export const zeitraumText = (a: { von: Tag; bis: Tag | null }): string =>
   a.bis === null

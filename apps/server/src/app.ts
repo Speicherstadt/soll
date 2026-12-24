@@ -25,6 +25,7 @@ import {
 } from "./modules/umzug/index.ts";
 import { ratenGrenze } from "./modules/zugaenge/index.ts";
 import { abwesenheitRouten } from "./routes/abwesenheiten.ts";
+import { anmeldungRouten } from "./routes/anmeldung.ts";
 import { auskunftRouten } from "./routes/auskunft.ts";
 import { auslastungRouten } from "./routes/auslastung.ts";
 import { auswertungRouten } from "./routes/auswertung.ts";
@@ -223,6 +224,7 @@ export const createApp = (deps: AppDeps) => {
 
   app.get("/health", (c) => c.json({ status: "ok", version }));
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+  app.route("/api/v1/anmeldung", anmeldungRouten(auth));
   app.route("/api/v1/einladung", oeffentlicheEinladungRouten(db, schreibDb, auth, now));
   app.route("/api/v1/pruefen", pruefRouten(db, now));
   app.route("/api/v1/openapi.json", openapiRouten({ version, url }));

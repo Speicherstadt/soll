@@ -1,4 +1,5 @@
 import type { abwesenheitRouten } from "../../../server/src/routes/abwesenheiten.ts";
+import type { anmeldungRouten } from "../../../server/src/routes/anmeldung.ts";
 import type { RoutenAntwort } from "../../../server/src/routes/antworttyp.ts";
 import type { auslastungRouten } from "../../../server/src/routes/auslastung.ts";
 import type { auswertungRouten } from "../../../server/src/routes/auswertung.ts";
@@ -81,10 +82,13 @@ export const PFAD = {
   zugaenge: "/api/v1/zugaenge",
   // the business's people with name and role, for inviting after the setup (#152)
   mitglieder: "/api/v1/mitglieder",
+  // what the sign-in page offers, asked without a session
+  anmeldung: "/api/v1/anmeldung",
   terminalGeraete: `${TERMINAL}/geraete`,
   terminalPersonen: `${TERMINAL}/personen`,
   terminalKarten: `${TERMINAL}/karten`,
   stoppuhr: `${PZ}/stoppuhr`,
+  notizen: `${PZ}/stoppuhr/notizen`,
   // the kiosk's own state, asked with its device token instead of a session (terminal/ablauf.ts)
   kiosk: "/api/v1/kiosk",
   nachweise: `${PZ}/stundennachweise`,
@@ -125,6 +129,7 @@ const einfach = <T>(ziel: Route<T>): Ressource<T> => ({ ...ziel, schluessel: [zi
  * "/personen">`): the type of its data comes from there (docs/entwicklung.md, "Daten laden").
  */
 export const ressourcen = {
+  anmeldung: () => einfach(route<typeof anmeldungRouten, "/">(PFAD.anmeldung)),
   personen: () => einfach(route<typeof zeitRouten, "/personen">(PFAD.personen)),
   modelle: () => einfach(route<typeof modellRouten, "/">(PFAD.modelle)),
   sollquellen: () => einfach(route<typeof sollquellenRouten, "/">(PFAD.sollquellen)),
@@ -132,6 +137,17 @@ export const ressourcen = {
     mitParametern(route<typeof zeitRouten, "/tag">(PFAD.tag), parameter),
   monat: (parameter: { monat: string; nutzerId?: string | undefined }) =>
     mitParametern(route<typeof monatRouten, "/">(PFAD.monat), parameter),
+  /** everyone's month (#213); its key lies below the month's, as whatever changes one changes the list */
+  monatsuebersicht: (monat: string) => {
+    const ressource = mitParametern(
+      route<typeof monatRouten, "/uebersicht">(`${PFAD.monat}/uebersicht`),
+      { monat },
+    );
+    return {
+      ...ressource,
+      schluessel: [PFAD.monat, ...ressource.schluessel] as typeof ressource.schluessel,
+    };
+  },
   /** a week of a person (#139); its key lies below the month's, as whatever changes a month changes its weeks */
   arbeitswoche: (parameter: { tag: string; nutzerId?: string | undefined }) => {
     const ressource = mitParametern(route<typeof zeitRouten, "/woche">(`${AZ}/woche`), parameter);
@@ -178,6 +194,8 @@ export const ressourcen = {
   terminalKarten: () => einfach(route<typeof kartenRouten, "/">(PFAD.terminalKarten)),
   stoppuhr: (parameter: { tag?: string | undefined }) =>
     mitParametern(route<typeof stoppuhrRouten, "/">(PFAD.stoppuhr), parameter),
+  /** the notes the person wrote on earlier bookings (#195) */
+  notizen: () => einfach(route<typeof stoppuhrRouten, "/notizen">(PFAD.notizen)),
   nachweise: () => einfach(route<typeof stundennachweisRouten, "/">(PFAD.nachweise)),
   nachweisVorschau: (parameter: {
     projektId: string;

@@ -92,7 +92,7 @@ Das Modul Arbeitszeit ist ausgeschaltet; Soll schließt keine Monate ab.
 
 ## 9\. Betriebsdokumentation: Betrieb und Datensicherung
 
-Der Befehl soll backup schreibt eine in sich stimmige Kopie der Datenbank, auch während der Server schreibt (SQLite VACUUM INTO), prüft sie mit PRAGMA integrity\_check und überschreibt nie eine vorhandene Datei. Verschlüsseln, Auslagern und Wegräumen alter Sicherungen übernimmt das Backup des Rechners; Soll tut das nicht selbst.
+Der Befehl soll backup schreibt eine in sich stimmige Kopie der Datenbank, auch während der Server schreibt (SQLite VACUUM INTO), prüft sie mit PRAGMA integrity\_check und überschreibt nie eine vorhandene Datei. Ist beim Betrieb des Servers SOLL\_BACKUP\_KEEP gesetzt, sichert Soll so täglich selbst und entfernt von diesen Sicherungen die ältesten über der eingestellten Zahl, nie andere Dateien. Verschlüsseln, Auslagern und das Wegräumen aller anderen Sicherungen übernimmt das Backup des Rechners.
 
 soll restore legt eine Sicherung nur in ein leeres Datenverzeichnis, prüft danach die Audit-Kette jedes Betriebs und nennt das Ergebnis. Der Server startet nur mit demselben SOLL\_SECRET\_KEY wie zur Zeit der Sicherung; der Schlüssel gehört deshalb getrennt von den Sicherungen verwahrt.
 

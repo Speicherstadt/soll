@@ -41,10 +41,10 @@ const BEREICHE: readonly Bereich[] = [
 /** The areas a tab on a phone may take, with their short names (DESIGN.md, "Aufbau") */
 const TABS: readonly Bereich[] = [
   { pfad: "/", name: () => m.nav_heute(), icon: Clock },
+  { pfad: "/zeiten", name: () => m.nav_zeiten(), icon: Timer },
   { pfad: "/dienstplan", name: () => m.nav_plan(), icon: CalendarDays },
   { pfad: "/abwesenheiten", name: () => m.nav_abwesenheit(), icon: TreePalm },
   { pfad: "/projekte", name: () => m.nav_projekte(), icon: Briefcase },
-  { pfad: "/zeiten", name: () => m.nav_zeiten(), icon: Timer },
   { pfad: "/mehr", name: () => m.nav_mehr(), icon: Ellipsis },
 ];
 
@@ -52,7 +52,7 @@ const TABS: readonly Bereich[] = [
 export const bereicheFuer = (module: Module): Bereich[] =>
   BEREICHE.filter((bereich) => sichtbar(module, bereich.pfad));
 
-/** The tab bar: Heute, two areas of the modules, Mehr */
+/** The tab bar: Heute, Zeiten, two more areas of the modules, Mehr */
 export const tabsFuer = (module: Module): Bereich[] => {
   const pfade = tabPfade(module);
   return TABS.filter((tab) => pfade.includes(tab.pfad));

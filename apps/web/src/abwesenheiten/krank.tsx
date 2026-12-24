@@ -153,7 +153,12 @@ export const Krank = (props: {
           <DatePicker id={`${id}-bis`} name="bis" min={props.heute} />
         </div>
         <div>
-          <Button type="submit" variant="outline" disabled={props.quelle.arbeitet()}>
+          <Button
+            class="h-auto! min-h-9 max-w-full whitespace-normal! py-1.5"
+            type="submit"
+            variant="outline"
+            disabled={props.quelle.arbeitet()}
+          >
             {m.abw_krank_melden()}
           </Button>
         </div>

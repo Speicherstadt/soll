@@ -16,6 +16,7 @@ export {
   type NeueBuchung,
 } from "./buchungen.ts";
 export type { Buchung } from "./buchungen-lesen.ts";
+export { type FruehereNotiz, notizenVon } from "./buchungen-lesen.ts";
 export type { Ergebnis, Grund } from "./ergebnis.ts";
 export {
   type Kunde,

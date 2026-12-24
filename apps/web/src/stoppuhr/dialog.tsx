@@ -6,17 +6,21 @@ import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
-import { uhrzeitFeld } from "./dauer.ts";
+import { lueckeStart, uhrzeitFeld } from "./dauer.ts";
+import { NotizEingabe } from "./notizEingabe.tsx";
 import type { BuchungFelder, StoppuhrAktionen, StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
 import { buchungFehler } from "./text.ts";
-import type { Buchung } from "./typen.ts";
+import type { Buchung, Luecke } from "./typen.ts";
 import { Zeitfelder, zeitEingabe } from "./zeitfelder.tsx";
 
-/** Change a booking, or add one by hand on a day, from a proposed begin (HH:MM or empty) */
+/**
+ * Change a booking, add one by hand on a day, from a proposed begin (HH:MM or empty), or book a gap
+ */
 export type BuchungBearbeiten =
   | { modus: "aendern"; buchung: Buchung }
-  | { modus: "nachtragen"; tag: string; beginn: string };
+  | { modus: "nachtragen"; tag: string; beginn: string }
+  | { modus: "luecke"; luecke: Luecke };
 
 /** The dialog to change or add a booking; closes once the server took it and the day shows it */
 export const BuchungDialog = (props: {
@@ -32,6 +36,7 @@ export const BuchungDialog = (props: {
   const laeuft = () => buchung()?.ende === null;
   const eingabe = zeitEingabe(() => {
     const bearbeiten = props.bearbeiten;
+    if (bearbeiten.modus === "luecke") return lueckeStart(bearbeiten.luecke);
     if (bearbeiten.modus === "nachtragen") return { ...bearbeiten, ende: "" };
     const { beginn, ende } = bearbeiten.buchung;
     return {
@@ -81,12 +86,12 @@ export const BuchungDialog = (props: {
           <label for={`${id}-notiz`} class="font-medium">
             {m.stoppuhr_notiz()}
           </label>
-          <input
+          <NotizEingabe
             id={`${id}-notiz`}
             name="notiz"
             class={feld}
-            maxlength={500}
             value={buchung()?.notiz ?? ""}
+            notizen={props.quelle.notizen()}
           />
         </div>
         <Fehler text={fehler()} />

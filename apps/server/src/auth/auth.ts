@@ -34,6 +34,8 @@ export type AuthDeps = {
   };
   /** Better Auth rate limiting; always on in production, only test harnesses may turn it off */
   ratenGrenze?: boolean;
+  /** False: only the first account of an instance and invited people get one (SOLL_REGISTRIERUNG) */
+  registrierungOffen?: boolean;
 };
 
 /**
@@ -79,10 +81,46 @@ const AKTEUR = "anmeldung";
  */
 const akteure = new AsyncLocalStorage<string>();
 
+/** Set while Soll itself creates the account of an accepted invitation */
+const eingeladen = new AsyncLocalStorage<true>();
+
+/** Whether a new account needs no invitation: always the first one, else nobody could set up */
+const registrierbar = (db: Db, offen: boolean): boolean =>
+  offen || db.select({ id: authSchema.user.id }).from(authSchema.user).limit(1).all().length === 0;
+
+const registrierungZu = () =>
+  new APIError("FORBIDDEN", {
+    code: "REGISTRIERUNG_ZU",
+    message: "new accounts need an invitation",
+  });
+
+/** The request to /api/auth being served, so a mark it set goes with it */
+const anfragen = new AsyncLocalStorage<symbol>();
+
+/**
+ * Right before an account is written: hashing the password takes a while, so several sign-ups on an
+ * empty instance all get past the first check. Check and mark run in one go, without an await; the
+ * mark goes when its request ends, or a sign-up whose write fails would keep the owner out.
+ */
+const nurEinErstesKonto = (db: Db, offen: boolean, vorgemerkt: Set<symbol>) => ({
+  user: {
+    create: {
+      before: async () => {
+        if (offen || eingeladen.getStore()) return;
+        if (vorgemerkt.size > 0 || !registrierbar(db, offen)) throw registrierungZu();
+        const anfrage = anfragen.getStore();
+        if (anfrage) vorgemerkt.add(anfrage);
+      },
+    },
+  },
+});
+
 type KontextFn = (betriebId: string) => { betriebId: string; akteur: string; jetzt: number };
 
-const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn) => ({
+const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn, offen: boolean) => ({
   before: createAuthMiddleware(async (ctx) => {
+    if (ctx.path === "/sign-up/email" && !eingeladen.getStore() && !registrierbar(db, offen))
+      throw registrierungZu();
     if (!MITGLIEDER_LESEN.includes(ctx.path)) return;
     const sitzung = await getSessionFromCtx(ctx);
     if (!sitzung) return;
@@ -156,15 +194,19 @@ const organisationPlugin = (
  * (BAULISTE.md S-106). Its tables stay outside the audit chain; its hooks mirror every business,
  * membership and role into Soll's tables, so these changes stand in the chain (CLAUDE.md).
  */
-const betterAuthFuer = ({
-  db,
-  schreibDb,
-  geheimerSchluessel,
-  url,
-  jetzt,
-  kennwort,
-  ratenGrenze = true,
-}: AuthDeps) => {
+const betterAuthFuer = (
+  {
+    db,
+    schreibDb,
+    geheimerSchluessel,
+    url,
+    jetzt,
+    kennwort,
+    ratenGrenze = true,
+    registrierungOffen = true,
+  }: AuthDeps,
+  vorgemerkt: Set<symbol>,
+) => {
   const kontext: KontextFn = (betriebId) => ({
     betriebId,
     akteur: akteure.getStore() ?? AKTEUR,
@@ -197,7 +239,8 @@ const betterAuthFuer = ({
           ...(kennwort ? { password: kennwort } : {}),
         },
         telemetry: { enabled: false },
-        hooks: authHooks(db, schreibDb, kontext),
+        hooks: authHooks(db, schreibDb, kontext, registrierungOffen),
+        databaseHooks: nurEinErstesKonto(db, registrierungOffen, vorgemerkt),
       },
       { clientIpHeader: CLIENT_IP_HEADER, rateLimit: ratenGrenze },
     ),
@@ -215,6 +258,8 @@ export type Auth = {
   handler: (request: Request) => Promise<Response>;
   /** The signed-in user and the business chosen in the session, or null */
   sitzung: (headers: Headers) => Promise<{ nutzerId: string; betriebId: string | null } | null>;
+  /** Whether someone without an invitation may create an account now */
+  registrierbar: () => boolean;
   /** An account with username and password, for a person without e-mail (invitation by link) */
   kontoAnlegen: (angaben: {
     benutzername: string;
@@ -233,7 +278,16 @@ export type Auth = {
 };
 
 export const createAuth = (deps: AuthDeps): Auth => {
-  const auth = betterAuthFuer(deps);
+  const vorgemerkt = new Set<symbol>();
+  const auth = betterAuthFuer(deps, vorgemerkt);
+  const beantworten = async (request: Request) => {
+    const anfrage = Symbol("request");
+    try {
+      return await anfragen.run(anfrage, () => auth.handler(request));
+    } finally {
+      vorgemerkt.delete(anfrage);
+    }
+  };
   return {
     handler: async (request) => {
       // without refreshing, so the session cookie is renewed only by the request itself
@@ -242,8 +296,8 @@ export const createAuth = (deps: AuthDeps): Auth => {
         query: { disableRefresh: true },
       });
       return angemeldet
-        ? akteure.run(angemeldet.user.id, () => auth.handler(request))
-        : auth.handler(request);
+        ? akteure.run(angemeldet.user.id, () => beantworten(request))
+        : beantworten(request);
     },
     sitzung: async (headers) => {
       const ergebnis = await auth.api.getSession({ headers });
@@ -252,18 +306,21 @@ export const createAuth = (deps: AuthDeps): Auth => {
         .activeOrganizationId;
       return { nutzerId: ergebnis.user.id, betriebId: aktiv ?? null };
     },
+    registrierbar: () => registrierbar(deps.db, deps.registrierungOffen ?? true),
     kontoAnlegen: async ({ benutzername, passwort, name, einladungId }) => {
       try {
-        const ergebnis = await auth.api.signUpEmail({
-          // Better Auth needs an address; a person invited without one gets an address that never
-          // receives mail (.invalid, RFC 2606) and signs in with the username
-          body: {
-            email: `${einladungId}@einladung.soll.invalid`,
-            password: passwort,
-            name,
-            username: benutzername,
-          },
-        });
+        const ergebnis = await eingeladen.run(true, () =>
+          auth.api.signUpEmail({
+            // Better Auth needs an address; a person invited without one gets an address that never
+            // receives mail (.invalid, RFC 2606) and signs in with the username
+            body: {
+              email: `${einladungId}@einladung.soll.invalid`,
+              password: passwort,
+              name,
+              username: benutzername,
+            },
+          }),
+        );
         return { ok: true, nutzerId: ergebnis.user.id };
       } catch (fehler) {
         const text = String((fehler as { body?: { code?: string } }).body?.code ?? fehler);

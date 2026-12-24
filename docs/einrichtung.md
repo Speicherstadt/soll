@@ -113,13 +113,13 @@ Die Navigation zeigt nur die Bereiche deiner Module:
 | Betrieb | Module | Seitenleiste | Tab-Leiste am Handy |
 | --- | --- | --- | --- |
 | Freelancer | Projektzeit | Heute, Projekte, Auswertungen, Einstellungen | Heute, Projekte, Mehr |
-| Café | Arbeitszeit, Dienstplan | Heute, Zeiten, Abwesenheiten, Dienstplan, Auswertungen, Einstellungen | Heute, Plan, Abwesenheit, Mehr |
-| SHK-Betrieb | Arbeitszeit, Projektzeit, Terminal | Heute, Zeiten, Abwesenheiten, Projekte, Auswertungen, Einstellungen | Heute, Abwesenheit, Projekte, Mehr |
-| alle Module | alle | alle sieben Bereiche | Heute, Plan, Abwesenheit, Mehr |
+| Café | Arbeitszeit, Dienstplan | Heute, Zeiten, Abwesenheiten, Dienstplan, Auswertungen, Einstellungen | Heute, Zeiten, Plan, Abwesenheit, Mehr |
+| SHK-Betrieb | Arbeitszeit, Projektzeit, Terminal | Heute, Zeiten, Abwesenheiten, Projekte, Auswertungen, Einstellungen | Heute, Zeiten, Abwesenheit, Projekte, Mehr |
+| alle Module | alle | alle sieben Bereiche | Heute, Zeiten, Plan, Abwesenheit, Mehr |
 
 Das Terminal hat keinen eigenen Bereich, es ist eine Ansicht auf dem Tablet. Die Tab-Leiste zeigt
-Heute, die ersten beiden Bereiche deiner Module aus Dienstplan, Abwesenheiten, Projekte und Zeiten,
-und „Mehr“ mit dem Rest. Wer eine Adresse eines abgeschalteten Moduls öffnet, landet bei Heute; der
+Heute, mit dem Modul Arbeitszeit die Zeiten, dazu die ersten beiden Bereiche deiner Module aus
+Dienstplan, Abwesenheiten und Projekte, und „Mehr“ mit dem Rest. Wer eine Adresse eines abgeschalteten Moduls öffnet, landet bei Heute; der
 Server lehnt die Aufrufe dieses Moduls ohnehin ab.
 
 Unter **Einstellungen → Module** schaltet der Inhaber die Module später um; die Navigation folgt

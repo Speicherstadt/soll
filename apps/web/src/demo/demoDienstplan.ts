@@ -1,3 +1,4 @@
+import { feiertageZwischen } from "@soll/arbeitszeit";
 import type { RoutenAntwort } from "../../../server/src/routes/antworttyp.ts";
 import type { dienstplanRouten } from "../../../server/src/routes/dienstplan.ts";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
@@ -122,12 +123,14 @@ export const wocheDaten = (query: URLSearchParams, heuteTag: string): Daten<R["w
         },
       ]
     : [];
+  const feiertage = feiertageZwischen({ land: "HH" }, tage[0] ?? "", tage[6] ?? "");
   return {
     standortId: "st1",
     tage,
     kw: { jahr, nummer },
     personen: DEMO_PERSONEN.map((p) => ({ nutzerId: p.nutzerId, name: p.name })),
     schichten: [...schichten, ...offen],
+    feiertage: feiertage.ok ? feiertage.feiertage.map(({ tag, name }) => ({ tag, name })) : [],
     deckung: [],
     befunde: [],
   };

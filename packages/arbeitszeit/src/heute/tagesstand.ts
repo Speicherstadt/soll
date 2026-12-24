@@ -83,6 +83,26 @@ const alsObGehen = (stempelungen: readonly Stempelung[], jetzt: number): Arbeits
   return ergebnis.ok ? ergebnis.wert : [];
 };
 
+/** Whether the running shift counts up to now: while working, until its Gehen is overdue (R-01) */
+const zaehltWeiter = (laufend: Schicht | null, tag: Tag, jetzt: number): boolean =>
+  laufend?.tag === tag && zustandVon(laufend) === "arbeit" && jetzt < (laufend.offen?.faellig ?? 0);
+
+/**
+ * A working day with the working time `tagesstand` counts: on the running day the shift that runs
+ * up to now. Undefined without a stamp on the day.
+ */
+export const gezaehlterTag = (
+  stempelungen: readonly Stempelung[],
+  jetzt: number,
+  tag: Tag,
+): Arbeitstag | undefined => {
+  const ergebnis = arbeitstage(stempelungen, jetzt);
+  if (!ergebnis.ok) return undefined;
+  const weiter = zaehltWeiter(laufendeSchicht(ergebnis.wert, jetzt), tag, jetzt);
+  const tage = weiter ? alsObGehen(stempelungen, jetzt) : ergebnis.wert;
+  return tage.find((eintrag) => eintrag.tag === tag);
+};
+
 const nurAm = <B extends { tage: readonly (Tag | null)[] }>(befunde: readonly B[], tag: Tag): B[] =>
   befunde.filter((befund) => befund.tage.includes(tag));
 
@@ -132,7 +152,7 @@ export const tagesstand = (
   const laufend = laufendeSchicht(ergebnis.wert, jetzt);
   const zustand = zustandVon(laufend);
   const imLauf = laufend !== null && laufend.tag === tag;
-  const vorschau = imLauf && zustand === "arbeit" && jetzt < (laufend.offen?.faellig ?? 0);
+  const vorschau = zaehltWeiter(laufend, tag, jetzt);
   const tage = vorschau ? alsObGehen(stempelungen, jetzt) : ergebnis.wert;
   const amTag = tage.find((eintrag) => eintrag.tag === tag);
   const echt = ergebnis.wert.find((eintrag) => eintrag.tag === tag);

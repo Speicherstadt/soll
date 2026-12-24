@@ -29,8 +29,8 @@ export const sichtbar = (module: Module, pfad: string): boolean => {
   return modul === undefined || module[modul];
 };
 
-/** The areas that may take a place in the tab bar, by how often a phone needs them */
-const TAB_KANDIDATEN = ["/dienstplan", "/abwesenheiten", "/projekte", "/zeiten"] as const;
+/** The areas that share two places of the tab bar, by how often a phone needs them */
+const TAB_KANDIDATEN = ["/dienstplan", "/abwesenheiten", "/projekte"] as const;
 
 /** Sub-routes that belong to a sidebar area so navigation stays highlighted there (#118) */
 const HAUPTBEREICH: Readonly<Record<string, string>> = {
@@ -47,9 +47,12 @@ export const aktiverBereich = (pfad: string, module: Module): string => {
   return HAUPTBEREICH[segment] ?? segment;
 };
 
-/** The tab bar on phones: Heute, the first two areas the business uses, and Mehr (DESIGN.md) */
+/**
+ * The tab bar on phones: Heute, one's own times with working time, the first two other areas the
+ * business uses, and Mehr (DESIGN.md)
+ */
 export const tabPfade = (module: Module): string[] => [
-  "/",
+  ...["/", "/zeiten"].filter((pfad) => sichtbar(module, pfad)),
   ...TAB_KANDIDATEN.filter((pfad) => sichtbar(module, pfad)).slice(0, 2),
   "/mehr",
 ];

@@ -8,7 +8,7 @@ import type { TagAnsicht } from "../zeiten/typen.ts";
 
 export const heuteTag = () => tagInBerlin(Date.now());
 
-const mitUhr = (stunde: number, minute: number): number => {
+export const mitUhr = (stunde: number, minute: number): number => {
   const jetzt = new Date();
   jetzt.setHours(stunde, minute, 0, 0);
   return jetzt.getTime();

@@ -158,6 +158,14 @@ describe("demoApi", () => {
     }
   });
 
+  test("GET /api/v1/dienstplan/woche names the holidays of the week", async () => {
+    const antwort = await anfrage(ressourcen.woche({ standortId: "st1", tag: "2026-12-25" }));
+    expect(antwort.ok && antwort.daten.feiertage).toEqual([
+      { tag: "2026-12-25", name: "1. Weihnachtstag" },
+      { tag: "2026-12-26", name: "2. Weihnachtstag" },
+    ]);
+  });
+
   // tdd-review finding: `demoApi.ts:107,125` introduces unlocalized German umlaut strings
   // ("Frühschicht", "Spätschicht") which fail CI `bunx checks` i18n check.
   test("demoApi.ts contains no unlocalized German umlaut strings flagged by checks i18n", () => {
@@ -237,5 +245,41 @@ describe("demoApi", () => {
     expect(woche.daten.nichtHinterlegt).toEqual([]);
     // Soll Mo–Fr 7:48; worked 9th 7:50, 12th 8:27, 13th 7:46, 14th 7:06, 15th 8:02
     expect(woche.daten.summen).toEqual({ sollMinuten: 2340, istMinuten: 2351, saldoMinuten: 11 });
+  });
+
+  // tdd-review finding: the demo answered a stop with `{ ok: true }`, without the ended booking, so
+  // `gestopptText` (stoppuhr/text.ts) read `ende` of undefined and the bar said nothing
+  test("a stop answers with the booking it ended, on whole minutes as the server does", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 0, 5, 8, 0, 40) });
+    try {
+      const start = { projektId: "p1", taetigkeitId: "t2" };
+      await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
+      vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 10));
+      const stopp = await demoAntwort("/api/v1/projektzeit/stoppuhr/stopp", { body: {} });
+      const beginn = Date.UTC(2026, 0, 5, 8);
+      const beendet = { ...start, beginn, ende: beginn + 85 * 60_000, minuten: 85 };
+      expect(stopp).toMatchObject({ ok: true, daten: { beendet } });
+
+      await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
+      vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 30));
+      const kurz = await demoAntwort("/api/v1/projektzeit/stoppuhr/stopp", { body: {} });
+      expect(kurz).toMatchObject({ ok: true, daten: { beendet: null } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("the list of everyone's month closes what may be closed together (#213)", async () => {
+    const lesen = async () => {
+      const antwort = await anfrage(ressourcen.monatsuebersicht("2026-10"));
+      return antwort.ok ? antwort.daten.personen : [];
+    };
+    const bereit = (await lesen()).filter((person) => person.gesammelt);
+    expect(bereit.map((person) => person.nutzerId)).toEqual(["anna", "jonas"]);
+    await demoAntwort("/api/v1/arbeitszeit/monat/abschliessen", {
+      body: { monat: "2026-10", nutzerId: "anna", gesammelt: true },
+    });
+    const anna = (await lesen()).find((person) => person.nutzerId === "anna");
+    expect(anna).toMatchObject({ abgeschlossenAm: expect.any(Number), gesammelt: false });
   });
 });

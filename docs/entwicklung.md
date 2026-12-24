@@ -136,7 +136,7 @@ Sitzung zur Anmeldung, ein Konto ohne Betrieb und einen Inhaber vor dem Abschlus
 (`apps/web/src/sitzung/ziel.ts`). Ist der Server nicht erreichbar, öffnet sie sich mit dem zuletzt
 gesehenen Betrieb, damit sie offline startet. Sie hat am Desktop eine Seitenleiste mit den
 Bereichen Heute, Zeiten, Abwesenheiten, Dienstplan, Projekte, Auswertungen und Einstellungen, am
-Handy eine Tab-Leiste mit Heute, Plan, Abwesenheit und Mehr; beide zeigen nur die Bereiche der
+Handy eine Tab-Leiste mit Heute, Zeiten, Plan, Abwesenheit und Mehr; beide zeigen nur die Bereiche der
 Module des Betriebs. Unter „Mehr“ und in den Einstellungen stehen Farben (hell, dunkel, wie das
 Gerät) und Sprache; beides merkt sich der Browser. Die Routen liegen in `apps/web/src/routes/`, der
 Routenbaum `routeTree.gen.ts` entsteht beim Build oder im Entwicklungsserver neu und ist
@@ -245,6 +245,8 @@ Der Server liest seine Einstellungen aus der Umgebung:
 | `SOLL_URL` | `http://localhost:8200` | Adresse der Instanz, für Einladungslinks, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:geheim@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für unverschlüsselte lokale Relays); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender der Mails, etwa `Soll <soll@example.de>`; seine Adresse ist auch der Kontakt für die Push-Dienste ([Erinnerungen](erinnerungen.md)) |
+| `SOLL_REGISTRIERUNG` | `offen` | `zu` nimmt neue Konten nur mit Einladung, das erste einer leeren Instanz ausgenommen |
+| `SOLL_BACKUP_KEEP` | – | tägliche Sicherung durch den Server, mit der Zahl der Stände, die bleiben ([Installation](installation.md#taeglich)); er startet dafür sich selbst als `soll backup`, weil `VACUUM INTO` den Prozess anhält, in dem es läuft |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IP-Adressen oder CIDR-Netze, mit Komma oder Leerzeichen getrennt), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |
 
 Neben dem Server kennt das Binary drei Befehle für den Betrieb, die ohne `SOLL_SECRET_KEY`

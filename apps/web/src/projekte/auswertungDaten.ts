@@ -44,7 +44,10 @@ const summen = (buchungen: readonly AuswertungBuchung[]): Summen => ({
 });
 
 /** The rows by a key, the groups in the order of their first row */
-const nach = <T>(zeilen: readonly T[], schluessel: (zeile: T) => string): [string, T[]][] => {
+export const nach = <T>(
+  zeilen: readonly T[],
+  schluessel: (zeile: T) => string,
+): [string, T[]][] => {
   const gruppen = new Map<string, T[]>();
   for (const zeile of zeilen)
     gruppen.set(schluessel(zeile), [...(gruppen.get(schluessel(zeile)) ?? []), zeile]);

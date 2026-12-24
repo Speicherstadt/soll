@@ -6,6 +6,7 @@ import type { Antwort } from "../api.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { ruhe } from "../rahmen/ruhe.ts";
 import { beginnVorschlag } from "./dauer.ts";
 import { type BuchungBearbeiten, BuchungDialog } from "./dialog.tsx";
 import { LaufendKarte, Wechsel } from "./laufend.tsx";
@@ -98,6 +99,23 @@ const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => 
   </Button>
 );
 
+/** Starts or switches; then „Wechseln“ rests in the place of „Starten“, or a double tap would switch */
+const startMitRuhe = (
+  aktionen: ReturnType<typeof stoppuhrAktionen>,
+  nach: (schreiben: Promise<Antwort<unknown>>) => Promise<boolean>,
+) => {
+  const { ruht, ruhen } = ruhe();
+  const starten = async (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
+    const buchungId = notizAn(laufend, wahl, notiz);
+    const ok = await nach(
+      buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz),
+    );
+    if (ok) ruhen();
+    return ok;
+  };
+  return { ruht, starten };
+};
+
 /**
  * The stopwatch (S-602) on Heute: the running booking with Stoppen, the switch in one tap, and the
  * bookings of a day with their sums, the hint, changes and bookings by hand
@@ -115,10 +133,7 @@ export const Stoppuhr = () => {
     setFehler(antwort.ok ? "" : buchungFehler(antwort.fehler));
     return antwort.ok;
   };
-  const starten = (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
-    const buchungId = notizAn(laufend, wahl, notiz);
-    return nach(buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz));
-  };
+  const { ruht, starten } = startMitRuhe(aktionen, nach);
   const nachtragen = () => {
     const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
     const geladen = quelle.ansicht();
@@ -163,7 +178,7 @@ export const Stoppuhr = () => {
                 quelle={quelle}
                 zuletzt={ansicht().zuletzt}
                 laufend={ansicht().laufend}
-                arbeitet={aktionen.arbeitet()}
+                arbeitet={aktionen.arbeitet() || ruht()}
                 onStarten={(wahl, notiz) => starten(ansicht().laufend, wahl, notiz)}
               />
               <Fehler text={fehler()} />
@@ -182,15 +197,17 @@ export const Stoppuhr = () => {
                 </div>
                 <HinweisKarte tag={ansicht()} />
                 <Show
-                  when={ansicht().buchungen.length > 0}
+                  when={ansicht().buchungen.length + (ansicht().luecken?.length ?? 0) > 0}
                   fallback={<p class="text-muted-foreground">{m.stoppuhr_leer()}</p>}
                 >
                   <BuchungListe
                     quelle={quelle}
                     buchungen={ansicht().buchungen}
+                    luecken={ansicht().luecken ?? []}
                     mitSchicht={ansicht().gestempeltMinuten !== null}
                     onAendern={(buchung) => setBearbeiten({ modus: "aendern", buchung })}
                     onEntfernen={(buchung) => setLoeschen(buchung)}
+                    onBuchen={(luecke) => setBearbeiten({ modus: "luecke", luecke })}
                   />
                 </Show>
               </div>

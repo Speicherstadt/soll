@@ -35,6 +35,8 @@ type Optionen = {
   clockifyFetch?: (anfrage: Request) => Promise<Response> | Response;
   /** Better Auth rate limit; off in tests unless a test exercises it directly */
   ratenGrenze?: boolean;
+  /** SOLL_REGISTRIERUNG; open unless a test closes it */
+  registrierungOffen?: boolean;
 };
 
 /**
@@ -63,6 +65,7 @@ const testApp = (optionen: Optionen, jetzt: () => number) => {
     jetzt,
     kennwort: testKennwort,
     ratenGrenze: optionen.ratenGrenze ?? false,
+    registrierungOffen: optionen.registrierungOffen ?? true,
   });
   const app = createApp({
     log: optionen.log ?? (() => undefined),

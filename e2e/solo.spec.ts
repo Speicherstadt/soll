@@ -89,6 +89,11 @@ const PZ = "/api/v1/projektzeit";
  * and one on the Sunday before this week, which the week must not count
  */
 const mitBuchungen = async (page: Page) => {
+  // in the first minute of the day nothing of today can be booked yet: wait it out
+  test.setTimeout(120_000);
+  await expect
+    .poll(() => Date.now() - beginnInBerlin(tagInBerlin(Date.now())), { timeout: 65_000 })
+    .toBeGreaterThanOrEqual(60_000);
   const ende = Math.floor(Date.now() / 60_000) * 60_000;
   const heute = tagInBerlin(ende);
   const minuten = Math.min(30, (ende - beginnInBerlin(heute)) / 60_000);

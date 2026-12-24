@@ -29,7 +29,7 @@ const ohne = (
  * `timew gaps` of Timewarrior). Working time is what the day counts: Ruhepausen are not in it, an
  * interruption under 15 minutes is (R-04), and a running shift counts up to the last full minute,
  * so a gap never ends in the future. `pausenabzugMinuten` are minutes the day deducts without
- * knowing when the break was: a day that misses no more than those has no gap.
+ * knowing when the break was: a day whose gaps add up to no more than those has none.
  */
 export const projektzeitLuecken = (
   stempelungen: readonly Stempelung[],
@@ -44,9 +44,8 @@ export const projektzeitLuecken = (
     .filter(({ beginn, ende }) => beginn < ende);
   const offen = buchungen
     .reduce(ohne, bloecke)
-    .map((rest) => ({ ...rest, minuten: (rest.ende - rest.beginn) / MINUTE }));
+    .map((rest) => ({ ...rest, minuten: (rest.ende - rest.beginn) / MINUTE }))
+    .filter((rest) => rest.minuten >= LUECKE_AB_MINUTEN);
   const fehlend = offen.reduce((summe, rest) => summe + rest.minuten, 0) - pausenabzugMinuten;
-  return fehlend < LUECKE_AB_MINUTEN
-    ? []
-    : offen.filter((rest) => rest.minuten >= LUECKE_AB_MINUTEN);
+  return fehlend < LUECKE_AB_MINUTEN ? [] : offen;
 };

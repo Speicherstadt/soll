@@ -2,20 +2,19 @@ import { istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { Button, Dialog, Icon } from "@soll/ui";
 import { CircleAlert, Plus } from "lucide";
 import { createSignal, createUniqueId, Loading, latest, Show } from "solid-js";
-import type { Antwort } from "../api.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { DatePicker } from "../rahmen/datePicker.tsx";
+import { mitFokus } from "../rahmen/fokus.ts";
 import { Fehler } from "../rahmen/karte.tsx";
-import { ruhe } from "../rahmen/ruhe.ts";
 import { beginnVorschlag } from "./dauer.ts";
 import { type BuchungBearbeiten, BuchungDialog } from "./dialog.tsx";
 import { LaufendKarte, Wechsel } from "./laufend.tsx";
 import { BuchungListe } from "./liste.tsx";
 import { stoppuhrAktionen, stoppuhrQuelle } from "./quelle.ts";
-import { notizAn } from "./start.ts";
-import { buchungFehler, wahlText } from "./text.ts";
-import type { Buchung, StoppuhrTag, Wahl } from "./typen.ts";
+import { stoppuhrSteuern } from "./steuern.ts";
+import { wahlText } from "./text.ts";
+import type { Buchung, StoppuhrTag } from "./typen.ts";
 
 /** More project time than stamped working time on the day: a hint with both sums, never a block */
 const HinweisKarte = (props: { tag: StoppuhrTag }) => (
@@ -100,23 +99,6 @@ const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => 
   </Button>
 );
 
-/** Starts or switches; then „Wechseln“ rests in the place of „Starten“, or a double tap would switch */
-const startMitRuhe = (
-  aktionen: ReturnType<typeof stoppuhrAktionen>,
-  nach: (schreiben: Promise<Antwort<unknown>>) => Promise<boolean>,
-) => {
-  const { ruht, ruhen } = ruhe();
-  const starten = async (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
-    const buchungId = notizAn(laufend, wahl, notiz);
-    const ok = await nach(
-      buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz),
-    );
-    if (ok) ruhen();
-    return ok;
-  };
-  return { ruht, starten };
-};
-
 /**
  * The stopwatch (S-602) on Heute: the running booking with Stoppen, the switch in one tap, and the
  * bookings of a day with their sums, the hint, changes and bookings by hand
@@ -124,17 +106,11 @@ const startMitRuhe = (
 export const Stoppuhr = () => {
   const id = createUniqueId();
   const [tag, setTag] = createSignal<string | undefined>(undefined);
-  const [fehler, setFehler] = createSignal("");
   const [bearbeiten, setBearbeiten] = createSignal<BuchungBearbeiten | null>(null);
   const [loeschen, setLoeschen] = createSignal<Buchung | null>(null);
   const quelle = stoppuhrQuelle(tag);
   const aktionen = stoppuhrAktionen();
-  const nach = async (schreiben: Promise<Antwort<unknown>>) => {
-    const antwort = await schreiben;
-    setFehler(antwort.ok ? "" : buchungFehler(antwort.fehler));
-    return antwort.ok;
-  };
-  const { ruht, starten } = startMitRuhe(aktionen, nach);
+  const { fehler, haelt, nach, starten, stoppen } = stoppuhrSteuern(aktionen);
   const nachtragen = () => {
     const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
     const geladen = quelle.ansicht();
@@ -172,14 +148,15 @@ export const Stoppuhr = () => {
                 gestempeltMinuten={ansicht().gestempeltMinuten}
                 summe={summeText(ansicht())}
                 arbeitet={aktionen.arbeitet()}
-                onStoppen={() => nach(aktionen.stoppen())}
+                onStoppen={() => mitFokus(stoppen, () => document.getElementById(`${id}-start`))}
                 onNotiz={(buchungId, notiz) => nach(aktionen.notizAendern(buchungId, notiz))}
               />
               <Wechsel
+                startId={`${id}-start`}
                 quelle={quelle}
                 zuletzt={ansicht().zuletzt}
                 laufend={ansicht().laufend}
-                arbeitet={aktionen.arbeitet() || ruht()}
+                arbeitet={haelt()}
                 onStarten={(wahl, notiz) => starten(ansicht().laufend, wahl, notiz)}
               />
               <Fehler text={fehler()} />

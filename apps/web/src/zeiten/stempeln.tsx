@@ -4,7 +4,11 @@ import { LogIn, LogOut, Pause, Play, Plus } from "lucide";
 import { createSignal, createUniqueId, Loading, Show } from "solid-js";
 import { AbgelehntListe, LueckenKarte, WartendKarte } from "../offline/hinweise.tsx";
 import { m } from "../paraglide/messages.js";
+import { breit } from "../rahmen/breite.ts";
+import { mitFokus } from "../rahmen/fokus.ts";
 import { Fehler } from "../rahmen/karte.tsx";
+import { buchtProjektzeit } from "../stoppuhr/bucht.ts";
+import { HeuteZeile } from "../stoppuhr/heuteZeile.tsx";
 import { type Aktion, aktionenFuer } from "./aktionen.ts";
 import { AusblickKarte, BefundListe } from "./befunde.tsx";
 import { heuteStempeln } from "./heute.ts";
@@ -28,17 +32,17 @@ const ICONS = { kommen: LogIn, gehen: LogOut, pause_starten: Pause, pause_beende
  * waits in the device's offline queue, what the server refused, and gaps in a device's numbers
  */
 export const Stempeln = () => {
-  const { quelle, schlange, fehler, arbeitet, stempeln } = heuteStempeln();
+  const { quelle, schlange, fehler, arbeitet, ruhen, stempeln } = heuteStempeln();
   const [korrektur, setKorrektur] = createSignal<Korrektur | null>(null);
   const aktionen = () => aktionenFuer(quelle.stand()?.zustand ?? "aus");
   const hauptId = createUniqueId();
-  const tippen = async (art: Stempelart) => {
-    const mitFokus = document.activeElement !== document.body;
-    await stempeln(art);
-    // Gehen goes with its own tap and took the focus with it: the next step gets it
-    if (mitFokus && document.activeElement === document.body)
-      document.getElementById(hauptId)?.focus({ preventScroll: true });
-  };
+  // Gehen goes with its own tap: the next step gets the focus
+  const tippen = (art: Stempelart) =>
+    mitFokus(
+      () => stempeln(art),
+      () => document.getElementById(hauptId),
+    );
+  const amHandy = !breit();
   return (
     <Loading>
       <Show
@@ -109,6 +113,15 @@ export const Stempeln = () => {
                         </Show>
                       </>
                     }
+                    darunter={
+                      <Show when={amHandy}>
+                        <HeuteZeile
+                          zustand={stand().zustand}
+                          ruht={arbeitet()}
+                          onGewechselt={ruhen}
+                        />
+                      </Show>
+                    }
                   />
                   <Show when={stand().ausblick}>
                     {(ausblick) => <AusblickKarte ausblick={ausblick()} />}
@@ -129,6 +142,7 @@ export const Stempeln = () => {
               <StempelListe
                 stempelungen={ansicht().stempelungen}
                 darfKorrigieren
+                eingeklappt={amHandy && buchtProjektzeit()}
                 onAendern={(stempel) => setKorrektur({ modus: "aendern", stempel })}
                 onEntfernen={(stempel) => setKorrektur({ modus: "entfernen", stempel })}
               />

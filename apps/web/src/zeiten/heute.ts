@@ -70,5 +70,5 @@ export const heuteStempeln = () => {
     setFehler(await vorgang.mutate(art));
   };
 
-  return { quelle: tag, schlange, fehler, arbeitet, stempeln };
+  return { quelle: tag, schlange, fehler, arbeitet, ruhen, stempeln };
 };

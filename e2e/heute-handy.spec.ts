@@ -1,0 +1,317 @@
+/* Heute on a phone: the stopwatch as a row under the stamp buttons (#142) */
+
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { betriebAnlegen, senden } from "./betrieb.ts";
+import { messagesOf } from "./locales.ts";
+import { thema } from "./thema.ts";
+
+test.use({ locale: "de", timezoneId: "Europe/Berlin" });
+const PZ = "/api/v1/projektzeit";
+const de = messagesOf("de");
+const t = (key: string, texte = de) => texte[key] ?? key;
+
+/** "Bad Elbhof" with Montage, booked before with `gebucht`, on the phone of the issue */
+const werkstatt = async (page: Page, { gebucht = true, name = "Bad Elbhof" } = {}) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await betriebAnlegen(page);
+  const { kundeId } = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
+  const projekt = { kundeId, name, farbe: "blau" };
+  const { projektId } = await senden(page, "POST", `${PZ}/projekte`, projekt);
+  const { taetigkeitId } = await senden(page, "POST", `${PZ}/taetigkeiten`, { name: "Montage" });
+  if (gebucht) {
+    const ende = Math.floor(Date.now() / 60_000) * 60_000 - 26 * 3_600_000;
+    const spanne = { beginn: ende - 3_600_000, ende, notiz: "Vorwand" };
+    await senden(page, "POST", `${PZ}/buchungen`, { projektId, taetigkeitId, ...spanne });
+  }
+  return { projektId, taetigkeitId, kundeId };
+};
+
+const zeile = (page: Page, texte = de) =>
+  page.getByRole("region", { name: t("stoppuhr_zeile", texte) });
+const in_ = (ort: Page | Locator, key: string, texte = de) =>
+  ort.getByRole("button", { name: t(key, texte), exact: true });
+const frei = (knopf: Locator) => expect(knopf).not.toHaveAttribute("aria-disabled", "true");
+
+/** The starts and stops the page sends */
+const schreibt = (page: Page) => {
+  const liste: { pfad: string; body: unknown }[] = [];
+  page.on("request", (anfrage) => {
+    const { pathname } = new URL(anfrage.url());
+    if (anfrage.method() === "POST" && pathname.startsWith(PZ))
+      liste.push({ pfad: pathname.slice(PZ.length), body: anfrage.postDataJSON() });
+  });
+  return liste;
+};
+
+/** Seen without scrolling: on the first screen and above the tab bar */
+const ohneScrollen = async (page: Page, ort: Locator, texte = de) => {
+  expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  const leiste = page.getByRole("navigation", { name: t("nav_bereiche", texte) });
+  const [feld, unten] = await Promise.all([ort.boundingBox(), leiste.boundingBox()]);
+  if (!feld || !unten) throw new Error("not on the page");
+  expect(feld.y).toBeGreaterThanOrEqual(0);
+  expect(feld.y + feld.height).toBeLessThanOrEqual(unten.y);
+};
+
+test.beforeEach(({ isMobile }) => test.skip(!isMobile, "the row is for phones"));
+
+test("one tap after Kommen starts what was booked last, nothing starts without it @phone", async ({
+  page,
+}) => {
+  const { projektId, taetigkeitId } = await werkstatt(page);
+  const gesendet = schreibt(page);
+  await page.goto("/");
+  await expect(in_(page, "stempeln_kommen")).toBeVisible();
+  await expect(page.getByRole("form", { name: t("stoppuhr_neu") })).toBeVisible();
+  // not stamped in, nothing runs: no offer
+  await expect(zeile(page)).toHaveCount(0);
+
+  await in_(page, "stempeln_kommen").click();
+  await expect(zeile(page)).toContainText("Bad Elbhof · Montage");
+  await expect(zeile(page)).toContainText(t("stoppuhr_zuletzt"));
+  await frei(in_(zeile(page), "stoppuhr_starten"));
+  expect(gesendet).toEqual([]);
+  // Kommen gave way to the next step; it stays the only filled button
+  await ohneScrollen(page, zeile(page));
+
+  await in_(zeile(page), "stoppuhr_starten").click();
+  await expect(in_(zeile(page), "stoppuhr_stoppen")).toBeVisible();
+  expect(gesendet).toEqual([{ pfad: "/stoppuhr/start", body: { projektId, taetigkeitId } }]);
+  await expect(zeile(page)).toContainText(/0:0[01]:\d{2}/);
+  // begun in the minute of the Kommen, it belongs to the shift
+  await expect(page.getByRole("row", { name: /Bad Elbhof/ })).not.toContainText(
+    t("stoppuhr_ohne_schicht"),
+  );
+  // a hint with its norm is no part of what folds away
+  await expect(page.getByText(/· § 4 ArbZG$/)).toBeVisible();
+  const gefuellt = await page
+    .locator("main button")
+    .evaluateAll(
+      (alle) =>
+        alle.filter((k) => k.classList.contains("bg-primary") && k.checkVisibility()).length,
+    );
+  expect(gefuellt).toBe(1);
+  for (const farben of ["light", "dark"] as const) {
+    await thema(page, farben);
+    expect((await new AxeBuilder({ page }).analyze()).violations, farben).toEqual([]);
+  }
+});
+
+test("switches from the row without scrolling @phone", async ({ page }) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  await in_(zeile(page), "stoppuhr_starten").click();
+  const wechseln = in_(zeile(page), "stoppuhr_wechseln");
+  await frei(wechseln);
+  await ohneScrollen(page, wechseln);
+  await wechseln.click();
+  const dialog = page.getByRole("dialog", { name: t("stoppuhr_wechseln") });
+  await dialog
+    .getByLabel(t("stoppuhr_auftrag"))
+    .selectOption({ label: t("stoppuhr_ohne_auftrag") });
+  await dialog.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: t("taetigkeit_fahrt") });
+
+  // a refusal stays in the dialog
+  await page.route("**/stoppuhr/start", (route) => route.abort(), { times: 1 });
+  await in_(dialog, "stoppuhr_wechseln").click();
+  await expect(dialog.getByRole("alert")).toHaveText(t("fehler_netz"));
+  await in_(dialog, "stoppuhr_wechseln").click();
+  await expect(dialog).toBeHidden();
+  await expect(zeile(page)).toContainText(
+    `${t("stoppuhr_ohne_auftrag")} · ${t("taetigkeit_fahrt")}`,
+  );
+  await expect(wechseln).toBeFocused();
+  // the dialog closed over the stamp buttons: a second tap there stamps nothing
+  await expect(in_(page, "stempeln_gehen")).toHaveAttribute("aria-disabled", "true");
+  await frei(in_(page, "stempeln_gehen"));
+});
+
+test("no second tap on a stamp or on the row presses what took its place @phone", async ({
+  page,
+}) => {
+  await werkstatt(page);
+  const gesendet = schreibt(page);
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  const starten = in_(zeile(page), "stoppuhr_starten");
+  // the row rests with the stamp buttons
+  await expect(starten).toHaveAttribute("aria-disabled", "true");
+  await starten.click({ force: true });
+  await frei(starten);
+  expect(gesendet).toEqual([]);
+
+  const doppelt = async (knopf: Locator, danach: Locator) => {
+    const feld = await knopf.boundingBox();
+    if (!feld) throw new Error("no button to tap");
+    const [x, y] = [feld.x + feld.width / 2, feld.y + feld.height / 2];
+    await page.mouse.click(x, y);
+    await expect(danach).toHaveAttribute("aria-disabled", "true");
+    await page.mouse.click(x, y);
+    // the same button took the new meaning, with the focus on it
+    await expect(danach).toBeFocused();
+    await page.keyboard.press("Enter");
+    await frei(danach);
+  };
+  const stoppen = in_(zeile(page), "stoppuhr_stoppen");
+  await doppelt(starten, stoppen);
+  expect(gesendet.map(({ pfad }) => pfad)).toEqual(["/stoppuhr/start"]);
+  await doppelt(stoppen, starten);
+  expect(gesendet.map(({ pfad }) => pfad)).toEqual(["/stoppuhr/start", "/stoppuhr/stopp"]);
+});
+
+test("Gehen leaves a running booking in sight, and a break offers none @phone", async ({
+  page,
+}) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  await expect(zeile(page)).toBeVisible();
+  await in_(page, "stempeln_pause_starten").click();
+  await expect(in_(page, "stempeln_pause_beenden")).toBeVisible();
+  await expect(zeile(page)).toHaveCount(0);
+  await in_(page, "stempeln_pause_beenden").click();
+  await in_(zeile(page), "stoppuhr_starten").click();
+  await in_(page, "stempeln_gehen").click();
+  await expect(in_(page, "stempeln_kommen")).toBeVisible();
+  const stoppen = in_(zeile(page), "stoppuhr_stoppen");
+  await frei(stoppen);
+  await stoppen.focus();
+  await page.keyboard.press("Enter");
+  // the row goes with it: the page takes the focus, so the keyboard does not start over
+  await expect(zeile(page)).toHaveCount(0);
+  await expect(page.locator("main")).toBeFocused();
+});
+
+for (const grund of ["none booked", "order archived", "activity archived", "customer archived"])
+  test(`offers only the choice: ${grund} @phone`, async ({ page }) => {
+    const { projektId, taetigkeitId, kundeId } = await werkstatt(page, {
+      gebucht: grund !== "none booked",
+    });
+    const ziel = {
+      "order archived": `projekte/${projektId}`,
+      "activity archived": `taetigkeiten/${taetigkeitId}`,
+      "customer archived": `kunden/${kundeId}`,
+    }[grund];
+    if (ziel) {
+      const antwort = await page.request.fetch(`${PZ}/${ziel}`, {
+        method: "PATCH",
+        data: { archiviert: true },
+        headers: { origin: "http://localhost:5178" },
+      });
+      expect(antwort.ok()).toBe(true);
+    }
+    await page.goto("/");
+    await in_(page, "stempeln_kommen").click();
+    const waehlen = in_(zeile(page), "stoppuhr_waehlen");
+    await expect(waehlen).toBeVisible();
+    await expect(in_(zeile(page), "stoppuhr_starten")).toHaveCount(0);
+    await frei(waehlen);
+    await waehlen.click();
+    const dialog = page.getByRole("dialog", { name: t("stoppuhr_neu") });
+    await expect(in_(dialog, "stoppuhr_starten")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(waehlen).toBeFocused();
+  });
+
+test("without a network the tap says so and books nothing, like the stopwatch @phone", async ({
+  page,
+}) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await expect(page.getByRole("form", { name: t("stoppuhr_neu") })).toBeVisible();
+  await page.route("**/api/**", (route) => route.abort());
+  await in_(page, "stempeln_kommen").click();
+  const starten = in_(zeile(page), "stoppuhr_starten");
+  await starten.click();
+  await expect(zeile(page).getByRole("alert")).toHaveText(t("fehler_netz"));
+  // it can be tapped again at once, and works when the network is back
+  await expect(starten).not.toHaveAttribute("aria-disabled", "true", { timeout: 500 });
+  await page.unroute("**/api/**");
+  await starten.click();
+  await expect(in_(zeile(page), "stoppuhr_stoppen")).toBeVisible();
+  await expect(zeile(page).getByRole("alert")).toHaveCount(0);
+});
+
+test("a stopwatch that does not load holds up no stamp @phone", async ({ page }) => {
+  await werkstatt(page);
+  await page.route(`**${PZ}/stoppuhr`, () => undefined);
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  await expect(in_(page, "stempeln_gehen")).toBeVisible();
+  await expect(zeile(page)).toHaveCount(0);
+});
+
+test("the stamps fold and open by keyboard, a correction keeps them open @phone", async ({
+  page,
+}) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await expect(page.getByText(t("stempelungen_keine"))).toBeVisible();
+  await in_(page, "stempeln_kommen").click();
+  const kopf = page.locator("summary", { hasText: t("stempelungen_titel") });
+  await expect(kopf).toHaveText(`${t("stempelungen_titel")}1`);
+  expect((await kopf.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  const liste = page.getByRole("list", { name: t("stempelungen_titel") });
+  await expect(liste).toHaveCount(0);
+  await kopf.focus();
+  await page.keyboard.press("Enter");
+  await expect(liste.getByRole("listitem")).toHaveCount(1);
+  await liste.getByRole("button", { name: /^Kommen um \d\d:\d\d ändern$/ }).click();
+  const dialog = page.getByRole("dialog", { name: t("korrektur_titel_aendern") });
+  await dialog.getByLabel(t("korrektur_uhrzeit")).fill("00:00");
+  await dialog.getByLabel(t("korrektur_grund")).fill("Schon früher angefangen");
+  await in_(dialog, "korrektur_speichern").click();
+  await expect(liste).toContainText("00:00");
+});
+
+test("without project time the stamps stay unfolded and there is no row @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page, {
+    beschaeftigte: true,
+    schichten: false,
+    kunden: false,
+    stempelort: false,
+  });
+  await page.goto("/");
+  await in_(page, "stempeln_kommen").click();
+  await expect(
+    page.getByRole("list", { name: t("stempelungen_titel") }).getByRole("listitem"),
+  ).toHaveCount(1);
+  await expect(zeile(page)).toHaveCount(0);
+});
+
+for (const locale of ["de", "en", "tr", "pl", "uk", "ar"])
+  test.describe(`in ${locale}`, () => {
+    test.use({ locale });
+    const texte = messagesOf(locale);
+
+    test("the row fits 320 px with targets of 44 px @phone", async ({ page }) => {
+      await werkstatt(page, { name: "Mehrfamilienhausfassadensanierung Elbhof" });
+      await page.setViewportSize({ width: 320, height: 800 });
+      await page.goto("/");
+      const passt = async () => {
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+          320,
+        );
+        const ort = await zeile(page, texte).boundingBox();
+        for (const knopf of await zeile(page, texte).getByRole("button").all()) {
+          const feld = await knopf.boundingBox();
+          if (!ort || !feld) throw new Error("not on the page");
+          expect(feld.height).toBeGreaterThanOrEqual(44);
+          expect(feld.x).toBeGreaterThanOrEqual(ort.x);
+          expect(feld.x + feld.width).toBeLessThanOrEqual(ort.x + ort.width);
+          expect(await knopf.evaluate((k) => k.scrollWidth - k.clientWidth)).toBeLessThanOrEqual(0);
+        }
+      };
+      await in_(page, "stempeln_kommen", texte).click();
+      await expect(zeile(page, texte)).toBeVisible();
+      await passt();
+      await in_(zeile(page, texte), "stoppuhr_starten", texte).click();
+      await expect(in_(zeile(page, texte), "stoppuhr_stoppen", texte)).toBeVisible();
+      await passt();
+    });
+  });

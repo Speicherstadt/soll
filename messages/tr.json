@@ -914,6 +914,8 @@
   "luecke_nicht_gebucht": "kaydedilmedi",
   "luecke_buchen": "Kaydet",
   "luecke_buchen_name": "{zeit} için kaydet",
+  "stoppuhr_zeile": "Şu anki proje süresi",
+  "stoppuhr_waehlen": "İş emri seç",
   "stoppuhr_leiste": "Çalışan kronometre",
   "stoppuhr_leiste_zu_heute": "{name}: kronometreye git",
   "stoppuhr_leiste_gestoppt": "Durduruldu: {name} için {dauer}",

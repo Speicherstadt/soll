@@ -914,6 +914,8 @@
   "luecke_nicht_gebucht": "niezaksięgowane",
   "luecke_buchen": "Zaksięguj",
   "luecke_buchen_name": "Zaksięguj {zeit}",
+  "stoppuhr_zeile": "Czas projektu teraz",
+  "stoppuhr_waehlen": "Wybierz zlecenie",
   "stoppuhr_leiste": "Działający stoper",
   "stoppuhr_leiste_zu_heute": "{name}: przejdź do stopera",
   "stoppuhr_leiste_gestoppt": "Zatrzymano: {dauer} na {name}",

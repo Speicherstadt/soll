@@ -914,6 +914,8 @@
   "luecke_nicht_gebucht": "nicht gebucht",
   "luecke_buchen": "Buchen",
   "luecke_buchen_name": "{zeit} buchen",
+  "stoppuhr_zeile": "Projektzeit jetzt",
+  "stoppuhr_waehlen": "Auftrag wählen",
   "stoppuhr_leiste": "Laufende Stoppuhr",
   "stoppuhr_leiste_zu_heute": "{name}: zur Stoppuhr",
   "stoppuhr_leiste_gestoppt": "Gestoppt: {dauer} auf {name}",

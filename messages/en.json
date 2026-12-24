@@ -914,6 +914,8 @@
   "luecke_nicht_gebucht": "not booked",
   "luecke_buchen": "Book",
   "luecke_buchen_name": "Book {zeit}",
+  "stoppuhr_zeile": "Project time now",
+  "stoppuhr_waehlen": "Choose order",
   "stoppuhr_leiste": "Running stopwatch",
   "stoppuhr_leiste_zu_heute": "{name}: go to the stopwatch",
   "stoppuhr_leiste_gestoppt": "Stopped: {dauer} on {name}",

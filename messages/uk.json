@@ -914,6 +914,8 @@
   "luecke_nicht_gebucht": "не записано",
   "luecke_buchen": "Записати",
   "luecke_buchen_name": "Записати {zeit}",
+  "stoppuhr_zeile": "Час проєкту зараз",
+  "stoppuhr_waehlen": "Вибрати замовлення",
   "stoppuhr_leiste": "Запущений секундомір",
   "stoppuhr_leiste_zu_heute": "{name}: до секундоміра",
   "stoppuhr_leiste_gestoppt": "Зупинено: {dauer} на {name}",

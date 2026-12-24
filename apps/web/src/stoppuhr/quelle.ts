@@ -86,8 +86,8 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
     projekte: () => daten(projekte.data)?.projekte ?? [],
     kunden: () => daten(kunden.data)?.kunden ?? [],
     taetigkeiten: () => daten(taetigkeiten.data)?.taetigkeiten ?? [],
-    /** the person's earlier notes; without them the note is typed as ever */
-    notizen: () => daten(notizen.data)?.notizen ?? [],
+    /** the person's earlier notes; until they are there the note is typed as ever, nothing waits */
+    notizen: () => (notizen.isPending ? [] : (daten(notizen.data)?.notizen ?? [])),
     fehler: () => !stand.data.antwort.ok || !projekte.data.ok || !taetigkeiten.data.ok,
   };
 };

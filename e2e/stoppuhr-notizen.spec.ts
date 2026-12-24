@@ -153,3 +153,56 @@ test("long notes stay in the width of the field, and the marked one in sight @ph
     await expect(markiert).toBeInViewport({ ratio: 0.9 });
   }
 });
+
+test("the arrows propose for what the field and the order say now, not for what was typed before", async ({
+  page,
+}) => {
+  await mitNotizen(page);
+  const notiz = formular(page).getByRole("combobox", { name: t("stoppuhr_notiz") });
+  await notiz.fill("vor");
+  await expect(vorschlaege(page)).toHaveText(["Vorrat gezählt", "Vorwand montiert"]);
+  // the order chosen after the text: its notes come first
+  // (selectOption alone would leave the focus in the note, a person does not)
+  const auftrag = formular(page).getByLabel(t("stoppuhr_auftrag"));
+  await auftrag.focus();
+  await auftrag.selectOption({ label: "Bad Elbhof" });
+  await notiz.press("ArrowDown");
+  await expect(vorschlaege(page)).toHaveText(["Vorwand montiert", "Vorrat gezählt"]);
+  await expect(vorschlaege(page).first()).toHaveAttribute("aria-selected", "true");
+});
+
+test("the field emptied by a start proposes nothing", async ({ page }) => {
+  await mitNotizen(page);
+  const notiz = formular(page).getByRole("combobox", { name: t("stoppuhr_notiz") });
+  await notiz.fill("vor");
+  await expect(vorschlaege(page)).toHaveCount(2);
+  await notiz.press("Enter");
+  await expect(notiz).toHaveValue("");
+  await notiz.press("ArrowDown");
+  await expect(notiz).toHaveAttribute("aria-expanded", "false");
+  await expect(vorschlaege(page)).toHaveCount(0);
+});
+
+test("the stopwatch does not wait for the earlier notes", async ({ page }) => {
+  await mitNotizen(page);
+  let weiter = () => {};
+  const warten = new Promise<void>((los) => {
+    weiter = los;
+  });
+  await page.route(`**${PZ}/stoppuhr/notizen`, async (route) => {
+    await warten;
+    await route.continue();
+  });
+  await page.reload();
+  await expect(formular(page).getByRole("button", { name: t("stoppuhr_starten") })).toBeVisible();
+  await stoppuhr(page)
+    .getByRole("button", { name: t("buchung_nachtragen") })
+    .click();
+  const notiz = page
+    .getByRole("dialog", { name: t("buchung_titel_nachtragen") })
+    .getByLabel(t("stoppuhr_notiz"));
+  await notiz.fill("lag");
+  weiter();
+  await expect(vorschlaege(page)).toHaveText(["Lager geräumt"]);
+  await expect(notiz).toHaveValue("lag");
+});

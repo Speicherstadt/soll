@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, createUniqueId, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, flush, Show } from "solid-js";
 import { verankert } from "./popover.tsx";
 import { naechsterIndex } from "./tastatur.ts";
 
@@ -28,6 +28,8 @@ export type ComboboxEingabeProps = {
   /** Shown when nothing matches; without it the list stays closed then */
   leer?: string;
   onText: (text: string, eingabe: HTMLInputElement) => void;
+  /** before an arrow opens the list: the field, or what the search depends on, may have changed since typing */
+  onOeffnen?: (text: string, eingabe: HTMLInputElement) => void;
   onWaehlen: (option: Option, eingabe: HTMLInputElement) => void;
   /** Esc while the list is closed; without it the key keeps its meaning (closing a dialog) */
   onEscape?: () => void;
@@ -137,6 +139,12 @@ export const ComboboxEingabe = (props: ComboboxEingabeProps) => {
     }
     if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
     event.preventDefault();
+    const feld = eingabe();
+    if (feld && props.onOeffnen && !sichtbar()) {
+      props.onOeffnen(feld.value, feld);
+      // the matches read below are the new ones
+      flush();
+    }
     setOffen(true);
     const ziel = naechsterIndex(event.key, markiert(), props.treffer.length, "vertikal");
     if (ziel !== undefined) setMarkiert(ziel);

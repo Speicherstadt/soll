@@ -38,6 +38,11 @@ export const NotizEingabe = (props: {
       label: notiz,
     })),
   );
+  const suchen = (text: string, eingabe: HTMLInputElement) =>
+    setGetippt({
+      text,
+      projektId: props.projektId === undefined ? auftragImFormular(eingabe) : props.projektId,
+    });
   return (
     <ComboboxEingabe
       id={props.id}
@@ -49,12 +54,10 @@ export const NotizEingabe = (props: {
       value={props.value}
       maxlength={500}
       onText={(text, eingabe) => {
-        setGetippt({
-          text,
-          projektId: props.projektId === undefined ? auftragImFormular(eingabe) : props.projektId,
-        });
+        suchen(text, eingabe);
         props.onText?.(text);
       }}
+      onOeffnen={suchen}
       onChange={props.onChange}
       onWaehlen={({ wert }, eingabe) => {
         eingabe.value = wert;

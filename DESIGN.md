@@ -118,7 +118,8 @@ steht wie Anmelden als eine Karte ohne Seitenleiste.
 Nachweise und Haben; Kunden, Sätze und Haben nur für Inhaber und Planer. Je Reiter oben ein umrandetes Formular zum Anlegen (am Desktop die
 Felder nebeneinander, am Handy untereinander), darunter die Tabelle; Archivieren, Zurückholen und
 Entfernen als Icon-Knöpfe am Ende der Zeile, „archiviert“ als Badge. Die festen internen Tätigkeiten
-tragen das Badge „intern“ und haben keine Knöpfe. Der Reiter **Auswertung** (für alle, die buchen) zeigt
+tragen das Badge „intern“ und am Ende der Zeile nur den Icon-Knopf zum Aus- und Einblenden;
+ausgeblendet dazu das Badge „ausgeblendet“. Der Reiter **Auswertung** (für alle, die buchen) zeigt
 oben den Monat mit zurück und vor wie in der Auslastung, darunter die Summen groß in Mono (mit
 eingeschalteter Auswertung je Person eine Tabelle je Person), dann die Filter in einem `details`
 „Filter“, am Desktop offen mit Von, Bis und den nativen Auswahlen in einer Reihe, am Handy

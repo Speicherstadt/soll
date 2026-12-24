@@ -133,6 +133,8 @@ Es gibt kein Stempeln, keine Prüfung nach dem Arbeitszeitgesetz, keine Abwesenh
 Dienstplan und keine Erinnerungen; als Inhaber bist du kein Arbeitnehmer, für dich gilt das
 Arbeitszeitgesetz nicht (§ 2 Abs. 2 ArbZG). Heute sagt das und schickt dich zu Projekte, wo du deine
 Stunden buchst. Die Adressen der anderen Bereiche führen zu Heute, der Server lehnt ihre Aufrufe ab.
+Die vier [festen Tätigkeiten](projektzeit.md#tatigkeiten) sind ausgeblendet: Vor der ersten Buchung
+legst du unter **Projekte → Tätigkeiten** eine eigene an oder blendest eine ein.
 
 Lädst du später die erste beschäftigte Person ein (Mitarbeiter, Planer, Lohnbüro oder
 Betriebsrat), schaltet Soll die Arbeitszeit ein, sobald sie die Einladung annimmt; ebenso, wenn eine

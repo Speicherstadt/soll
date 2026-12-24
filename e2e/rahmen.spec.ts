@@ -172,6 +172,12 @@ test("the chosen language stays after a reload", async ({ page }) => {
 test.describe("in Arabic", () => {
   test.use({ locale: "ar" });
 
+  test("the chosen tab is in view from right to left @phone", async ({ page }) => {
+    await page.goto("/projekte?reiter=haben");
+    const tabs = page.getByRole("tablist").getByRole("tab");
+    await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+  });
+
   test("the layout mirrors: the sidebar sits on the right", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
@@ -234,12 +240,17 @@ test("projekte and verfahrensdoku do not overflow horizontally on phone @phone",
     );
     expect(overflow, `${route} overflowed`).toBe(false);
   }
-  const tablist = page.getByRole("tablist");
+  // one row that scrolls sideways; the chosen tab is in view after a change and after loading (#187)
   await page.goto("/projekte");
-  for (const tab of await tablist.getByRole("tab").all()) {
-    await expect(tab).toBeVisible();
-    const box = await tab.boundingBox();
-    const breite = page.viewportSize()?.width ?? 0;
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(breite);
-  }
+  const tabs = page.getByRole("tablist").getByRole("tab");
+  await expect(tabs.first()).toBeVisible();
+  const oben = await Promise.all(
+    (await tabs.all()).map(async (tab) => (await tab.boundingBox())?.y),
+  );
+  expect(new Set(oben).size).toBe(1);
+  await expect(tabs.last()).not.toBeInViewport({ ratio: 0.99 });
+  await tabs.last().click();
+  await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+  await page.reload();
+  await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
 });

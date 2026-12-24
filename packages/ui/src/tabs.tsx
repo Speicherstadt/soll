@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, createUniqueId, For } from "solid-js";
+import { createEffect, createSignal, createUniqueId, For } from "solid-js";
 import { istRtl, naechsterIndex } from "./tastatur.ts";
 
 export type Tab = { id: string; label: string; inhalt: () => JSX.Element };
@@ -25,6 +25,21 @@ export const Tabs = (props: TabsProps) => {
     setAktiv(tabId);
     props.onWechsel?.(tabId);
   };
+  // on a phone the row scrolls sideways: bring the chosen tab into view, on loading too
+  createEffect(
+    () => [gewaehlt(), props.tabs.length],
+    () => {
+      // braces: a browser may return a promise here, and an effect returns only its cleanup
+      const zeigen = () => {
+        leiste
+          ?.querySelector('[aria-selected="true"]')
+          ?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      };
+      zeigen();
+      // a web font that arrives later widens the tabs
+      void document.fonts.ready.then(zeigen);
+    },
+  );
   const waehlen = (index: number) => {
     const tab = props.tabs[index];
     if (!tab) return;
@@ -39,8 +54,7 @@ export const Tabs = (props: TabsProps) => {
         ref={(el) => {
           leiste = el;
         }}
-        // wrap tabs onto a second line on narrow screens instead of clipping them
-        class="flex w-fit max-w-full flex-wrap gap-1 rounded-lg border border-border bg-muted p-1"
+        class="flex w-fit max-w-full gap-1 overflow-x-auto rounded-lg border border-border bg-muted p-1 md:flex-wrap"
         onKeyDown={(event) => {
           const index = props.tabs.findIndex((tab) => tab.id === gewaehlt());
           const ziel = naechsterIndex(
@@ -65,7 +79,7 @@ export const Tabs = (props: TabsProps) => {
               aria-controls={`${id}-${tab.id}-panel`}
               tabindex={gewaehlt() === tab.id ? "0" : "-1"}
               class={[
-                "min-h-11 max-w-full rounded-md px-3 font-medium outline-hidden transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground md:min-h-8 md:shrink-0 md:whitespace-nowrap",
+                "min-h-11 shrink-0 whitespace-nowrap rounded-md px-3 font-medium outline-hidden transition-colors focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground md:min-h-8",
                 {
                   "bg-background text-foreground shadow-xs": gewaehlt() === tab.id,
                   "text-muted-foreground hover:text-foreground": gewaehlt() !== tab.id,

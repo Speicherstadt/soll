@@ -115,10 +115,18 @@ test("books by hand, sees the hint, starts, switches in one tap and stops @phone
     expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
   }
 
-  // the booking feeds the order's budget
+  // the bookings feed the order's budget: the two hours by hand, and what the stopwatch booked on it
+  // just now, a minute where the clock turned meanwhile
+  const { buchungen } = (await (await page.request.get(`${PZ}/stoppuhr`)).json()) as {
+    buchungen: { projektId: string | null; minuten: number }[];
+  };
+  const gestoppt = buchungen
+    .filter((buchung) => buchung.projektId !== null)
+    .reduce((summe, buchung) => summe + buchung.minuten, 0);
+  const verbraucht = `2:${String(gestoppt).padStart(2, "0")}`;
   await page.goto("/projekte");
   await expect(page.getByRole("row", { name: /Bad Elbhof/ })).toContainText(
-    t("budget_verbraucht", { verbraucht: "2:00", budget: "40:00" }),
+    t("budget_verbraucht", { verbraucht, budget: "40:00" }),
   );
 });
 

@@ -8,6 +8,12 @@ import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { TAG_AENDERT, tagQuelle } from "./quelle.ts";
 
 /**
+ * How long the buttons rest after a stamp: the next step takes the place of the last one, so a
+ * double tap on Kommen would start a break at once
+ */
+const RUHE_MS = 2_000;
+
+/**
  * Stamping on Heute: the running day from the server, the device's offline queue beside it (S-305),
  * and one function for a tap on a button. Soll never stamps by itself (CLAUDE.md).
  */
@@ -25,6 +31,12 @@ export const heuteStempeln = () => {
   const tag = tagQuelle(() => ({}), schlange.offline);
   quelle = tag;
   const [fehler, setFehler] = createSignal("");
+  const [ruht, setRuht] = createSignal(false);
+  /** Before the mutation ends, so no tap slips in between; a stamp that failed can be tapped again */
+  const ruhen = () => {
+    setRuht(true);
+    setTimeout(() => setRuht(false), RUHE_MS);
+  };
 
   /** What a stamp changes: the day (here and on Zeiten) and its month */
   const neuLaden = async () => {
@@ -46,6 +58,7 @@ export const heuteStempeln = () => {
       const eintrag = await schlange.aufnehmen(art);
       if (eintrag) {
         await schlange.senden(neuLaden, eintrag.nummer);
+        ruhen();
         return "";
       }
       const antwort = await api("/api/v1/arbeitszeit/stempelungen", {
@@ -53,15 +66,17 @@ export const heuteStempeln = () => {
       });
       if (!antwort.ok) return m.stempeln_fehler();
       await neuLaden();
+      ruhen();
       return "";
     },
   }));
 
-  /** The buttons stay disabled until the new state shows: the old one would offer the same step */
+  /** The buttons rest until the new state shows (the old one would offer the same step) and a moment on */
+  const arbeitet = () => vorgang.isPending || ruht();
   const stempeln = async (art: Stempelart) => {
-    if (vorgang.isPending) return;
+    if (arbeitet()) return;
     setFehler(await vorgang.mutate(art));
   };
 
-  return { quelle: tag, schlange, fehler, arbeitet: () => vorgang.isPending, stempeln };
+  return { quelle: tag, schlange, fehler, arbeitet, stempeln };
 };

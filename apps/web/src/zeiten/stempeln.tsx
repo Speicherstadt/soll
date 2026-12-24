@@ -78,7 +78,7 @@ export const Stempeln = () => {
                               ? (String(stand().zustand === "pause") as "true" | "false")
                               : undefined
                           }
-                          disabled={arbeitet()}
+                          aria-disabled={arbeitet() ? "true" : undefined}
                           onClick={() => stempeln(aktionen().haupt.art)}
                         >
                           <Icon icon={ICONS[aktionen().haupt.name]} size={18} />
@@ -89,7 +89,7 @@ export const Stempeln = () => {
                             <Button
                               variant="outline"
                               class="h-12 w-full rounded-xl text-[15px] sm:h-11 sm:w-auto sm:rounded-lg sm:px-4"
-                              disabled={arbeitet()}
+                              aria-disabled={arbeitet() ? "true" : undefined}
                               onClick={() => stempeln(neben().art)}
                             >
                               <Icon icon={ICONS[neben().name]} size={18} />

@@ -4,7 +4,7 @@ import { cn } from "./cn.ts";
 import { variants } from "./variants.ts";
 
 const knopf = variants({
-  base: "inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50",
+  base: "inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50",
   variants: {
     variant: {
       primary: "bg-primary text-primary-foreground hover:opacity-90",

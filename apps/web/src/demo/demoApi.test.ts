@@ -7,8 +7,6 @@ import type { dienstplanRouten } from "../../../server/src/routes/dienstplan.ts"
 import type { personenRouten } from "../../../server/src/routes/personen.ts";
 import { PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, route } from "../api.ts";
-import type { Gestoppt } from "../stoppuhr/quelle.ts";
-import { gestopptText } from "../stoppuhr/text.ts";
 import { demoAntwort } from "./demoApi.ts";
 
 // the demo answers through `anfrage()` as in the app, with the type the server's route gives
@@ -242,7 +240,7 @@ describe("demoApi", () => {
   });
 
   // tdd-review finding: the demo answered a stop with `{ ok: true }`, without the ended booking, so
-  // `gestopptText` in stoppuhr/leiste.tsx read `ende` of undefined and the bar said nothing
+  // `gestopptText` (stoppuhr/text.ts) read `ende` of undefined and the bar said nothing
   test("a stop answers with the booking it ended, on whole minutes as the server does", async () => {
     vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 0, 5, 8, 0, 40) });
     try {
@@ -250,9 +248,9 @@ describe("demoApi", () => {
       await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
       vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 10));
       const stopp = await demoAntwort("/api/v1/projektzeit/stoppuhr/stopp", { body: {} });
-      if (!stopp.ok) throw new Error(stopp.fehler);
-      const { beendet } = stopp.daten as Gestoppt;
-      expect(gestopptText("Elbhof", beendet)).toContain("1:25");
+      const beginn = Date.UTC(2026, 0, 5, 8);
+      const beendet = { ...start, beginn, ende: beginn + 85 * 60_000, minuten: 85 };
+      expect(stopp).toMatchObject({ ok: true, daten: { beendet } });
 
       await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
       vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 30));

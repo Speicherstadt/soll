@@ -51,8 +51,9 @@ Benutzerdaten (`/update-user`, `/change-email`) und des Passworts (`/change-pass
 Alle anderen Sitzungen enden, die eigene bleibt; offene Links zum Zurücksetzen gelten nicht mehr.
 Zugänge zur API und Passkeys bleiben. Nach fünf Versuchen in einer Minute muss man warten.
 
-**Zurücksetzen** geht nur über einen Link auf eine Seite, auf der die Person selbst ein neues Passwort
-wählt. Niemand sonst sieht oder bestimmt es:
+**Zurücksetzen** geht nur über einen einmaligen Link, mit dem ein neues Passwort gesetzt wird. Er ist nur
+für die Person bestimmt: Wer ihn öffnet, bestimmt das Passwort. Erzeugen und Einlösen stehen in der
+[Audit-Kette](audit-kette.md). Einen Link gibt es auf drei Wegen:
 
 | Wer erzeugt den Link | Wie | Gültig |
 | --- | --- | --- |
@@ -69,6 +70,13 @@ zurücksetzt, hat das Passwort vergessen oder fürchtet, dass jemand anderes im 
 nichts von vorher das Konto noch öffnen. PIN, QR-Code, Karte und Kalender-Abo bleiben, sie öffnen das
 Konto nicht. Die Seite meldet nicht selbst an, damit ein Inhaber, der den Link auf seinem Gerät öffnet,
 nicht unbemerkt als die andere Person weiterarbeitet.
+
+Auch was beim Ändern oder Zurücksetzen gerade läuft, überlebt es nicht: Eine Anmeldung mit dem alten
+Passwort oder einem gelöschten Passkey lehnt der Server ab, ebenso einen Passkey oder Zugang zur API,
+den eine beendete Sitzung noch anlegen will.
+
+Einladungen, die ein Eindringling im Konto eines Inhabers oder Planers erzeugt hat, gelten nach dem
+Zurücksetzen weiter, bis sie nach sieben Tagen ablaufen.
 
 ### Was ein Inhaber nicht kann
 

@@ -132,7 +132,7 @@ const passwortVorgaengeVon = (
     .map((zeile) => ({
       vorgangId: zeile.vorgangId,
       art: zeile.art,
-      erstelltVon: zeile.art === "betreiber" ? "Betreiber des Servers" : name(zeile.erstelltVon),
+      erstelltVon: name(zeile.erstelltVon),
       erstelltAm: iso(zeile.erstelltAm),
       gueltigBis: zeile.gueltigBis === null ? null : iso(zeile.gueltigBis),
       gesetztAm: zeile.gesetztAm === null ? null : iso(zeile.gesetztAm),

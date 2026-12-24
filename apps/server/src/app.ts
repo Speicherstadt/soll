@@ -256,7 +256,7 @@ export const createApp = (deps: AppDeps) => {
     .route("/mitglieder", mitgliederRouten(db, auth, url, now))
     .route("/konto", kontoRouten(auth, now))
     .route("/personen", personenRouten(db, schreibDb, now))
-    .route("/zugaenge", zugangRouten(db, schreibDb, now))
+    .route("/zugaenge", zugangRouten(auth, db, schreibDb, now))
     .route("/verfahrensdoku", verfahrensdokuRouten(db, schreibDb, now, version))
     .route(
       "/importe",

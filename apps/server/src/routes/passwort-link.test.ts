@@ -212,7 +212,11 @@ describe("what a reset ends and leaves behind (#208)", () => {
       { art: "inhaber", erstelltVon: "Inhaber Weber Haustechnik" },
     ]);
     const { zuDeinenDaten } = auskunft.auditKette as { zuDeinenDaten: Json[] };
-    expect(zuDeinenDaten.filter((g) => g.tabelle === "passwortVorgaenge")).toHaveLength(2);
+    const von = zuDeinenDaten.filter((g) => g.tabelle === "passwortVorgaenge").map((g) => g.von);
+    expect(von).toEqual([
+      "Inhaber Weber Haustechnik",
+      "jemand ohne Anmeldung, etwa mit einem Link",
+    ]);
     expect(JSON.stringify(auskunft)).not.toContain(hash);
     const kopie = await json(
       await w.jonas.anfrage(`/api/v1/auskunft?nutzerId=${w.sandra.nutzerId}`),

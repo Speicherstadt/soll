@@ -4,6 +4,7 @@ import { withBaseline } from "@speicherstadt/auth-baseline";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
+import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { organization, username } from "better-auth/plugins";
 import { defaultAc } from "better-auth/plugins/organization/access";
 import * as authSchema from "../db/auth-schema.ts";
@@ -17,6 +18,7 @@ import {
 import { CLIENT_IP_HEADER } from "./client-ip.ts";
 import { type PasswortDienst, passwortDienst } from "./passwort.ts";
 import { darf, istRolle, ROLLEN, rollenVon } from "./rollen.ts";
+import { type AuthAnfrage, anfragen, mitGemerktemHash, ueberholt } from "./ueberholt.ts";
 
 export type AuthDeps = {
   db: Db;
@@ -95,15 +97,12 @@ const registrierungZu = () =>
     message: "new accounts need an invitation",
   });
 
-/** The request to /api/auth being served, so a mark it set goes with it */
-const anfragen = new AsyncLocalStorage<symbol>();
-
 /**
  * Right before an account is written: hashing the password takes a while, so several sign-ups on an
  * empty instance all get past the first check. Check and mark run in one go, without an await; the
  * mark goes when its request ends, or a sign-up whose write fails would keep the owner out.
  */
-const nurEinErstesKonto = (db: Db, offen: boolean, vorgemerkt: Set<symbol>) => ({
+const nurEinErstesKonto = (db: Db, offen: boolean, vorgemerkt: Set<AuthAnfrage>) => ({
   user: {
     create: {
       before: async () => {
@@ -149,6 +148,19 @@ const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn, offen: bool
   // leaveOrganization), so the mirror follows it here; otherwise the member's other sessions
   // would keep the business
   after: createAuthMiddleware(async (ctx) => {
+    const { newSession, returned, internalAdapter, adapter } = ctx.context;
+    const erfolg = returned !== undefined && !(returned instanceof Error);
+    // read from the writable connection, which sees every write as soon as it is made
+    const stand = { path: ctx.path, body: ctx.body, nutzerId: newSession?.user.id };
+    if (erfolg && ueberholt(schreibDb.verbindung, stand)) {
+      if (newSession) await internalAdapter.deleteSession(newSession.session.token);
+      if (ctx.path === "/passkey/verify-registration")
+        await adapter.delete({
+          model: "passkey",
+          where: [{ field: "id", value: (returned as { id: string }).id }],
+        });
+      throw new APIError("UNAUTHORIZED", { message: "the password changed in the meantime" });
+    }
     if (ctx.path !== "/organization/leave") return;
     const member = ctx.context.returned as { organizationId?: string; userId?: string } | null;
     if (!member?.organizationId || !member.userId || member instanceof Error) return;
@@ -202,11 +214,11 @@ const betterAuthFuer = (
     geheimerSchluessel,
     url,
     jetzt,
-    kennwort,
+    kennwort = { hash: hashPassword, verify: verifyPassword },
     ratenGrenze = true,
     registrierungOffen = true,
   }: AuthDeps,
-  vorgemerkt: Set<symbol>,
+  vorgemerkt: Set<AuthAnfrage>,
 ) => {
   const kontext: KontextFn = (betriebId) => ({
     betriebId,
@@ -237,7 +249,7 @@ const betterAuthFuer = (
         // Password bounds (12–128) come from @speicherstadt/auth-baseline, matching routes/einladungen.ts
         emailAndPassword: {
           enabled: true,
-          ...(kennwort ? { password: kennwort } : {}),
+          password: { hash: kennwort.hash, verify: mitGemerktemHash(kennwort.verify) },
         },
         // Soll changes passwords itself, with a link in the audit chain (passwort.ts): the first would
         // write none and leave the other sessions open, the second lets an open session guess faster
@@ -286,10 +298,10 @@ export type Auth = {
 };
 
 export const createAuth = (deps: AuthDeps): Auth => {
-  const vorgemerkt = new Set<symbol>();
+  const vorgemerkt = new Set<AuthAnfrage>();
   const auth = betterAuthFuer(deps, vorgemerkt);
-  const beantworten = async (request: Request) => {
-    const anfrage = Symbol("request");
+  const beantworten = async (request: Request, sitzungId: string | null) => {
+    const anfrage: AuthAnfrage = { sitzungId };
     try {
       return await anfragen.run(anfrage, () => auth.handler(request));
     } finally {
@@ -304,8 +316,8 @@ export const createAuth = (deps: AuthDeps): Auth => {
         query: { disableRefresh: true },
       });
       return angemeldet
-        ? akteure.run(angemeldet.user.id, () => beantworten(request))
-        : beantworten(request);
+        ? akteure.run(angemeldet.user.id, () => beantworten(request, angemeldet.session.id))
+        : beantworten(request, null);
     },
     sitzung: async (headers) => {
       const ergebnis = await auth.api.getSession({ headers });

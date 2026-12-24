@@ -245,7 +245,7 @@ Was die Rechte bedeuten:
 | `mitglieder:lesen` | die Mitgliederliste mit Namen, E-Mail-Adressen und Rollen sehen |
 | `mitglieder:einladen` | einladen (der Planer nur Mitarbeiter und Externe) |
 | `mitglieder:rolle` | Rollen ändern, Mitglieder entfernen |
-| `mitglieder:passwort` | einen einmaligen Link erzeugen, mit dem die Person selbst ein neues Passwort setzt; das Passwort sieht niemand |
+| `mitglieder:passwort` | einen einmaligen Link erzeugen, mit dem ein neues Passwort gesetzt wird; er ist nur für die Person bestimmt. Wer ihn öffnet, bestimmt das Passwort; Erzeugen und Einlösen stehen in der Audit-Kette |
 | `pin:setzen` | PINs für das Terminal setzen |
 | `pin:pruefen` | eine PIN am Terminal prüfen (nur das Gerät) |
 | `stempeln` | selbst stempeln |

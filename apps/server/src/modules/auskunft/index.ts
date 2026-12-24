@@ -90,7 +90,11 @@ const zeilenVon = (
 
 /** The names of who made an entry; the sign-in itself and a deleted account by what they are */
 const namensgeber = (db: Db) => {
-  const namen = new Map<string, string>();
+  // the actors that are no account (auth/passwort.ts)
+  const namen = new Map([
+    ["anmeldung", "jemand ohne Anmeldung, etwa mit einem Link"],
+    ["betreiber", "Betreiber des Servers"],
+  ]);
   return (nutzerId: string) => {
     if (!namen.has(nutzerId))
       namen.set(nutzerId, namenVon(db, [nutzerId]).get(nutzerId) ?? "nicht mehr vorhanden");

@@ -58,7 +58,7 @@ test("the owner makes a link, and a person without e-mail signs in with a new pa
   const pfad = new URL(await feld.inputValue()).pathname;
   await sandra.goto(pfad);
   await expect(sandra.getByLabel(t("passwort_neu"))).toBeVisible();
-  await axe(sandra);
+  // axe checks this page in accessibility.spec.ts
   await sandra.getByLabel(t("passwort_neu")).fill(NEU);
   await sandra.getByRole("button", { name: t("passwort_setzen") }).click();
   const erfolg = sandra.getByRole("status");

@@ -7,11 +7,12 @@ import { m } from "../paraglide/messages.js";
 import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
+import { buchbar } from "./buchbar.ts";
 import { LaufendNotiz } from "./notiz.tsx";
 import { NotizEingabe } from "./notizEingabe.tsx";
 import type { StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
-import { buchbar, projektText, taetigkeitText } from "./text.ts";
+import { projektText, taetigkeitText } from "./text.ts";
 import type { Buchung, Wahl } from "./typen.ts";
 
 /**

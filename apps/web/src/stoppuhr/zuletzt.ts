@@ -1,5 +1,5 @@
 import type { Kunde, Projekt, Taetigkeit } from "../projekte/typen.ts";
-import { buchbar } from "./text.ts";
+import { buchbar } from "./buchbar.ts";
 import type { Wahl } from "./typen.ts";
 
 /**

@@ -3,7 +3,8 @@ import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import type { Kunde, Projekt, Taetigkeit } from "../projekte/typen.ts";
 import { taetigkeitName } from "../projekte/werte.ts";
-import { auftragOffen, projektText } from "./text.ts";
+import { auftragOffen } from "./buchbar.ts";
+import { projektText } from "./text.ts";
 import type { Wahl } from "./typen.ts";
 import { zuletztAuftraege } from "./zuletzt.ts";
 

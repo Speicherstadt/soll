@@ -666,3 +666,27 @@ test("a stamp on Heute loads the stopwatch's day again, so its gaps follow", asy
   await page.getByRole("button", { name: t("stempeln_kommen"), exact: true }).click();
   expect((await geladen).ok()).toBe(true);
 });
+
+test("bookings and gaps stand in one list in time order", async ({ page }) => {
+  await werkstatt(page);
+  await gesternGestempelt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  await bereich
+    .getByRole("button", { name: t("luecke_buchen_name", { zeit: "08:00–12:00" }), exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: t("buchung_titel_nachtragen") });
+  await dialog.getByLabel(t("buchung_beginn")).fill("10:00");
+  await dialog.getByLabel(t("buchung_ende")).fill("11:00");
+  await dialog.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: "Bad Elbhof" });
+  await dialog.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: "Montage" });
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(bereich.getByRole("table").locator("tbody tr td:first-child")).toHaveText([
+    "08:00–10:00",
+    "10:00–11:00",
+    "11:00–12:00",
+    "12:30–15:15",
+  ]);
+});

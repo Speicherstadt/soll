@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { beginnVorschlag, dauerAus, endeNachDauer, lueckeStart, spanneAus } from "./dauer.ts";
+import {
+  beginnVorschlag,
+  dauerAus,
+  endeNachDauer,
+  endetAmNaechstenTag,
+  lueckeStart,
+  spanneAus,
+} from "./dauer.ts";
 
 describe("dauerAus", () => {
   it.each([
@@ -134,5 +141,20 @@ describe("lueckeStart and spanneAus", () => {
       beginn: utc("2026-10-25T00:15:00"),
       ende: utc("2026-10-25T00:40:00"),
     });
+  });
+
+  it("keeps a gap across the second 02:00 of October on its day, a typed end before is the next", () => {
+    // 02:30 in summer time to 02:10 in winter time: 40 minutes of one night
+    const start = lueckeStart({
+      beginn: utc("2026-10-25T00:30:00"),
+      ende: utc("2026-10-25T01:10:00"),
+    });
+    expect(endetAmNaechstenTag(start, "2026-10-25", "02:30", "02:10")).toBe(false);
+    expect(endetAmNaechstenTag(start, "2026-10-25", "02:30", "02:05")).toBe(true);
+    const nacht = lueckeStart({
+      beginn: utc("2026-11-20T21:00:00"),
+      ende: utc("2026-11-21T05:00:00"),
+    });
+    expect(endetAmNaechstenTag(nacht, "2026-11-20", "22:00", "06:00")).toBe(true);
   });
 });

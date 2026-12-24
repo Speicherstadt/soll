@@ -1,8 +1,13 @@
 import { DatePicker, Input, TimePicker } from "@soll/ui";
 import { createSignal, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
-import { minuteAus } from "../zeiten/aktionen.ts";
-import { dauerAus, endeNachDauer, spanneAus, type ZeitStart } from "./dauer.ts";
+import {
+  dauerAus,
+  endeNachDauer,
+  endetAmNaechstenTag,
+  spanneAus,
+  type ZeitStart,
+} from "./dauer.ts";
 
 /**
  * The date and times of a booking as typed: a duration, once typed, names the end until the end is
@@ -24,13 +29,8 @@ export const zeitEingabe = (start: () => ZeitStart) => {
     dauer,
     dauerFehler,
     endeFeld: () => nachDauer()?.feld ?? ende(),
-    naechsterTag: () => {
-      const berechnet = nachDauer();
-      if (berechnet) return berechnet.naechsterTag;
-      const von = minuteAus(beginn());
-      const bis = minuteAus(ende());
-      return von !== null && bis !== null && bis <= von;
-    },
+    naechsterTag: () =>
+      nachDauer()?.naechsterTag ?? endetAmNaechstenTag(start(), datum(), beginn(), ende()),
     endeTippen: (wert: string) => {
       setEnde(wert);
       setDauer("");

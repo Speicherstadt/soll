@@ -17,6 +17,7 @@ import {
   DEMO_TAETIGKEITEN,
   demoStartzustand,
   heuteTag,
+  mitUhr,
 } from "./demoDaten.ts";
 import { demoDienstplanGet, demoDienstplanWrite } from "./demoDienstplan.ts";
 
@@ -185,7 +186,10 @@ const getProjektzeitAntwort = (pfad: string, query: URLSearchParams): unknown =>
       gestempeltMinuten: 220,
       gebuchtMinuten: 150,
       hinweis: null,
-      luecken: [],
+      luecken: [
+        { beginn: mitUhr(7, 3), ende: mitUhr(7, 15), minuten: 12 },
+        { beginn: mitUhr(9, 45), ende: mitUhr(10, 43), minuten: 58 },
+      ],
       zuletzt: [{ projektId: "p1", taetigkeitId: "t2" }],
     } satisfies Daten<R["stoppuhr"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise")

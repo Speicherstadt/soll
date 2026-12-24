@@ -71,6 +71,24 @@ export const lueckeStart = ({ beginn, ende }: { beginn: number; ende: number }):
   genau: { beginn, ende },
 });
 
+/** The exact instants of a start whose fields are left as they began, else nothing */
+const unveraendert = (start: ZeitStart, tag: string, beginn: string, ende: string) =>
+  tag === start.tag && beginn === start.beginn && ende === start.ende ? start.genau : undefined;
+
+/** Whether the end typed lies on the day after `tag`: not after the begin, unless `genau` says it */
+export const endetAmNaechstenTag = (
+  start: ZeitStart,
+  tag: string,
+  beginn: string,
+  ende: string,
+): boolean => {
+  const genau = unveraendert(start, tag, beginn, ende);
+  if (genau) return tagInBerlin(genau.ende) !== tag;
+  const von = minuteAus(beginn);
+  const bis = minuteAus(ende);
+  return von !== null && bis !== null && bis <= von;
+};
+
 /**
  * The instants a form names on a Berlin clock: an end before the begin lies on the next day (a
  * night shift); null for a time the day does not have. Fields left as they began name `genau`.
@@ -79,8 +97,8 @@ export const spanneAus = (daten: FormData, laeuft: boolean, start: ZeitStart) =>
   const [datum, beginnFeld, endeFeld] = ["datum", "beginn", "ende"].map((name) =>
     String(daten.get(name) ?? ""),
   ) as [string, string, string];
-  if (start.genau && datum === start.tag && beginnFeld === start.beginn && endeFeld === start.ende)
-    return start.genau;
+  const genau = unveraendert(start, datum, beginnFeld, endeFeld);
+  if (genau) return genau;
   const von = minuteAus(beginnFeld);
   if (von === null) return null;
   const beginn = eingabeInBerlin(datum, von);

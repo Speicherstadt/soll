@@ -145,15 +145,19 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
   eine Buchung oder eine Stempelung stimmt nicht. Soll ändert nichts und sperrt nichts. Ohne Modul
   Arbeitszeit oder für jemanden, der in Soll nicht stempelt, gibt es keinen Hinweis.
 
-- **Lücken füllen.** Zwischen den Buchungen eines Tages steht gestempelte Arbeitszeit, die noch nicht
-  gebucht ist, als ruhige Zeile („10:15–11:00 · nicht gebucht · 0:45“). „Buchen“ öffnet „Buchung
-  nachtragen“ mit diesem Beginn und Ende; Auftrag und Tätigkeit wählt man selbst. Es ist ein Angebot,
-  keine Warnung, und nichts wird von selbst gebucht. Ruhepausen sind keine Lücke; eine Unterbrechung
-  unter 15 Minuten zählt wie überall als Arbeitszeit (§ 4 Satz 2 ArbZG). Lücken unter 5 Minuten fehlen,
-  sie entstehen beim Wechseln und Stempeln von selbst. Zieht das Arbeitszeitmodell die Pause
-  automatisch ab, gibt es keine Lücke mehr, sobald nur noch die abgezogenen Minuten fehlen. Jede
-  Person sieht nur ihre eigenen Lücken, auch Inhaber und Planer. Ohne gestempelte Zeit (Solo) gibt es
-  keine.
+- **Lücken füllen.** In der Liste der Buchungen steht gestempelte Arbeitszeit, die noch nicht gebucht
+  ist, als ruhige Zeile („10:15–11:00 · nicht gebucht · 0:45“). „Buchen“ öffnet „Buchung nachtragen“
+  mit diesem Beginn und Ende; Auftrag und Tätigkeit wählt man selbst. Es ist ein Angebot, keine
+  Warnung, und nichts wird von selbst gebucht.
+    - Ruhepausen sind keine Lücke; eine Unterbrechung unter 15 Minuten zählt als Arbeitszeit
+      (§ 4 Satz 2 ArbZG).
+    - Lücken unter 5 Minuten fehlen, sie entstehen beim Wechseln und Stempeln von selbst.
+    - Zieht das Arbeitszeitmodell die Pause automatisch ab, zeigt die Zeile die ganze gestempelte Zeit,
+      denn Soll weiß nicht, wann die Pause lag. Man lässt sie beim Buchen selbst weg, sonst erscheint der
+      Hinweis auf mehr Projektzeit. Fehlen nur noch die abgezogenen Minuten, gibt es keine Lücke
+      mehr; Lücken unter 5 Minuten zählen dabei nicht mit.
+    - Jede Person sieht nur ihre eigenen Lücken, auch Inhaber und Planer. Ohne gestempelte Zeit (Solo)
+      gibt es keine.
 
 | Beispiel (Sandra, 20.11.2026) | gestempelt | gebucht | Hinweis |
 | --- | --- | --- | --- |

@@ -33,6 +33,54 @@ export type ComboboxEingabeProps = {
   onEscape?: () => void;
 };
 
+/** The options in a popover at the field, the marked one named by `aria-activedescendant` there */
+const Liste = (props: {
+  id: string;
+  anker: string;
+  name: string;
+  treffer: readonly Option[];
+  markiert: number;
+  leer: string | undefined;
+  onListe: (liste: HTMLDivElement) => void;
+  onWaehlen: (option: Option) => void;
+}) => (
+  <div
+    ref={props.onListe}
+    popover="manual"
+    style={{ ...verankert(props.anker), "min-width": "anchor-size(width)" }}
+    class="max-h-64 overflow-y-auto overscroll-contain rounded-lg border border-border bg-background p-1 text-foreground shadow-lg"
+  >
+    {/* a listbox may own options only, so the note for no match sits next to it (axe aria-required-children) */}
+    <div id={`${props.id}-liste`} role="listbox" aria-label={props.name}>
+      <For each={props.treffer}>
+        {(option, index) => (
+          // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the field, aria-activedescendant points here (ARIA combobox pattern)
+          // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard choice runs via Enter on the combobox input (ARIA combobox pattern)
+          <div
+            id={`${props.id}-option-${index()}`}
+            role="option"
+            aria-selected={props.markiert === index() ? "true" : "false"}
+            class={[
+              "flex min-h-11 items-center break-words rounded-sm px-2 md:min-h-8",
+              { "bg-accent": props.markiert === index() },
+            ]}
+            onMouseDown={(event) => {
+              // keep focus in the field on mouse and touch taps so blur does not close the list before click
+              event.preventDefault();
+            }}
+            onClick={() => props.onWaehlen(option)}
+          >
+            {option.label}
+          </div>
+        )}
+      </For>
+    </div>
+    <Show when={props.treffer.length === 0 && props.leer}>
+      <p class="px-2 py-1.5 text-muted-foreground">{props.leer}</p>
+    </Show>
+  </div>
+);
+
 /**
  * The field and the list of a combobox, for a caller with its own label and its own search: role
  * combobox with aria-activedescendant, so focus stays in the field while the arrows move through the
@@ -44,16 +92,16 @@ export const ComboboxEingabe = (props: ComboboxEingabeProps) => {
   const [offen, setOffen] = createSignal(false);
   const [markiert, setMarkiert] = createSignal(-1);
   let liste: HTMLDivElement | undefined;
-  let eingabe: HTMLInputElement | undefined;
+  const [eingabe, setEingabe] = createSignal<HTMLInputElement | null>(null);
   const sichtbar = createMemo(
     () => offen() && (props.treffer.length > 0 || props.leer !== undefined),
   );
   // written on a change only: as an attribute it is written again with every other attribute of the
   // field, which would undo what is typed into a field without a value of its own
   createEffect(
-    () => props.value,
-    (wert) => {
-      if (eingabe && wert !== undefined) eingabe.value = wert;
+    () => ({ feld: eingabe(), wert: props.value }),
+    ({ feld, wert }) => {
+      if (feld && wert !== undefined) feld.value = wert;
     },
   );
   createEffect(sichtbar, (auf) => {
@@ -65,7 +113,8 @@ export const ComboboxEingabe = (props: ComboboxEingabeProps) => {
   };
   const waehlen = (option: Option) => {
     oeffnen(false);
-    if (eingabe) props.onWaehlen(option, eingabe);
+    const feld = eingabe();
+    if (feld) props.onWaehlen(option, feld);
   };
   const taste = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
@@ -97,9 +146,7 @@ export const ComboboxEingabe = (props: ComboboxEingabeProps) => {
         name={props.name}
         placeholder={props.placeholder}
         maxlength={props.maxlength}
-        ref={(el) => {
-          eingabe = el;
-        }}
+        ref={setEingabe}
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={sichtbar() ? "true" : "false"}
@@ -116,43 +163,18 @@ export const ComboboxEingabe = (props: ComboboxEingabeProps) => {
         onBlur={() => oeffnen(false)}
         onKeyDown={taste}
       />
-      <div
-        ref={(el) => {
+      <Liste
+        id={props.id}
+        anker={anker()}
+        name={props.listenname}
+        treffer={props.treffer}
+        markiert={markiert()}
+        leer={props.leer}
+        onListe={(el) => {
           liste = el;
         }}
-        popover="manual"
-        style={{ ...verankert(anker()), "min-width": "anchor-size(width)" }}
-        class="max-h-64 overflow-y-auto overscroll-contain rounded-lg border border-border bg-background p-1 text-foreground shadow-lg"
-      >
-        {/* a listbox may own options only, so the note for no match sits next to it (axe aria-required-children) */}
-        <div id={`${props.id}-liste`} role="listbox" aria-label={props.listenname}>
-          <For each={props.treffer}>
-            {(option, index) => (
-              // biome-ignore lint/a11y/useFocusableInteractive: focus stays in the field, aria-activedescendant points here (ARIA combobox pattern)
-              // biome-ignore lint/a11y/useKeyWithClickEvents: keyboard choice runs via Enter on the combobox input (ARIA combobox pattern)
-              <div
-                id={`${props.id}-option-${index()}`}
-                role="option"
-                aria-selected={markiert() === index() ? "true" : "false"}
-                class={[
-                  "flex min-h-11 items-center break-words rounded-sm px-2 md:min-h-8",
-                  { "bg-accent": markiert() === index() },
-                ]}
-                onMouseDown={(event) => {
-                  // keep focus in the field on mouse and touch taps so blur does not close the list before click
-                  event.preventDefault();
-                }}
-                onClick={() => waehlen(option)}
-              >
-                {option.label}
-              </div>
-            )}
-          </For>
-        </div>
-        <Show when={props.treffer.length === 0 && props.leer}>
-          <p class="px-2 py-1.5 text-muted-foreground">{props.leer}</p>
-        </Show>
-      </div>
+        onWaehlen={waehlen}
+      />
     </>
   );
 };

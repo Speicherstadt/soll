@@ -223,13 +223,13 @@ export const zeitenEinerPerson = (
   const vorhanden = stand.stempelVon(nutzerId);
   // a span taken later can free a refused one (it cuts the shift elsewhere), so the refused are
   // asked again as long as the run takes something (review S-704 round 5)
-  let offen = bleiben;
-  let genommenVorher: number;
-  do {
-    genommenVorher = genommeneStempel.length;
+  const entscheiden = (offen: readonly Teil[]): void => {
+    const vorher = genommeneStempel.length;
     runde(offen, nutzerId, stand, vorhanden, plaene, genommeneSpannen, genommeneStempel);
-    offen = offen.filter((teil) => plaene.get(teil.zeit) === "monat_abgeschlossen");
-  } while (offen.length > 0 && genommeneStempel.length > genommenVorher);
+    const abgelehnt = offen.filter((teil) => plaene.get(teil.zeit) === "monat_abgeschlossen");
+    if (abgelehnt.length > 0 && genommeneStempel.length > vorher) entscheiden(abgelehnt);
+  };
+  entscheiden(bleiben);
   genommen.set(nutzerId, genommeneSpannen);
   return plaene;
 };

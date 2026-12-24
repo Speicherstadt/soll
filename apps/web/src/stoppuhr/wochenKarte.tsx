@@ -1,38 +1,37 @@
-import { tagInBerlin } from "@soll/arbeitszeit";
 import { cn } from "@soll/ui";
-import { createMemo, createUniqueId, For, Show } from "solid-js";
-import { abfrage, daten } from "../abfragen/abfrage.ts";
-import { ressourcen } from "../abfragen/schluessel.ts";
+import { createUniqueId, For, Show } from "solid-js";
+import { type Abgefragt, daten } from "../abfragen/abfrage.ts";
 import { tagDerZahl, wochentagKurz } from "../dienstplan/text.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import type { Auswertung } from "../projekte/auswertungDaten.ts";
 import { Fehler } from "../rahmen/karte.tsx";
 import type { StoppuhrTag } from "./typen.ts";
-import { wochenSpanne, wocheVon } from "./woche.ts";
+import { wocheVon } from "./woche.ts";
 
 /**
  * The running week of a business without working time (#143): what the person booked each day and in
  * all; a tap on a day shows its bookings below. On a phone the days stand in two rows, so each
- * stays wide enough for a finger.
+ * stays wide enough for a finger. Read under its own `<Loading>`: the stopwatch waits for no week.
  */
 export const WochenKarte = (props: {
-  /** the stopwatch's day on screen */
-  ansicht: StoppuhrTag;
-  jetzt: number;
+  auswertung: Abgefragt<Auswertung>;
+  /** the day of now, with whose bookings they are and what runs */
+  aktuell: StoppuhrTag;
+  /** the day on screen */
+  gewaehlt: string;
   onTag: (tag: string) => void;
 }) => {
   const id = createUniqueId();
-  const heute = createMemo(() => tagInBerlin(props.jetzt));
-  const auswertung = abfrage(() => ressourcen.auswertung(wochenSpanne(heute())));
   const woche = () => {
-    const geladen = daten(auswertung.data);
-    return geladen && wocheVon(geladen, props.ansicht.nutzerId);
+    const geladen = daten(props.auswertung);
+    return geladen && wocheVon(geladen, props.aktuell.nutzerId);
   };
   const laufendZaehltNoch = () =>
-    woche()?.tage.some(({ tag }) => tag === props.ansicht.laufend?.tag) ?? false;
+    woche()?.tage.some(({ tag }) => tag === props.aktuell.laufend?.tag) ?? false;
   return (
     <section aria-labelledby={id} class="flex flex-col gap-3 border-border border-t pt-4">
-      <Fehler text={auswertung.data.ok ? "" : m.laden_fehler()} />
+      <Fehler text={props.auswertung.ok ? "" : m.laden_fehler()} />
       <div class="flex items-baseline justify-between gap-3">
         <h3 id={id} class="font-semibold text-[15px]">
           {m.heute_woche()}
@@ -56,11 +55,10 @@ export const WochenKarte = (props: {
               {(eintrag) => (
                 <button
                   type="button"
-                  aria-pressed={eintrag().tag === props.ansicht.tag ? "true" : "false"}
+                  aria-pressed={eintrag().tag === props.gewaehlt ? "true" : "false"}
                   class={cn(
                     "flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-md border border-control-border py-2 text-[13px] hover:bg-accent focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-offset-2",
-                    eintrag().tag === props.ansicht.tag &&
-                      "border-foreground bg-accent font-semibold",
+                    eintrag().tag === props.gewaehlt && "border-foreground bg-accent font-semibold",
                   )}
                   onClick={() => props.onTag(eintrag().tag)}
                 >
@@ -81,3 +79,6 @@ export const WochenKarte = (props: {
     </section>
   );
 };
+
+/** Keeps the room of the week while it loads, so the day below does not jump */
+export const WochenPlatz = () => <div aria-hidden="true" class="h-52 sm:h-34" />;

@@ -153,6 +153,9 @@ describe("demoApi", () => {
     if (!tag.ok || !auswertung.ok) throw new Error("demo");
     expect(tag.daten.tag).toBe(gestern);
     expect(tag.daten.gebuchtMinuten).toBe(270);
+    // stamped that long, so the booking lies in a shift
+    expect(tag.daten.gestempeltMinuten).toBe(270);
+    expect(tag.daten.buchungen.every((b) => b.kommen !== null)).toBe(true);
     expect(tag.daten.buchungen.map((b) => b.buchungId)).toEqual(
       auswertung.daten.buchungen
         .filter((b) => b.person.nutzerId === tag.daten.nutzerId)

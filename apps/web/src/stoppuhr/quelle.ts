@@ -62,6 +62,9 @@ export const stoppuhrStand = (tag: () => string | undefined) =>
  * server's to count the running booking on. Read under `<Loading>`.
  */
 export const stoppuhrQuelle = (tag: () => string | undefined) => {
+  // what runs and was booked last comes with the day of now, so a chosen day that does not load
+  // takes neither with it; without a chosen day both are one query
+  const jetzig = stoppuhrStand(() => undefined);
   const stand = stoppuhrStand(tag);
   const projekte = abfrage(ressourcen.projekte);
   const kunden = abfrage(ressourcen.kunden);
@@ -70,7 +73,9 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
   const [jetzt, setJetzt] = createSignal(Date.now());
   const [genau, setGenau] = createSignal(Date.now());
   const ansicht = createMemo(() => daten(stand.data.antwort) ?? null);
-  const abstand = createMemo(() => stand.data.abstand);
+  const aktuell = createMemo(() => daten(jetzig.data.antwort) ?? null);
+  const abstand = createMemo(() => jetzig.data.abstand);
+  const mitServer = (geraet: number) => Math.max(geraet, aktuell()?.jetzt ?? 0);
   onSettled(() => {
     const takt = setInterval(() => setJetzt(Date.now() + abstand()), TAKT_MS);
     const sekunden = setInterval(() => setGenau(Date.now() + abstand()), SEKUNDE_MS);
@@ -80,6 +85,9 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
     };
   });
   return {
+    /** the day of now: the one of the running booking, else today */
+    aktuell,
+    /** the chosen day, else that of now; null when it did not load */
     ansicht,
     /** what adding a booking reads has answered; until then the read waits, so it belongs under `<Loading>` */
     geladen: () =>
@@ -87,15 +95,17 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
         (antwort) => antwort !== undefined,
       ),
     /** the server's clock, at least the instant of the answer */
-    jetzt: () => Math.max(jetzt(), ansicht()?.jetzt ?? 0),
+    jetzt: () => mitServer(jetzt()),
+    /** the same before the first answer too, then by the device's clock: nothing waits */
+    jetztVorab: () => (jetzig.isPending ? jetzt() : mitServer(jetzt())),
     /** the server's clock to the second, for the display of the running time only */
-    jetztGenau: () => Math.max(genau(), ansicht()?.jetzt ?? 0),
+    jetztGenau: () => mitServer(genau()),
     projekte: () => daten(projekte.data)?.projekte ?? [],
     kunden: () => daten(kunden.data)?.kunden ?? [],
     taetigkeiten: () => daten(taetigkeiten.data)?.taetigkeiten ?? [],
     /** the person's earlier notes; until they are there the note is typed as ever, nothing waits */
     notizen: () => (notizen.isPending ? [] : (daten(notizen.data)?.notizen ?? [])),
-    fehler: () => !stand.data.antwort.ok || !projekte.data.ok || !taetigkeiten.data.ok,
+    fehler: () => !jetzig.data.antwort.ok || !projekte.data.ok || !taetigkeiten.data.ok,
   };
 };
 

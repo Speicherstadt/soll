@@ -168,6 +168,8 @@ Arbeitszeit neben dem Stempelknopf, am Handy darunter; ohne (Solo) allein über 
       Summe haben. Eine Buchung über Mitternacht gehört ganz zu dem Tag, an dem sie beginnt, die Nacht der
       Zeitumstellung zählt ihre echten Minuten.
     - Es sind nur die eigenen Buchungen, auch wenn eine externe Person im Betrieb Zeit bucht.
+    - Nach Mitternacht zeigt eine offene Seite den neuen Tag, außer man hat selbst einen anderen gewählt.
+      Lädt ein gewählter Tag nicht, steht das bei seinem Datum; Woche und Stoppuhr bleiben bedienbar.
 - **Verweis auf die Stempelung.** Jede Buchung gehört zu einem Arbeitstag: dem Tag der Schicht, in die
   ihr Beginn fällt (eine Buchung nach Mitternacht in einer Nachtschicht zum Tag, an dem die Schicht
   beginnt), außerhalb jeder Schicht zum Kalendertag ihres Beginns. Der Arbeitstag wird beim Schreiben

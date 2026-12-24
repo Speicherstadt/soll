@@ -753,3 +753,22 @@ test("takes a double tap on Starten as one and keeps the order @phone", async ({
   await expect(wechseln).not.toHaveAttribute("aria-disabled", "true");
   expect(starts).toHaveLength(1);
 });
+
+test("a day that does not load says so and leaves the way back @phone", async ({ page }) => {
+  await werkstatt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await expect(bereich.getByText(t("stoppuhr_steht"))).toBeVisible();
+  await page.route(`**${PZ}/stoppuhr?tag=*`, (route) => route.abort());
+  const datum = bereich.getByLabel(t("stoppuhr_tag"), { exact: true });
+  const heute = await datum.inputValue();
+  await datum.fill(gestern());
+  // the date asked for with the notice, and no bookings or "nothing booked" of any other day
+  await expect(bereich.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(datum).toHaveValue(gestern());
+  await expect(bereich.getByText(t("stoppuhr_leer"))).toHaveCount(0);
+  await expect(bereich.getByRole("button", { name: t("stoppuhr_starten") })).toBeVisible();
+  await datum.fill(heute);
+  await expect(bereich.getByText(t("stoppuhr_leer"))).toBeVisible();
+  await expect(bereich.getByRole("alert")).toHaveCount(0);
+});

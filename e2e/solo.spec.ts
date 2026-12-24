@@ -204,6 +204,76 @@ test("the week says that the running booking counts once it is stopped @phone", 
   await expect(woche).not.toContainText(t("heute_woche_laufend"));
 });
 
+const wochenKarte = (page: Page) => page.getByRole("region", { name: t("heute_woche") });
+
+test("the stopwatch does not wait for the week @phone", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.route(`**${PZ}/auswertung?*`, () => new Promise(() => {}));
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: t("stoppuhr_starten") })).toBeVisible();
+  await expect(page.getByLabel(t("stoppuhr_tag"), { exact: true })).toBeVisible();
+});
+
+test("a day that does not load leaves the week and the running stopwatch @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.goto("/");
+  await page.getByRole("button", { name: t("stoppuhr_starten") }).click();
+  const stoppen = page.getByRole("button", { name: t("stoppuhr_stoppen") });
+  await expect(stoppen).toBeVisible();
+  await page.route(`**${PZ}/stoppuhr?tag=*`, (route) => route.abort());
+  // a day of this week that is not today
+  const tage = wochenKarte(page).getByRole("button");
+  const stelle = (wochentag(tagInBerlin(Date.now())) + 6) % 7;
+  const anderer = tage.nth(stelle === 0 ? 1 : 0);
+  await anderer.click();
+  await expect(page.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(anderer).toHaveAttribute("aria-pressed", "true");
+  // the running booking is today's, it is not shown as the other day's
+  await expect(page.getByRole("row")).toHaveCount(0);
+  await stoppen.click();
+  await expect(page.getByText(t("stoppuhr_steht"))).toBeVisible();
+  await tage.nth(stelle).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(tage.nth(stelle)).toHaveAttribute("aria-pressed", "true");
+});
+
+test("a page left open goes on with the new day, also after a tap on today @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.clock.install({ time: new Date() });
+  // the server's clock moves on with the browser's: a week later it answers with that day
+  const spaeter = { ms: 0 };
+  await page.route(`**${PZ}/stoppuhr`, async (route) => {
+    const antwort = await route.fetch();
+    const tag = await antwort.json();
+    const jetzt = tag.jetzt + spaeter.ms;
+    await route.fulfill({ response: antwort, json: { ...tag, jetzt, tag: tagInBerlin(jetzt) } });
+  });
+  await page.goto("/");
+  const tage = wochenKarte(page).getByRole("button");
+  const gewaehlt = wochenKarte(page).locator('button[aria-pressed="true"]');
+  await expect(gewaehlt).toHaveCount(1);
+  // another day, then today again
+  const stelle = (wochentag(tagInBerlin(Date.now())) + 6) % 7;
+  await tage.nth(stelle === 0 ? 1 : 0).click();
+  await expect(tage.nth(stelle)).toHaveAttribute("aria-pressed", "false");
+  await tage.nth(stelle).click();
+  await expect(tage.nth(stelle)).toHaveAttribute("aria-pressed", "true");
+
+  spaeter.ms = 7 * 24 * 60 * 60_000;
+  await page.clock.fastForward(spaeter.ms);
+  const montag = plusTage(wochenbeginn(tagInBerlin(Date.now())), 7);
+  await expect(tage.first()).toContainText(String(Number(montag.slice(-2))));
+  await expect(tage.nth(stelle)).toHaveAttribute("aria-pressed", "true");
+  await expect(gewaehlt).toHaveCount(1);
+  await expect(page.getByLabel(t("stoppuhr_tag"), { exact: true })).toHaveValue(
+    plusTage(tagInBerlin(Date.now()), 7),
+  );
+});
+
 test("the first employee switches working time on and the owner reads why @phone", async ({
   page,
   browser,

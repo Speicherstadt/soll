@@ -67,7 +67,7 @@ export const demoStartzustand = (): DemoZustand => ({
         notiz: "Vorwand gesetzt",
         abgerechnetAm: null,
         minuten: 270,
-        kommen: null,
+        kommen: { stempelId: "s0", zeitpunkt: mitUhr(7, 0) - TAG_MS },
         externId: null,
         externQuelle: null,
         importId: null,

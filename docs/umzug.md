@@ -63,7 +63,8 @@ ausgeschaltet“ ab.
 - Jede übernommene Stempelung, Abwesenheit, jeder Kunde und Auftrag trägt den Import, das Werkzeug
   und seine **Kennung im alten Tool** (`extern_quelle`, `extern_id`). Bei der Person steht in der
   Liste der Stempelungen „übernommen aus Soll-CSV“; die Auskunft nach Art. 15 DSGVO nennt Import,
-  Werkzeug und Kennung jeder übernommenen Stempelung.
+  Werkzeug und Kennung jeder übernommenen Stempelung. Ein Kunde, den man später mit einem Kontakt in
+  Haben verbindet, bleibt für den nächsten Import derselbe.
 - Alles geht über die [Audit-Kette](audit-kette.md) wie jede andere Änderung.
 - Im [Prüfexport](pruefexport.md) ist „erfasst“ bei übernommenen Stempelungen der Zeitpunkt der
   Übernahme; wann sie im alten Tool erfasst wurden, steht in der Originaldatei.

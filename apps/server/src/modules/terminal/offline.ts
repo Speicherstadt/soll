@@ -154,7 +154,7 @@ export const amTerminalStempeln = (
   schreibDb: SchreibDb,
   kontext: Kontext,
   terminalId: string,
-  { art, geraetZeitpunkt = null }: { art: Stempelart; geraetZeitpunkt?: number | undefined },
+  { art, geraetZeitpunkt = null }: { art: Stempelart; geraetZeitpunkt?: number | null | undefined },
 ): StempelErgebnis => {
   const { betriebId, akteur, jetzt } = kontext;
   const da =

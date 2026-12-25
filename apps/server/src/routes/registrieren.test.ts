@@ -52,8 +52,12 @@ describe("signing up", () => {
 
   it("closed, a sign-up whose write fails does not keep the owner out of an empty instance", async () => {
     const server = testServer({ registrierungOffen: false });
-    // SQLite cannot store the object, so the account is refused as late as it can be
-    expect((await konto(server, "fremd", { displayUsername: { a: 1 } })).status).toBe(422);
+    // the database refuses the row itself, as late as an account can be refused
+    server.sqlite.run(
+      "CREATE TRIGGER voll BEFORE INSERT ON user BEGIN SELECT RAISE(ABORT, 'x'); END",
+    );
+    expect((await konto(server, "fremd")).status).toBe(422);
+    server.sqlite.run("DROP TRIGGER voll");
     expect((await konto(server, "mia")).status).toBe(200);
   });
 
@@ -83,5 +87,18 @@ describe("usernames", () => {
       body: { username: "sandra" },
     });
     expect(antwort.status).toBe(404);
+  });
+
+  it.each(["username", "displayUsername"])("are not told by signing up with a %s", async (feld) => {
+    const server = testServer();
+    const inhaber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
+    await server.eingeladen(inhaber, "mitarbeiter", "sandra");
+    const frage = async (name: string) => {
+      const antwort = await server.browser().anfrage("/api/auth/sign-up/email", {
+        body: { email: "x@fremd.test", password: "kurz", name: "x", [feld]: name },
+      });
+      return [antwort.status, await antwort.text()];
+    };
+    expect(await frage("sandra")).toEqual(await frage("gibtesnicht"));
   });
 });

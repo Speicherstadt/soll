@@ -166,13 +166,13 @@ export const ARBEITSZEIT: readonly Operation[] = (
     {
       methode: "post",
       pfad: "/erinnerungen/abos",
-      zusammenfassung: "Ein Gerät für Web Push anmelden",
+      zusammenfassung: "Ein Gerät für Web Push anmelden (nur mit Sitzung)",
       koerper: erinnerungen.aboSchema,
     },
     {
       methode: "delete",
       pfad: "/erinnerungen/abos",
-      zusammenfassung: "Ein Gerät von Web Push abmelden",
+      zusammenfassung: "Ein Gerät von Web Push abmelden (nur mit Sitzung)",
       koerper: erinnerungen.abmeldenSchema,
     },
     { methode: "get", pfad: "/datev", zusammenfassung: "Die Zuordnung für den DATEV-Lohn-Export" },

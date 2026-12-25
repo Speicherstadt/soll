@@ -33,6 +33,48 @@ const anschluss = (basis: string, erlaubt: string[] = []) => ({
   token: "geheim",
 });
 
+describe("giving up on Haben", () => {
+  const warte = (ms: number) => new Promise((fertig) => setTimeout(fertig, ms));
+
+  it("sends nothing any more once the time is over, however late the DNS answers", async () => {
+    anfragen.length = 0;
+    const spaet = async () => {
+      await warte(400);
+      return nachInnen();
+    };
+    const ursprung = `http://haben.lokal:${server.port}`;
+    const holen = habenHolen(new Set([ursprung]), sicherHolen(spaet));
+    await expect(
+      holen(`${ursprung}/api/v1/leistungen`, {
+        method: "POST",
+        body: "{}",
+        signal: AbortSignal.timeout(100),
+      }),
+    ).rejects.toThrow("nicht_erreichbar");
+    await warte(800);
+    expect(anfragen).toEqual([]);
+  });
+
+  it("closes a connection that is open", async () => {
+    const zu = Promise.withResolvers<boolean>();
+    const langsam = Bun.serve({
+      port: 0,
+      hostname: "127.0.0.1",
+      fetch: async (anfrage) => {
+        anfrage.signal.addEventListener("abort", () => zu.resolve(true));
+        await warte(2_000);
+        zu.resolve(false);
+        return new Response("{}");
+      },
+    });
+    const ursprung = `http://127.0.0.1:${langsam.port}`;
+    const holen = habenHolen(new Set([ursprung]));
+    await expect(holen(ursprung, { signal: AbortSignal.timeout(200) })).rejects.toThrow();
+    expect(await zu.promise).toBe(true);
+    langsam.stop(true);
+  });
+});
+
 describe("the address of Haben", () => {
   it.each([
     "http://127.0.0.1",

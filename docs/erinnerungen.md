@@ -119,5 +119,5 @@ Alle Pfade unter `/api/v1/arbeitszeit/erinnerungen`, für jede angemeldete Perso
 | `GET /` | öffentlicher VAPID-Schlüssel, eigene Wünsche, Zeiten des Betriebs, ob Mail möglich ist, Zahl der eigenen Geräte |
 | `PUT /wuensche` | `{ ausstempeln, pause, monat, mail }` der eigenen Person |
 | `PUT /regeln` | `{ gehenMinuten, pauseVorlauf, monatTag }` des Betriebs, nur der Inhaber |
-| `POST /abos` | Abo eines Geräts aus `PushSubscription.toJSON()` mit `sprache`; 201 neu, 200 schon bekannt |
-| `DELETE /abos` | `{ endpoint }`, nur ein eigenes Gerät; 204 oder 404 |
+| `POST /abos` | Abo eines Geräts aus `PushSubscription.toJSON()` mit `sprache`; 201 neu, 200 schon bekannt; nur mit Sitzung |
+| `DELETE /abos` | `{ endpoint }`, nur ein eigenes Gerät; 204 oder 404; nur mit Sitzung |

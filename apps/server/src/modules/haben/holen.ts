@@ -19,10 +19,7 @@ export const habenHolen = (
     if (!frei && url.protocol !== "https:") throw new TypeError(ADRESSE_INTERN);
     const koerper = typeof init.body === "string" ? init.body : undefined;
     const kopf = Object.fromEntries(new Headers(init.headers).entries());
-    const abbruch = new Promise<never>((_, ablehnen) => {
-      init.signal?.addEventListener("abort", () => ablehnen(new TypeError("nicht_erreichbar")));
-    });
-    const antwort = await Promise.race([holen(url, kopf, !frei, koerper), abbruch]);
+    const antwort = await holen(url, kopf, !frei, koerper, init.signal ?? undefined);
     if (!antwort.ok) throw new TypeError(antwort.grund);
     const { status, text } = antwort.wert;
     // these carry no body, and Response refuses one

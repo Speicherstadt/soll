@@ -25,13 +25,15 @@ export type Abgerufen = { ok: true; wert: Antwort } | { ok: false; grund: Verbin
 
 /**
  * A GET: the URL, its headers, and whether the addresses it reaches must be public; with a body a
- * POST of it (Personio's token, S-704)
+ * POST of it (Personio's token, S-704). When `abbruch` fires, the connection is closed and nothing
+ * is sent any more (a caller with a shorter limit than ZEITLIMIT_MS)
  */
 export type Holen = (
   url: URL,
   kopf: Record<string, string>,
   nurOeffentlich: boolean,
   koerper?: string,
+  abbruch?: AbortSignal,
 ) => Promise<Abgerufen>;
 
 export type Adresse = { address: string; family: number };
@@ -45,14 +47,14 @@ export const dnsAufloesen: Aufloesen = (host) =>
 /** The code of the error a lookup gives for an address that is not public */
 const INTERN = "SOLL_ADDRESS_NOT_PUBLIC";
 
-/** A lookup that answers only when every address of the name is public */
+/** A lookup that answers only when every address of the name is public and nobody gave up meanwhile */
 const gepruefteSuche =
-  (aufloesen: Aufloesen, nurOeffentlich: boolean): LookupFunction =>
+  (aufloesen: Aufloesen, nurOeffentlich: boolean, vorbei: () => boolean): LookupFunction =>
   (host, optionen, antworten) => {
     aufloesen(host).then(
       (adressen) => {
         const erste = adressen[0];
-        if (!erste) return antworten(new Error("no address"), "", 4);
+        if (!erste || vorbei()) return antworten(new Error("no address"), "", 4);
         if (nurOeffentlich && !adressen.every((a) => adresseOeffentlich(a.address)))
           return antworten(Object.assign(new Error(INTERN), { code: INTERN }), "", 4);
         if (optionen.all)
@@ -102,15 +104,22 @@ const lesen = (antwort: IncomingMessage, fertig: (ergebnis: Abgerufen) => void) 
  */
 export const sicherHolen =
   (aufloesen: Aufloesen = dnsAufloesen, ca?: string): Holen =>
-  (url, kopf, nurOeffentlich, koerper) =>
+  (url, kopf, nurOeffentlich, koerper, abbruch) =>
     new Promise((aufloesenMit) => {
       let uhr: ReturnType<typeof setTimeout> | undefined;
+      let anfrage: ReturnType<typeof http.request> | undefined;
       let erledigt = false;
+      if (abbruch?.aborted) return aufloesenMit({ ok: false, grund: "nicht_erreichbar" });
       const fertig = (ergebnis: Abgerufen) => {
         if (erledigt) return;
         erledigt = true;
         clearTimeout(uhr);
+        abbruch?.removeEventListener("abort", aufgeben);
         aufloesenMit(ergebnis);
+      };
+      const aufgeben = () => {
+        fertig({ ok: false, grund: "nicht_erreichbar" });
+        anfrage?.destroy();
       };
       const host = url.hostname.replace(/^\[|\]$/g, "");
       // an address typed as such is not looked up; it is checked here
@@ -118,7 +127,6 @@ export const sicherHolen =
         return fertig({ ok: false, grund: "adresse_intern" });
       // a header value node:http refuses throws here, not as an "error" event (kimai-abruf.ts checks
       // the access before); the value itself is never echoed
-      let anfrage: ReturnType<typeof http.request>;
       try {
         anfrage = (url.protocol === "https:" ? https : http).request(
           {
@@ -131,7 +139,7 @@ export const sicherHolen =
               koerper === undefined
                 ? kopf
                 : { ...kopf, "Content-Length": String(Buffer.byteLength(koerper)) },
-            lookup: gepruefteSuche(aufloesen, nurOeffentlich),
+            lookup: gepruefteSuche(aufloesen, nurOeffentlich, () => erledigt),
             agent: false,
             ...(ca ? { ca } : {}),
           },
@@ -140,10 +148,8 @@ export const sicherHolen =
       } catch {
         return fertig({ ok: false, grund: "nicht_erreichbar" });
       }
-      uhr = setTimeout(() => {
-        anfrage.destroy();
-        fertig({ ok: false, grund: "nicht_erreichbar" });
-      }, ZEITLIMIT_MS);
+      uhr = setTimeout(aufgeben, ZEITLIMIT_MS);
+      abbruch?.addEventListener("abort", aufgeben);
       anfrage.on("error", (err: Error & { code?: string }) =>
         fertig({
           ok: false,

@@ -156,6 +156,13 @@ const authHooks = (db: Db, schreibDb: SchreibDb, jetzt: () => number, offen: boo
   before: createAuthMiddleware(async (ctx) => {
     if (ctx.path === "/sign-up/email" && !eingeladen.getStore() && !registrierbar(db, offen))
       throw registrierungZu();
+    // the username plugin says whether a name is taken; only an invitation sets one
+    if (
+      ctx.path === "/sign-up/email" &&
+      !eingeladen.getStore() &&
+      (ctx.body?.username !== undefined || ctx.body?.displayUsername !== undefined)
+    )
+      throw new APIError("BAD_REQUEST", { message: "a username comes with an invitation" });
     if (ctx.path === PASSKEY_NEU && !passkeyName.safeParse(ctx.body?.name).success)
       throw new APIError("BAD_REQUEST", { message: "a passkey needs a name" });
     if (!MITGLIEDER_LESEN.includes(ctx.path)) return;

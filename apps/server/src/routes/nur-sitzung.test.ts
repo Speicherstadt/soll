@@ -5,7 +5,8 @@ import { json, mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
 
 /**
  * What lets someone in, or sends a kept secret somewhere, needs the session of a person: a token
- * that leaked must not outlive its revocation by an account, a tablet, a card or a PIN it made
+ * that leaked must not outlive its revocation by an account, a tablet, a card, a PIN or a device
+ * for messages it made
  */
 const NUR_SITZUNG: [methode: string, pfad: string, body?: unknown][] = [
   ["POST", "/api/v1/zugaenge", { name: "x", gueltigTage: null }],
@@ -22,6 +23,8 @@ const NUR_SITZUNG: [methode: string, pfad: string, body?: unknown][] = [
   ["DELETE", "/api/v1/terminal/ausweise/:lea"],
   ["POST", "/api/v1/terminal/karten", { nutzerId: ":lea", art: "uid", uid: "04A1B2C3" }],
   ["DELETE", "/api/v1/terminal/karten/x"],
+  ["POST", "/api/v1/arbeitszeit/erinnerungen/abos", { endpoint: "https://fcm.googleapis.com/x" }],
+  ["DELETE", "/api/v1/arbeitszeit/erinnerungen/abos", { endpoint: "https://fcm.googleapis.com/x" }],
   ["PUT", "/api/v1/projektzeit/haben/zugang", { adresse: "https://haben.test", token: "t" }],
   ["DELETE", "/api/v1/projektzeit/haben/zugang"],
 ];

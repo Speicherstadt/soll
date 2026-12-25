@@ -133,7 +133,7 @@ export const recht =
   };
 
 /**
- * Only with a session: a token makes no way in of its own (token, invitation, tablet, card, PIN) and
+ * Only with a session: a token makes no way in of its own (token, invitation, tablet, card, PIN, device for messages) and
  * changes none, or a leaked one would outlive its revocation (docs/plan.md, "Zugänge")
  */
 export const nurSitzung: MiddlewareHandler<Anfrage> = async (c, next) => {

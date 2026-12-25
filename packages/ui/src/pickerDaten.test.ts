@@ -78,6 +78,8 @@ describe("pickerDaten", () => {
     expect(datumAnzeigen("2026-11-27", "de")).toBe("27.11.2026");
     expect(datumAnzeigen("2026-11-27", "en-US")).toBe("11/27/2026");
     expect(datumAnzeigen("", "de")).toBe("");
+    // without the right-to-left marks of Arabic: the field runs left-to-right (#216)
+    expect(datumAnzeigen("2026-12-24", "ar")).toBe("24/12/2026");
   });
 
   test("returns localized date/time field names and full accessible date labels (#119)", () => {

@@ -19,6 +19,7 @@ import {
   gruppieren,
   jePerson,
   ohneSatz,
+  type SetzeSuche,
   spanneVon,
   zuruecksetzen,
 } from "./auswertungDaten.ts";
@@ -129,7 +130,7 @@ const Export = (props: {
 export const ProjektAuswertung = (props: {
   quelle: ProjektQuelle;
   suche: AuswertungSuche;
-  setze: (teil: AuswertungSuche) => void;
+  setze: SetzeSuche;
 }) => {
   const id = createUniqueId();
   const heute = tagInBerlin(Date.now());

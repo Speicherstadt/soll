@@ -1,4 +1,4 @@
-import type { Tagesstand } from "@soll/arbeitszeit";
+import { type Tagesstand, tagInBerlin } from "@soll/arbeitszeit";
 import { Badge, Button, Icon } from "@soll/ui";
 import { Clock, Coffee, type IconNode, Plus, Target } from "lucide";
 import { createSignal, Show } from "solid-js";
@@ -142,6 +142,10 @@ export const TagAnsicht = (props: {
   darfKorrigieren: boolean;
 }) => {
   const [korrektur, setKorrektur] = createSignal<Korrektur | null>(null);
+  const ungestempelt = () => {
+    if (props.ansicht.stempelungen.length > 0) return undefined;
+    return props.ansicht.tag < tagInBerlin(props.ansicht.jetzt) ? "vorbei" : "offen";
+  };
   return (
     <div class="flex flex-col gap-5">
       <Summen
@@ -182,6 +186,7 @@ export const TagAnsicht = (props: {
           <BefundListe
             befunde={props.stand.befunde}
             nichtHinterlegt={props.stand.nichtHinterlegt}
+            ungestempelt={ungestempelt()}
           />
         </div>
       </div>

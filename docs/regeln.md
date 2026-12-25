@@ -1165,6 +1165,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | Grenze | Auswertung je Team mit nur zwei Personen im Monat | keine Zahlen, nur „zu wenige Personen“ (S-604) | § 87 Abs. 1 Nr. 6 BetrVG; Art. 5 Abs. 1 lit. c DSGVO |
 | Grenze | Auswertung je Person, eingeschaltet am 1.11., Abruf am 1.11. | erlaubt, Hinweis an die Beschäftigten | § 87 Abs. 1 Nr. 6 BetrVG |
 | Verstoß | Auswertung je Person ohne Einstellung | abgelehnt | § 87 Abs. 1 Nr. 6 BetrVG |
+| erlaubt | Betrieb ohne Modul Arbeitszeit, eine Person ruft ihre [eigenen gebuchten Stunden](projektzeit.md#ohne-arbeitszeit) ab | nur die eigenen Zahlen, kein Schalter; über andere nichts | niemand wird überwacht (§ 87 Abs. 1 Nr. 6 BetrVG) |
 
 ### R-31 Gesundheitsdaten, Auskunft, Löschen
 

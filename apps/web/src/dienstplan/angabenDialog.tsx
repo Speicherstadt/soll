@@ -1,10 +1,11 @@
-import { Button, Checkbox, DatePicker, Dialog } from "@soll/ui";
+import { Button, Checkbox, Dialog } from "@soll/ui";
 import { createSignal, For, Loading, untrack } from "solid-js";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Feld } from "./felder.tsx";
 import { PLAN_AENDERT } from "./quelle.ts";
@@ -62,12 +63,14 @@ export const AngabenDialog = (props: {
   };
   const setze = (teil: Partial<Angaben>) => setAngaben((alt) => ({ ...alt, ...teil }));
   const spanne = () => angaben().mutterschutz[0] ?? { von: "", bis: null };
+  // an end without a begin is sent too, so the server refuses it instead of it getting lost
   const setzeSpanne = (von: string, bis: string | null) =>
-    setze({ mutterschutz: von ? [{ von, bis: bis || null }] : [] });
+    setze({ mutterschutz: von || bis ? [{ von, bis: bis || null }] : [] });
   const speichern = async (event: SubmitEvent) => {
     event.preventDefault();
+    setStatus("");
     const antwort = await sichern.mutate({ nutzerId: nutzerId(), angaben: angaben() });
-    setFehler(antwort.ok ? "" : m.plan_fehler_eingabe());
+    setFehler(antwort.ok ? "" : m.fehler_speichern());
     if (antwort.ok) setStatus(m.plan_angaben_gespeichert());
   };
   return (

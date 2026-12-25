@@ -1,6 +1,14 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { betriebAnlegen, einladungAnnehmen, zweiterBrowser } from "./betrieb.ts";
+import {
+  betriebAnlegen,
+  einladungAnnehmen,
+  imVormonat,
+  senden,
+  zweiterBrowser,
+} from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
+import { thema } from "./thema.ts";
 
 // A business without employees (BAULISTE.md S-603): project time only, until the first employed
 // person joins; then working time is on and the owner reads why
@@ -32,6 +40,44 @@ test("a business without employees shows project time only, also at its addresse
   }
   await page.goto("/projekte");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("nav_projekte"));
+});
+
+test("a business of one sees its own booked hours on Auswertungen, no team hint or switch (#146) @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page, FREELANCER);
+  const PZ = "/api/v1/projektzeit";
+  const { kundeId } = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
+  const { projektId } = await senden(page, "POST", `${PZ}/projekte`, { kundeId, name: "Website" });
+  const design = await senden(page, "POST", `${PZ}/taetigkeiten`, { name: "Design" });
+  for (const [projekt, taetigkeitId, von, bis] of [
+    [projektId, design.taetigkeitId, 7, 10],
+    [null, "fahrt", 10, 11],
+  ])
+    await senden(page, "POST", `${PZ}/buchungen`, {
+      projektId: projekt,
+      taetigkeitId,
+      beginn: imVormonat(von),
+      ende: imVormonat(bis),
+    });
+
+  await page.goto("/auswertungen");
+  const bereich = page.getByRole("region", { name: t("auslastung_gebucht_titel") });
+  // the running month comes first, nothing is booked in it yet
+  await expect(bereich.getByText("0:00", { exact: true })).toHaveCount(3);
+  await bereich.getByRole("button", { name: t("monat_vormonat") }).click();
+  await expect(bereich.getByText("4:00", { exact: true })).toBeVisible();
+  await expect(bereich.getByText("3:00", { exact: true })).toBeVisible();
+  await expect(bereich.getByText("1:00", { exact: true })).toBeVisible();
+  await expect(bereich).toContainText(t("auslastung_prozent").replace("{prozent}", "75"));
+
+  const seite = page.getByRole("main");
+  await expect(seite).not.toContainText(/Zu wenige Personen|BetrVG|Betriebsrat/);
+  await expect(seite.getByRole("checkbox")).toHaveCount(0);
+  for (const theme of ["light", "dark"] as const) {
+    await thema(page, theme);
+    expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
+  }
 });
 
 test("the first employee switches working time on and the owner reads why @phone", async ({

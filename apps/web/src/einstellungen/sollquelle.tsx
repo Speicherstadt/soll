@@ -1,5 +1,5 @@
 import { tagInBerlin } from "@soll/arbeitszeit";
-import { Button, DatePicker } from "@soll/ui";
+import { Button } from "@soll/ui";
 import { createMemo, createSignal, Loading, Show } from "solid-js";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
@@ -7,6 +7,7 @@ import { api } from "../api.ts";
 import { Feld } from "../dienstplan/felder.tsx";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { istInhaber } from "../sitzung/ziel.ts";
@@ -38,7 +39,7 @@ export const SollquelleEinstellung = () => {
   });
   const stand = abfrage(() => (inhaber() ? ressourcen.sollquellen() : null));
   const [quelle, setQuelle] = createSignal<Quelle>("plan");
-  const [ab, setAb] = createSignal("");
+  const [ab, setAb] = createSignal<string>();
   const [fehler, setFehler] = createSignal("");
   const [status, setStatus] = createSignal("");
   const speichern = aenderung(
@@ -57,7 +58,7 @@ export const SollquelleEinstellung = () => {
     event.preventDefault();
     setStatus("");
     const antwort = await speichern.mutate({
-      ab: ab() || vorschlag(s.fruehestens),
+      ab: ab() ?? vorschlag(s.fruehestens),
       quelle: quelle(),
     });
     if (antwort.ok) {
@@ -116,7 +117,7 @@ export const SollquelleEinstellung = () => {
                       <DatePicker
                         id={id}
                         {...(s().fruehestens ? { min: s().fruehestens as string } : {})}
-                        value={ab() || vorschlag(s().fruehestens)}
+                        value={ab() ?? vorschlag(s().fruehestens)}
                         onValue={(wert) => {
                           setStatus("");
                           setAb(wert);

@@ -27,6 +27,8 @@ export const AusblickKarte = (props: { ausblick: Ausblick }) => {
 export const BefundListe = (props: {
   befunde: TagesBefund[];
   nichtHinterlegt: boolean;
+  /** No stamp on the day: nothing was checked, so neither green nor "no findings" (#216) */
+  ungestempelt?: "vorbei" | "offen" | undefined;
   /** While the shift is still running on Heute, frame findings as a prompt to check rather than a red breach */
   laufend?: boolean;
 }) => (
@@ -38,10 +40,21 @@ export const BefundListe = (props: {
       <p class="text-muted-foreground">{m.tag_nicht_hinterlegt()}</p>
     </Show>
     <Show when={props.befunde.length === 0 && !props.nichtHinterlegt}>
-      <p class="flex items-center gap-2 text-success">
-        <Icon icon={CircleCheck} />
-        {m.befunde_keine()}
-      </p>
+      <Show
+        when={props.ungestempelt}
+        fallback={
+          <p class="flex items-center gap-2 text-success">
+            <Icon icon={CircleCheck} />
+            {m.befunde_keine()}
+          </p>
+        }
+      >
+        {(tag) => (
+          <p class="text-muted-foreground">
+            {tag() === "vorbei" ? m.befunde_nichts() : m.befunde_noch_nichts()}
+          </p>
+        )}
+      </Show>
     </Show>
     <Show when={props.befunde.length > 0}>
       <ul class="flex flex-col gap-2">

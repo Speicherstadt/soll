@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { genehmigt, weberMitAbwesenheiten } from "./abwesenheit-testhilfen.ts";
 import { anpassen, hinweis, type Json, json, konten, um } from "./konten-testhilfen.ts";
-import { abschliessen, bestaetigen } from "./monat-testhilfen.ts";
+import { abschliessen, bestaetigen, type Person } from "./monat-testhilfen.ts";
 
 /*
  * The accounts in the app (S-402). Sandra works full time (five days) from 1 October 2026: her
@@ -11,6 +11,32 @@ import { abschliessen, bestaetigen } from "./monat-testhilfen.ts";
 
 const urlaub = (k: Json) => k.urlaub as Json;
 const toepfe = (k: Json) => urlaub(k).toepfe as Json[];
+
+/** A new model of five days (or `sollMinuten`) for a person from a day on */
+const modellZuweisen = async (
+  jonas: Person,
+  wer: Person,
+  gueltigAb: string,
+  sollMinuten = [480, 480, 480, 480, 480, 0, 0],
+) => {
+  const { modellId } = await json(
+    await jonas.anfrage("/api/v1/arbeitszeit/modelle", {
+      body: {
+        name: "Neu",
+        sollMinuten,
+        lohnArt: "monat",
+        lohnCent: null,
+        minijob: false,
+        gueltigAb: "2026-01-01",
+      },
+    }),
+  );
+  const antwort = await jonas.anfrage(`/api/v1/arbeitszeit/personen/${wer.nutzerId}/modell`, {
+    method: "PUT",
+    body: { modellId, gueltigAb },
+  });
+  expect(antwort.status).toBe(200);
+};
 
 describe("GET /konten: one's own accounts", () => {
   it("shows the leave of the year with when the notice is due and the overtime of no closed month", async () => {
@@ -262,13 +288,52 @@ describe("who reads whose accounts", () => {
     });
   });
 
-  it("says „nicht hinterlegt“ for leave without a model (Max has none, Jonas has)", async () => {
+  it("says „nicht hinterlegt“ for leave without a model and since when it is needed (#216)", async () => {
     const { jonas, max } = await weberMitAbwesenheiten();
     expect((await konten(jonas)).urlaub).toMatchObject({ ok: true });
     expect((await konten(max)).urlaub).toEqual({
       ok: false,
       grund: "nicht_hinterlegt",
       monate: [],
+      fehlt: { art: "modell", beginn: "2026-11-20" },
+    });
+  });
+
+  it("needs the model from 1 January of the account's first year for who joined before it (#216)", async () => {
+    const { jonas, max } = await weberMitAbwesenheiten();
+    const nachtrag = await max.anfrage("/api/v1/arbeitszeit/stempelungen/nachtrag", {
+      body: { art: "kommen", zeitpunkt: Date.parse("2025-12-01T07:00:00Z"), grund: "Zettel" },
+    });
+    expect(nachtrag.status).toBe(201);
+    const stichtag = await anpassen(jonas, max, {
+      art: "urlaub_stichtag",
+      monat: "2026-11",
+      halbtage: 10,
+    });
+    expect(stichtag.status).toBe(201);
+    expect((await konten(max)).urlaub).toMatchObject({
+      fehlt: { art: "modell", beginn: "2026-01-01" },
+    });
+  });
+
+  it("names the days before the model when it holds later than the employment (#216)", async () => {
+    const { jonas, max } = await weberMitAbwesenheiten();
+    const zuordnen = (gueltigAb: string) => modellZuweisen(jonas, max, gueltigAb);
+    await zuordnen("2026-11-25");
+    expect((await konten(max)).urlaub).toMatchObject({
+      ok: false,
+      fehlt: { art: "modell_ab", beginn: "2026-11-20", ab: "2026-11-25" },
+    });
+    await zuordnen("2026-11-20");
+    expect((await konten(max)).urlaub).toMatchObject({ ok: true });
+  });
+
+  it("names a model without working days (#216)", async () => {
+    const { jonas, max } = await weberMitAbwesenheiten();
+    await modellZuweisen(jonas, max, "2026-11-20", [0, 0, 0, 0, 0, 0, 0]);
+    expect((await konten(max)).urlaub).toMatchObject({
+      ok: false,
+      fehlt: { art: "arbeitstage" },
     });
   });
 

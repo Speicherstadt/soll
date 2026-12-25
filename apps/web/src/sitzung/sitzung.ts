@@ -114,6 +114,17 @@ const deuten = async (antwort: Antwort<Betrieb>, nochmal = true): Promise<Zustan
 
 let laufend: Promise<Zustand> | null = null;
 
+// let: main.tsx sets it once the router exists
+let nichtMehrOffen: () => void = () => undefined;
+
+/**
+ * What to do when an answer that came late says that nobody is signed in here (or in no business):
+ * the page was opened with the business kept on the device, so the router has to choose anew
+ */
+export const beiSpaeterAbsage = (tun: () => void): void => {
+  nichtMehrOffen = tun;
+};
+
 const uebernehmen = (neu: Zustand): void => {
   setze(neu);
   if (neu.art !== "offline") merken(neu.art === "bereit" ? neu.betrieb : null);
@@ -131,6 +142,7 @@ const fragen = (kurz: boolean): Promise<Zustand> => {
     if (neu.art === "offline" || laufend !== diese) return;
     laufend = Promise.resolve(neu);
     uebernehmen(neu);
+    if (neu.art !== "bereit") nichtMehrOffen();
   };
   const diese: Promise<Zustand> = (kurz ? mitFrist(frage, KURZE_FRIST_MS) : frage)
     .then((antwort) => deuten(antwort))

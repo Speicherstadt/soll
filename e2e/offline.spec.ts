@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import { betriebAnlegen } from "./betrieb.ts";
 
 test.use({ locale: "de" });
@@ -72,18 +72,50 @@ test("opens Heute while the network hangs and stores every stamp at once", async
   await expect(page.getByTestId("wartend")).toBeHidden();
 });
 
+/** Every answer to calls that match comes `ms` later */
+const langsam = (page: Page, muster: string, ms: number) =>
+  page.route(muster, async (route) => {
+    await new Promise((fertig) => setTimeout(fertig, ms));
+    await route.continue().catch(() => undefined);
+  });
+
+test("shows the day that arrives after Heute opened with the one kept", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto(`${preview}/`);
+  await expect(page.getByRole("button", { name: "Kommen", exact: true })).toBeVisible();
+  // stamped elsewhere, so only the server knows
+  const stempel = await page.request.post(`${preview}/api/v1/arbeitszeit/stempelungen`, {
+    data: { art: "kommen" },
+    headers: { "x-soll": "1" },
+  });
+  expect(stempel.status()).toBe(201);
+  await langsam(page, "**/api/v1/arbeitszeit/tag**", 8_000);
+  await page.reload();
+  const zustand = page.getByTestId("zustand");
+  await expect(zustand).toHaveText(/^Nicht/, { timeout: 7_500 });
+  await expect(zustand).toHaveText(/^Eingestempelt seit/, { timeout: 10_000 });
+});
+
+test("leads to the sign-in when a slow server says the session has ended", async ({
+  page,
+  context,
+}) => {
+  await betriebAnlegen(page);
+  await page.goto(`${preview}/`);
+  await expect(page.getByRole("button", { name: "Kommen", exact: true })).toBeVisible();
+  await context.clearCookies();
+  await langsam(page, "**/api/v1/betrieb", 7_000);
+  await page.reload();
+  await expect(page).toHaveURL(/\/anmelden$/, { timeout: 15_000 });
+});
+
 test("keeps an accepted stamp on the screen while the day loads slowly", async ({ page }) => {
   await betriebAnlegen(page);
   await page.goto(`${preview}/`);
   const kommen = page.getByRole("button", { name: "Kommen", exact: true });
   await expect(kommen).toBeVisible();
-  const langsam = (muster: string, ms: number) =>
-    page.route(muster, async (route) => {
-      await new Promise((fertig) => setTimeout(fertig, ms));
-      await route.continue().catch(() => undefined);
-    });
-  await langsam("**/api/v1/arbeitszeit/tag**", 6_000);
-  await langsam("**/api/v1/arbeitszeit/stempelungen**", 2_000);
+  await langsam(page, "**/api/v1/arbeitszeit/tag**", 6_000);
+  await langsam(page, "**/api/v1/arbeitszeit/stempelungen**", 2_000);
   const geladen = page.waitForResponse("**/api/v1/arbeitszeit/tag**");
   await kommen.click();
   await geladen;

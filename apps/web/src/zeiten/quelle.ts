@@ -39,9 +39,10 @@ export const tagQuelle = (anfrage: () => Anfrage, offline?: Offline) => {
         const vorher = client.getQueryData<Geladen>(queryKey);
         const neu = await tagHolen(r, offline, vorher, (spaet) => {
           // the day loaded again since is newer than this answer
-          if (client.getQueryData<Geladen>(queryKey) !== neu) return;
+          if (client.getQueryData<Geladen>(queryKey) !== neu) return false;
           client.setQueryData(queryKey, spaet);
           uhrStellen(spaet);
+          return true;
         });
         uhrStellen(neu);
         return neu;

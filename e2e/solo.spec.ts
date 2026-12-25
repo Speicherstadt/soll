@@ -272,6 +272,8 @@ test("a page left open goes on with the new day, also after a tap on today @phon
   await expect(page.getByLabel(t("stoppuhr_tag"), { exact: true })).toHaveValue(
     plusTage(tagInBerlin(Date.now()), 7),
   );
+  // the page may be asking again right now: an answer still under way would fail the run
+  await page.unrouteAll({ behavior: "ignoreErrors" });
 });
 
 const karte = (page: Page) => page.getByTestId("stoppuhr-karte");

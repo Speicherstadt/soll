@@ -11,7 +11,7 @@ import { DATENBANK, ordnerAnlegen, standardZiel } from "./index.ts";
 const MINUTE = 60_000;
 const STUNDE = 60 * MINUTE;
 
-/** 3:15 on the clock in Berlin, as soll-backup.timer; the clocks never skip or repeat it */
+/** 3:15 on the clock in Berlin: the clocks never skip or repeat it */
 const BEGINN = 3 * 60 + 15;
 
 /** Free space a backup leaves, so it never takes the last bytes the server needs for stamps */

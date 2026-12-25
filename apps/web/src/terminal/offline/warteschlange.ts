@@ -1,6 +1,7 @@
 import type { Stempelart } from "@soll/arbeitszeit";
 import { createSignal, onSettled } from "solid-js";
 import { api } from "../../api.ts";
+import { KIOSK, kioskAnfrage } from "../geraet.ts";
 import type { Kopplung } from "../typen.ts";
 import { kioskIndexedDb, type Schluessel } from "./ablage.ts";
 import { type KioskAbhaengigkeiten, kioskSchlange } from "./dienst.ts";
@@ -87,7 +88,16 @@ export const kioskWarteschlange = (kopplung: () => Kopplung | null, entkoppelt: 
       setOhneNetz(!navigator.onLine);
       if (wartend() > 0) void senden();
     };
-    const takt = setInterval(versuchen, WIEDER_MS);
+    // a server out of reach behind a working Wi-Fi: the browser says online, only an answer of the
+    // server ends the state
+    const nochmal = async () => {
+      const k = kopplung();
+      if (!navigator.onLine) setOhneNetz(true);
+      else if (wartend() > 0) await senden();
+      else if (k && ohneNetz())
+        setOhneNetz((await kioskAnfrage(k.token, KIOSK.stand)).status === 0);
+    };
+    const takt = setInterval(() => void nochmal(), WIEDER_MS);
     globalThis.addEventListener("online", versuchen);
     globalThis.addEventListener("offline", versuchen);
     return () => {

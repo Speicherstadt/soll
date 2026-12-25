@@ -34,6 +34,8 @@ export const api = async (pfad: string, init: Anfrage = {}): Promise<Antwort<unk
     return { ok: false, status: 0, fehler: "netz" };
   }
   const text = await antwort.text().catch(() => "");
+  // an empty 200 is a proxy without a route to Soll (Caddy), which says 204 when it has nothing to tell
+  if (antwort.status === 200 && !text) return { ok: false, status: 0, fehler: "netz" };
   let daten: unknown = null;
   try {
     daten = text ? JSON.parse(text) : null;
@@ -50,6 +52,16 @@ export const api = async (pfad: string, init: Anfrage = {}): Promise<Antwort<unk
     koerper: daten,
   };
 };
+
+/**
+ * Whether Soll itself answered: JSON, a refusal with its reason. A reverse proxy answers too while
+ * the server starts again (Traefik with 404, others with a page or an empty 200), and says nothing
+ * about what was sent
+ */
+export const vonSoll = (antwort: Antwort<unknown>): boolean =>
+  antwort.ok
+    ? antwort.daten !== null
+    : typeof (antwort.koerper as { fehler?: unknown } | null | undefined)?.fehler === "string";
 
 /**
  * A path of the API with the type its route answers with, made by `route()` only: `antwort` passes

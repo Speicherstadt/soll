@@ -86,7 +86,11 @@ const abgeschlossen = (tx: IDBTransaction): Promise<void> =>
 export const kioskIndexedDb = (): KioskAblage => {
   let verbindung: Promise<IDBDatabase> | null = null;
   const db = () => {
-    verbindung ??= oeffnen();
+    // an opening that failed is tried again with the next call
+    verbindung ??= oeffnen().catch((fehler) => {
+      verbindung = null;
+      throw fehler;
+    });
     return verbindung;
   };
   const schreiben = async (speicher: string[], arbeit: (tx: IDBTransaction) => void) => {

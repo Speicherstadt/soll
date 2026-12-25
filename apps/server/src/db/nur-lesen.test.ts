@@ -26,6 +26,13 @@ describe("the connection the modules get", () => {
     expect(db.select().from(betriebe).all()).toEqual([]);
   });
 
+  it("sorts and builds indexes in memory: the read-only container has no directory for them", () => {
+    const { db, sqlite } = testDatenbank();
+    const imSpeicher = { temp_store: 2 };
+    expect(db.$client.query("PRAGMA temp_store").get()).toEqual(imSpeicher);
+    expect(sqlite.query("PRAGMA temp_store").get()).toEqual(imSpeicher);
+  });
+
   it("sees what the chain wrote", async () => {
     const { db, schreibDb } = testDatenbank();
     const { schreiben } = await import("../modules/audit/index.ts");

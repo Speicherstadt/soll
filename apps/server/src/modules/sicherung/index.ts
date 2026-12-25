@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { bestandPruefen, datenbankKopieren, oeffneDatenbank } from "../../db/oeffnen.ts";
 import { auditGlieder, betriebe } from "../../db/schema.ts";
@@ -13,7 +13,17 @@ export type Sicherung =
 
 export type Wiederherstellung =
   | { ok: true; ziel: string; betriebe: { betriebId: string; befunde: number }[] }
-  | { ok: false; grund: "quelle_fehlt" | "ziel_vorhanden" | "kaputt" | "keine_soll_datenbank" };
+  | {
+      ok: false;
+      grund:
+        | "quelle_fehlt"
+        | "ziel_vorhanden"
+        | "nicht_lesbar"
+        | "nicht_schreibbar"
+        | "neuere_version"
+        | "kaputt"
+        | "keine_soll_datenbank";
+    };
 
 /** `backups/soll-2026-11-20T03-15-07Z.db` in the data directory: sorts by time, no colons */
 export const standardZiel = (datenVerzeichnis: string, jetzt: number, name = "soll"): string =>
@@ -54,11 +64,21 @@ export const sichern = (quelle: string, ziel: string): Sicherung => {
     rmSync(ziel, { force: true });
     return { ok: false, grund: kopierGrund(fehler) };
   }
-  if (bestandPruefen(ziel) !== "soll") {
+  if (!["soll", "neuer"].includes(bestandPruefen(ziel))) {
     rmSync(ziel, { force: true });
     return { ok: false, grund: "kaputt" };
   }
   return { ok: true, ziel, bytes: statSync(ziel).size };
+};
+
+/** Whether this user may read the file: a backup root brought back is intact, only closed to Soll */
+const lesbar = (pfad: string): boolean => {
+  try {
+    accessSync(pfad, constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
 };
 
 /** The database and the files SQLite keeps beside it; any of them makes a directory taken */
@@ -85,7 +105,8 @@ const kettenPruefen = (ziel: string, jetzt: number) => {
 
 /**
  * Puts a backup into an empty data directory: refuses one that holds a database (the running
- * server's, or a restore half done), a file that is not intact and another app's database; then
+ * server's, or a restore half done), a file that is not intact, another app's database and one of a
+ * newer version, and says when it cannot write there, so nobody throws a good backup away; then
  * opens it as the server would (newer migrations applied) and checks every business's chain
  */
 export const wiederherstellen = (
@@ -96,15 +117,17 @@ export const wiederherstellen = (
   if (!existsSync(quelle)) return { ok: false, grund: "quelle_fehlt" };
   const ziel = join(datenVerzeichnis, DATENBANK);
   if (belegt(ziel)) return { ok: false, grund: "ziel_vorhanden" };
+  if (!lesbar(quelle)) return { ok: false, grund: "nicht_lesbar" };
   const bestand = bestandPruefen(quelle);
   if (bestand === "kaputt") return { ok: false, grund: "kaputt" };
   if (bestand === "fremd") return { ok: false, grund: "keine_soll_datenbank" };
-  mkdirSync(datenVerzeichnis, { recursive: true });
+  if (bestand === "neuer") return { ok: false, grund: "neuere_version" };
+  if (!ordnerAnlegen(datenVerzeichnis)) return { ok: false, grund: "nicht_schreibbar" };
   try {
     datenbankKopieren(quelle, ziel);
     return { ok: true, ziel, betriebe: kettenPruefen(ziel, jetzt) };
-  } catch {
+  } catch (fehler) {
     for (const pfad of [ziel, `${ziel}-wal`, `${ziel}-shm`]) rmSync(pfad, { force: true });
-    return { ok: false, grund: "kaputt" };
+    return { ok: false, grund: kopierGrund(fehler) };
   }
 };

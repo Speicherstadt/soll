@@ -1,5 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
-import { NEULADEN_NACH_FEHLER_MS, neuladenBeiFehler } from "./neuladen.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  NEULADEN_NACH_FEHLER_MS,
+  neuladenBeiFehler,
+  neuladenBeiNeuerVersion,
+  VERSION_FRAGEN_MS,
+} from "./neuladen.ts";
 import { qrLesen } from "./qr.ts";
 import { bildschirmWachHalten } from "./wachhalten.ts";
 
@@ -103,5 +108,48 @@ describe("reading a QR code", () => {
     });
     abbruch.abort();
     expect(await lesen).toBeNull();
+  });
+});
+
+describe("neuladenBeiNeuerVersion", () => {
+  const aufbau = (controller: unknown) => {
+    vi.useFakeTimers();
+    const update = vi.fn(async () => undefined);
+    const neuladen = vi.fn();
+    const lage = { frei: false, wechsel: () => {} };
+    neuladenBeiNeuerVersion({
+      dienste: {
+        controller,
+        getRegistration: async () => ({ update }),
+        addEventListener: (_, h) => {
+          lage.wechsel = h;
+        },
+        removeEventListener: () => undefined,
+      },
+      frei: () => lage.frei,
+      neuladen,
+    });
+    return { lage, update, neuladen };
+  };
+  afterEach(() => vi.useRealTimers());
+
+  it("asks for a new version and loads it once nobody is at the tablet", async () => {
+    const { lage, update, neuladen } = aufbau({});
+    await vi.advanceTimersByTimeAsync(VERSION_FRAGEN_MS);
+    expect(update).toHaveBeenCalledTimes(1);
+    lage.wechsel();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(neuladen).not.toHaveBeenCalled();
+    lage.frei = true;
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(neuladen).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reload for the first worker of a new tablet", async () => {
+    const { lage, neuladen } = aufbau(null);
+    lage.frei = true;
+    lage.wechsel();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(neuladen).not.toHaveBeenCalled();
   });
 });

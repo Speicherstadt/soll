@@ -20,6 +20,7 @@ export {
 } from "./karten.ts";
 export {
   type Ablehnung,
+  amTerminalStempeln,
   type OfflineAbhaengigkeiten,
   type OfflineErgebnis,
   type OfflineStand,

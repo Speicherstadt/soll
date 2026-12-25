@@ -50,9 +50,14 @@ test("a business of one sees its own booked hours on Auswertungen, no team hint 
   const { kundeId } = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
   const { projektId } = await senden(page, "POST", `${PZ}/projekte`, { kundeId, name: "Website" });
   const design = await senden(page, "POST", `${PZ}/taetigkeiten`, { name: "Design" });
+  // an own one: a business of one starts with the fixed activities hidden (#147)
+  const anfahrt = await senden(page, "POST", `${PZ}/taetigkeiten`, {
+    name: "Anfahrt",
+    abrechenbar: false,
+  });
   for (const [projekt, taetigkeitId, von, bis] of [
     [projektId, design.taetigkeitId, 7, 10],
-    [null, "fahrt", 10, 11],
+    [null, anfahrt.taetigkeitId, 10, 11],
   ])
     await senden(page, "POST", `${PZ}/buchungen`, {
       projektId: projekt,

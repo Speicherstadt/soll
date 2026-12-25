@@ -274,6 +274,71 @@ test("a page left open goes on with the new day, also after a tap on today @phon
   );
 });
 
+const karte = (page: Page) => page.getByTestId("stoppuhr-karte");
+const starten = (page: Page, taetigkeitId: string) =>
+  senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId: null, taetigkeitId });
+/** Within the app, without loading the page again */
+const wechseln = async (page: Page, bereich: "nav_heute" | "nav_projekte") => {
+  await navigation(page)
+    .filter({ hasText: t(bereich) })
+    .click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t(bereich));
+};
+
+for (const laeuft of [false, true])
+  test(`coming to Heute from another page and back shows the stopwatch, ${laeuft ? "running" : "idle"} @phone`, async ({
+    page,
+  }) => {
+    await betriebAnlegen(page, FREELANCER);
+    if (laeuft) await starten(page, "fahrt");
+    await page.goto("/projekte");
+    await wechseln(page, "nav_heute");
+    await expect(karte(page)).toBeVisible();
+    await expect(wochenKarte(page).getByRole("button")).toHaveCount(7);
+    await wechseln(page, "nav_projekte");
+    await wechseln(page, "nav_heute");
+    await expect(karte(page)).toBeVisible();
+    await expect(wochenKarte(page).getByRole("button")).toHaveCount(7);
+  });
+
+test("coming to Heute after a stop in the bar shows the stopwatch @phone", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  await starten(page, "fahrt");
+  await page.goto("/projekte");
+  const leiste = page.getByRole("region", { name: t("stoppuhr_leiste") });
+  await leiste.getByRole("button", { name: t("stoppuhr_stoppen") }).click();
+  await expect(leiste).toHaveCount(0);
+  await wechseln(page, "nav_heute");
+  await expect(karte(page)).toBeVisible();
+});
+
+test("a day of the week shows what runs now, switched on another device @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page, FREELANCER);
+  await starten(page, "fahrt");
+  await page.goto("/");
+  await expect(karte(page)).toContainText(t("taetigkeit_fahrt"));
+  await starten(page, "lager");
+  const stelle = (wochentag(tagInBerlin(Date.now())) + 6) % 7;
+  await wochenKarte(page)
+    .getByRole("button")
+    .nth(stelle === 0 ? 1 : 0)
+    .click();
+  await expect(page.getByText(t("stoppuhr_leer"))).toBeVisible();
+  await expect(karte(page)).toContainText(t("taetigkeit_lager"));
+});
+
+test("a device's clock a week ahead does not move the week @phone", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.clock.install({ time: new Date(Date.now() + 7 * 24 * 60 * 60_000) });
+  await page.goto("/");
+  const montag = wochenbeginn(tagInBerlin(Date.now()));
+  await expect(wochenKarte(page).getByRole("button").first()).toContainText(
+    String(Number(montag.slice(-2))),
+  );
+});
+
 test("the first employee switches working time on and the owner reads why @phone", async ({
   page,
   browser,

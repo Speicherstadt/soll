@@ -70,22 +70,30 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
   const kunden = abfrage(ressourcen.kunden);
   const taetigkeiten = abfrage(ressourcen.taetigkeiten);
   const notizen = abfrage(ressourcen.notizen);
-  const [jetzt, setJetzt] = createSignal(Date.now());
-  const [genau, setGenau] = createSignal(Date.now());
+  // the device's clock; only with its distance to the server's is it a time to show or count with
+  const [geraet, setGeraet] = createSignal(Date.now());
+  const [geraetGenau, setGeraetGenau] = createSignal(Date.now());
   const ansicht = createMemo(() => daten(stand.data.antwort) ?? null);
-  const aktuell = createMemo(() => daten(jetzig.data.antwort) ?? null);
+  // the chosen day may have answered later, after a switch on another device
+  const aktuell = createMemo(() => {
+    const heute = daten(jetzig.data.antwort) ?? null;
+    const gewaehlt = ansicht();
+    if (!heute || !gewaehlt || gewaehlt.jetzt <= heute.jetzt) return heute;
+    const { jetzt, laufend, zuletzt } = gewaehlt;
+    return { ...heute, jetzt, laufend, zuletzt };
+  });
   const abstand = createMemo(() => jetzig.data.abstand);
-  const mitServer = (geraet: number) => Math.max(geraet, aktuell()?.jetzt ?? 0);
+  const amServer = (uhr: number) => Math.max(uhr + abstand(), aktuell()?.jetzt ?? 0);
   onSettled(() => {
-    const takt = setInterval(() => setJetzt(Date.now() + abstand()), TAKT_MS);
-    const sekunden = setInterval(() => setGenau(Date.now() + abstand()), SEKUNDE_MS);
+    const takt = setInterval(() => setGeraet(Date.now()), TAKT_MS);
+    const sekunden = setInterval(() => setGeraetGenau(Date.now()), SEKUNDE_MS);
     return () => {
       clearInterval(takt);
       clearInterval(sekunden);
     };
   });
   return {
-    /** the day of now: the one of the running booking, else today */
+    /** the day of now (the one of the running booking, else today), with what runs by the latest answer */
     aktuell,
     /** the chosen day, else that of now; null when it did not load */
     ansicht,
@@ -95,11 +103,9 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
         (antwort) => antwort !== undefined,
       ),
     /** the server's clock, at least the instant of the answer */
-    jetzt: () => mitServer(jetzt()),
-    /** the same before the first answer too, then by the device's clock: nothing waits */
-    jetztVorab: () => (jetzig.isPending ? jetzt() : mitServer(jetzt())),
+    jetzt: () => amServer(geraet()),
     /** the server's clock to the second, for the display of the running time only */
-    jetztGenau: () => mitServer(genau()),
+    jetztGenau: () => amServer(geraetGenau()),
     projekte: () => daten(projekte.data)?.projekte ?? [],
     kunden: () => daten(kunden.data)?.kunden ?? [],
     taetigkeiten: () => daten(taetigkeiten.data)?.taetigkeiten ?? [],

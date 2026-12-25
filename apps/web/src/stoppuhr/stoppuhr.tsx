@@ -2,9 +2,8 @@ import { istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { Button, Dialog, Icon } from "@soll/ui";
 import { useQueryClient } from "@tanstack/solid-query";
 import { CircleAlert, Plus } from "lucide";
-import { createMemo, createSignal, createUniqueId, Loading, latest, Show } from "solid-js";
-import { abfrage } from "../abfragen/abfrage.ts";
-import { alle, PFAD, ressourcen } from "../abfragen/schluessel.ts";
+import { createSignal, createUniqueId, Loading, latest, Show } from "solid-js";
+import { alle, PFAD } from "../abfragen/schluessel.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { BeiWechsel } from "../rahmen/beiWechsel.tsx";
@@ -19,7 +18,6 @@ import { type StoppuhrQuelle, stoppuhrAktionen, stoppuhrQuelle } from "./quelle.
 import { stoppuhrSteuern } from "./steuern.ts";
 import { wahlText } from "./text.ts";
 import type { Buchung, StoppuhrTag } from "./typen.ts";
-import { wochenSpanne } from "./woche.ts";
 import { WochenKarte, WochenPlatz } from "./wochenKarte.tsx";
 
 /** More project time than stamped working time on the day: a hint with both sums, never a block */
@@ -174,11 +172,6 @@ export const Stoppuhr = (props: { mitWoche?: boolean }) => {
   const [loeschen, setLoeschen] = createSignal<Buchung | null>(null);
   const quelle = stoppuhrQuelle(tag);
   const client = useQueryClient();
-  const heuteVorab = createMemo(() => tagInBerlin(quelle.jetztVorab()));
-  // asked for beside the stopwatch, not after it
-  const woche = abfrage(() =>
-    props.mitWoche ? ressourcen.auswertung(wochenSpanne(heuteVorab())) : null,
-  );
   // today chosen is no choice: a page left open goes on with the new day after midnight
   const waehlen = (wert: string) => {
     const heute = tagInBerlin(quelle.jetzt());
@@ -241,7 +234,7 @@ export const Stoppuhr = (props: { mitWoche?: boolean }) => {
               <Show when={props.mitWoche}>
                 <Loading fallback={<WochenPlatz />}>
                   <WochenKarte
-                    auswertung={woche.data}
+                    jetzt={quelle.jetzt()}
                     aktuell={aktuell()}
                     gewaehlt={tag() ?? aktuell().tag}
                     onTag={waehlen}

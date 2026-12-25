@@ -772,3 +772,17 @@ test("a day that does not load says so and leaves the way back @phone", async ({
   await expect(bereich.getByText(t("stoppuhr_leer"))).toBeVisible();
   await expect(bereich.getByRole("alert")).toHaveCount(0);
 });
+
+test("another day shows what runs now, switched on another device @phone", async ({ page }) => {
+  await werkstatt(page);
+  const starten = (taetigkeitId: string) =>
+    senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId: null, taetigkeitId });
+  await starten("fahrt");
+  await page.goto("/");
+  const karte = page.getByTestId("stoppuhr-karte");
+  await expect(karte).toContainText(t("taetigkeit_fahrt"));
+  await starten("lager");
+  await stoppuhr(page).getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  await expect(stoppuhr(page).getByText(t("stoppuhr_leer"))).toBeVisible();
+  await expect(karte).toContainText(t("taetigkeit_lager"));
+});

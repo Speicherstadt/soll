@@ -50,7 +50,7 @@ const BuchungZeile = (props: BuchungProps & { buchung: Buchung }) => {
           when={props.buchung.abgerechnetAm === null}
           fallback={<Badge>{m.stoppuhr_abgerechnet()}</Badge>}
         >
-          <div class="flex justify-end gap-1">
+          <div class="flex justify-end md:gap-1">
             <Button
               variant="icon"
               aria-label={m.buchung_aendern({ name: name() })}

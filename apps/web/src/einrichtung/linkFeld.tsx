@@ -21,7 +21,7 @@ export const LinkFeld = (props: { name: string; link: string }) => {
           readonly
           aria-label={m.einladung_link({ name: props.name })}
           value={props.link}
-          class="h-9 min-w-0 flex-1 rounded-md border border-border bg-muted px-2 font-mono text-[12px]"
+          class="h-9 max-md:min-h-11 min-w-0 flex-1 rounded-md border border-border bg-muted px-2 font-mono text-[12px]"
           onFocus={(event) => event.currentTarget.select()}
         />
         <Button

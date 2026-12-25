@@ -155,7 +155,7 @@ export const Krank = (props: {
         </div>
         <div>
           <Button
-            class="h-auto! min-h-9 max-w-full whitespace-normal! py-1.5"
+            class="h-auto! min-h-11 md:min-h-9 max-w-full whitespace-normal! py-1.5"
             type="submit"
             variant="outline"
             disabled={props.quelle.arbeitet()}

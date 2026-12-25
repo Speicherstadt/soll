@@ -91,8 +91,13 @@ test("recognises Max by the QR code the owner printed @terminal", async ({
   await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
 
   const tablet = await tabletOeffnen(browser, test.info());
+  // the terminal keeps its own, larger sizes on its wide screen (#186)
+  await tablet.goto("/terminal");
+  expect((await tablet.getByLabel(t("kiosk_code")).boundingBox())?.height).toBe(56);
   await koppeln(jonas, tablet);
-  await tablet.getByRole("button", { name: t("kiosk_qr_zeigen") }).click();
+  const qrZeigen = tablet.getByRole("button", { name: t("kiosk_qr_zeigen") });
+  expect((await qrZeigen.boundingBox())?.height).toBe(64);
+  await qrZeigen.click();
   await expect(tablet.getByText(t("kiosk_qr_text"))).toBeVisible();
   await tablet.evaluate((qr) => {
     window.__qr = qr;

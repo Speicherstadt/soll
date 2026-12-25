@@ -187,7 +187,7 @@ const Abgeschlossen = (props: {
             <input
               id={id}
               type="month"
-              class="h-9 w-48 rounded-md border border-border bg-background px-2"
+              class="h-9 w-48 max-md:min-h-11 rounded-md border border-border bg-background px-2"
               max={props.hoechstens}
               value={bis()}
               onChange={(event) => props.setzen(event.currentTarget.value || null)}

@@ -153,6 +153,7 @@ const modelleVon = (db: Db, betriebId: string, nutzerId: string) => {
         lohnArt: m.lohnArt,
         lohnCent: m.lohnCent,
         minijob: m.minijob,
+        urlaubHalbtageImJahr: m.urlaubHalbtage,
         pausenabzug: m.pausenabzug,
         zuschlagssaetze: JSON.parse(m.zuschlagssaetze) as Record<string, number>,
       },

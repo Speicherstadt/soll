@@ -45,8 +45,9 @@ vergangen ist:
 | So 25.10.2026, 2:30 Sommerzeit, bis 2:30 Winterzeit | 1:00 | So 25.10. |
 
 Gerundet wird nie zulasten der Beschäftigten: Ein Beginn zählt ab der angefangenen Minute, ein Ende
-bis zur nächsten vollen. Kommen um 8:00:59 und Gehen um 16:00:01 ergeben 8:01. Zwei Schichten teilen sich nie eine Minute: Endet eine Schicht in der Minute, in der die nächste beginnt, zählt diese Minute bei der nächsten. Eine Pause wird so
-auf die vollen Minuten in ihr gekürzt.
+bis zur nächsten vollen. Kommen um 8:00:59 und Gehen um 16:00:01 ergeben 8:01. Zwei Schichten teilen sich nie eine Minute: Endet eine Schicht in der Minute, in der die nächste beginnt, zählt diese Minute bei der nächsten. Für die bezahlte
+Zeit wird eine Pause so auf die vollen Minuten in ihr gekürzt; die Prüfung misst sie
+[nach den Stempelungen](pruefung.md#ruhepausen-r-04-4-arbzg).
 
 **Ruhepausen**: Nur eine Unterbrechung von mindestens 15 Minuten ist eine Pause. Eine kürzere zählt
 als Arbeitszeit (§ 4 Satz 2 ArbZG). Für jede Schicht hält Soll die Teile fest: die Arbeit mit Beginn,

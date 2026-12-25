@@ -15,6 +15,12 @@ auf Deutsch, Schwere (immer Verstoß) und die betroffenen Tage. Grenzwerte und T
 [Regelwerk](regeln.md#jugendliche) unter R-15 bis R-21. Ein Tag vor der ersten Regelversion
 (1.1.2026) wird nicht geprüft, sondern als „nicht hinterlegt“ genannt.
 
+!!! note "Nur im Dienstplan"
+
+    Diese Regeln prüft Soll beim [Einplanen](dienstplan.md#prufung-beim-einplanen); gestempelte Tage
+    zählen dort mit. Ein Betrieb ohne das Modul Dienstplan sieht dazu keinen Befund, auch nicht unter
+    **Zeiten** und im Monat: Dort stehen R-01 bis R-05 und R-24.
+
 ## Jugendliche (R-15 bis R-20)
 
 Soll nimmt vom Mitarbeiter nur das **Geburtsdatum**. Die Regeln gelten an jedem Arbeitstag vor dem

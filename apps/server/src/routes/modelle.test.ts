@@ -61,6 +61,8 @@ describe("/api/v1/arbeitszeit/modelle", () => {
       { sollMinuten: [480, 480, 480, 480, 480] },
       { gueltigAb: "2026-02-30" },
       { lohnArt: "jahr" },
+      { urlaubHalbtage: 50.5 },
+      { urlaubHalbtage: -1 },
     ])
       expect(
         (await mia.anfrage("/api/v1/arbeitszeit/modelle", { body: { ...VOLLZEIT, ...falsch } }))

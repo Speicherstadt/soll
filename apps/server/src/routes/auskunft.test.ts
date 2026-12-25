@@ -90,7 +90,13 @@ describe("GET /api/v1/auskunft", () => {
     ).toBeNull();
     expect(liste(daten, "arbeitszeitmodelle")[0]).toMatchObject({
       gueltigAb: "2026-10-01",
-      modell: { name: "Vollzeit", lohnArt: "monat", lohnCent: null, minijob: false },
+      modell: {
+        name: "Vollzeit",
+        lohnArt: "monat",
+        lohnCent: null,
+        minijob: false,
+        urlaubHalbtageImJahr: null,
+      },
     });
     const kette = daten.auditKette as { zuDeinenDaten: Json[]; vonDir: Json[] };
     const tabellenDerKette = new Set(kette.zuDeinenDaten.map((g) => g.tabelle));

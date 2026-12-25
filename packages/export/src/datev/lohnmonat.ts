@@ -100,6 +100,11 @@ const arbeitstageAus = (eingabe: LohnmonatEingabe): Arbeitstag[] => {
   return ergebnis.wert.filter((tag) => monatVon(tag.tag) === eingabe.monat);
 };
 
+/** The minutes worked on a day, less the break the model of the day deducts (R-04) */
+const bezahlteMinuten = (eingabe: Pick<LohnmonatEingabe, "modelle">, tag: Arbeitstag): number =>
+  tag.arbeitsMinuten -
+  tagesPausenabzug(tag, modellAm(eingabe.modelle, tag.tag)?.pausenabzug === true);
+
 /** Worked hours and counter-entries per hours item, by the model of each day */
 const gearbeitet = (
   eingabe: LohnmonatEingabe,
@@ -114,11 +119,7 @@ const gearbeitet = (
     const art = stundenpostenVon(modell);
     if (art !== null) dazu(summen, art, minuten);
   };
-  for (const tag of tage) {
-    const modell = modellAm(eingabe.modelle, tag.tag);
-    const abzug = tagesPausenabzug(tag, modell?.pausenabzug === true);
-    buchen(tag.tag, tag.arbeitsMinuten - abzug);
-  }
+  for (const tag of tage) buchen(tag.tag, bezahlteMinuten(eingabe, tag));
   for (const eintrag of eingabe.gegeneintraege) buchen(eintrag.tag, eintrag.minuten);
   return ohneModell.length > 0
     ? [{ art: "modell", nutzerId: eingabe.nutzerId, tage: [...new Set(ohneModell)].sort() }]
@@ -160,7 +161,7 @@ const feiertagsstunden = (
   );
   if (amOrt === null)
     return [{ art: "feiertage", nutzerId: eingabe.nutzerId, tage: stuendlich.map((t) => t.tag) }];
-  const gearbeitetAm = new Map(tage.map((tag) => [tag.tag, tag.arbeitsMinuten]));
+  const gearbeitetAm = new Map(tage.map((tag) => [tag.tag, bezahlteMinuten(eingabe, tag)]));
   for (const tag of stuendlich.filter((t) => amOrt.has(t.tag))) {
     const ausfall = (tag.modellMinuten ?? 0) - (gearbeitetAm.get(tag.tag) ?? 0);
     if (ausfall > 0) dazu(summen, "feiertag", ausfall);
@@ -176,7 +177,10 @@ const grundlohnVon = (modell: Lohnmodell, cent: number, tage: readonly Arbeitsta
   if (modell.lohnArt === "stunde") return { art: "stunde", cent };
   const wochenMinuten = modell.sollMinuten.reduce((a, b) => a + b, 0);
   if (wochenMinuten > 0) return { art: "monat", cent, wochenMinuten };
-  const istMinuten = tage.reduce((summe, tag) => summe + tag.arbeitsMinuten, 0);
+  const istMinuten = tage.reduce(
+    (summe, tag) => summe + bezahlteMinuten({ modelle: [modell] }, tag),
+    0,
+  );
   // without a minute worked there is no surcharge to pay; 1 only keeps the Grundlohn defined
   return { art: "monat", cent, wochenMinuten: null, istMinuten: Math.max(istMinuten, 1) };
 };

@@ -153,9 +153,17 @@ test("38,5 hours a week are stored as whole minutes that sum to the week", async
   const gesendet = page.waitForRequest(
     (a) => a.url().endsWith("/api/v1/arbeitszeit/modelle") && a.method() === "POST",
   );
+  await vollzeit.getByLabel(t("modell_urlaub")).fill("28,3");
   await vollzeit.getByRole("button").click();
-  expect((await gesendet).postDataJSON().sollMinuten).toEqual([462, 462, 462, 462, 462, 0, 0]);
-  await expect(page.getByRole("list", { name: t("modelle_liste") })).toContainText("38:30");
+  await expect(vollzeit.getByText(t("fehler_urlaubstage"))).toBeVisible();
+  await vollzeit.getByLabel(t("modell_urlaub")).fill("28,5");
+  await vollzeit.getByRole("button").click();
+  const { sollMinuten, urlaubHalbtage } = (await gesendet).postDataJSON();
+  expect(sollMinuten).toEqual([462, 462, 462, 462, 462, 0, 0]);
+  expect(urlaubHalbtage).toBe(57);
+  const liste = page.getByRole("list", { name: t("modelle_liste") });
+  await expect(liste).toContainText("38:30");
+  await expect(liste).toContainText("28,5 Tage Urlaub im Jahr");
 });
 
 /** Holds the requests for links until the returned function is called */

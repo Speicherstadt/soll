@@ -1,6 +1,8 @@
 import {
   aktuellerTag,
+  type Branche,
   beginnInBerlin,
+  mitRuheBefunden,
   plusTage,
   stempelungenAm,
   type Tag,
@@ -12,6 +14,8 @@ import type { Db } from "../../db/oeffnen.ts";
 import { abgeschlossenerInhalt } from "./abschluss.ts";
 import { abwesenheitstage } from "./abwesenheiten/lesen.ts";
 import { type Aenderung, aenderungenIn } from "./aenderungen.ts";
+import { arbzgEinstellungen } from "./grundlagen.ts";
+import { ruheBefundeAm, ruheVerkuerzbar } from "./ruhe.ts";
 import { type Stempel, stempelungenIn } from "./stempelungen.ts";
 import { tageswerte, tageswerteDesInhalts } from "./tageswerte.ts";
 import { modellAm } from "./zuordnungen.ts";
@@ -29,6 +33,8 @@ export type TagAnsicht = {
   gutschriftMinuten: number;
   /** whether the person's model on this day enables automatic statutory break deduction */
   pausenabzug: boolean;
+  /** the industry of the business (§ 5 Abs. 2 ArbZG), so the app judges a rest that follows alike */
+  branche?: Branche;
   stand: Tagesstand;
   /** the stamps in force of the day */
   stempelungen: Stempel[];
@@ -67,8 +73,17 @@ export const tagLesen = (
   const umfeld = stempelungenIn(db, betriebId, nutzerId, von, bis);
   const modell = modellAm(db, betriebId, nutzerId, tag);
   const pausenabzug = modell?.pausenabzug === true;
-  const stand = tagesstand(umfeld, jetzt, tag, { pausenabzug });
-  if (!stand.ok) return null;
+  const { branche } = arbzgEinstellungen(db, betriebId);
+  const industrie = branche === undefined ? {} : { branche };
+  const gezaehlt = tagesstand(umfeld, jetzt, tag, { pausenabzug, ...industrie });
+  if (!gezaehlt.ok) return null;
+  // the balance of a shortened rest lies up to four weeks on: judged from there, as in the month
+  const stand = ruheVerkuerzbar(industrie)
+    ? mitRuheBefunden(
+        gezaehlt.wert,
+        ruheBefundeAm(db, betriebId, nutzerId, tag, { jetzt, ...industrie }),
+      )
+    : gezaehlt.wert;
   const amTag = stempelungenAm(umfeld, jetzt, tag);
   const ids = new Set(amTag.map((stempel) => stempel.stempelId));
   // a version no longer in force belongs to the working day it would have now: a night shift's
@@ -103,7 +118,8 @@ export const tagLesen = (
     feiertag: wert?.feiertag ?? null,
     gutschriftMinuten: wert?.gutschriftMinuten ?? 0,
     pausenabzug,
-    stand: stand.wert,
+    ...industrie,
+    stand,
     stempelungen: amTag,
     umfeld,
     aenderungen,

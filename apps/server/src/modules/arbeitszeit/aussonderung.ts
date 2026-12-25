@@ -63,9 +63,8 @@ const korrigierteTage = (db: Db, a: Abschluss): Tag[] =>
     .all()
     .map(({ tag }) => tag as Tag);
 
-/** The closed months whose period has ended by `jetzt`, the oldest first */
-const faellige = (db: Db, jetzt: number): (Abschluss & { jahre: Aufbewahrungsjahre })[] => {
-  const heute = tagInBerlin(jetzt);
+/** The closed months whose period can have ended by `heute`, the oldest first */
+const kandidaten = (db: Db, heute: Tag): Abschluss[] => {
   // no period is shorter than 2 years after the year of closing: only older rows can be due
   const fruehestens = beginnInBerlin(`${Number(heute.slice(0, 4)) - 2}-01-01`);
   return db
@@ -84,16 +83,7 @@ const faellige = (db: Db, jetzt: number): (Abschluss & { jahre: Aufbewahrungsjah
       ),
     )
     .orderBy(asc(monatsabschluesse.monat))
-    .all()
-    .map((abschluss) => ({
-      ...abschluss,
-      jahre: aufbewahrungsjahre(
-        lohnmodelle(db, abschluss.betriebId, abschluss.nutzerId),
-        abschluss.monat,
-        korrigierteTage(db, abschluss),
-      ),
-    }))
-    .filter((abschluss) => aussonderbarAb(abschluss.erstelltAm, abschluss.jahre) <= heute);
+    .all();
 };
 
 /**
@@ -264,22 +254,23 @@ const monatAussondern = (
     return { ...a, zeilen, inhalte };
   });
 
-export type AussonderOptionen = { dateiLoeschen?: (sha256: string) => void };
+type Ergebnis = { ausgesondert: Aussonderung[]; aufgeschoben: Aufgeschoben[] };
 
-/**
- * Removes the content of every closed month whose retention period ended by `jetzt`, in every
- * business. A month whose removal would change the records of another closed month (a night shift
- * across the turn of the year whose next month is kept longer) waits until that one is due too.
- */
-export const aussondern = (
+/** The removal month by month; between two steps the server may answer requests */
+function* schritte(
   db: Db,
   schreibDb: SchreibDb,
   jetzt: number,
-  optionen: AussonderOptionen = {},
-): { ausgesondert: Aussonderung[]; aufgeschoben: Aufgeschoben[] } => {
+): Generator<undefined, Ergebnis, undefined> {
   const ausgesondert: Aussonderung[] = [];
   const aufgeschoben: Aufgeschoben[] = [];
-  for (const a of faellige(db, jetzt)) {
+  const heute = tagInBerlin(jetzt);
+  for (const abschluss of kandidaten(db, heute)) {
+    yield;
+    const modelle = lohnmodelle(db, abschluss.betriebId, abschluss.nutzerId);
+    const frist = aufbewahrungsjahre(modelle, abschluss.monat, korrigierteTage(db, abschluss));
+    if (aussonderbarAb(abschluss.erstelltAm, frist) > heute) continue;
+    const a = { ...abschluss, jahre: frist };
     const { zeilen, inKraft } = stempelzeilen(db, a);
     if (aendertAndere(db, a, inKraft)) {
       aufgeschoben.push({ betriebId: a.betriebId, nutzerId: a.nutzerId, monat: a.monat });
@@ -295,15 +286,44 @@ export const aussondern = (
     } = monatAussondern(db, schreibDb, a, zeilen, jetzt);
     ausgesondert.push({ betriebId, nutzerId, monat, jahre, zeilen: n, inhalte });
   }
-  importeAussondern(db, schreibDb, jetzt, optionen.dateiLoeschen);
+  yield;
+  importeAussondern(db, schreibDb, jetzt);
   schichttauscheAussondern(db, schreibDb, jetzt);
   return { ausgesondert, aufgeschoben };
+}
+
+/**
+ * Removes the content of every closed month whose retention period ended by `jetzt`, in every
+ * business. A month whose removal would change the records of another closed month (a night shift
+ * across the turn of the year whose next month is kept longer) waits until that one is due too.
+ */
+export const aussondern = (db: Db, schreibDb: SchreibDb, jetzt: number): Ergebnis => {
+  const lauf = schritte(db, schreibDb, jetzt);
+  while (true) {
+    const { done, value } = lauf.next();
+    if (done) return value;
+  }
+};
+
+/** The same, letting other work in after every month; null when `abbruch` came first */
+const nachUndNach = async (
+  lauf: ReturnType<typeof schritte>,
+  abbruch: () => boolean,
+): Promise<Ergebnis | null> => {
+  while (!abbruch()) {
+    const { done, value } = lauf.next();
+    if (done) return value;
+    await new Promise((weiter) => setTimeout(weiter, 0));
+  }
+  return null;
 };
 
 /**
  * Runs the removal now and then every `intervallMs` (6 h); the log counts months, never names a
- * person. `danach` runs after each removal, also a failed one, for what else is due; it must not
- * throw. Returns the function that stops it.
+ * person. Every month of a year falls due on the same 1 January, so a run takes them one at a time
+ * and lets requests in between; the next run waits until it has ended. `danach` runs after each
+ * removal, also a failed one, for what else is due; it must not throw. Returns the function that
+ * stops it.
  */
 export const aussonderungsSchleife = (
   db: Db,
@@ -311,11 +331,14 @@ export const aussonderungsSchleife = (
   jetzt: () => number,
   log: (zeile: string) => void,
   intervallMs = 6 * 60 * 60_000,
-  optionen: AussonderOptionen & { danach?: () => void } = {},
+  optionen: { danach?: () => void } = {},
 ): (() => void) => {
-  const lauf = () => {
+  const stand = { laeuft: false, beendet: false };
+  const einmal = async () => {
     try {
-      const { ausgesondert, aufgeschoben } = aussondern(db, schreibDb, jetzt(), optionen);
+      const ergebnis = await nachUndNach(schritte(db, schreibDb, jetzt()), () => stand.beendet);
+      if (!ergebnis) return;
+      const { ausgesondert, aufgeschoben } = ergebnis;
       if (ausgesondert.length > 0 || aufgeschoben.length > 0)
         log(
           JSON.stringify({
@@ -329,9 +352,16 @@ export const aussonderungsSchleife = (
     }
     optionen.danach?.();
   };
-  const start = setTimeout(lauf, 0);
-  const takt = setInterval(lauf, intervallMs);
+  const lauf = async () => {
+    if (stand.laeuft) return;
+    stand.laeuft = true;
+    await einmal();
+    stand.laeuft = false;
+  };
+  const start = setTimeout(() => void lauf(), 0);
+  const takt = setInterval(() => void lauf(), intervallMs);
   return () => {
+    stand.beendet = true;
     clearTimeout(start);
     clearInterval(takt);
   };

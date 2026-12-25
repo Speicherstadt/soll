@@ -1,6 +1,7 @@
 import type { Stueck } from "../arbeitstag/schichten.ts";
 import type { Befund } from "../befund.ts";
 import { type ArbzgGrenzen, arbzgGrenzenAm } from "./grenzen.ts";
+import { arbeitOhnePausen, bloeckeVon, gedauert, ruhepausenVon } from "./pausen.ts";
 import {
   geschlossen,
   mitGrenzen,
@@ -37,9 +38,13 @@ const pauseNoetig = (arbeitsMinuten: number, grenzen: ArbzgGrenzen): number =>
 const ruhepausenMinuten = (schicht: PruefSchicht): number =>
   schicht.pausen.reduce((summe, pause) => summe + (pause.ruhepause ? pause.minuten : 0), 0);
 
+/** The same as they really lasted, seconds cut off: what § 4 ArbZG asks for */
+const gedauerteMinuten = (schicht: PruefSchicht): number =>
+  ruhepausenVon(schicht).reduce((summe, pause) => summe + gedauert(pause), 0);
+
 const zuWenigPause = (schicht: PruefSchicht, grenzen: ArbzgGrenzen): PauseFehltBefund[] => {
-  const pausenMinuten = ruhepausenMinuten(schicht);
-  const fehlt = pauseNoetig(schicht.arbeitsMinuten, grenzen) - pausenMinuten;
+  const pausenMinuten = gedauerteMinuten(schicht);
+  const fehlt = pauseNoetig(arbeitOhnePausen(schicht), grenzen) - pausenMinuten;
   if (fehlt <= 0) return [];
   return [
     {
@@ -57,7 +62,7 @@ const zuWenigPause = (schicht: PruefSchicht, grenzen: ArbzgGrenzen): PauseFehltB
 };
 
 const zuLangOhnePause = (schicht: PruefSchicht, grenzen: ArbzgGrenzen): OhnePauseBefund[] =>
-  schicht.bloecke
+  bloeckeVon(schicht)
     .filter((block) => block.minuten > grenzen.hintereinander)
     .map((block) => ({
       regel: "R-04",

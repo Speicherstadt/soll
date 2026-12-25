@@ -216,7 +216,11 @@ nur Stempelungen betreffen (R-01, R-10, R-13), und Bereitschaft (R-11, R-12).
   zum letzten geplanten Tag. Ein Befund steht an den geplanten Schichten der Tage, die er nennt; hat
   jemand an einem vergangenen Sonntag gearbeitet und lässt der Plan in dessen Zeitraum keinen freien
   Werktag mehr (Ersatzruhetag, R-09), steht er an den geplanten Schichten dieses Zeitraums. Schichten an anderen Standorten zählen als Arbeitszeit mit, die
-  Feiertage kommen vom Standort der gezeigten Woche.
+  Feiertage kommen vom Standort der gezeigten Woche. Ganze Tage Urlaub und Krankheit sind im
+  Ausgleichszeitraum neutral (R-03), wie im Monat.
+- **Lohnwechsel im Monat**: Ändert sich der Lohn oder der Minijob mitten im Monat, prüft der Plan für
+  diesen Monat weder Mindestlohn noch Minijob-Grenze: Wie sich ein Monatslohn aufteilt, steht nicht
+  im Modell.
 - **Pause**: Der Plan nennt die Länge der Pause, nicht ihre Lage. Soll legt sie in die Mitte der
   Arbeitszeit, die günstigste Lage: Gemeldet wird „über 6 h ohne Pause“ nur, wenn es keine Lage gibt,
   die das vermeidet. Eine Pause unter 15 Minuten ist Arbeitszeit (§ 4 Satz 2 ArbZG).

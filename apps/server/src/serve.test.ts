@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, utimesSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
 import { uebernehmen } from "./routes/importe-testhilfen.ts";
@@ -56,6 +56,9 @@ it("the running server deletes the original file of an import whose retention pe
   const sha256 = String(dateiSha256);
   const original = join(daten, "dateien", sha256.slice(0, 2), sha256);
   expect(existsSync(original)).toBe(true);
+  // the disk dates it by the real clock, and a file of the last 24 hours stays for its takeover
+  const damals = new Date("2016-11-25T12:00:00+01:00");
+  utimesSync(original, damals, damals);
 
   const prozess = serverProzess(daten, server.geheimerSchluessel);
   try {

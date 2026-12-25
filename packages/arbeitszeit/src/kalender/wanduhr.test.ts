@@ -23,6 +23,17 @@ describe("Berlin wall-clock times", () => {
     expect(eingabeInBerlin("2026-10-25", 3 * 60)).toBe(utc("2026-10-25T02:00:00Z"));
   });
 
+  it("keeps the instant a time stood for while its day and minute stay the same", () => {
+    const zweite = utc("2026-10-25T01:30:00Z"); // 2:30 the second time, in winter time
+    expect(eingabeInBerlin("2026-10-25", 2 * 60 + 30, zweite)).toBe(zweite);
+    const mitSekunden = utc("2026-11-20T07:00:59Z");
+    expect(eingabeInBerlin("2026-11-20", 8 * 60, mitSekunden)).toBe(mitSekunden);
+    expect(eingabeInBerlin("2026-11-20", 8 * 60 + 1, mitSekunden)).toBe(
+      utc("2026-11-20T07:01:00Z"),
+    );
+    expect(eingabeInBerlin("2026-11-21", 8 * 60, mitSekunden)).toBe(utc("2026-11-21T07:00:00Z"));
+  });
+
   it("refuses a minute outside the day and a day that is none", () => {
     expect(eingabeInBerlin("2026-11-20", -1)).toBeNull();
     expect(eingabeInBerlin("2026-11-20", 24 * 60)).toBeNull();

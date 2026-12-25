@@ -29,6 +29,8 @@ export const tagQuelle = (anfrage: () => Anfrage, offline?: Offline) => {
     const r = ressource();
     return {
       queryKey: r.schluessel,
+      // stamped at the terminal or on another device while the app was out of sight
+      refetchOnWindowFocus: true,
       queryFn: async ({ client, queryKey }) => {
         const neu = await tagHolen(r, offline, client.getQueryData<Geladen>(queryKey));
         setAbstand(neu.abstand);

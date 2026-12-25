@@ -117,3 +117,22 @@ test("says where a device cannot receive notifications", async ({ page }) => {
   await expect(page.getByText(t("erinnerungen_geraet_nicht_verfuegbar"))).toBeVisible();
   await expect(page.getByRole("button", { name: t("erinnerungen_einschalten") })).toHaveCount(0);
 });
+
+test("two reminders switched one right after the other both stay", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await page.route("**/wuensche", async (route) => {
+    await new Promise((fertig) => setTimeout(fertig, 300));
+    await route.continue();
+  });
+  const ausstempeln = page.getByRole("checkbox", { name: t("erinnerungen_ausstempeln") });
+  const pause = page.getByRole("checkbox", { name: t("erinnerungen_pause") });
+  await ausstempeln.click();
+  await pause.click();
+  await expect
+    .poll(async () => (await ansicht(page)).wuensche)
+    .toMatchObject({ ausstempeln: false, pause: false });
+  await page.waitForLoadState("networkidle");
+  await expect(ausstempeln).not.toBeChecked();
+  await expect(pause).not.toBeChecked();
+});

@@ -36,11 +36,19 @@ export const Erinnerungen = () => {
   const speichern = aenderung(
     (wuensche: Wuensche) => api(`${PFAD}/wuensche`, { method: "PUT", body: wuensche }),
     () => ERINNERUNGEN_AENDERT,
+    { reihe: PFAD },
   );
+  // switched but not loaded back yet: a write sends all wishes, so the next one carries these too
+  const unterwegs = new Map<keyof Wuensche, boolean>();
   const setzen = async (art: keyof Wuensche, an: boolean, feld: HTMLInputElement) => {
     const vorher = ansicht();
     if (!vorher) return;
-    const antwort = await speichern.mutate({ ...vorher.wuensche, [art]: an });
+    unterwegs.set(art, an);
+    const antwort = await speichern.mutate({
+      ...vorher.wuensche,
+      ...Object.fromEntries(unterwegs),
+    });
+    unterwegs.delete(art);
     if (!antwort.ok) {
       feld.checked = !an;
       return setFehler(m.fehler_speichern());

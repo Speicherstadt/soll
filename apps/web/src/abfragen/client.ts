@@ -9,7 +9,8 @@ import { QueryClient } from "@tanstack/solid-query";
  * - `networkMode: "always"`: offline the question still goes out and comes back as "no network"
  *   (status 0); the default would pause it and the page would wait forever.
  * - No refetch on focus or reconnect: a tablet terminal gains and loses focus all day, and after a
- *   reconnect the offline queue sends what waits and reloads what it changed.
+ *   reconnect the offline queue sends what waits and reloads what it changed. Only the day on Heute
+ *   and Zeiten loads again once the app is in sight (zeiten/quelle.ts); the terminal never asks it.
  */
 export const neuerClient = (): QueryClient =>
   new QueryClient({

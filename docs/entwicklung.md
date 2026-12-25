@@ -218,7 +218,9 @@ Ladern aus Effekt und Signal:
   und die neuen Daten erscheinen zusammen; `isPending` der Mutation sperrt den Knopf solange.
 - Ein Client für die ganze App (`abfragen/client.ts`, in `main.tsx` bereitgestellt): kein
   Wiederholen, Abfragen auch offline (sie kommen als „kein Netz“ zurück), kein Neuladen bei Fokus
-  oder Netzwechsel, weil ein Terminal den Fokus ständig wechselt. Der Cache gehört einer Person in
+  oder Netzwechsel, weil ein Terminal den Fokus ständig wechselt. Nur der Tag auf Heute und unter
+  Zeiten (`zeiten/quelle.ts`) lädt neu, sobald die App wieder zu sehen ist, damit ein Stempel vom
+  Terminal erscheint; das Terminal selbst fragt ihn nie ab. Der Cache gehört einer Person in
   einem Betrieb; beim Abmelden oder Wechsel leert ihn `sitzung.ts`.
 - Die Offline-Warteschlange von Heute (S-305, `apps/web/src/offline/`) bleibt eigen; nach dem
   Senden macht sie den Tag ungültig.

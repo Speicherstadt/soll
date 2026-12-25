@@ -1590,5 +1590,18 @@
   "passkey_entfernt": "„{name}“ ist entfernt.",
   "anmelden_passkey": "Mit Passkey anmelden",
   "anmelden_passkey_abgebrochen": "Es wurde kein Passkey benutzt. Mit deinem Passwort geht es auch.",
-  "anmelden_passkey_unbekannt": "Soll kennt diesen Passkey nicht mehr. Melde dich mit deinem Passwort an."
+  "anmelden_passkey_unbekannt": "Soll kennt diesen Passkey nicht mehr. Melde dich mit deinem Passwort an.",
+  "betrieb_heute_titel": "Heute im Betrieb",
+  "betrieb_todo_titel": "Zu tun",
+  "betrieb_todo_nichts": "Nichts zu tun.",
+  "betrieb_todo_offen": "Offene Stempelungen ({anzahl})",
+  "betrieb_todo_befunde": "Befunde der letzten 7 Tage ({anzahl})",
+  "betrieb_todo_antraege": "Offene Anträge: {anzahl}",
+  "betrieb_todo_unbestaetigt": "Nicht bestätigt für {monat}: {anzahl}",
+  "betrieb_stand_arbeitet": "Eingestempelt seit {zeit}",
+  "betrieb_stand_pause": "Pause seit {zeit}",
+  "betrieb_stand_gegangen": "Gegangen um {zeit}",
+  "betrieb_stand_abwesend": "Abwesend",
+  "betrieb_stand_erwartet": "Geplant ab {zeit}, noch nicht da",
+  "betrieb_stand_nicht_da": "Nicht eingestempelt"
 }

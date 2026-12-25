@@ -7,12 +7,13 @@ import { hatRolle } from "../sitzung/rolle.ts";
 import { aktuelleModule } from "../sitzung/sitzung.ts";
 import { buchtProjektzeit } from "../stoppuhr/bucht.ts";
 import { Stoppuhr } from "../stoppuhr/stoppuhr.tsx";
+import { ImBetrieb } from "../zeiten/imBetrieb.tsx";
 import { Stempeln } from "../zeiten/stempeln.tsx";
 
 /**
  * Heute: the stamp button and the running day with working time, the stopwatch with project time
  * beside it; without working time (a business without employees) the stopwatch has
- * the whole width, with the running week (#143)
+ * the whole width, with the running week (#143). Owner and planner see the business below (#138).
  */
 const Heute = () => (
   <Seite titel={m.nav_heute()}>
@@ -36,6 +37,11 @@ const Heute = () => (
           <Stoppuhr />
         </Show>
       </div>
+      <Show when={hatRolle("inhaber", "planer")}>
+        <Loading>
+          <ImBetrieb />
+        </Loading>
+      </Show>
     </Show>
   </Seite>
 );

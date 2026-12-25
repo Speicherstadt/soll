@@ -58,7 +58,7 @@ Kurz je Bereich; alle Details stehen auf der verlinkten Seite der [Dokumentation
 
 | Bereich | Was Soll kann |
 |---|---|
-| ⏱️ [Stempeln](https://soll.work/stempeln.html) | Kommen, Pause und Gehen im Browser oder als PWA auf dem Handy (auch offline mit signierter Warteschlange), Nachtrag und Korrektur mit Pflichtgrund, Tag und Woche je Person mit Soll, Ist und Saldo |
+| ⏱️ [Stempeln](https://soll.work/stempeln.html) | Kommen, Pause und Gehen im Browser oder als PWA auf dem Handy (auch offline mit signierter Warteschlange), Nachtrag und Korrektur mit Pflichtgrund, Tag und Woche je Person mit Soll, Ist und Saldo; Inhaber und Planer sehen unter Heute, wer da ist und was zu tun ist |
 | 📱 [Terminal](https://soll.work/terminal.html) | Geteiltes Android-Tablet am Eingang mit PIN, QR-Code oder NFC-Karte, oder ein PC mit USB-Leser für Transponder; auch ohne Netz |
 | ⚖️ [Prüfung](https://soll.work/pruefung.html) · [Bereitschaft](https://soll.work/bereitschaft.html) · [Nacht & Sonntag](https://soll.work/nacht-sonntag.html) | Tägliche Prüfung von Höchstarbeitszeit, Pausen und Ruhezeit nach [Regelwerk](https://soll.work/regeln.html); beim Einplanen auch Nacht, Sonntag, [Mindestlohn & Minijob](https://soll.work/mindestlohn.html), [JArbSchG & MuSchG](https://soll.work/jugend-mutterschutz.html) und [Feiertagen](https://soll.work/feiertage.html) je Bundesland |
 | 🌴 [Abwesenheiten](https://soll.work/abwesenheiten.html) · [Konten](https://soll.work/konten.html) | Urlaub mit Verfallshinweis (EuGH / BAG), Krankmeldung und eAU-Frist, Kinderkrankentage, Überstundenkonto und Teamkalender |

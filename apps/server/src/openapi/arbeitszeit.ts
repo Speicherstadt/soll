@@ -25,6 +25,12 @@ export const ARBEITSZEIT: readonly Operation[] = (
     },
     {
       methode: "get",
+      pfad: "/heute",
+      zusammenfassung:
+        "Heute im Betrieb: Stand aller Personen, offene Stempelungen, Befunde, Anträge, unbestätigte Monate (Inhaber, Planer)",
+    },
+    {
+      methode: "get",
       pfad: "/woche",
       zusammenfassung:
         "Die Woche einer Person ab Montag: je Tag Ist, Soll und Befunde, dazu die Summen",

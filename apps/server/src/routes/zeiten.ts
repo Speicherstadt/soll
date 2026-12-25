@@ -26,6 +26,7 @@ import {
 } from "../modules/arbeitszeit/index.ts";
 import { mitgliederAm, mitgliedschaftVon, namenVon } from "../modules/mitglieder/index.ts";
 import { inhaltSicht, siehtGesundheit } from "./abwesenheit-sicht.ts";
+import { betriebHeute } from "./betrieb-heute.ts";
 import { type Anfrage, recht } from "./kontext.ts";
 import { geraeteRouten, offlineRouten, signaturFehler, signiertSchema } from "./offline.ts";
 import { antwort, art, koerper, kontextVon, zeitpunkt } from "./stempel-antwort.ts";
@@ -153,6 +154,10 @@ const wocheAntwort = (
 /** A day and a week of a person, the day with the names of who changed what */
 const tagRouten = (db: Db, jetzt: () => number) =>
   new Hono<Anfrage>()
+    // today in the business (#138): owner and planner, who keep the others' times
+    .get("/heute", recht("zeiten:korrigieren"), async (c) =>
+      c.json(await betriebHeute(db, c, jetzt())),
+    )
     .get("/woche", (c) => {
       const eingabe = wocheSchema.safeParse(c.req.query());
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);

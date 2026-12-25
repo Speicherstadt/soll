@@ -1590,5 +1590,18 @@
   "passkey_entfernt": "Usunięto „{name}”.",
   "anmelden_passkey": "Zaloguj się kluczem dostępu",
   "anmelden_passkey_abgebrochen": "Nie użyto klucza dostępu. Możesz też użyć hasła.",
-  "anmelden_passkey_unbekannt": "Soll nie zna już tego klucza dostępu. Zaloguj się hasłem."
+  "anmelden_passkey_unbekannt": "Soll nie zna już tego klucza dostępu. Zaloguj się hasłem.",
+  "betrieb_heute_titel": "Dziś w firmie",
+  "betrieb_todo_titel": "Do zrobienia",
+  "betrieb_todo_nichts": "Nie ma nic do zrobienia.",
+  "betrieb_todo_offen": "Niezamknięte rejestracje ({anzahl})",
+  "betrieb_todo_befunde": "Uwagi z ostatnich 7 dni ({anzahl})",
+  "betrieb_todo_antraege": "Otwarte wnioski: {anzahl}",
+  "betrieb_todo_unbestaetigt": "Niepotwierdzone za {monat}: {anzahl}",
+  "betrieb_stand_arbeitet": "W pracy od {zeit}",
+  "betrieb_stand_pause": "Przerwa od {zeit}",
+  "betrieb_stand_gegangen": "Wyjście o {zeit}",
+  "betrieb_stand_abwesend": "Nieobecność",
+  "betrieb_stand_erwartet": "Zaplanowano od {zeit}, jeszcze nie ma",
+  "betrieb_stand_nicht_da": "Brak wejścia"
 }

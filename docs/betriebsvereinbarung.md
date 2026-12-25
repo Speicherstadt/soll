@@ -129,6 +129,7 @@ festgelegt; eine Änderung braucht die Zustimmung des Betriebsrats.
 
 | Schalter | Was er tut | Vereinbart |
 | --- | --- | --- |
+| Übersicht „Heute im Betrieb“ | Inhaber und Planer sehen je Person den Stand von heute (eingestempelt, Pause, gegangen, abwesend ohne Art, geplant und nicht da) und offene Punkte; kein Verlauf, keine Kennzahlen je Person; nicht abschaltbar | [ ] genutzt, nur für [Zweck] |
 | Modul Dienstplan | Schichten planen, veröffentlichen, Prüfung beim Einplanen | [ ] an [ ] aus |
 | Tagessoll (Sollquelle) | ob das Tagessoll ab einem Stichtag aus dem Arbeitszeitmodell oder aus veröffentlichten Schichten im Dienstplan kommt | [ ] Arbeitszeitmodell [ ] veröffentlichter Dienstplan ab [Datum] |
 | Schichttausch ohne Freigabe | eine übernommene Schicht gilt sofort, wenn die Regeln für die übernehmende Person keinen Verstoß finden; sonst geben Inhaber oder Planer jeden Tausch frei | [ ] mit Freigabe [ ] ohne Freigabe |

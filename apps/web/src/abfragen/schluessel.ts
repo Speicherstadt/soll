@@ -155,6 +155,14 @@ export const ressourcen = {
       schluessel: [PFAD.monat, ...ressource.schluessel] as typeof ressource.schluessel,
     };
   },
+  /** today in the business (#138); its key lies below the month's, so a change of times loads it again */
+  betriebHeute: () => {
+    const ressource = einfach(route<typeof zeitRouten, "/heute">(`${AZ}/heute`));
+    return {
+      ...ressource,
+      schluessel: [PFAD.monat, ...ressource.schluessel] as typeof ressource.schluessel,
+    };
+  },
   /** a week of a person (#139); its key lies below the month's, as whatever changes a month changes its weeks */
   arbeitswoche: (parameter: { tag: string; nutzerId?: string | undefined }) => {
     const ressource = mitParametern(route<typeof zeitRouten, "/woche">(`${AZ}/woche`), parameter);

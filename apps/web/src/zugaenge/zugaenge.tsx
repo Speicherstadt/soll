@@ -149,9 +149,9 @@ export const Zugaenge = () => {
             <p class="text-muted-foreground">{m.zugaenge_text()}</p>
             <p class="text-muted-foreground">
               {m.zugaenge_adressen()}{" "}
-              <code class="font-mono text-[12px]">{`${location.origin}/api/v1/openapi.json`}</code>
+              <code class="break-all font-mono text-[12px]">{`${location.origin}/api/v1/openapi.json`}</code>
               {" · "}
-              <code class="font-mono text-[12px]">{`${location.origin}/mcp`}</code>
+              <code class="break-all font-mono text-[12px]">{`${location.origin}/mcp`}</code>
             </p>
             <NeuerZugang onAngelegt={(name, token) => setNeu({ name, token })} />
             <Show when={neu()}>{(n) => <NeuesToken name={n().name} token={n().token} />}</Show>

@@ -40,6 +40,11 @@ const OHNE_MODUL: readonly string[] = [
   "GET /api/v1/passwort/:token",
   "POST /api/v1/passwort/:token",
   "POST /api/v1/passwort-vergessen",
+  // and so do passkeys (#211)
+  "GET /api/v1/konto/passkeys",
+  "POST /api/v1/konto/passkeys/optionen",
+  "PATCH /api/v1/konto/passkeys/:passkeyId",
+  "DELETE /api/v1/konto/passkeys/:passkeyId",
   // a person's own tokens for the API serve every module (S-607)
   "GET /api/v1/zugaenge",
   "POST /api/v1/zugaenge",

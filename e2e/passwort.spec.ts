@@ -28,7 +28,7 @@ const anmelden = async (page: Page, kennung: string, passwort: string) => {
   await page.goto("/anmelden");
   await page.getByLabel(t("anmelden_kennung")).fill(kennung);
   await page.getByLabel(t("passwort_label")).fill(passwort);
-  await page.getByRole("button", { name: t("anmelden_knopf") }).click();
+  await page.getByRole("button", { name: t("anmelden_knopf"), exact: true }).click();
 };
 
 const reiter = async (page: Page, name: string) => {

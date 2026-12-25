@@ -16,6 +16,7 @@ import type { kundenRouten } from "../../../server/src/routes/kunden.ts";
 import type { mitgliederRouten } from "../../../server/src/routes/mitglieder.ts";
 import type { modellRouten } from "../../../server/src/routes/modelle.ts";
 import type { monatRouten } from "../../../server/src/routes/monat.ts";
+import type { passkeyRouten } from "../../../server/src/routes/passkeys.ts";
 import type { personenRouten } from "../../../server/src/routes/personen.ts";
 import type { projektRouten } from "../../../server/src/routes/projekte.ts";
 import type { satzRouten } from "../../../server/src/routes/saetze.ts";
@@ -81,6 +82,7 @@ export const PFAD = {
   saetze: `${PZ}/saetze`,
   satzPersonen: `${PZ}/saetze/personen`,
   zugaenge: "/api/v1/zugaenge",
+  passkeys: "/api/v1/konto/passkeys",
   // the business's people with name and role, for inviting after the setup (#152)
   mitglieder: "/api/v1/mitglieder",
   // the open invitations, without their links (#180)
@@ -134,6 +136,7 @@ const einfach = <T>(ziel: Route<T>): Ressource<T> => ({ ...ziel, schluessel: [zi
  */
 export const ressourcen = {
   anmeldung: () => einfach(route<typeof anmeldungRouten, "/">(PFAD.anmeldung)),
+  passkeys: () => einfach(route<typeof passkeyRouten, "/">(PFAD.passkeys)),
   personen: () => einfach(route<typeof zeitRouten, "/personen">(PFAD.personen)),
   modelle: () => einfach(route<typeof modellRouten, "/">(PFAD.modelle)),
   sollquellen: () => einfach(route<typeof sollquellenRouten, "/">(PFAD.sollquellen)),

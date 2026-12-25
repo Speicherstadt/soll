@@ -39,7 +39,7 @@ const anmelden = async (page: Page, kennung: string) => {
   await page.goto("/anmelden");
   await page.getByLabel(t("anmelden_kennung")).fill(kennung);
   await page.getByLabel(t("passwort_label")).fill("lange-genug-123");
-  await page.getByRole("button", { name: t("anmelden_knopf") }).click();
+  await page.getByRole("button", { name: t("anmelden_knopf"), exact: true }).click();
 };
 
 test("the owner enters a last day, which ends the access, and takes it back @phone", async ({

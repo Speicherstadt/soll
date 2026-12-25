@@ -54,10 +54,11 @@ Angebot läuft ab, wenn die Schicht beginnt, und wird hinfällig, wenn der Plane
 Ein Tablet im Kiosk-Modus wird mit einem einmaligen Kopplungscode an den Betrieb gekoppelt und meldet sich danach mit
 einem eigenen Geräte-Token an; Kopplungscode und Token stehen nur als SHA-256 in der Datenbank. Der Inhaber kann ein
 Terminal jederzeit widerrufen; danach nimmt der Server von ihm nichts mehr an.
-Am Terminal erkennt der Server die Person an ihrer PIN, ihrem QR-Code oder ihrer NFC-Karte: eine einfache Karte nur
-zusammen mit der PIN, eine NTAG 424 DNA allein über ihre signierte SUN-Nachricht, die nur einmal gilt. PINs und
-Kartennummern stehen nur als Hash mit einem Schlüssel des Servers in der Datenbank, QR-Codes als SHA-256, die Schlüssel
-der Karten verschlüsselt. Falsche Versuche sperren das Terminal zunehmend länger und stehen in der Audit-Kette.
+Am Terminal erkennt der Server die Person an ihrer PIN, ihrem QR-Code oder ihrer Karte (NFC-Karte oder Transponder an
+einem USB-Leser): eine einfache Karte nur zusammen mit der PIN, eine NTAG 424 DNA allein über ihre signierte
+SUN-Nachricht, die nur einmal gilt. PINs und Kartennummern stehen nur als Hash mit einem Schlüssel des Servers in der
+Datenbank, QR-Codes als SHA-256, die Schlüssel der Karten verschlüsselt. Falsche Versuche sperren das Terminal zunehmend
+länger und stehen in der Audit-Kette.
 Ohne Netz nimmt das Terminal Stempelungen weiter an: fortlaufend nummeriert je Terminal, signiert mit einem nicht
 exportierbaren Schlüssel des Tablets (ECDSA P-256), der Ausweis nur verschlüsselt mit einem öffentlichen Schlüssel des
 Servers. Beim Übertragen erkennt der Server die Person wie mit Netz; jeder Eintrag zählt einmal, eine Lücke in den Nummern
@@ -127,16 +128,16 @@ PINs, QR-Codes und Kopplungscodes stehen nur als Hash darin. In diesem Dokument 
 Mehrere Betriebe können eine Instanz teilen: Jede Tabelle von Soll trägt die Kennung des Betriebs, jede Abfrage filtert danach,
 und jeder Betrieb hat seine eigene Audit-Kette.
 7. Betriebsdokumentation: Zugänge und Rechte
-Personen melden sich mit Passkey oder Passwort an. Wer den Betrieb nicht selbst angelegt hat, kommt nur über eine Einladung
-hinein; jede Einladung gilt für eine Rolle. Scheidet jemand aus, trägt der Inhaber den letzten Tag ein; danach nimmt der Server
-von dieser Person nichts mehr an, ihre Aufzeichnungen bleiben. Der Server prüft Rolle und Modul bei jeder Anfrage; ein
-abgeschaltetes Modul lehnt er ab, statt es nur auszublenden. Jede Änderung der Mitgliedschaft und der Rolle steht in der
-Audit-Kette (GoBD Rz. 100 und 103).
+Personen melden sich mit Passkey oder Passwort an; einen Passkey legt jede Person selbst an, mit ihrem Passwort. Wer den
+Betrieb nicht selbst angelegt hat, kommt nur über eine Einladung hinein; jede Einladung gilt für eine Rolle. Scheidet jemand aus,
+trägt der Inhaber den letzten Tag ein; danach nimmt der Server von dieser Person nichts mehr an, ihre Aufzeichnungen bleiben.
+Der Server prüft Rolle und Modul bei jeder Anfrage; ein abgeschaltetes Modul lehnt er ab, statt es nur auszublenden. Jede
+Änderung der Mitgliedschaft und der Rolle steht in der Audit-Kette (GoBD Rz. 100 und 103).
 Ihr Passwort ändert jede Person selbst. Zurücksetzen lässt es sich nur mit einem einmaligen, befristeten Link: Der Inhaber
 erzeugt ihn für eine Person, deren Konto allein zu seinem Betrieb gehört, Soll schickt ihn an die eigene E-Mail-Adresse der
 Person, wenn der Server Mail versendet, oder wer den Server betreibt, erzeugt ihn dort. Danach enden alle Sitzungen, Passkeys
-und API-Zugänge der Person. Jedes neue Passwort und jeder vom Inhaber oder Betreiber erzeugte Link steht in der Audit-Kette,
-nie das Passwort oder der Link selbst.
+und API-Zugänge der Person. Jedes neue Passwort, jeder vom Inhaber oder Betreiber erzeugte Link und jeder Passkey, den eine
+Person anlegt oder entfernt, steht in der Audit-Kette, nie das Passwort, der Link oder der Schlüssel selbst.
 Gültige API-Zugänge für Programme gibt es nicht.
 Die Rollen und was jede darf, mit der Zahl ihrer Mitglieder beim Erzeugen; ein Mitglied mit mehreren Rollen zählt bei jeder:
 

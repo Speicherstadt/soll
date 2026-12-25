@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { thema, uebergaengeFertig } from "../thema.ts";
 import { axe, koppeln, pinSetzen, pinTippen, t, weberMitTerminal } from "./kiosk.ts";
+import { lesen, NUMMER } from "./leser.ts";
 import {
   GEFAELSCHT_URL,
   karteAuflegen,
@@ -121,6 +122,10 @@ for (const theme of ["light", "dark"] as const) {
     await karteEintragen(jonas, { name: "Sandra Kühn", uid: UID_KARTE });
     await axe(jonas);
     await jonas.getByRole("button", { name: t("terminal_karte_eintragen") }).click();
+    await lesen(jonas, NUMMER);
+    await expect(jonas.getByRole("dialog").getByRole("status")).not.toBeEmpty();
+    await uebergaengeFertig(jonas);
+    await axe(jonas);
     await jonas.getByRole("dialog").getByLabel(t("terminal_karte_art")).selectOption("ntag424");
     await uebergaengeFertig(jonas);
     await axe(jonas);

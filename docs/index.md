@@ -168,7 +168,7 @@ oder eine Abweichung mit Grund.
 Ein Tablet im Querformat wird zum Terminal. Wer dort stempelt, braucht kein eigenes Handy und keine Anmeldung:
 PIN, QR-Code oder NFC-Karte erkennen die Person, ein Tipp stempelt. Das geht auch ohne Netz.
 
-[Terminal](terminal.md) · [PIN und QR-Code](terminal.md#pin-und-qr-code) · [NFC-Karten](terminal.md#nfc-karten)
+[Terminal](terminal.md) · [PIN und QR-Code](terminal.md#pin-und-qr-code) · [NFC-Karten](terminal.md#nfc-karten) · [USB-Leser](terminal.md#usb-leser)
 </div>
 <div class="showcase-shot" markdown>
 ![Das Terminal des Café Elbblick im Querformat: links Standort „Tresen“, „Verbunden“, die Uhrzeit 10:45 und das Datum, rechts das Ziffernfeld für die PIN](assets/screenshots/terminal-light-terminal.png#only-light){ width="2560" height="1600" loading="lazy" }

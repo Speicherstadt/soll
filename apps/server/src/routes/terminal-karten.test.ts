@@ -84,6 +84,47 @@ describe("a plain card recognises a person only with their PIN (S-802)", {
   });
 });
 
+describe("a tag read by a keyboard reader is a plain card (#171)", { timeout: 20_000 }, () => {
+  const NUMMER = "0040856714";
+
+  it("recognises Lea by her tag only with her PIN", async () => {
+    const e = await elbblick();
+    const doppelt = { nutzerId: e.tom.nutzerId, art: "uid", uid: NUMMER };
+    await uidKarte(e.inhaber, e.lea.nutzerId, NUMMER);
+    expect((await karteEintragen(e.inhaber, doppelt)).status).toBe(409);
+    expect((await e.erkennen({ karte: NUMMER })).status).toBe(400);
+    expect((await e.erkennen({ karte: NUMMER, pin: "583920" })).status).toBe(401);
+    const antwort = await e.erkennen({ karte: NUMMER, pin: "471100" });
+    expect(antwort.status).toBe(200);
+    expect((await json(antwort)).person).toMatchObject({ nutzerId: e.lea.nutzerId });
+  });
+
+  it("counts an unknown number toward the lock, each try in the audit chain", async () => {
+    const e = await elbblick();
+    await uidKarte(e.inhaber, e.lea.nutzerId, NUMMER);
+    const glieder = () =>
+      e.server.sqlite
+        .query("SELECT aktion FROM audit_glieder WHERE tabelle = 'terminals' ORDER BY seq")
+        .all().length;
+    const vorher = glieder();
+    for (const rest of [4, 3, 2, 1])
+      expect(await json(await e.erkennen({ karte: "0040856715", pin: "471100" }))).toEqual({
+        fehler: "unbekannt",
+        rest,
+      });
+    expect((await e.erkennen({ karte: "0040856715", pin: "471100" })).status).toBe(423);
+    expect(glieder() - vorher).toBe(5);
+    expect((await e.erkennen({ karte: NUMMER, pin: "471100" })).status).toBe(423);
+  });
+
+  it("takes no such number for an NTAG 424 DNA", async () => {
+    const e = await elbblick();
+    const ntag = { nutzerId: e.lea.nutzerId, art: "ntag424", ...NTAG_SCHLUESSEL };
+    for (const uid of [NUMMER, "01026f6c8a", "1099511627775"])
+      expect((await karteEintragen(e.inhaber, { ...ntag, uid })).status).toBe(400);
+  });
+});
+
 describe("an NTAG 424 DNA recognises a person by its SUN message (S-802)", {
   timeout: 20_000,
 }, () => {

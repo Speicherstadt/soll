@@ -119,7 +119,8 @@ Die Navigation zeigt nur die Bereiche deiner Module:
 
 Die Tabelle zeigt, was der Inhaber sieht. **Auswertungen** steht nur bei Personen, für die dort etwas
 liegt: die [Auslastung](projektzeit.md#auslastung) (Modul Projektzeit) bei Inhaber und Planer und, solange die
-Auswertung je Person eingeschaltet ist, bei allen; der [DATEV-Lohnexport](datev.md) (Modul Arbeitszeit)
+Auswertung je Person eingeschaltet ist, bei allen; ohne Modul Arbeitszeit stattdessen bei allen die eigenen
+[gebuchten Stunden](projektzeit.md#ohne-arbeitszeit); der [DATEV-Lohnexport](datev.md) (Modul Arbeitszeit)
 bei Inhaber und Lohnbüro. Wer die Adresse trotzdem öffnet, liest, warum dort nichts steht.
 
 Das Terminal hat keinen eigenen Bereich, es ist eine Ansicht auf dem Tablet. Die Tab-Leiste zeigt

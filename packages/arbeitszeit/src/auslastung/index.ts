@@ -11,3 +11,4 @@ export {
   type TeamAuslastung,
   teamAuslastung,
 } from "./auslastung.ts";
+export { type Gebucht, gebuchtImMonat } from "./gebucht.ts";

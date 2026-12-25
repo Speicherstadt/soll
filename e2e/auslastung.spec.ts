@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./betrieb.ts";
+import {
+  betriebAnlegen,
+  einladungAnnehmen,
+  imVormonat,
+  senden,
+  zweiterBrowser,
+} from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
@@ -13,13 +19,6 @@ const t = (key: string, werte: Record<string, string> = {}) =>
   );
 
 const PZ = "/api/v1/projektzeit";
-
-/** The 10th of last month in Berlin, at an hour in UTC: whole minutes, a month that has ended */
-const imVormonat = (stunde: number) => {
-  const heute = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
-  const [jahr, monat] = heute.split("-").map(Number) as [number, number];
-  return Date.UTC(monat === 1 ? jahr - 1 : jahr, monat === 1 ? 11 : monat - 2, 10, stunde);
-};
 
 /** A shift of 8 hours on the 10th of last month, added by the owner */
 const schicht = async (jonas: Page, nutzerId?: string) => {

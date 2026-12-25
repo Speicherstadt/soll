@@ -1,8 +1,17 @@
-import { betragCent, plusTage, type Tag } from "@soll/arbeitszeit";
+import {
+  betragCent,
+  ersterTag,
+  gebuchtImMonat,
+  letzterTag,
+  monatVon,
+  plusTage,
+  type Tag,
+} from "@soll/arbeitszeit";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 import { heuteTag } from "./demoDaten.ts";
 
-type Antwort = Daten<(typeof ressourcen)["auswertung"]>;
+type R = typeof ressourcen;
+type Antwort = Daten<R["auswertung"]>;
 type Zeile = Antwort["buchungen"][number];
 
 const KUNDEN = {
@@ -114,4 +123,20 @@ export const demoAuswertung = (query: URLSearchParams): Antwort => {
       offenCent: cent(zeilen.filter((b) => b.stand !== "abgerechnet")),
     },
   };
+};
+
+/** Jonas's own booked month (#146), once the visitor switches Arbeitszeit off in the demo */
+export const demoGebucht = (query: URLSearchParams): Daten<R["auslastungGebucht"]> => {
+  const monat = query.get("monat") ?? monatVon(heuteTag());
+  const eigene = new URLSearchParams({
+    von: ersterTag(monat),
+    bis: letzterTag(monat),
+    nutzerId: "jonas",
+  });
+  const buchungen = demoAuswertung(eigene).buchungen.map((b) => ({
+    ...b,
+    nutzerId: b.person.nutzerId,
+    abrechenbar: b.auftrag !== null && b.taetigkeit.abrechenbar,
+  }));
+  return { monat, eigene: gebuchtImMonat({ monat, jetzt: Date.now(), buchungen }) };
 };

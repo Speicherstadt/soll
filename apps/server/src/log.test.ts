@@ -36,6 +36,11 @@ describe("redactUrl with a secret in the path", () => {
   it("leaves out the token of an invitation link", () => {
     expect(redactUrl("/api/v1/einladung/geheim/annehmen")).toBe("/api/v1/einladung/…/annehmen");
   });
+
+  it("leaves out the token of a password link, on the page and in the API (#208)", () => {
+    expect(redactUrl("/api/v1/passwort/geheim")).toBe("/api/v1/passwort/…");
+    expect(redactUrl("/p%61sswort/geheim")).toBe("/p%61sswort/…");
+  });
 });
 
 describe("redactUrl with a padded base64 token", () => {

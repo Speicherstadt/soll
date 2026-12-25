@@ -134,11 +134,18 @@ describe("SOLL_TRUSTED_PROXIES", () => {
 });
 
 describe("parseBetriebsEnv", () => {
-  it("reads port and data directory without SOLL_SECRET_KEY", () => {
-    expect(parseBetriebsEnv({})).toEqual({ port: 8200, dataDir: "data" });
-    expect(parseBetriebsEnv({ SOLL_PORT: "8300", SOLL_DATA_DIR: "/data" })).toEqual({
-      port: 8300,
-      dataDir: "/data",
+  it("reads port, data directory and address without SOLL_SECRET_KEY", () => {
+    expect(parseBetriebsEnv({})).toEqual({
+      port: 8200,
+      dataDir: "data",
+      url: "http://localhost:8200",
     });
+    expect(
+      parseBetriebsEnv({
+        SOLL_PORT: "8300",
+        SOLL_DATA_DIR: "/data",
+        SOLL_URL: "https://soll.test/",
+      }),
+    ).toEqual({ port: 8300, dataDir: "/data", url: "https://soll.test" });
   });
 });

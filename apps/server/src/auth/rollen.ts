@@ -22,6 +22,7 @@ export const RECHTE = [
   "mitglieder:lesen",
   "mitglieder:einladen",
   "mitglieder:rolle",
+  "mitglieder:passwort",
   "pin:setzen",
   "pin:pruefen",
   "stempeln",
@@ -58,6 +59,8 @@ const RECHTE_JE_ROLLE: Record<Rolle, readonly Recht[]> = {
     "mitglieder:lesen",
     "mitglieder:einladen",
     "mitglieder:rolle",
+    // a link to reset someone's password opens their account, so only the owner makes one (#208)
+    "mitglieder:passwort",
     "pin:setzen",
     "stempeln",
     "zeiten:alle",

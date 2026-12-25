@@ -2,6 +2,7 @@ import * as auskunft from "../routes/auskunft.ts";
 import * as betrieb from "../routes/betrieb.ts";
 import * as einladungen from "../routes/einladungen.ts";
 import * as einrichtung from "../routes/einrichtung.ts";
+import * as passwort from "../routes/passwort.ts";
 import * as personen from "../routes/personen.ts";
 import * as pruefen from "../routes/pruefen.ts";
 import * as standorte from "../routes/standorte.ts";
@@ -22,7 +23,8 @@ export const ALLGEMEIN: readonly Operation[] = [
   {
     methode: "get",
     pfad: `${V1}/anmeldung`,
-    zusammenfassung: "Ob sich ein Konto ohne Einladung anlegen lässt",
+    zusammenfassung:
+      "Ob sich ein Konto ohne Einladung anlegen lässt und ob ein Link zum Zurücksetzen per Mail kommt",
     bereich: "Öffentlich",
     oeffentlich: true,
   },
@@ -39,6 +41,30 @@ export const ALLGEMEIN: readonly Operation[] = [
     zusammenfassung: "Eine Einladung mit Benutzername und Passwort annehmen",
     bereich: "Öffentlich",
     koerper: einladungen.annehmenSchema,
+    oeffentlich: true,
+  },
+  {
+    methode: "get",
+    pfad: `${V1}/passwort/:token`,
+    zusammenfassung: "Einen Link zum Zurücksetzen lesen: womit sich die Person anmeldet",
+    bereich: "Öffentlich",
+    oeffentlich: true,
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/passwort/:token`,
+    zusammenfassung: "Mit einem Link ein neues Passwort setzen",
+    bereich: "Öffentlich",
+    koerper: passwort.setzenSchema,
+    oeffentlich: true,
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/passwort-vergessen`,
+    zusammenfassung:
+      "Einen Link zum Zurücksetzen per Mail anfordern; die Antwort sagt nie, ob es ein Konto gibt",
+    bereich: "Öffentlich",
+    koerper: passwort.vergessenSchema,
     oeffentlich: true,
   },
   {
@@ -161,6 +187,20 @@ export const ALLGEMEIN: readonly Operation[] = [
     pfad: `${V1}/mitglieder`,
     zusammenfassung: "Die Personen des Betriebs mit Name und Rolle, ohne E-Mail-Adresse",
     bereich: "Einrichtung",
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/mitglieder/:nutzerId/passwortlink`,
+    zusammenfassung:
+      "Einen Link erzeugen, mit dem eine Person ihr Passwort zurücksetzt (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/konto/passwort`,
+    zusammenfassung: "Das eigene Passwort ändern; andere Sitzungen enden (nur mit Sitzung)",
+    bereich: "Betrieb",
+    koerper: passwort.aendernSchema,
   },
   {
     methode: "get",

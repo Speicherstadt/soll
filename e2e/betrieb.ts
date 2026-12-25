@@ -25,6 +25,13 @@ export const senden = async (page: Page, method: "POST" | "PUT", pfad: string, d
   return antwort.json();
 };
 
+/** The 10th of last month in Berlin, at an hour in UTC: whole minutes, a month that has ended */
+export const imVormonat = (stunde: number) => {
+  const heute = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  const [jahr, monat] = heute.split("-").map(Number) as [number, number];
+  return Date.UTC(monat === 1 ? jahr - 1 : jahr, monat === 1 ? 11 : monat - 2, 10, stunde);
+};
+
 /** A fresh account, unique per test, signed in in the page's browser context (cookies shared) */
 export const kontoAnlegen = async (page: Page, name = "Jonas Weber") => {
   const email = `${crypto.randomUUID()}@betrieb.test`;

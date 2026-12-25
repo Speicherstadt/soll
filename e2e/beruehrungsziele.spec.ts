@@ -55,7 +55,12 @@ test("fields with their own height keep it, buttons and icons sit right @phone",
   expect((await zugang.boundingBox())?.height).toBe(44);
   await page.goto("/zeiten");
   const datum = page.getByRole("textbox", { name: t("zeiten_datum"), exact: true });
-  const feld = await datum.boundingBox();
-  const knopf = await datum.locator("~ button").boundingBox();
-  expect((knopf?.y ?? 0) + (knopf?.height ?? 0) / 2).toBe((feld?.y ?? 0) + (feld?.height ?? 0) / 2);
+  // both at once: the page above is still loading and moves them between two measurements
+  const versatz = await datum.evaluate((feld) => {
+    const mitte = (el: Element) =>
+      el.getBoundingClientRect().y + el.getBoundingClientRect().height / 2;
+    const knopf = feld.parentElement?.querySelector("button");
+    return knopf ? mitte(knopf) - mitte(feld) : null;
+  });
+  expect(versatz).toBe(0);
 });

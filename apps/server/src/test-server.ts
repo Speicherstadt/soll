@@ -154,19 +154,22 @@ export const testServer = (optionen: Optionen = {}) => {
 
   /** A browser of one person: keeps its cookies */
   const browser = () => {
-    let cookie = "";
+    const cookies = new Map<string, string>();
     const anfrage = async (pfad: string, init: { method?: string; body?: unknown } = {}) => {
       const antwort = await app.request(`${TEST_URL}${pfad}`, {
         method: init.method ?? (init.body === undefined ? "GET" : "POST"),
         headers: {
           "content-type": "application/json",
           origin: TEST_URL,
-          ...(cookie ? { cookie } : {}),
+          ...(cookies.size > 0 ? { cookie: [...cookies].map((c) => c.join("=")).join("; ") } : {}),
         },
         ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),
       });
-      const gesetzt = antwort.headers.getSetCookie();
-      if (gesetzt.length > 0) cookie = gesetzt.map((zeile) => zeile.split(";")[0]).join("; ");
+      for (const zeile of antwort.headers.getSetCookie()) {
+        const [, name = "", wert = ""] = /^([^=]+)=([^;]*)/.exec(zeile) ?? [];
+        if (wert && !/max-age=0/i.test(zeile)) cookies.set(name, wert);
+        else cookies.delete(name);
+      }
       return antwort;
     };
     return { anfrage };

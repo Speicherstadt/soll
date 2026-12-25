@@ -4,10 +4,14 @@ import { type Betrieb, betriebLesen, modulAktiv } from "./index.ts";
 
 /**
  * Since when the business shows the utilisation per person (S-604), as every member reads it: only
- * while the module Projektzeit is on, where the utilisation lives
+ * while the modules Projektzeit, where the utilisation lives, and Arbeitszeit, which it is counted
+ * against, are on. Without Arbeitszeit everyone sees their own numbers only (#146).
  */
 export const auswertungJePersonSeit = (db: Db, betrieb: Betrieb): number | null =>
-  modulAktiv(db, betrieb.betriebId, "projektzeit") ? betrieb.auswertungJePersonSeit : null;
+  modulAktiv(db, betrieb.betriebId, "projektzeit") &&
+  modulAktiv(db, betrieb.betriebId, "arbeitszeit")
+    ? betrieb.auswertungJePersonSeit
+    : null;
 
 export type AuswertungErgebnis =
   | { ok: true; jePersonSeit: number | null }

@@ -26,6 +26,7 @@ const BUCHUNG_AENDERT = [
   alle(PFAD.notizen),
   alle(PFAD.projekte),
   alle(PFAD.auswertung),
+  alle(PFAD.auslastungGebucht),
 ];
 
 /** A day as the query keeps it, with the distance of the device's clock to the server's */

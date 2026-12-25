@@ -159,7 +159,10 @@ intern (`--muted-foreground`) und ohne Buchung (`--border`) mit 2 px Abstand, Br
 Minuten, und eine Legende mit den Zeiten: Der Balken ist `aria-hidden`, die Zahlen stehen als Text
 daneben, keine Farbe allein. Darunter der Schalter „Auswertung je Person“ und, wenn er an ist, die
 Tabelle je Person (am Handy ohne Intern und Ohne Buchung). Ist die Auswertung je Person an, steht
-unter dem Titel jeder Seite eine ruhige Zeile mit Auge-Icon, Zeitpunkt und Norm.
+unter dem Titel jeder Seite eine ruhige Zeile mit Auge-Icon, Zeitpunkt und Norm. Ohne Modul Arbeitszeit
+steht statt der Auslastung **Gebuchte Stunden** in derselben Form, nur mit den eigenen Zahlen: zuerst der
+laufende Monat, groß die gebuchte Zeit und der Anteil abrechenbar, der Balken aus abrechenbar und intern,
+kein Schalter.
 
 **Umzug** (kein Screen im Mockup, nur Inhaber, erreichbar unter Einstellungen): in der Seite mit
 Seitenleiste die Schritte als nummerierte Pillen wie in der Einrichtung (Werkzeug, Datei, Zuordnung,

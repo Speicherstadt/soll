@@ -15,10 +15,15 @@ const schluessel = z
     },
   );
 
-/** What the commands next to the server need (backup, restore, health): no key */
+/** What the commands next to the server need (backup, restore, health, password-link): no key */
 const betriebsSchema = z.object({
   SOLL_PORT: z.coerce.number().int().min(1).max(65535).default(8200),
   SOLL_DATA_DIR: z.string().min(1).default("data"),
+  // without a trailing slash: links are built as `${url}/einladung/…` and the passkey origin is the URL
+  SOLL_URL: z
+    .url()
+    .default("http://localhost:8200")
+    .transform((url) => url.replace(/\/+$/, "")),
 });
 
 /** The server's settings from the environment, checked with Zod at the boundary */
@@ -29,11 +34,6 @@ const envSchema = betriebsSchema
     // the static build of apps/web (the image sets /app/web); unset, the server serves the API only
     SOLL_WEB_DIR: z.string().min(1).optional(),
     SOLL_SECRET_KEY: schluessel,
-    // without a trailing slash: links are built as `${url}/einladung/…` and the passkey origin is the URL
-    SOLL_URL: z
-      .url()
-      .default("http://localhost:8200")
-      .transform((url) => url.replace(/\/+$/, "")),
     // mail over SMTP (S-306): both or neither; the password in the URL stays in the environment
     SOLL_SMTP_URL: z
       .url({ protocol: /^smtps?$/ })
@@ -163,10 +163,10 @@ export const parseEnv = (source: Record<string, string | undefined>): Env => {
   };
 };
 
-export type BetriebsEnv = { port: number; dataDir: string };
+export type BetriebsEnv = { port: number; dataDir: string; url: string };
 
-/** The settings of `soll backup`, `soll restore` and `soll health`, which work without the key */
+/** The settings of the commands next to the server, which work without the key */
 export const parseBetriebsEnv = (source: Record<string, string | undefined>): BetriebsEnv => {
   const parsed = betriebsSchema.parse(source);
-  return { port: parsed.SOLL_PORT, dataDir: parsed.SOLL_DATA_DIR };
+  return { port: parsed.SOLL_PORT, dataDir: parsed.SOLL_DATA_DIR, url: parsed.SOLL_URL };
 };

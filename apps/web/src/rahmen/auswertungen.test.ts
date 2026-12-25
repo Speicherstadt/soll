@@ -1,7 +1,7 @@
 import type { Module } from "@soll/arbeitszeit";
 import { describe, expect, it } from "vitest";
 import type { Betrieb } from "../sitzung/ziel.ts";
-import { hatAuslastung, hatAuswertungen, hatDatev } from "./auswertungen.ts";
+import { hatAuslastung, hatAuswertungen, hatDatev, hatGebucht } from "./auswertungen.ts";
 
 const SHK: Module = { arbeitszeit: true, dienstplan: false, projektzeit: true, terminal: true };
 const CAFE: Module = { arbeitszeit: true, dienstplan: true, projektzeit: false, terminal: false };
@@ -33,7 +33,17 @@ describe("who has something on Auswertungen (#216)", () => {
   it("the utilisation for owner and planner, DATEV for owner and payroll", () => {
     expect(wer(SHK)).toEqual(["inhaber", "planer", "lohnbuero"]);
     expect(wer(CAFE)).toEqual(["inhaber", "lohnbuero"]);
-    expect(wer(FREELANCER)).toEqual(["inhaber", "planer"]);
+  });
+
+  it("their own booked time for everyone without Arbeitszeit, never the utilisation (#146)", () => {
+    expect(wer(FREELANCER)).toHaveLength(6);
+    // also with a switch per person the device kept from before
+    for (const seit of [null, 1]) {
+      expect(hatGebucht(betrieb("inhaber", FREELANCER, seit))).toBe(true);
+      expect(hatAuslastung(betrieb("inhaber", FREELANCER, seit))).toBe(false);
+    }
+    expect(hatGebucht(betrieb("inhaber", SHK, 1))).toBe(false);
+    expect(hatGebucht(betrieb("inhaber", { ...FREELANCER, projektzeit: false }))).toBe(false);
   });
 
   it("everyone once the business shows numbers per person, with project time only", () => {

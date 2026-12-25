@@ -1,4 +1,5 @@
-import { expect, it, vi } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
+import { geraetVergessen, type Umgebung } from "../erinnerungen/push.ts";
 import { abmeldenAblauf } from "./abmelden.ts";
 
 const ablauf = async (verbunden: boolean) => {
@@ -34,3 +35,37 @@ it("stays signed in without a connection, so the reminders do not outlive the se
     geloescht: 0,
   });
 });
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+it.each(["server", "browser"])(
+  "signs out although the %s never answers about the device",
+  async (wer) => {
+    vi.useFakeTimers();
+    const nie = new Promise<never>(() => undefined);
+    const abo = {
+      endpoint: "https://push.test/a",
+      toJSON: () => ({}),
+      unsubscribe: () => (wer === "browser" ? nie : Promise.resolve(true)),
+    };
+    const umgebung: Umgebung = {
+      registrierung: async () => ({
+        pushManager: { getSubscription: async () => abo, subscribe: async () => abo },
+      }),
+      erlaubnis: async () => "granted",
+      api: () => (wer === "server" ? nie : Promise.resolve({ ok: true, status: 204, daten: null })),
+    };
+    const senden = vi.fn(async () => ({ ok: true as const, status: 200, daten: {} }));
+    const lauf = abmeldenAblauf({
+      vergessen: () => geraetVergessen(umgebung),
+      senden,
+      loeschen: () => undefined,
+      pruefen: async () => ({ art: "abgemeldet" }),
+    });
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(senden).toHaveBeenCalledTimes(1);
+    expect(await lauf).toBe("");
+  },
+);

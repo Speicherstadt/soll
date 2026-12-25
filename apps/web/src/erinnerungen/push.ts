@@ -1,4 +1,5 @@
 import type { Antwort } from "../api.ts";
+import { KURZE_FRIST_MS } from "../frist.ts";
 
 /*
  * Web Push on this device (S-307): the browser's subscription for the server's VAPID key, sent to
@@ -92,9 +93,20 @@ export const ausschalten = async (u: Umgebung): Promise<Ergebnis> => {
   return { ok: true };
 };
 
+/** What `arbeit` brings, or undefined after a few seconds */
+const hoechstens = <T>(arbeit: Promise<T>): Promise<T | undefined> => {
+  // let: set inside the promise, cleared when the race is over
+  let uhr: ReturnType<typeof setTimeout> | undefined;
+  const abgelaufen = new Promise<undefined>((fertig) => {
+    uhr = setTimeout(() => fertig(undefined), KURZE_FRIST_MS);
+  });
+  return Promise.race([arbeit, abgelaufen]).finally(() => clearTimeout(uhr));
+};
+
 /**
  * Before a sign-out: this device receives no more of the person's reminders, since the next one to use
- * it may be someone else. The server is asked while the session still allows it; whatever it answers,
+ * it may be someone else. The server is asked while the session still allows it; whatever it answers
+ * (also nothing in time: neither step may hold up the sign-out),
  * the browser's subscription ends, so a push it still sends comes back as gone and the server drops it.
  * False without a connection: nothing changed, and the sign-out would not get through either.
  */
@@ -102,12 +114,11 @@ export const geraetVergessen = async (u: Umgebung): Promise<boolean> => {
   const registrierung = await u.registrierung().catch(() => null);
   const abo = await registrierung?.pushManager.getSubscription().catch(() => null);
   if (!abo) return true;
-  const antwort = await u.api(`${PFAD}/abos`, {
-    method: "DELETE",
-    body: { endpoint: abo.endpoint },
-  });
-  if (antwort.status === 0) return false;
-  await abo.unsubscribe().catch(() => false);
+  const antwort = await hoechstens(
+    u.api(`${PFAD}/abos`, { method: "DELETE", body: { endpoint: abo.endpoint } }),
+  );
+  if (antwort?.status === 0) return false;
+  await hoechstens(abo.unsubscribe().catch(() => false));
   return true;
 };
 

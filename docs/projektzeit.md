@@ -378,7 +378,7 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
   abgerechnete Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an
   ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“. Interne Zeit, also eine Buchung
   ohne Auftrag oder mit einer Tätigkeit, die der Betrieb nicht abrechnet, hat keinen Betrag und zählt
-  nicht als offen. Dazu kommen die Summe und die Summe **offen**: alles,
+  nicht zur Summe **offen**. Dazu kommen die Summe und die Summe **offen**: alles,
   was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
   steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
 - **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl,

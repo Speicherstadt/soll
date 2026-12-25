@@ -80,16 +80,20 @@ const isoUtc = (ms: number): string => new Date(ms).toISOString().replace(".000Z
 
 /**
  * The projects an entry of the period names a task of, each once: a plan of 30 requests an hour has
- * none to spare for the tasks of the other projects, which no booking needs
+ * none to spare for the tasks of the other projects, which no booking needs. A project missing from
+ * the list (deleted, or the account no longer sees it) is not asked: its refusal would end the import.
  */
-const projekteMitAufgabe = (eintraege: readonly unknown[]): string[] => [
-  ...new Set(
-    eintraege.flatMap((eintrag) => {
-      const { projectId, taskId } = (eintrag ?? {}) as { projectId?: unknown; taskId?: unknown };
-      return typeof projectId === "string" && projectId !== "" && taskId ? [projectId] : [];
-    }),
-  ),
-];
+const projekteMitAufgabe = (eintraege: readonly unknown[], projekte: readonly unknown[]) => {
+  const bekannt = new Set(projekte.map((projekt) => (projekt as { id?: unknown } | null)?.id));
+  return [
+    ...new Set(
+      eintraege.flatMap((eintrag) => {
+        const { projectId, taskId } = (eintrag ?? {}) as { projectId?: unknown; taskId?: unknown };
+        return typeof projectId === "string" && bekannt.has(projectId) && taskId ? [projectId] : [];
+      }),
+    ),
+  ];
+};
 
 const aufgabenVon = async (
   deps: ClockifyDeps,
@@ -198,7 +202,7 @@ export const clockifyAbrufen = async (
     nurOeffentlich,
     kopf,
     ws,
-    projekteMitAufgabe(eintraege.wert),
+    projekteMitAufgabe(eintraege.wert, projekte.wert),
     bisher,
     frist,
   );

@@ -101,6 +101,14 @@ describe("tagHolen", () => {
     });
   });
 
+  it("shows an answer that is here without waiting for the device's storage", async () => {
+    antwortet(200, tag(3, "neu"));
+    const geraet = { ...offline(), gemerkt: () => new Promise<never>(() => undefined) };
+    expect(await tagHolen(ressourcen.tag({}), geraet, undefined)).toMatchObject({
+      ansicht: { name: "neu" },
+    });
+  });
+
   it("waits for a slow server when a day shows already or none is kept", async () => {
     vi.useFakeTimers();
     const vorher: Geladen = { ansicht: tag(1, "alt"), abstand: 0, fehler: "", ohneNetz: false };

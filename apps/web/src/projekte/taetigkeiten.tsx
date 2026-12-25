@@ -60,7 +60,7 @@ const TaetigkeitZeile = (props: {
 }) => (
   <Tr>
     <Td>
-      <span class="flex flex-wrap items-center gap-2">
+      <span class="flex flex-wrap items-center gap-2 py-2">
         {taetigkeitName(props.taetigkeit)}
         <Show when={props.taetigkeit.fest}>
           <Badge>{m.taetigkeit_intern()}</Badge>

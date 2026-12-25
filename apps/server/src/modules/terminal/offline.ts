@@ -11,12 +11,14 @@ import { terminalEintraege } from "../../db/schema.ts";
 import {
   type OeffentlicherSchluessel,
   offlineStempeln,
+  type StempelErgebnis,
   schluesselPruefen,
   signaturGueltig,
+  stempeln,
   stempelungenIn,
 } from "../arbeitszeit/index.ts";
 import { sha256 } from "../audit/hash.ts";
-import { schreiben } from "../audit/index.ts";
+import { type Kontext, schreiben } from "../audit/index.ts";
 import { type Ausweis, erkennen } from "./erkennen.ts";
 import type { TerminalSchluessel } from "./geheimnis.ts";
 import { ausweisOeffnen } from "./offline-schluessel.ts";
@@ -144,24 +146,29 @@ const schonLive = (
   )?.stempelId;
 
 /**
- * The stamp the tablet's queue already brought for the tap of a live call that arrives after it: the
- * kiosk gave the call up and queued the stamp, the network delivered the call all the same
+ * A person stamps live at the terminal (`kontext.akteur`). A call the kiosk gave up may still arrive
+ * after the queue brought the same tap: that stamp is the answer then, not a second one.
  */
-export const schonAusWarteschlange = (
+export const amTerminalStempeln = (
   db: Db,
-  betriebId: string,
-  nutzerId: string,
-  art: Stempelart,
-  geraetZeitpunkt: number | undefined,
-  jetzt: number,
-) =>
-  stempelungenIn(db, betriebId, nutzerId, jetzt - VERSPAETET_MS, jetzt + 1).find(
-    (stempel) =>
-      stempel.quelle === "terminal" &&
-      stempel.offline &&
-      stempel.art === art &&
-      stempel.geraetZeitpunkt === geraetZeitpunkt,
-  );
+  schreibDb: SchreibDb,
+  kontext: Kontext,
+  terminalId: string,
+  { art, geraetZeitpunkt = null }: { art: Stempelart; geraetZeitpunkt?: number | undefined },
+): StempelErgebnis => {
+  const { betriebId, akteur, jetzt } = kontext;
+  const da =
+    geraetZeitpunkt !== null &&
+    stempelungenIn(db, betriebId, akteur, jetzt - VERSPAETET_MS, jetzt + 1).find(
+      (stempel) =>
+        stempel.quelle === "terminal" &&
+        stempel.offline &&
+        stempel.art === art &&
+        stempel.geraetZeitpunkt === geraetZeitpunkt,
+    );
+  if (da) return { ok: true, stempel: da };
+  return stempeln(db, schreibDb, kontext, { art, geraetZeitpunkt, quelle: "terminal", terminalId });
+};
 
 /** The parts of an entry the server keeps: number, kind, the device's time and the hash */
 const zeileVon = (terminal: Terminal, eingabe: OfflineEingabe, hash: string, jetzt: number) => ({

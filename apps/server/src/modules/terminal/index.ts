@@ -20,12 +20,12 @@ export {
 } from "./karten.ts";
 export {
   type Ablehnung,
+  amTerminalStempeln,
   type OfflineAbhaengigkeiten,
   type OfflineErgebnis,
   type OfflineStand,
   offlineEintragAnnehmen,
   offlineStand,
-  schonAusWarteschlange,
   terminalSchluesselAnmelden,
 } from "./offline.ts";
 export { FEHLVERSUCHE_BIS_SPERRE } from "./sperre.ts";

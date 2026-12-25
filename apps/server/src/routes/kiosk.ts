@@ -1,17 +1,17 @@
 import { Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { stempeln, tagLesen } from "../modules/arbeitszeit/index.ts";
+import { tagLesen } from "../modules/arbeitszeit/index.ts";
 import { betriebLesen, modulAktiv } from "../modules/betrieb/index.ts";
 import { namenVon } from "../modules/mitglieder/index.ts";
 import { istPin } from "../modules/pin/index.ts";
 import {
   type Ausweis,
+  amTerminalStempeln,
   belegAusstellen,
   erkennen,
   FEHLVERSUCHE_BIS_SPERRE,
   koppeln,
-  schonAusWarteschlange,
   type Terminal,
   type TerminalSchluessel,
   terminalVonToken,
@@ -193,23 +193,7 @@ export const kioskRouten = (
         return c.json(abgelehnt(ergebnis), ergebnis.grund === "gesperrt" ? 423 : 401);
       // the person stamps, through the terminal: they are the actor, the row names the terminal
       const kontext = { betriebId: terminal.betriebId, akteur: ergebnis.nutzerId, jetzt: jetzt() };
-      const { art, geraetZeitpunkt } = eingabe.data;
-      const da = schonAusWarteschlange(
-        db,
-        terminal.betriebId,
-        ergebnis.nutzerId,
-        art,
-        geraetZeitpunkt,
-        kontext.jetzt,
-      );
-      const stempel = da
-        ? { ok: true as const, stempel: da }
-        : stempeln(db, schreibDb, kontext, {
-            art,
-            geraetZeitpunkt: geraetZeitpunkt ?? null,
-            quelle: "terminal",
-            terminalId: terminal.terminalId,
-          });
+      const stempel = amTerminalStempeln(db, schreibDb, kontext, terminal.terminalId, eingabe.data);
       if (!stempel.ok) return c.json({ fehler: stempel.grund }, STEMPEL_STATUS[stempel.grund]);
       const rest = personUndTag(db, terminal.betriebId, ergebnis.nutzerId, kontext.jetzt);
       return c.json({ stempel: stempel.stempel, ...rest }, 201);

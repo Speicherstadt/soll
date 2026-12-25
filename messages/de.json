@@ -1537,7 +1537,7 @@
   "passkeys_titel": "Passkeys",
   "passkeys_text": "Mit einem Passkey meldest du dich ohne Passwort an: mit Fingerabdruck, Gesicht oder PIN deines Geräts. Die prüft nur dein Gerät, Soll bekommt sie nie.",
   "passkeys_leer": "Du hast noch keinen Passkey.",
-  "passkeys_nicht_moeglich": "Hier lässt sich kein Passkey anlegen. Es braucht einen aktuellen Browser und eine Adresse mit https.",
+  "passkeys_nicht_moeglich": "Hier lässt sich kein Passkey anlegen. Es braucht einen aktuellen Browser und eine Adresse mit https und einem Namen, keine IP-Adresse.",
   "passkey_anlegen": "Passkey anlegen",
   "passkey_name": "Name",
   "passkey_name_hinweis": "Woran du ihn erkennst, etwa „Handy“",

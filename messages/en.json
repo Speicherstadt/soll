@@ -1537,7 +1537,7 @@
   "passkeys_titel": "Passkeys",
   "passkeys_text": "With a passkey you sign in without a password: with your device's fingerprint, face or PIN. Only your device checks them, Soll never gets them.",
   "passkeys_leer": "You have no passkey yet.",
-  "passkeys_nicht_moeglich": "You cannot add a passkey here. It takes a current browser and an address with https.",
+  "passkeys_nicht_moeglich": "You cannot add a passkey here. It takes a current browser and an address with https and a name, not an IP address.",
   "passkey_anlegen": "Add passkey",
   "passkey_name": "Name",
   "passkey_name_hinweis": "To recognise it by, such as “Phone”",

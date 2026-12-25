@@ -1537,7 +1537,7 @@
   "passkeys_titel": "Geçiş anahtarları (passkey)",
   "passkeys_text": "Geçiş anahtarıyla şifresiz giriş yaparsın: cihazının parmak izi, yüz tanıma veya PIN'i ile. Bunları yalnızca cihazın kontrol eder, Soll bunları hiçbir zaman almaz.",
   "passkeys_leer": "Henüz geçiş anahtarın yok.",
-  "passkeys_nicht_moeglich": "Burada geçiş anahtarı oluşturulamıyor. Güncel bir tarayıcı ve https ile başlayan bir adres gerekir.",
+  "passkeys_nicht_moeglich": "Burada geçiş anahtarı oluşturulamıyor. Güncel bir tarayıcı ve https ile başlayan, IP adresi yerine ad içeren bir adres gerekir.",
   "passkey_anlegen": "Geçiş anahtarı oluştur",
   "passkey_name": "Ad",
   "passkey_name_hinweis": "Onu tanıyacağın bir ad, örneğin “Telefon”",

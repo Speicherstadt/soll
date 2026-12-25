@@ -211,7 +211,11 @@ describe("Angriff: passkeys (#211)", () => {
     w.server.sqlite.run(
       "CREATE TRIGGER voll BEFORE INSERT ON passwort_vorgaenge BEGIN SELECT RAISE(ABORT, 'full'); END",
     );
+    const sitzungen = () => w.server.sqlite.query("SELECT id FROM session").all();
+    const vorher = sitzungen();
     expect((await passkeyGeraet().eintragen(w.sandra)).status).toBe(500);
+    expect((await passkeyGeraet().eintragen(w.sandra, { createSession: true })).status).toBe(500);
     expect(gespeichert(w)).toEqual([]);
+    expect(sitzungen()).toEqual(vorher);
   });
 });

@@ -1537,7 +1537,7 @@
   "passkeys_titel": "Klucze dostępu (passkeys)",
   "passkeys_text": "Z kluczem dostępu logujesz się bez hasła: odciskiem palca, twarzą lub PIN-em urządzenia. Sprawdza je tylko twoje urządzenie, Soll nigdy ich nie otrzymuje.",
   "passkeys_leer": "Nie masz jeszcze klucza dostępu.",
-  "passkeys_nicht_moeglich": "Tutaj nie można utworzyć klucza dostępu. Potrzebna jest aktualna przeglądarka i adres z https.",
+  "passkeys_nicht_moeglich": "Tutaj nie można utworzyć klucza dostępu. Potrzebna jest aktualna przeglądarka i adres z https i nazwą, a nie adres IP.",
   "passkey_anlegen": "Utwórz klucz dostępu",
   "passkey_name": "Nazwa",
   "passkey_name_hinweis": "Po czym go rozpoznasz, np. „Telefon”",

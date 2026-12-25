@@ -194,7 +194,7 @@ const authHooks = (db: Db, schreibDb: SchreibDb, jetzt: () => number, offen: boo
       throw new APIError("UNAUTHORIZED", { message: "the password changed in the meantime" });
     }
     if (erfolg && ctx.path === PASSKEY_NEU)
-      passkeyVermerken(schreibDb, returned as { id: string; userId: string }, jetzt());
+      passkeyVermerken(schreibDb, returned as never, jetzt(), newSession?.session.id);
   }),
 });
 

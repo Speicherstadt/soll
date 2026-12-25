@@ -49,6 +49,8 @@ const konto = async (page: Page) => {
 const anmeldeseite = async (page: Page) => {
   await page.context().clearCookies();
   await page.goto("/anmelden");
+  // axe would find an empty page on a slow machine
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 };
 
 const anlegen = async (page: Page, name: string, passwort = PASSWORT) => {

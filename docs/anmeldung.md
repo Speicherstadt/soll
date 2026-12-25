@@ -116,7 +116,8 @@ jemand den Link hatte. Im Log steht der Link nicht.
 
 Mit einem Passkey meldet sich eine Person ohne Benutzername und Passwort an: mit Fingerabdruck, Gesicht
 oder PIN ihres Handys, Rechners oder Sicherheitsschlüssels. Das prüft nur ihr Gerät; Soll bekommt davon
-nichts und speichert nur den öffentlichen Schlüssel. Passkeys sind freiwillig, das Passwort gilt immer
+nichts und speichert nur den öffentlichen Schlüssel, den Namen des Passkeys, den Tag und die Bauart des
+Geräts. Passkeys sind freiwillig, das Passwort gilt immer
 weiter. Am [Terminal](terminal.md) gibt es keine.
 
 - **Anlegen**: unter **Einstellungen › Konto** mit einem Namen und dem eigenen Passwort. Auf der

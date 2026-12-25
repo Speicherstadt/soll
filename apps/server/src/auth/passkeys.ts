@@ -1,6 +1,6 @@
 import { and, asc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { passkey, user } from "../db/auth-schema.ts";
+import { passkey, session, user } from "../db/auth-schema.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import { inEinem, inJedemBetrieb } from "./passwort.ts";
 
@@ -56,16 +56,21 @@ const vermerken = (
   );
 };
 
-/** Right after Better Auth has stored a new passkey: its link of the chain, or it goes again */
+/**
+ * Right after Better Auth has stored a new passkey: its link of the chain, or it goes again, and
+ * with it the session Better Auth opens when asked to (`createSession`)
+ */
 export const passkeyVermerken = (
   schreibDb: SchreibDb,
   neu: { id: string; userId: string },
   jetzt: number,
+  sitzungId: string | undefined,
 ): void => {
   try {
     inEinem(schreibDb, () => vermerken(schreibDb, neu.userId, "passkey_angelegt", jetzt));
   } catch (fehler) {
     schreibDb.verbindung.delete(passkey).where(eq(passkey.id, neu.id)).run();
+    if (sitzungId) schreibDb.verbindung.delete(session).where(eq(session.id, sitzungId)).run();
     throw fehler;
   }
 };

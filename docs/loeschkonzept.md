@@ -158,7 +158,7 @@ gesetzliche Pflicht aufzubewahren verlangt (Klasse M, L nach der Abrechnung), bl
 Frist (Art. 17 Abs. 3 lit. b DSGVO). Anderes löscht der Inhaber von Hand, wo Soll einen Weg hat:
 QR-Code, NFC-Karte (der Schlüssel), Zugänge zur API, Kalender-Abo, Push-Abos, Personalnummer,
 offene Einladungen, Schichten, nicht abgerechnete Buchungen; Passkeys entfernt die Person
-selbst. Keinen Weg zum Löschen gibt es für die PIN (der Inhaber kann sie nur durch eine neue ersetzen), die Geräte der Warteschlange, das Konto und die
+selbst, solange sie im Betrieb ist. Keinen Weg zum Löschen gibt es für die PIN (der Inhaber kann sie nur durch eine neue ersetzen), die Geräte der Warteschlange, das Konto und die
 Angaben für die Prüfung; das sind offene Punkte unten, bis dahin bleibt nur der Betreiber mit
 Zugriff auf die Datenbank. Was über eine Person gespeichert ist, zeigt die
 [Auskunft](pruefexport.md#auskunft-nach-art-15-dsgvo).

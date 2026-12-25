@@ -14,7 +14,7 @@ import {
   namenVon,
   offeneEinladungen,
 } from "../modules/mitglieder/index.ts";
-import { type Anfrage, recht } from "./kontext.ts";
+import { type Anfrage, nurSitzung, recht } from "./kontext.ts";
 import { kontextVon } from "./stempel-antwort.ts";
 
 export const einladenSchema = z
@@ -57,14 +57,14 @@ export const einladungRouten = (db: Db, schreibDb: SchreibDb, url: string, jetzt
         })),
       });
     })
-    .delete("/:einladungId", recht("mitglieder:einladen"), (c) => {
+    .delete("/:einladungId", recht("mitglieder:einladen"), nurSitzung, (c) => {
       const kontext = kontextVon(c, jetzt);
       const ergebnis = einladungWiderrufen(db, schreibDb, kontext, c.req.param("einladungId"));
       return ergebnis.ok
         ? c.body(null, 204)
         : c.json({ fehler: ergebnis.grund }, STATUS[ergebnis.grund]);
     })
-    .post("/", recht("mitglieder:einladen"), async (c) => {
+    .post("/", recht("mitglieder:einladen"), nurSitzung, async (c) => {
       const eingabe = einladenSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       if (!darfEinladen(c.get("rolle"), eingabe.data.rolle))
@@ -75,7 +75,7 @@ export const einladungRouten = (db: Db, schreibDb: SchreibDb, url: string, jetzt
       );
       return c.json({ einladungId, link, gueltigBis }, 201);
     })
-    .post("/liste", recht("mitglieder:einladen"), async (c) => {
+    .post("/liste", recht("mitglieder:einladen"), nurSitzung, async (c) => {
       const eingabe = listeSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       if (!eingabe.data.personen.every((p) => darfEinladen(c.get("rolle"), p.rolle)))

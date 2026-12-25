@@ -15,7 +15,7 @@ import {
   zugangLesen,
   zugangSetzen,
 } from "../modules/haben/index.ts";
-import { type Anfrage, recht } from "./kontext.ts";
+import { type Anfrage, nurSitzung, recht } from "./kontext.ts";
 import { abgelehnt, koerper, kontextVon, ungueltig } from "./projektzeit-gemeinsam.ts";
 
 export const zugangSchema = z
@@ -82,7 +82,7 @@ export const habenRouten = (
   return new Hono<Anfrage>()
     .use(recht(VERWALTEN))
     .get("/zugang", (c) => c.json({ zugang: zugangLesen(db, c.get("betriebId")) }))
-    .put("/zugang", recht("betrieb:einrichten"), async (c) => {
+    .put("/zugang", recht("betrieb:einrichten"), nurSitzung, async (c) => {
       const eingabe = zugangSchema.safeParse(await koerper(c));
       if (!eingabe.success) return ungueltig(c);
       const adresse = adresseNormalisieren(eingabe.data.adresse) as string;
@@ -128,7 +128,7 @@ export const habenRouten = (
       );
       return ergebnis.ok ? c.json({ buchungen: ergebnis.wert }) : fehlerAntwort(c, ergebnis);
     })
-    .delete("/zugang", recht("betrieb:einrichten"), (c) =>
+    .delete("/zugang", recht("betrieb:einrichten"), nurSitzung, (c) =>
       zugangEntfernen(db, schreibDb, kontextVon(c, jetzt))
         ? c.body(null, 204)
         : c.json({ fehler: "haben_fehlt" }, 404),

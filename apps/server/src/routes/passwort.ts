@@ -26,8 +26,8 @@ const AUFRUFE_JE_MINUTE = 20;
 const MAILS_JE_STUNDE = 3;
 
 /** Set by the server from the connection, never by the caller (auth/client-ip.ts) */
-const jeAdresse = (jetzt: () => number): MiddlewareHandler => {
-  const grenze = ratenGrenze(AUFRUFE_JE_MINUTE, MINUTE);
+export const jeAdresse = (jetzt: () => number, aufrufe = AUFRUFE_JE_MINUTE): MiddlewareHandler => {
+  const grenze = ratenGrenze(aufrufe, MINUTE);
   return async (c, next) => {
     const frei = grenze(c.req.header(CLIENT_IP_HEADER) ?? "", jetzt());
     if (!frei.ok) {

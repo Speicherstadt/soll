@@ -13,6 +13,7 @@ import {
   vapidKontakt,
   vapidLaden,
 } from "./modules/erinnerungen/index.ts";
+import { habenHolen } from "./modules/haben/index.ts";
 import { smtpMailer } from "./modules/mail/index.ts";
 import { DATENBANK } from "./modules/sicherung/index.ts";
 import { sicherungsSchleife } from "./modules/sicherung/taeglich.ts";
@@ -100,6 +101,8 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     // messages about the plan go the same way as the reminders (S-503)
     push: { vapid, kontakt, senden: pushPerFetch },
     dateien,
+    // a business's Haben (S-606): public https only, unless the operator allows an origin
+    habenFetch: habenHolen(env.importErlaubt),
     // Clockodo's API for imports (S-703); another address only for a stand-in in the e2e tests
     clockodo: { fetch, basis: env.clockodoApi ?? CLOCKODO_API },
     // Kimai instances for imports (S-705): public https only, unless the operator allows an origin

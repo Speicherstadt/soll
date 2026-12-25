@@ -5,6 +5,7 @@ import { formatRequestLog, type LogSink, redactUrl } from "./log.ts";
 import type { Schichtquelle } from "./modules/arbeitszeit/index.ts";
 import { schichtquelle } from "./modules/dienstplan/index.ts";
 import type { Push } from "./modules/erinnerungen/index.ts";
+import { habenHolen } from "./modules/haben/index.ts";
 import type { Mailer } from "./modules/mail/index.ts";
 import { terminalSchluesselAus } from "./modules/terminal/index.ts";
 import {
@@ -97,7 +98,7 @@ export type AppDeps = {
   vapidOeffentlich: string;
   /** The static build of apps/web (SOLL_WEB_DIR); absent, the server serves the API only */
   webVerzeichnis?: string | null;
-  /** How the server calls a business's Haben (S-606); a stand-in in tests, never the network */
+  /** How the server calls a business's Haben (S-606), by default public https addresses only; a stand-in in tests */
   habenFetch?: typeof fetch;
   /** Web Push for messages about the plan (S-503); without it they go by mail only */
   push?: Push | null;
@@ -127,7 +128,7 @@ const modulGruppen = ({
   schichten,
   geheimerSchluessel,
   vapidOeffentlich,
-  habenFetch = fetch,
+  habenFetch = habenHolen(new Set()),
   push = null,
 }: Pick<
   AppDeps,

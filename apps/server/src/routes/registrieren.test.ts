@@ -75,3 +75,13 @@ describe("signing up", () => {
     expect(await betrieb.json()).toEqual({ fehler: "kein_betrieb" });
   });
 });
+
+describe("usernames", () => {
+  it("tells nobody whether one is taken", async () => {
+    const server = testServer();
+    const antwort = await server.browser().anfrage("/api/auth/is-username-available", {
+      body: { username: "sandra" },
+    });
+    expect(antwort.status).toBe(404);
+  });
+});

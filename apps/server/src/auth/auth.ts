@@ -77,6 +77,8 @@ const AUS = [
   "/organization/cancel-invitation",
   "/organization/accept-invitation",
   "/organization/reject-invitation",
+  // tells anyone which usernames exist; an invitation says so when it is accepted
+  "/is-username-available",
   ...PASSKEY_ROUTEN_AUS,
 ];
 

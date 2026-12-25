@@ -23,8 +23,9 @@ export const zugangLesen = (db: Db, betriebId: string): HabenZugang | null => {
 };
 
 /**
- * Keeps the address and the token (encrypted with SOLL_SECRET_KEY); without a new token the one kept
- * stays, so the address can change without typing the token again. `token_fehlt` without either.
+ * Keeps the address and the token (encrypted with SOLL_SECRET_KEY). Without a new token the one kept
+ * stays only for the address it was typed for: another one would receive a secret nobody gave it
+ * (`token_fehlt`).
  */
 export const zugangSetzen = (
   db: Db,
@@ -34,7 +35,8 @@ export const zugangSetzen = (
   eingabe: { adresse: string; token?: string | undefined },
 ): { ok: true; wert: HabenZugang } | { ok: false; grund: "token_fehlt" } => {
   const vorhanden = zeileLesen(db, kontext.betriebId);
-  if (!vorhanden && eingabe.token === undefined) return { ok: false, grund: "token_fehlt" };
+  if (vorhanden?.adresse !== eingabe.adresse && eingabe.token === undefined)
+    return { ok: false, grund: "token_fehlt" };
   const werte = {
     adresse: eingabe.adresse,
     geaendertAm: kontext.jetzt,

@@ -246,6 +246,9 @@ und zeigt ohne Netz „Keine Verbindung“.
 
 ## Für Entwickler
 
+Was der Inhaber hier ändert, geht nur mit der Sitzung in der App, nicht mit einem API-Token (403
+`nur_sitzung`).
+
 | Aufruf | Wer | Was |
 | --- | --- | --- |
 | `GET /api/v1/terminal/geraete` | Inhaber | Terminals mit Stand, Lücken und abgelehnten Einträgen ohne Netz (`offline`) |

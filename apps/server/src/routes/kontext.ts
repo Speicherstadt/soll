@@ -132,7 +132,10 @@ export const recht =
     await next();
   };
 
-/** Only with a session: a token does not create or revoke tokens (docs/plan.md, "Zugänge") */
+/**
+ * Only with a session: a token makes no way in of its own (token, invitation, tablet, card, PIN) and
+ * changes none, or a leaked one would outlive its revocation (docs/plan.md, "Zugänge")
+ */
 export const nurSitzung: MiddlewareHandler<Anfrage> = async (c, next) => {
   if (c.get("zugangId") !== null) return c.json({ fehler: "nur_sitzung" }, 403);
   await next();

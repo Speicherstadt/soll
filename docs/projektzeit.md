@@ -285,8 +285,10 @@ eine andere Verbindung zwischen den Programmen gibt es nicht.
    „Kontakte lesen“ (`kontakte:lesen`) und „Leistungen anlegen“ (`leistungen:schreiben`) anlegen. In
    Soll trägt der Inhaber die Adresse von Haben (etwa `https://haben.example.de`, mit oder ohne
    `/api/v1`) und das Token ein. Soll speichert das Token mit `SOLL_SECRET_KEY` verschlüsselt und
-   zeigt es nie wieder; ändert man nur die Adresse, bleibt das Token. Erreicht man Haben über das
-   Internet, dann nur über `https`.
+   zeigt es nie wieder. Für eine andere Adresse trägt man das Token neu ein, damit es nie an einen
+   fremden Server geht. Soll ruft nur öffentliche Adressen über `https` ab. Liegt Haben im eigenen
+   Netz oder läuft es über `http`, gibt der Betreiber die Adresse mit `SOLL_IMPORT_ALLOWED_ORIGINS`
+   frei ([Installation](installation.md)).
 2. **Kunden lesen.** Soll liest die Kontakte aus Haben (ohne archivierte). Jeden verbindet man mit
    einem Kunden in Soll oder übernimmt ihn als neuen Kunden mit Name und Kundennummer. Ein Kontakt
    gehört zu höchstens einem Kunden. Nur die Buchungen verbundener Kunden gehen an Haben.
@@ -516,7 +518,7 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /auslastung/gebucht?monat=JJJJ-MM` | alle außer Geräten, nur ohne Modul Arbeitszeit | `eigene`: `gebuchtMinuten`, `abrechenbarMinuten`, `internMinuten` und `abrechenbarProzent` (von gebucht, `null` ohne Buchung) der Person selbst; sonst `403 arbeitszeit_an` |
 | `PUT /auslastung/einstellung` | Inhaber | `{ jePerson }`: schaltet die Auswertung je Person ein oder aus, Antwort `{ jePersonSeit }` (`null`: aus) |
 | `GET /haben/zugang` | Inhaber, Planer | `zugang`: `adresse`, `tokenGesetzt`, `geaendertAm`, oder `null`; nie das Token |
-| `PUT /haben/zugang` | Inhaber | `{ adresse, token? }`: hinterlegt den Zugang; ohne `token` bleibt das hinterlegte (`422 token_fehlt` beim ersten Mal) |
+| `PUT /haben/zugang` | Inhaber | `{ adresse, token? }`: hinterlegt den Zugang; ohne `token` bleibt bei gleicher Adresse das hinterlegte (sonst `422 token_fehlt`); nur mit Sitzung |
 | `DELETE /haben/zugang` | Inhaber | entfernt den Zugang; Übergebenes bleibt |
 | `GET /haben/kontakte` | Inhaber, Planer | `kontakte` aus Haben mit `id`, `name`, `kundennummer` und `kundeId` des verbundenen Kunden |
 | `POST /haben/kontakte/{kontaktId}` | Inhaber, Planer | `{ kundeId? }`: verbindet den Kunden (`200`) oder legt einen neuen an (`201`) |
@@ -550,5 +552,5 @@ dazu), `409` mit `verwendet`, `archiviert`, `fest` (feste Tätigkeit), `doppelt`
 Haben antwortet unter `/haben` mit `409 haben_fehlt` (kein Zugang) oder `schluessel_falsch` (das Token
 lässt sich mit dem jetzigen `SOLL_SECRET_KEY` nicht entschlüsseln), `422 kunde_ohne_haben`,
 `kontakt_unbekannt`, `ohne_auftrag` (interne Zeit hat keinen Kunden) oder `zu_lang` (über 1.440 Minuten), und `502` mit `fehler`
-(`nicht_erreichbar`, `zugang_abgelehnt`, `recht_fehlt`, `abgelehnt`, `zu_viele`, `haben_fehler`) und
+(`nicht_erreichbar`, `adresse_intern`, `zugang_abgelehnt`, `recht_fehlt`, `abgelehnt`, `zu_viele`, `haben_fehler`) und
 `meldung`, dem Text von Haben, wenn Haben die Kontakte nicht liefert.

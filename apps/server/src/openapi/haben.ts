@@ -13,13 +13,13 @@ export const HABEN: readonly Operation[] = unter("/api/v1/projektzeit/haben", "P
     methode: "put",
     pfad: "/zugang",
     zusammenfassung:
-      "Adresse und API-Token von Haben hinterlegen; das Token wird verschlüsselt (Inhaber)",
+      "Adresse und API-Token von Haben hinterlegen; das Token wird verschlüsselt (Inhaber, nur mit Sitzung)",
     koerper: haben.zugangSchema,
   },
   {
     methode: "delete",
     pfad: "/zugang",
-    zusammenfassung: "Den Zugang zu Haben entfernen (Inhaber)",
+    zusammenfassung: "Den Zugang zu Haben entfernen (Inhaber, nur mit Sitzung)",
   },
   {
     methode: "get",

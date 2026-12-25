@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { mitClientIp } from "../auth/client-ip.ts";
 import { AUFRUFE_JE_MINUTE } from "../modules/zugaenge/index.ts";
 import { TEST_URL, testServer } from "../test-server.ts";
+import { angehalten } from "./angehalten-testhilfen.ts";
+import { betriebMitTerminal, gekoppelt } from "./terminal-testhilfen.ts";
 import { mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
 
 /*
@@ -41,37 +43,6 @@ const sitzungVon = async (server: Server, betriebId: string) => {
     body: JSON.stringify({ organizationId: betriebId }),
   });
   return { ...kopf, cookie };
-};
-
-/** Sends the headers, does `dazwischen` once the server waits for the body, then sends the body */
-const angehalten = async (
-  server: Server,
-  anfrage: { methode?: string; pfad: string; kopf: Record<string, string>; inhalt: string },
-  dazwischen: () => Promise<unknown>,
-) => {
-  const gelesen = Promise.withResolvers<void>();
-  const weiter = Promise.withResolvers<void>();
-  const body = new ReadableStream(
-    {
-      pull: async (strom) => {
-        gelesen.resolve();
-        await weiter.promise;
-        if (anfrage.inhalt) strom.enqueue(new TextEncoder().encode(anfrage.inhalt));
-        strom.close();
-      },
-    },
-    { highWaterMark: 0 },
-  );
-  const antwort = server.app.request(`${TEST_URL}${anfrage.pfad}`, {
-    method: anfrage.methode ?? "POST",
-    headers: anfrage.kopf,
-    body,
-    duplex: "half",
-  } as RequestInit);
-  await gelesen.promise;
-  await dazwischen();
-  weiter.resolve();
-  return antwort;
 };
 
 const stempelungen = (server: Server) =>
@@ -145,6 +116,45 @@ describe("a request whose rights end while its body is on the way", () => {
     const loeschen = { methode: "DELETE", pfad: `${KUNDEN}/${kundeId}`, kopf, inhalt: "" };
     expect((await angehalten(server, loeschen, mitarbeiter)).status).toBe(403);
     expect(server.sqlite.query("SELECT kunde_id FROM kunden").all()).toHaveLength(1);
+  });
+});
+
+describe("a terminal whose pairing ends while the body is on the way", () => {
+  const PIN = JSON.stringify({ ausweis: { pin: "471100" }, art: "kommen" });
+  const amTerminal = async (
+    dazwischen: (w: {
+      terminalId: string;
+      inhaber: Awaited<ReturnType<typeof betriebMitTerminal>>["inhaber"];
+    }) => Promise<Response | undefined>,
+  ) => {
+    const server = testServer();
+    const { inhaber } = await betriebMitTerminal(server);
+    const { token, terminalId } = await gekoppelt(server, inhaber);
+    const kopf = { "content-type": "application/json", authorization: `Bearer ${token}` };
+    const anfrage = { pfad: "/api/v1/kiosk/stempeln", kopf, inhalt: PIN };
+    const antwort = await angehalten(server, anfrage, async () => {
+      const geaendert = await dazwischen({ terminalId, inhaber });
+      if (geaendert) expect(geaendert.ok).toBe(true);
+    });
+    return { status: antwort.status, stempel: stempelungen(server).length };
+  };
+
+  it("stamps while it stays paired", async () => {
+    expect(await amTerminal(async () => undefined)).toEqual({ status: 201, stempel: 1 });
+  });
+
+  it("stamps no more once it is revoked", async () => {
+    const ergebnis = await amTerminal(({ inhaber, terminalId }) =>
+      inhaber.anfrage(`/api/v1/terminal/geraete/${terminalId}`, { method: "DELETE" }),
+    );
+    expect(ergebnis).toEqual({ status: 401, stempel: 0 });
+  });
+
+  it("stamps no more once the module is off", async () => {
+    const ergebnis = await amTerminal(({ inhaber }) =>
+      inhaber.anfrage("/api/v1/betrieb/module", { method: "PATCH", body: { terminal: false } }),
+    );
+    expect(ergebnis).toEqual({ status: 403, stempel: 0 });
   });
 });
 

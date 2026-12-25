@@ -330,6 +330,8 @@ Buchungen bleiben „wartet auf Haben“ und gehen mit der nächsten Übergabe. 
 Leistung ab (etwa weil der Kontakt kein Kunde oder archiviert ist), steht seine Meldung an der
 Buchung, und Soll macht mit den anderen weiter. Ist der Fehler behoben, etwa der Kunde mit dem
 richtigen Kontakt verbunden, übergibt man noch einmal.
+Verliert die Person, die übergibt, währenddessen ihre Rolle oder ihre Anmeldung, vermerkt Soll noch,
+was Haben schon angenommen hat, und sendet nichts weiter.
 
 **Korrekturen.** Eine übergebene Buchung ist abgerechnet und bleibt gesperrt (`409 abgerechnet`).
 Eine Korrektur ist eine neue Buchung oder eine Änderung in Haben, solange der Eintrag dort auf keiner

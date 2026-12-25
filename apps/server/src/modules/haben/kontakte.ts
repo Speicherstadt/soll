@@ -1,14 +1,20 @@
 import type { Kontext } from "../audit/index.ts";
 import { kundeAnlegen, kundenLesen, kundeVerbinden } from "../projektzeit/index.ts";
 import { type HabenFehler, kontakteLesen, kontaktLesen } from "./haben-api.ts";
-import { HABEN, type HabenDeps } from "./uebergabe.ts";
+import { type DarfNoch, HABEN, type HabenDeps } from "./uebergabe.ts";
 import { anschlussVon } from "./zugang.ts";
 
 /** Why reading or linking a contact failed: no access, the key, Haben's failure, or Soll's refusal */
 export type KontaktFehler =
   | {
       ok: false;
-      grund: "haben_fehlt" | "schluessel_falsch" | "kontakt_unbekannt" | "unbekannt" | "doppelt";
+      grund:
+        | "keine_berechtigung"
+        | "haben_fehlt"
+        | "schluessel_falsch"
+        | "kontakt_unbekannt"
+        | "unbekannt"
+        | "doppelt";
     }
   | { ok: false; grund: "haben"; fehler: HabenFehler; meldung: string };
 
@@ -60,6 +66,7 @@ export const kontaktVerbinden = async (
   kontext: Kontext,
   kontaktId: string,
   kundeId: string | undefined,
+  darfNoch: DarfNoch,
 ) => {
   const anschluss = anschlussVon(deps.db, deps.schluessel, kontext.betriebId, deps.holen);
   if (!anschluss.ok) return anschluss;
@@ -68,6 +75,7 @@ export const kontaktVerbinden = async (
     return kontakt.fehler === "abgelehnt"
       ? ({ ok: false, grund: "kontakt_unbekannt" } as const)
       : ({ ok: false, grund: "haben", fehler: kontakt.fehler, meldung: kontakt.meldung } as const);
+  if (!(await darfNoch())) return { ok: false, grund: "keine_berechtigung" } as const;
   const extern = { externQuelle: HABEN, externId: kontakt.wert.id };
   return kundeId === undefined
     ? kundeAnlegen(deps.schreibDb, kontext, {

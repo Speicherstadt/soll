@@ -16,6 +16,7 @@ import {
   terminalVonToken,
 } from "../modules/terminal/index.ts";
 import { offlineRoute, schluesselRoute } from "./kiosk-offline.ts";
+import { koerperVorab } from "./kontext.ts";
 import { art, zeitpunkt } from "./stempel-antwort.ts";
 
 /** A call of a paired terminal: its row, found by its device token */
@@ -65,13 +66,18 @@ const STEMPEL_STATUS = {
 
 /**
  * A paired terminal: `Authorization: Bearer <device token>`, not revoked, its business's module
- * Terminal on. A device token opens these routes and nothing else of the API.
+ * Terminal on. A device token opens these routes and nothing else of the API. As in `angemeldet`
+ * (kontext.ts), what counts is the pairing once the body has arrived in full.
  */
 const gekoppelt =
   (db: Db): MiddlewareHandler<KioskAnfrage> =>
   async (c, next) => {
     const token = /^Bearer (\S+)$/.exec(c.req.header("authorization") ?? "")?.[1];
-    const terminal = token ? terminalVonToken(db, token) : undefined;
+    const finden = () => (token ? terminalVonToken(db, token) : undefined);
+    if (!finden()) return c.json({ fehler: "terminal_unbekannt" }, 401);
+    const gelesen = await koerperVorab(c);
+    if (typeof gelesen !== "boolean") return gelesen;
+    const terminal = finden();
     if (!terminal) return c.json({ fehler: "terminal_unbekannt" }, 401);
     if (!modulAktiv(db, terminal.betriebId, "terminal"))
       return c.json({ fehler: "modul_aus", modul: "terminal" }, 403);

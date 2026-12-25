@@ -12,12 +12,12 @@ const knopf = variants({
       ghost: "hover:bg-accent",
       icon: "hover:bg-accent",
     },
-    size: { sm: "h-8 px-3 text-[12px]", md: "h-9 px-4", lg: "h-11 px-5 text-[15px]" },
+    size: { sm: "h-8 px-3 text-[12px]", md: "h-11 px-4 md:h-9", lg: "h-11 px-5 text-[15px]" },
   },
   defaults: { variant: "primary", size: "md" },
 });
 
-const iconGroesse = { sm: "size-8", md: "size-9", lg: "size-11" } as const;
+const iconGroesse = { sm: "size-8", md: "size-11 md:size-9", lg: "size-11" } as const;
 
 type Basis = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "class"> & {
   size?: "sm" | "md" | "lg";

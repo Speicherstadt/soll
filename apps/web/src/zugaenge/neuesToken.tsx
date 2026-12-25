@@ -22,7 +22,7 @@ export const NeuesToken = (props: { name: string; token: string }) => {
           readonly
           aria-label={m.zugang_token({ name: props.name })}
           value={props.token}
-          class="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-[12px]"
+          class="h-11 md:h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-[12px]"
           onFocus={(event) => event.currentTarget.select()}
         />
         <Button variant="icon" aria-label={m.zugang_kopieren()} onClick={kopieren}>

@@ -317,7 +317,7 @@ export const DatePicker = (props: DatePickerProps) => {
         placeholder={props.placeholder ?? "YYYY-MM-DD"}
         value={aktuell()}
         dir="ltr"
-        class="h-9 w-full rounded-md border border-control-border bg-background ps-3 pe-9 font-mono text-[13px] tabular-nums transition-colors hover:border-foreground/40 outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
+        class="h-11 md:h-9 w-full rounded-md border border-control-border bg-background ps-3 pe-9 font-mono text-[13px] tabular-nums transition-colors hover:border-foreground/40 outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
         onInput={(e) => {
           const wert = e.currentTarget.value;
           setIntern(wert);

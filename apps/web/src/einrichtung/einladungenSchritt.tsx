@@ -38,7 +38,7 @@ export const LinkZeile = (props: { einladung: Einladung }) => {
           readonly
           aria-label={m.einladung_link({ name: props.einladung.name })}
           value={props.einladung.link}
-          class="h-9 min-w-0 flex-1 rounded-md border border-border bg-muted px-2 font-mono text-[12px]"
+          class="h-11 md:h-9 min-w-0 flex-1 rounded-md border border-border bg-muted px-2 font-mono text-[12px]"
           onFocus={(event) => event.currentTarget.select()}
         />
         <Button

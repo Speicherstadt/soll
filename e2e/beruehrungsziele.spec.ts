@@ -1,0 +1,39 @@
+import { expect, type Locator, type Page, test } from "@playwright/test";
+import { betriebAnlegen, senden } from "./betrieb.ts";
+import { messagesOf } from "./locales.ts";
+
+// DESIGN.md: touch targets of at least 44 px on a phone, 36 px fields on a desktop (#186)
+test.use({ locale: "de" });
+const de = messagesOf("de");
+const t = (key: string) => de[key] ?? key;
+
+const hoehen = async (bereich: Page | Locator) => {
+  const felder = bereich.locator(
+    'main input:not([type="checkbox"], [type="radio"], [type="file"]):visible, main select:visible',
+  );
+  await expect(felder.first()).toBeVisible();
+  return Promise.all((await felder.all()).map(async (f) => (await f.boundingBox())?.height ?? 0));
+};
+
+test("fields and buttons are 44 px on a phone and 36 px on a desktop @phone", async ({
+  page,
+  isMobile,
+}) => {
+  const hoehe = isMobile ? 44 : 36;
+  await betriebAnlegen(page);
+  await senden(page, "POST", "/api/v1/projektzeit/kunden", { name: "Elbhof" });
+  // selects and date fields
+  await page.goto("/projekte?reiter=auswertung");
+  await page.locator("main summary").first().click({ trial: true });
+  if (isMobile) await page.locator("main summary").first().click();
+  expect(new Set(await hoehen(page))).toEqual(new Set([hoehe]));
+  // the button of the default size and the combobox in its dialog
+  await page.goto("/projekte");
+  const anlegen = page.getByRole("button", { name: t("auftrag_anlegen") });
+  expect((await anlegen.boundingBox())?.height).toBe(hoehe);
+  await anlegen.click();
+  const dialog = page.getByRole("dialog");
+  for (const feld of await dialog.locator('input:not([type="checkbox"]), select').all()) {
+    expect((await feld.boundingBox())?.height).toBe(hoehe);
+  }
+});

@@ -92,7 +92,7 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 | `SOLL_MAIL_VON` | – | Absender, etwa `Soll <soll@example.de>` |
 | `SOLL_BACKUP_KEEP` | – | tägliche [Sicherung](#taeglich) durch den Server; die Zahl (1 bis 9999) sagt, wie viele Stände bleiben. Ohne sie sichert der Server nicht selbst |
 | `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ursprünge, die ein [Umzug](umzug.md#kimai) abrufen darf, obwohl sie `http` sind oder im eigenen Netz liegen, etwa `https://kimai.intern`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen |
-| `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert. Die Vorlage nennt `127.0.0.1,172.16.0.0/12`, das passt zu Docker mit seinen üblichen Netzen; steht der Proxy anderswo, dessen Adresse. Fehlt sie, gilt die [Grenze für Anmeldungen](anmeldung.md) für alle zusammen |
+| `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert. Die Vorlage nennt `127.0.0.1,172.16.0.0/12`, das passt zu Docker mit seinen üblichen Netzen; steht der Proxy anderswo oder nutzt du Podman, dessen Adresse. Liegt euer eigenes Netz in `172.16.0.0/12`, nur die genaue Adresse des Proxys: Sonst kann jemand dort seine Adresse fälschen. Fehlt sie, gilt die [Grenze für Anmeldungen](anmeldung.md) für alle zusammen |
 | `SOLL_REGISTRIERUNG` | `offen` | `zu`: Neue Konten gibt es nur noch mit [Einladung](anmeldung.md#einladung-ohne-e-mail). Das erste Konto einer leeren Instanz geht immer. Empfohlen, wenn die Instanz einem Betrieb gehört |
 | `SOLL_PORT` | `8200` | Port im Container |
 | `SOLL_HOST` | `0.0.0.0` | Adresse im Container |
@@ -206,16 +206,17 @@ Mit Docker Compose:
 
 ```sh
 docker compose down
-# die alte Datenbank beiseitelegen, nach /data/alt im Volume
+# die alte Datenbank beiseitelegen, in einen Ordner mit Datum im Volume
+# (auf einem neuen Rechner ohne alte Daten weglassen)
 docker run --rm -v soll_daten:/data docker.io/library/busybox \
-  sh -c 'mkdir /data/alt && mv /data/soll.db* /data/alt/'
+  sh -c 'alt=/data/alt-$(date +%Y%m%d-%H%M%S) && mkdir $alt && mv /data/soll.db* $alt/'
 docker compose run --rm soll restore /data/backups/soll-auto-2026-11-20T02-15-07Z.db
 docker compose up -d
 ```
 
 Liegt die Sicherung außerhalb des Volumes, etwa aus dem Backup des Rechners:
 `docker compose run --rm -v ./sicherung.db:/sicherung.db:ro soll restore /sicherung.db`. Stimmt danach
-alles, löschst du `/data/alt` auf demselben Weg.
+alles, löschst du den Ordner `/data/alt-…` auf demselben Weg.
 
 Mit Podman ebenso, zwischen `systemctl --user stop soll` und `systemctl --user start soll`; statt
 `docker compose run --rm soll` steht dann `podman run --rm -v soll:/data docker.io/tristanteu/soll:latest`,
@@ -229,7 +230,8 @@ Die Ausgabe ist eine Zeile JSON:
 
 Klappt es nicht, steht der Grund in `grund`. Die Sicherung ist nur bei `kaputt` beschädigt; bei
 `neuere_version` hat eine neuere Version von Soll sie geschrieben (dann die nehmen), bei
-`nicht_schreibbar` darf Soll nicht ins Datenverzeichnis schreiben, oder der Platz reicht nicht.
+`nicht_schreibbar` darf Soll nicht ins Datenverzeichnis schreiben, oder der Platz reicht nicht, bei
+`nicht_lesbar` darf der Benutzer des Images (65532) die Sicherung nicht lesen (`chmod o+r`).
 
 Gestartet wird mit demselben `SOLL_SECRET_KEY` wie zur Zeit der Sicherung. Eine Sicherung aus
 einer älteren Version bringt der Server beim Start auf den neuesten Stand; eine aus einer neueren

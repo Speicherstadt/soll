@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, rmSync, statSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdirSync, rmSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { bestandPruefen, datenbankKopieren, oeffneDatenbank } from "../../db/oeffnen.ts";
 import { auditGlieder, betriebe } from "../../db/schema.ts";
@@ -18,6 +18,7 @@ export type Wiederherstellung =
       grund:
         | "quelle_fehlt"
         | "ziel_vorhanden"
+        | "nicht_lesbar"
         | "nicht_schreibbar"
         | "neuere_version"
         | "kaputt"
@@ -70,6 +71,16 @@ export const sichern = (quelle: string, ziel: string): Sicherung => {
   return { ok: true, ziel, bytes: statSync(ziel).size };
 };
 
+/** Whether this user may read the file: a backup root brought back is intact, only closed to Soll */
+const lesbar = (pfad: string): boolean => {
+  try {
+    accessSync(pfad, constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
 /** The database and the files SQLite keeps beside it; any of them makes a directory taken */
 const belegt = (ziel: string): boolean =>
   [ziel, `${ziel}-wal`, `${ziel}-shm`, `${ziel}-journal`].some((pfad) => existsSync(pfad));
@@ -106,6 +117,7 @@ export const wiederherstellen = (
   if (!existsSync(quelle)) return { ok: false, grund: "quelle_fehlt" };
   const ziel = join(datenVerzeichnis, DATENBANK);
   if (belegt(ziel)) return { ok: false, grund: "ziel_vorhanden" };
+  if (!lesbar(quelle)) return { ok: false, grund: "nicht_lesbar" };
   const bestand = bestandPruefen(quelle);
   if (bestand === "kaputt") return { ok: false, grund: "kaputt" };
   if (bestand === "fremd") return { ok: false, grund: "keine_soll_datenbank" };

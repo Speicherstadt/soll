@@ -1,5 +1,5 @@
 import { Database } from "bun:sqlite";
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { oeffneDatenbank } from "../../db/oeffnen.ts";
@@ -108,6 +108,14 @@ describe("sichern", () => {
     expect(sichern(join(daten, "soll.db"), ziel)).toEqual({ ok: false, grund: "quelle_fehlt" });
     expect(existsSync(join(daten, "soll.db"))).toBe(false);
     expect(existsSync(ziel)).toBe(false);
+  });
+});
+
+describe("sichern by an older version", () => {
+  it("copies the database a newer version wrote", () => {
+    const server = laufenderServer();
+    server.sqlite.run("INSERT INTO soll_migrationen VALUES ('9999_spaeter', 'x', 1)");
+    expect(sichern(server.pfad, join(ordner(), "kopie.db"))).toMatchObject({ ok: true });
   });
 });
 
@@ -223,6 +231,16 @@ describe("wiederherstellen", () => {
     neuer.close();
     expect(wiederherstellen(kopie, ordner(), 1)).toEqual({ ok: false, grund: "neuere_version" });
   });
+
+  // root reads every file, so the refusal cannot be made for it
+  it.skipIf(process.getuid?.() === 0)(
+    "says that it may not read a backup, not that it is damaged",
+    () => {
+      const kopie = gesichert().sicherung;
+      chmodSync(kopie, 0o000);
+      expect(wiederherstellen(kopie, ordner(), 1)).toEqual({ ok: false, grund: "nicht_lesbar" });
+    },
+  );
 
   it("leaves no half-written database behind when it refuses", () => {
     const fremd = ordner();

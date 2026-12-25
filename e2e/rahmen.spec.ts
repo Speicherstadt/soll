@@ -221,6 +221,25 @@ test("the chosen tab is not under an arrow @phone", async ({ page }) => {
     .toBe(true);
 });
 
+// turning or narrowing the screen: the arrows appear and the chosen tab stays clear of them
+test("the chosen tab stays in view when the screen narrows @phone", async ({ page }) => {
+  await page.setViewportSize({ width: 700, height: 700 });
+  await page.goto("/projekte?reiter=auswertung");
+  const gewaehlt = page.getByRole("tab", { selected: true });
+  await expect(gewaehlt).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await page.setViewportSize({ width: 390, height: 700 });
+  const rechts = page.getByTestId("reiter-rechts");
+  await expect(rechts).toBeVisible();
+  await expect
+    .poll(async () => {
+      const tab = await gewaehlt.boundingBox();
+      const pfeil = await rechts.boundingBox();
+      return tab && pfeil ? tab.x + tab.width <= pfeil.x : false;
+    })
+    .toBe(true);
+});
+
 test.describe("in Arabic", () => {
   test.use({ locale: "ar" });
 

@@ -48,7 +48,7 @@ export const Tabs = (props: TabsProps) => {
       // a web font that arrives later widens the tabs
       void document.fonts.ready.then(zeigen);
       if (!leiste) return;
-      const groesse = new ResizeObserver(messen);
+      const groesse = new ResizeObserver(zeigen);
       groesse.observe(leiste);
       return () => groesse.disconnect();
     },

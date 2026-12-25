@@ -38,6 +38,7 @@ export const demoStartzustand = (): DemoZustand => ({
     module: { arbeitszeit: true, dienstplan: true, projektzeit: true, terminal: true },
     hinweis: null,
     auswertungJePersonSeit: null,
+    stempeltNicht: false,
   },
   stempelungen: [
     {

@@ -160,6 +160,13 @@ export const istRolle = (wert: unknown): wert is Rolle => ROLLEN.includes(wert a
 /** The roles of one member: Better Auth stores several joined by commas (its parseRoles) */
 export const rollenVon = (rolle: string): string[] => rolle.split(",").map((teil) => teil.trim());
 
+/**
+ * Whether a member is an owner and nothing else: only then may they be marked as not stamping
+ * (#141); a second role is one of someone who works for the business, or could become one
+ */
+export const nurInhaber = (rolle: string): boolean =>
+  rollenVon(rolle).every((teil) => teil === "inhaber");
+
 /** A member with several roles has the rights of each */
 export const darf = (rolle: string, recht: Recht): boolean =>
   rollenVon(rolle).some((teil) => istRolle(teil) && RECHTE_JE_ROLLE[teil].includes(recht));

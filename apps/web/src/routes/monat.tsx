@@ -24,8 +24,12 @@ import { hatRolle } from "../sitzung/rolle.ts";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { ZeitenWechsler } from "../zeiten/ansichtWechsler.tsx";
 
-/** A month that has ended and is not closed yet (a removed month was closed, S-901) */
-const offen = (a: MonatAnsicht) => a.vorbei && a.abschluss === null && a.ausgesondert === null;
+/**
+ * A month that has ended and is not closed yet (a removed month was closed, S-901); one an owner did
+ * not stamp in, as they do not stamp (#141), is nobody's to close
+ */
+const offen = (a: MonatAnsicht) =>
+  a.vorbei && a.abschluss === null && a.ausgesondert === null && !a.ohneStempeln;
 
 /** Who gets the list of everyone's month: the roles that may correct others' times (rollen.ts) */
 const siehtAlle = () => hatRolle("inhaber", "planer");
@@ -168,7 +172,9 @@ const MonatSeite = () => {
           {(a) => (
             <>
               <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-border p-4">
-                <Stand ansicht={a()} />
+                <Show when={a().ohneStempeln} fallback={<Stand ansicht={a()} />}>
+                  <p>{m.monat_ohne_stempeln({ name: a().name })}</p>
+                </Show>
                 <Aktionen
                   ansicht={a()}
                   abfrage={q.abfrage()}
@@ -179,7 +185,7 @@ const MonatSeite = () => {
                   onGegeneintrag={() => setDialog("gegeneintrag")}
                 />
               </div>
-              <Show when={!a().vorbei}>
+              <Show when={!a().vorbei && !a().ohneStempeln}>
                 <p class="text-muted-foreground">{m.monat_laeuft()}</p>
               </Show>
               <Show when={offen(a()) && a().abschliessbarAb}>

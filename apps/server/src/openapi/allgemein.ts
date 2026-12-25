@@ -232,6 +232,20 @@ export const ALLGEMEIN: readonly Operation[] = [
     bereich: "Einrichtung",
   },
   {
+    methode: "put",
+    pfad: `${V1}/mitglieder/:nutzerId/stempelausnahme`,
+    zusammenfassung:
+      "Ab heute „stempelt nicht“ für eine Person, die nur Inhaber ist, sonst 409 nur_inhaber (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "delete",
+    pfad: `${V1}/mitglieder/:nutzerId/stempelausnahme`,
+    zusammenfassung:
+      "„Stempelt nicht“ beenden: Ab heute gilt die Person wieder wie jede andere (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+  },
+  {
     methode: "post",
     pfad: `${V1}/konto/passwort`,
     zusammenfassung: "Das eigene Passwort ändern; andere Sitzungen enden (nur mit Sitzung)",

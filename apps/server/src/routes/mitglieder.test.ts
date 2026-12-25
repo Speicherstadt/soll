@@ -18,7 +18,7 @@ describe("GET /api/v1/mitglieder", () => {
       { nutzerId: lea.nutzerId, name: "lea", rolle: "mitarbeiter", benutzername: "lea" },
       { nutzerId: tom.nutzerId, name: "tom", rolle: "planer", benutzername: "tom" },
     ];
-    const dabei = { letzterTag: null, ausgeschieden: false };
+    const dabei = { letzterTag: null, ausgeschieden: false, stempeltNichtAb: null };
     const antwort = await mia.anfrage("/api/v1/mitglieder");
     expect(antwort.status).toBe(200);
     expect(((await antwort.json()) as Liste).mitglieder).toEqual(

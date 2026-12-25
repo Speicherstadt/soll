@@ -18,7 +18,7 @@ import {
 import { istDabei, mitgliedschaftenIn } from "../mitglieder/index.ts";
 import { standortVon } from "./grundlagen.ts";
 import type { Monatsinhalt } from "./monatsinhalt.ts";
-import { abwesendIn } from "./monatspersonen.ts";
+import { abwesendIn, ohneStempelnIm } from "./monatspersonen.ts";
 import { lohnmodelle } from "./zuordnungen.ts";
 
 /*
@@ -86,15 +86,18 @@ const mitStempeln = (db: Db, betriebId: string, monat: Monat): Set<string> =>
  * Persons whose month has to be closed before payroll gets a file: the members of the month with a
  * model by its end, and whoever left before it but stamped in it, with a model. Of a person whose
  * membership is gone (removed before Soll knew a last day) every record counts, as nobody could say
- * later whether there was a model. Who has records but no model is named by `ohneModell`.
+ * later whether there was a model. Who has records but no model is named by `ohneModell`. An owner
+ * who does not stamp (#141) is waited for only when they stamped in the month all the same.
  */
 const beschaeftigt = (db: Db, betriebId: string, monat: Monat): string[] => {
   const mitglieder = new Map(mitgliedschaftenIn(db, betriebId).map((m) => [m.nutzerId, m]));
   const mitglied = (id: string) => mitglieder.get(id);
   const gestempelt = mitStempeln(db, betriebId, monat);
+  const ohneStempeln = ohneStempelnIm(db, betriebId, monat);
   const modell = mitModell(db, betriebId, monat).filter((id) => {
     const m = mitglied(id);
-    return m !== undefined && (istDabei(m, ersterTag(monat)) || gestempelt.has(id));
+    const erwartet = m && istDabei(m, ersterTag(monat)) && !ohneStempeln.has(id);
+    return m !== undefined && (erwartet || gestempelt.has(id));
   });
   const entfernt = [...gestempelt, ...abwesendIn(db, betriebId, monat)].filter(
     (id) => mitglied(id) === undefined,
@@ -138,10 +141,14 @@ const ausgeschieden = (db: Db, betriebId: string, tag: Tag): Set<string> =>
       .map(({ nutzerId }) => nutzerId),
   );
 
-/** Who was absent in the month; leave planned past the last day is nothing of the months after it */
+/**
+ * Who was absent in the month; leave planned past the last day is nothing of the months after it,
+ * and an owner's who does not stamp (#141) nothing to pay
+ */
 const abwesendImBetrieb = (db: Db, betriebId: string, monat: Monat): string[] => {
   const vorher = ausgeschieden(db, betriebId, ersterTag(monat));
-  return abwesendIn(db, betriebId, monat).filter((id) => !vorher.has(id));
+  const ohneStempeln = ohneStempelnIm(db, betriebId, monat);
+  return abwesendIn(db, betriebId, monat).filter((id) => !vorher.has(id) && !ohneStempeln.has(id));
 };
 
 /**

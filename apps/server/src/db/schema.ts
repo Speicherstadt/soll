@@ -25,6 +25,7 @@ export * from "./schema/passwort.ts";
 export * from "./schema/personenangaben.ts";
 export * from "./schema/projektzeit.ts";
 export * from "./schema/schichttausch.ts";
+export * from "./schema/stempelausnahmen.ts";
 export * from "./schema/stundennachweise.ts";
 export * from "./schema/terminal.ts";
 export * from "./schema/verfahrensdoku.ts";

@@ -3,7 +3,7 @@ import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
 import { monatStatus, stempelungenIn } from "../arbeitszeit/index.ts";
 import { zustellbar } from "../mail/index.ts";
-import { adresseVon, mitgliederAm } from "../mitglieder/index.ts";
+import { adresseVon, mitgliederAm, stempelausnahmeAm } from "../mitglieder/index.ts";
 import { abosVon, type GespeichertesAbo } from "./abos.ts";
 import { wuenscheVon } from "./einstellungen.ts";
 import { type PersonDaten, type Vormonat, vormonatVon } from "./faellig.ts";
@@ -31,7 +31,8 @@ const vormonat = (db: Db, betriebId: string, nutzerId: string, jetzt: number): V
 
 /**
  * The people of a business who stamp and have a way to be reached: a device with Web Push, or mail
- * (configured, wished and an address that receives it); nobody else is asked for anything
+ * (configured, wished and an address that receives it); nobody else is asked for anything, nor an
+ * owner who does not stamp (#141)
  */
 export const personenDaten = (
   db: Db,
@@ -39,9 +40,13 @@ export const personenDaten = (
   betriebId: string,
   jetzt: number,
   mitMail: boolean,
-): Erreichbar[] =>
-  mitgliederAm(db, betriebId, tagInBerlin(jetzt))
-    .filter((mitglied) => darf(mitglied.rolle, "stempeln"))
+): Erreichbar[] => {
+  const heute = tagInBerlin(jetzt);
+  return mitgliederAm(db, betriebId, heute)
+    .filter(
+      ({ rolle, nutzerId }) =>
+        darf(rolle, "stempeln") && !stempelausnahmeAm(db, betriebId, nutzerId, heute),
+    )
     .flatMap(({ nutzerId }) => {
       const wuensche = wuenscheVon(db, betriebId, nutzerId);
       const abos = abosVon(db, geheimerSchluessel, betriebId, nutzerId);
@@ -59,3 +64,4 @@ export const personenDaten = (
         },
       ];
     });
+};

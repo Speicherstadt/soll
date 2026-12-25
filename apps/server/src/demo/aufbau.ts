@@ -119,6 +119,10 @@ const modelleZuordnen = async (
   }
 };
 
+/** The owners work without a model and stamp nothing: „stempelt nicht“ from the demo's start (#141) */
+const inhaberOhneStempeln = (inhaber: Anfrage, nutzerId: string) =>
+  erwarten(inhaber, `/api/v1/mitglieder/${nutzerId}/stempelausnahme`, { method: "PUT" });
+
 /**
  * Weber's customers, orders and own activities (the four fixed ones exist in every business), and
  * the rates from the demo's first day: 60 € for the business, 65 € for Wartung
@@ -230,6 +234,7 @@ export const betriebAufbauen = async (
     ...(await einladen(umgebung, inhaber, betrieb, betriebId)),
   ]);
   await modelleZuordnen(umgebung, inhaber, betrieb, personen);
+  await inhaberOhneStempeln(inhaber, mitglied.nutzerId);
   const weber = betrieb === WEBER;
   if (weber)
     await erwarten(inhaber, `/api/v1/personen/${personen.get("leon")?.nutzerId}/angaben`, {

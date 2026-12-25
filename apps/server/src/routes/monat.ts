@@ -10,6 +10,7 @@ import {
   monatAbschliessen,
   monatBestaetigen,
   monatStatus,
+  ohneStempelnIm,
   type SchrittErgebnis,
   stundenzettelAus,
   tageswerteDesInhalts,
@@ -80,6 +81,12 @@ const ansicht = (db: Db, c: Context<Anfrage>, nutzerId: string, status: MonatSta
     /** each day's Soll, holiday and credit by R-33, computed now and no part of the content (#183) */
     tageswerte: tageswerteDesInhalts(db, betriebId, status.inhalt),
     nutzerId,
+    /** an owner who does not stamp (#141) and did not: nothing to confirm or close */
+    ohneStempeln:
+      status.inhalt.tage.every((tag) => tag.stempel.length === 0) &&
+      status.abschluss === null &&
+      status.ausgesondert === null &&
+      ohneStempelnIm(db, betriebId, status.monat).has(nutzerId),
     /** whether the month is the caller's own: only they confirm it */
     eigen: nutzerId === c.get("nutzerId"),
     name: namen.get(nutzerId) ?? "",

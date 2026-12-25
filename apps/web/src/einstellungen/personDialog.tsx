@@ -11,6 +11,7 @@ import { Feld } from "../dienstplan/felder.tsx";
 import { ROLLEN_NAMEN } from "../einrichtung/namen.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { datumText } from "../projekte/werte.ts";
 import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb, sitzungNeu } from "../sitzung/sitzung.ts";
@@ -21,7 +22,7 @@ export type Mitglied = Daten<typeof ressourcen.mitglieder>["mitglieder"][number]
 /** Roles a planner may give (PLANER_DARF in auth/rollen.ts); the owner gives every role */
 export const PLANER_ROLLEN: readonly CsvRolle[] = ["mitarbeiter", "extern"];
 
-type Weg = "rolle" | "austritt";
+type Weg = "rolle" | "austritt" | "stempelausnahme";
 
 /**
  * Changes one person. Every list of people may show the change (times, terminal, schedule), so
@@ -45,6 +46,33 @@ const useAendern = (mitglied: () => Mitglied, fertig: () => void) => {
   };
   return { aendern, fehler, laeuft: () => senden.isPending };
 };
+
+/**
+ * Marks an owner who does not stamp (#141) and says whom that is for. Only an owner sees it, and only
+ * for a person who is an owner and nothing else; the server refuses it for everyone else
+ */
+const StempeltNicht = (props: {
+  ab: string | null;
+  laeuft: boolean;
+  onAendern: (method: "PUT" | "DELETE") => void;
+}) => (
+  <section class="flex flex-col items-start gap-2 rounded-lg border border-border p-3">
+    <h3 class="font-medium">
+      {props.ab === null
+        ? m.person_stempelt_nicht()
+        : m.person_stempelt_nicht_seit({ tag: datumText(props.ab) })}
+    </h3>
+    <p class="text-muted-foreground">{m.person_stempelt_nicht_text()}</p>
+    <p>{m.person_stempelt_nicht_grenze()}</p>
+    <Button
+      variant="outline"
+      disabled={props.laeuft}
+      onClick={() => props.onAendern(props.ab === null ? "PUT" : "DELETE")}
+    >
+      {props.ab === null ? m.person_stempelt_nicht_setzen() : m.person_stempelt_nicht_beenden()}
+    </Button>
+  </section>
+);
 
 /** A person's username, role and the way to their last day (#180) */
 export const PersonDialog = (props: {
@@ -93,6 +121,13 @@ export const PersonDialog = (props: {
             </select>
           )}
         />
+        <Show when={props.inhaber && props.mitglied.rolle === "inhaber"}>
+          <StempeltNicht
+            ab={props.mitglied.stempeltNichtAb}
+            laeuft={laeuft()}
+            onAendern={(method) => void aendern("stempelausnahme", method)}
+          />
+        </Show>
         <Fehler text={fehler()} />
         <div class="flex flex-wrap justify-end gap-2">
           <Show when={props.inhaber}>

@@ -101,6 +101,7 @@ einer Karte (siehe [Offene Punkte](#offene-punkte)).
 | `member` | P | Mitgliedschaft und Rolle in Better Auth | löscht Soll nach dem letzten Tag beim nächsten Aufruf der Anmeldung oder mit einer Sitzung; bis dahin gewährt die Zeile keinen Zugang |
 | `mitgliedschaften` | P | Spiegel von `member` in der Audit-Kette mit Rolle und Beginn | bleibt nach dem Austritt (offener Punkt) |
 | `austritte` | P | letzter Tag im Betrieb, wer ihn wann eingetragen hat | löscht, wenn der Inhaber den Austritt zurücknimmt; sonst bleibt er, die Fristen der Klasse P rechnen ab diesem Tag (offener Punkt) |
+| `stempelausnahmen` | P | Zeiträume, in denen ein Inhaber nicht stempelt, wer sie wann eingetragen hat | bleibt, auch wenn der Zeitraum beendet ist (offener Punkt) |
 | `personenangaben` | P | Geburtsdatum, Wechselschicht, Arbeit auf Abruf, Zeiträume des Mutterschutzes | bleibt nach dem Austritt (offener Punkt) |
 | `modellzuordnungen` | P | welches Arbeitszeitmodell ab welchem Tag gilt | bleibt nach dem Austritt (offener Punkt) |
 | `datev_personalnummern` | P | Personalnummer für DATEV | löscht, wenn der Inhaber sie leert; sonst bleibt sie (offener Punkt) |

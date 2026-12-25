@@ -23,7 +23,8 @@ export const RECHTE_TEXTE: Record<string, string> = {
   "modelle:lesen": "Arbeitszeitmodelle mit Lohn lesen",
   "mitglieder:lesen": "die Mitglieder lesen",
   "mitglieder:einladen": "Personen einladen",
-  "mitglieder:rolle": "Rollen ändern und den letzten Tag einer Person eintragen",
+  "mitglieder:rolle":
+    "Rollen ändern, den letzten Tag einer Person eintragen und „stempelt nicht“ für Inhaber setzen",
   "mitglieder:passwort": "Links zum Zurücksetzen eines Passworts erzeugen",
   "pin:setzen": "PINs für das Terminal setzen",
   "pin:pruefen": "PINs am Terminal prüfen",

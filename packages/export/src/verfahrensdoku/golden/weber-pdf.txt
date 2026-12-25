@@ -29,6 +29,10 @@ Standort Werkstatt Wandsbek: Hamburg
 Erfassung: Jede Person stempelt selbst Kommen, Pause und Gehen in der App im Browser oder als PWA auf dem Handy, über
 die REST-API. Jede Stempelung trägt die Zeit des Servers, ihre Quelle (App, API) und, wenn sie ohne Netz entstand, die Zeit des
 Geräts und die Marke offline. Soll stempelt nie selbst aus und rundet keine Arbeitszeit zum Nachteil der Person.
+Stempelt nicht: Ein Inhaber kann für eine Person, die keine andere Rolle als Inhaber hat, eintragen, dass sie ab diesem Tag
+nicht stempelt; für jede andere Rolle lehnt der Server das ab. Ihre Monate ohne Stempelung werden dann weder bestätigt noch
+abgeschlossen; was sie trotzdem stempelt, wird wie sonst aufgezeichnet und geprüft. Die Angabe endet mit jedem Wechsel der
+Rolle und mit dem Austritt; Beginn und Ende stehen in der Audit-Kette.
 Ohne Netz hält das Gerät die Stempelung in einer Warteschlange, fortlaufend nummeriert und mit einem nicht exportierbaren
 Schlüssel des Geräts signiert (ECDSA P-256); der Server prüft Signatur, Gerät und Nummer, nimmt dieselbe Stempelung nur
 einmal an und zeigt eine Lücke in den Nummern als Hinweis.

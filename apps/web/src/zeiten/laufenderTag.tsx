@@ -36,6 +36,8 @@ export const LaufenderTag = (props: {
   /** right under the actions, over the figures */
   darunter?: JSX.Element;
   eingebettet?: boolean;
+  /** an owner who does not stamp (#141) needs no model: nothing is said about the missing one */
+  ohneSollHinweis?: boolean;
 }) => {
   const gutschrift = () => props.gutschriftMinuten ?? 0;
   const ist = () => props.stand.istMinuten + gutschrift();
@@ -118,7 +120,7 @@ export const LaufenderTag = (props: {
       <Show when={props.feiertag}>
         {(name) => <p class="text-[12px] text-muted-foreground">{name()}</p>}
       </Show>
-      <Show when={props.sollMinuten === null}>
+      <Show when={props.sollMinuten === null && !props.ohneSollHinweis}>
         <p class="text-[12px] text-muted-foreground">{m.soll_nicht_hinterlegt_text()}</p>
       </Show>
     </section>

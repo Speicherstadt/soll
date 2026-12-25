@@ -40,7 +40,8 @@ Der **Inhaber** stellt darunter die Zeiten des Betriebs ein: nach wie vielen Stu
 ein offenes Gehen erinnert wird, wie viele Minuten (0 bis 120) vor der Pause und ab welchem Tag (1
 bis 28) des Folgemonats an den Monat.
 
-Erinnerungen bekommt, wer im Betrieb stempelt, und nur in einem Betrieb mit dem Modul Arbeitszeit;
+Erinnerungen bekommt, wer im Betrieb stempelt (Inhaber mit der Angabe
+[„stempelt nicht“](stempeln.md#stempelt-nicht) also nicht), und nur in einem Betrieb mit dem Modul Arbeitszeit;
 ist es abgeschaltet, lehnt der Server auch diese Einstellungen ab.
 
 ## Sprache

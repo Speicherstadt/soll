@@ -121,7 +121,7 @@ ein einzelnes Budget warnt oder aufgebraucht ist.
 
 Unter **Heute** steht die Stoppuhr, für alle, die Projektzeit buchen (alle Rollen außer Geräten); mit
 Arbeitszeit neben dem Stempelknopf, am Handy darunter; ohne (Solo) allein über die volle Breite, mit der
-[laufenden Woche](#solo-woche).
+[laufenden Woche](#solo-woche), ebenso für Inhaber, die [nicht stempeln](stempeln.md#stempelt-nicht).
 
 - **Eine je Person.** Je Person läuft höchstens eine Stoppuhr. Der Server erzwingt das, auch bei zwei
   Tipps zugleich: Ein eindeutiger Index über die laufenden Buchungen einer Person lässt keine zweite

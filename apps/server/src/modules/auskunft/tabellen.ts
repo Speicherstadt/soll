@@ -8,6 +8,7 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
   betriebe: "verantwortlicher",
   mitgliedschaften: "mitgliedschaft",
   austritte: "mitgliedschaft (letzter Tag im Betrieb)",
+  stempelausnahmen: "mitgliedschaft (Zeiträume, in denen die Person nicht stempelt)",
   einladungen: "einladungen",
   pins: "pin",
   stempelungen: "stempelungen",
@@ -98,6 +99,7 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
   betriebe: frei("der eigene Betrieb als Verantwortlicher"),
   mitgliedschaften: frei("Rolle und Beginn, wie die Mitgliederliste sie zeigt"),
   austritte: frei("letzter Tag, den der Inhaber selbst einträgt"),
+  stempelausnahmen: frei("„stempelt nicht“, das ein Inhaber selbst einträgt"),
   einladungen: frei("Name und Rolle, auf die der Betrieb selbst eingeladen hat"),
   pins: aus("der Inhaber setzt die PIN, Fehlversuche und Sperre sieht er sonst nirgends"),
   stempelungen: frei(

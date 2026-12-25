@@ -260,6 +260,13 @@
       "when": 1798150266396,
       "tag": "0036_austritte",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1798159784747,
+      "tag": "0037_stempelausnahmen",
+      "breakpoints": true
     }
   ]
 }

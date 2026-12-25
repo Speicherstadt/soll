@@ -10,6 +10,7 @@ import {
 } from "@soll/arbeitszeit";
 import type { Db } from "../../db/oeffnen.ts";
 import { hatStempelungen, tagLesen } from "../arbeitszeit/index.ts";
+import { stempelausnahmeAm } from "../mitglieder/index.ts";
 import {
   alsBuchung,
   type Buchung,
@@ -85,13 +86,16 @@ export const stoppuhrTag = (
     alsBuchung(zeile, umfeld, jetzt),
   );
   const gebuchtMinuten = buchungen.reduce((summe, buchung) => summe + buchung.minuten, 0);
-  const erfasst = erfasstArbeitszeit(
+  const kennt = erfasstArbeitszeit(
     db,
     betriebId,
     nutzerId,
     hatStempelungen(db, betriebId, nutzerId),
   );
-  const stand = erfasst ? tagLesen(db, betriebId, nutzerId, tag, jetzt)?.stand : undefined;
+  const stand = kennt ? tagLesen(db, betriebId, nutzerId, tag, jetzt)?.stand : undefined;
+  // an owner who does not stamp (#141) has no working time to hold a day against, unless they did
+  const erfasst =
+    kennt && ((stand?.istMinuten ?? 0) > 0 || !stempelausnahmeAm(db, betriebId, nutzerId, tag));
   const gestempeltMinuten = erfasst ? (stand?.istMinuten ?? 0) : null;
   return {
     nutzerId,

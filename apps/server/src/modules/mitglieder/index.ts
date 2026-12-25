@@ -7,6 +7,15 @@ import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { austritte, einladungen, mitgliedschaften } from "../../db/schema.ts";
 import { sha256 } from "../audit/hash.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
+import { stempelausnahmeBegrenzen } from "./stempelausnahme.ts";
+
+export {
+  type Stempelausnahme,
+  stempelausnahmeAm,
+  stempelausnahmeBeginnen,
+  stempelausnahmeBegrenzen,
+  stempelausnahmenIn,
+} from "./stempelausnahme.ts";
 
 /** A membership with the last day of the person, null while nobody entered one (#180) */
 export type Mitgliedschaft = typeof mitgliedschaften.$inferSelect & { letzterTag: Tag | null };
@@ -124,7 +133,8 @@ export const adresseVon = (db: Db, nutzerId: string): string | null =>
 
 /**
  * Mirrors a member and role of Better Auth into Soll's table, so each change stands in the audit
- * chain; called wherever src/auth/ writes a member
+ * chain; called wherever src/auth/ writes a member. Any change of role ends „stempelt nicht“ (#141),
+ * so an owner who becomes an employee is recorded again from today, without anyone thinking of it.
  */
 export const mitgliedschaftSpiegeln = (
   db: Db,
@@ -135,6 +145,7 @@ export const mitgliedschaftSpiegeln = (
 ): void => {
   const bisher = mitgliedschaftVon(db, kontext.betriebId, nutzerId);
   if (bisher?.rolle === rolle) return;
+  stempelausnahmeBegrenzen(db, schreibDb, kontext, nutzerId);
   schreiben(schreibDb, kontext, (s) =>
     bisher
       ? s.aendern("mitgliedschaften", { nutzerId }, { rolle })

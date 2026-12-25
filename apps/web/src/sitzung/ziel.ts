@@ -5,8 +5,8 @@ import { sichtbar } from "../rahmen/module.ts";
 /** The business of the session as GET /api/v1/betrieb returns it */
 type Gesendet = RoutenAntwort<typeof betriebRouten, "/">;
 
-/** What a business stored on the device by an older version may lack: it came later (S-603, S-604) */
-type Spaeter = "nutzerName" | "hinweis" | "auswertungJePersonSeit";
+/** What a business stored on the device by an older version may lack: it came later (S-603, S-604, #141) */
+type Spaeter = "nutzerName" | "hinweis" | "auswertungJePersonSeit" | "stempeltNicht";
 
 /** The business of the session: as the server sends it, or as the device kept it */
 export type Betrieb = Omit<Gesendet, Spaeter> & Partial<Pick<Gesendet, Spaeter>>;

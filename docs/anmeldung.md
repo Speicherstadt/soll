@@ -178,6 +178,9 @@ Die neue Rolle gilt sofort, auch in offenen Sitzungen und für Zugänge zur API:
 jedem Aufruf neu. Ein Betrieb behält immer mindestens einen Inhaber, für den kein Austritt eingetragen
 ist; das prüft der Server in derselben Transaktion, in der er schreibt, auch bei zwei Anfragen zugleich.
 
+Mit jeder neuen Rolle endet die Angabe [„stempelt nicht“](stempeln.md#stempelt-nicht), auch wenn die
+Person später wieder Inhaber wird; ebenso mit dem Austritt.
+
 ## Austritt { #austritt }
 
 Verlässt eine Person den Betrieb, trägt der Inhaber unter **Einstellungen › Personen**, „Bearbeiten“,

@@ -30,14 +30,20 @@ const ICONS = { kommen: LogIn, gehen: LogOut, pause_starten: Pause, pause_beende
 /**
  * Heute with working time (design/mockup/Main.dc.html): the running day, the next finding, the big
  * button for the next step and Gehen beside it, the stamps of the day with their corrections; what
- * waits in the device's offline queue, what the server refused, and gaps in a device's numbers
+ * waits in the device's offline queue, what the server refused, and gaps in a device's numbers. For
+ * an owner who does not stamp (`nurOffenes`, #141) it shows only while something is open: a shift to
+ * end, or stamps of this device the server does not have yet, which go out from here.
  */
-export const Stempeln = () => {
+export const Stempeln = (props: { nurOffenes?: boolean }) => {
   const { quelle, schlange, fehler, arbeitet, ruhen, stempeln, ohneNetz, darueber } =
     heuteStempeln();
   const [korrektur, setKorrektur] = createSignal<Korrektur | null>(null);
   const aktionen = () => aktionenFuer(quelle.stand()?.zustand ?? "aus");
   const hauptId = createUniqueId();
+  const sichtbar = () =>
+    !props.nurOffenes ||
+    aktionen().neben !== null ||
+    schlange.wartende().length + schlange.abgelehnte().length > 0;
   // Gehen goes with its own tap: the next step gets the focus
   const tippen = (art: Stempelart) =>
     mitFokus(
@@ -48,7 +54,7 @@ export const Stempeln = () => {
   return (
     <Loading>
       <Show
-        when={quelle.ansicht()}
+        when={sichtbar() && quelle.ansicht()}
         fallback={<Fehler text={quelle.fehler() ? m.laden_fehler() : ""} />}
       >
         {(ansicht) => (
@@ -78,6 +84,7 @@ export const Stempeln = () => {
                 <>
                   <LaufenderTag
                     eingebettet
+                    ohneSollHinweis={props.nurOffenes === true}
                     stand={stand()}
                     sollMinuten={ansicht().sollMinuten}
                     feiertag={ansicht().feiertag}

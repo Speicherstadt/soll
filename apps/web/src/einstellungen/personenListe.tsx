@@ -65,6 +65,9 @@ export const PersonenListe = (props: { inhaber: boolean }) => {
                     <Show when={mitglied().letzterTag}>
                       {(tag) => <Badge>{m.person_letzter_tag({ tag: datumText(tag()) })}</Badge>}
                     </Show>
+                    <Show when={mitglied().stempeltNichtAb}>
+                      <Badge>{m.person_stempelt_nicht()}</Badge>
+                    </Show>
                   </Td>
                   <Td>{rollenText(mitglied().rolle)}</Td>
                   <Td class="py-1 text-end">

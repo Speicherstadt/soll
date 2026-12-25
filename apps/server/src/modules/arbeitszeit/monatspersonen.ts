@@ -10,7 +10,7 @@ import { and, eq, gte, lt } from "drizzle-orm";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
 import { abwesenheiten, stempelungen } from "../../db/schema.ts";
-import { istDabei, mitgliederMitNamen, namenVon } from "../mitglieder/index.ts";
+import { istDabei, mitgliederMitNamen, namenVon, stempelausnahmenIn } from "../mitglieder/index.ts";
 import { abwesenheitenIn } from "./abwesenheiten/lesen.ts";
 import { beschaeftigungVon } from "./grundlagen.ts";
 import type { MonatStatus } from "./monatsabschluss.ts";
@@ -72,23 +72,45 @@ export const mitAufzeichnungen = (db: Db, betriebId: string, nutzerId?: string):
 };
 
 /**
+ * Who stamps on no day of a month (#141): the owners excepted on every day of it they were in the
+ * business. A month with any other day in it stays as it is, and so does one with a stamp, which the
+ * callers look for.
+ */
+export const ohneStempelnIm = (db: Db, betriebId: string, monat: Monat): Set<string> =>
+  new Set(
+    stempelausnahmenIn(db, betriebId)
+      .filter(({ nutzerId, ab, bis }) => {
+        const beschaeftigt = beschaeftigungVon(db, betriebId, nutzerId);
+        const beginnt = ab <= ersterTag(monat) || ab <= (beschaeftigt?.eintritt ?? "");
+        const austritt = beschaeftigt?.austritt ?? letzterTag(monat);
+        return beginnt && (bis === null || bis >= letzterTag(monat) || bis >= austritt);
+      })
+      .map(({ nutzerId }) => nutzerId),
+  );
+
+/**
  * The people whose month the business closes (#213), by name: who stamps and was employed in it,
  * and whoever stamped in it, whose records are kept as well (§ 16 Abs. 2 ArbZG), or, no member any
- * more and without a last day (before #180), was absent in it
+ * more and without a last day (before #180), was absent in it. An owner who did not stamp in the
+ * whole month (#141) is there only with a stamp in it.
  */
 export const personenDesMonats = (db: Db, betriebId: string, monat: Monat): MonatsPerson[] => {
   const mitglieder = mitgliederMitNamen(db, betriebId);
+  const ohneStempeln = ohneStempelnIm(db, betriebId, monat);
   const angestellt = mitglieder
     .filter((mitglied) => darf(mitglied.rolle, "stempeln") && istDabei(mitglied, ersterTag(monat)))
     .map(({ nutzerId }) => nutzerId)
     .filter((nutzerId) => {
+      if (ohneStempeln.has(nutzerId)) return false;
       const eintritt = beschaeftigungVon(db, betriebId, nutzerId)?.eintritt;
       return eintritt !== undefined && monatVon(eintritt) <= monat;
     });
   const vorherGegangen = new Set(
     mitglieder.filter((m) => !istDabei(m, ersterTag(monat))).map(({ nutzerId }) => nutzerId),
   );
-  const abwesend = abwesendIn(db, betriebId, monat).filter((id) => !vorherGegangen.has(id));
+  const abwesend = abwesendIn(db, betriebId, monat).filter(
+    (id) => !vorherGegangen.has(id) && !ohneStempeln.has(id),
+  );
   const ids = [...new Set([...angestellt, ...gestempeltIn(db, betriebId, monat), ...abwesend])];
   const namen = namenVon(db, ids);
   return ids

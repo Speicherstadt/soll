@@ -12,10 +12,12 @@ import {
   mitgliedschaftenIn,
   mitgliedschaftSpiegeln,
   mitgliedschaftVon,
+  stempelausnahmeBeginnen,
+  stempelausnahmeBegrenzen,
 } from "../modules/mitglieder/index.ts";
 import { ausgeschieden } from "./betriebe.ts";
 import { inEinem } from "./passwort.ts";
-import { darf, darfEinladen, type Rolle, rollenVon } from "./rollen.ts";
+import { darf, darfEinladen, nurInhaber, type Rolle, rollenVon } from "./rollen.ts";
 
 /*
  * Role changes, leaving a business and accepting an invitation (#180). Better Auth keeps the member,
@@ -27,7 +29,7 @@ import { darf, darfEinladen, type Rolle, rollenVon } from "./rollen.ts";
 
 export type MitgliedErgebnis =
   | { ok: true }
-  | { ok: false; grund: "unbekannt" | "keine_berechtigung" | "letzter_inhaber" };
+  | { ok: false; grund: "unbekannt" | "keine_berechtigung" | "letzter_inhaber" | "nur_inhaber" };
 
 /** Who asks, with the session they ask in; null for a token, which none of the routes here takes */
 export type Aufrufer = Kontext & { sitzungId: string | null };
@@ -42,7 +44,7 @@ const aufruferIn = (db: Db, wer: Aufrufer): Mitgliedschaft | undefined => {
   return aktivesMitglied(db, wer.betriebId, wer.akteur, wer.jetzt);
 };
 
-const fehler = (grund: "unbekannt" | "keine_berechtigung" | "letzter_inhaber") =>
+const fehler = (grund: Extract<MitgliedErgebnis, { ok: false }>["grund"]) =>
   ({ ok: false, grund }) as const;
 
 const kontextAus = ({ betriebId, akteur, jetzt }: Aufrufer): Kontext => ({
@@ -180,6 +182,7 @@ const austrittSetzen = (
         ? s.einfuegen("austritte", { betriebId, nutzerId, ...angaben })
         : s.aendern("austritte", { nutzerId }, angaben),
     );
+    stempelausnahmeBegrenzen(db, schreibDb, kontext, nutzerId, letzterTag);
     // a day put off lets a person back in who had already lost access
     mitgliedAnlegen(db, person, jetzt);
     vollziehen(db, schreibDb, jetzt);
@@ -199,8 +202,30 @@ const austrittZuruecknehmen = (
     const person = mitgliedschaftVon(db, kontext.betriebId, nutzerId);
     if (!person || person.letzterTag === null) return fehler("unbekannt");
     schreiben(schreibDb, kontext, (s) => s.loeschen("austritte", { nutzerId }));
+    stempelausnahmeBegrenzen(db, schreibDb, kontext, nutzerId, null);
     mitgliedAnlegen(db, person, kontext.jetzt);
     arbeitszeitPflichtWahren(db, schreibDb, kontext);
+    return { ok: true };
+  });
+
+/**
+ * Marks an owner as not stamping from today, or takes that back (#141). Refused for everyone with
+ * any other role: Soll may let nobody drop out of the recording whom the duty protects.
+ */
+const stempeltNicht = (
+  schreibDb: SchreibDb,
+  aufrufer: Aufrufer,
+  nutzerId: string,
+  an: boolean,
+): MitgliedErgebnis =>
+  inEinem(schreibDb, (db) => {
+    const kontext = kontextAus(aufrufer);
+    if (!alsInhaber(db, aufrufer)) return fehler("keine_berechtigung");
+    const person = aktivesMitglied(db, kontext.betriebId, nutzerId, kontext.jetzt);
+    if (!person) return fehler("unbekannt");
+    if (!an) stempelausnahmeBegrenzen(db, schreibDb, kontext, nutzerId);
+    else if (!nurInhaber(person.rolle)) return fehler("nur_inhaber");
+    else stempelausnahmeBeginnen(db, schreibDb, kontext, nutzerId, person.letzterTag);
     return { ok: true };
   });
 
@@ -238,6 +263,8 @@ export const mitgliederDienst = (db: Db, schreibDb: SchreibDb, jetzt: () => numb
     austrittSetzen(schreibDb, wer, nutzerId, letzterTag),
   austrittZuruecknehmen: (wer: Aufrufer, nutzerId: string) =>
     austrittZuruecknehmen(schreibDb, wer, nutzerId),
+  stempeltNicht: (wer: Aufrufer, nutzerId: string, an: boolean) =>
+    stempeltNicht(schreibDb, wer, nutzerId, an),
   einladungAnnehmen: (token: string, nutzerId: string) =>
     einladungAnnehmen(schreibDb, token, nutzerId, jetzt()),
   vollziehen: () => vollziehen(db, schreibDb, jetzt()),

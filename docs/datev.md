@@ -31,7 +31,9 @@ Monats gibt dieselbe Datei.
 Solange eine Person mit Arbeitszeitmodell den Monat nicht abgeschlossen hat, gibt es keine Datei:
 Ihre Zahlen könnten sich noch ändern, und eine Datei ohne sie wäre unvollständig. Das gilt auch für
 jemanden mit Arbeitszeitmodell, der den Betrieb inzwischen verlassen hat; Inhaber schließen seinen
-Monat mit einem Grund ab. Ein letzter Tag in der Zukunft ändert noch nichts.
+Monat mit einem Grund ab. Ein letzter Tag in der Zukunft ändert noch nichts. Auf einen Inhaber, der den
+ganzen Monat [nicht stempelt](stempeln.md#stempelt-nicht), wartet die Datei nur, wenn er trotzdem
+gestempelt hat.
 
 Wer im Monat gestempelt hat, Urlaub hatte oder krank war, aber **kein Arbeitszeitmodell** hat, steht
 nicht in der Datei und hält sie auch nicht auf. Damit kein Lohn unbemerkt fehlt, nennt Soll diese

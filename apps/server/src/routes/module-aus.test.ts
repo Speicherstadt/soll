@@ -34,6 +34,8 @@ const OHNE_MODUL: readonly string[] = [
   "PUT /api/v1/mitglieder/:nutzerId/rolle",
   "PUT /api/v1/mitglieder/:nutzerId/austritt",
   "DELETE /api/v1/mitglieder/:nutzerId/austritt",
+  "PUT /api/v1/mitglieder/:nutzerId/stempelausnahme",
+  "DELETE /api/v1/mitglieder/:nutzerId/stempelausnahme",
   // passwords belong to the account, whatever the business switched on (#208)
   "POST /api/v1/mitglieder/:nutzerId/passwortlink",
   "POST /api/v1/konto/passwort",

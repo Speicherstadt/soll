@@ -95,6 +95,7 @@ const monatDaten = (monat: string): Daten<R["monat"]> => ({
   eigen: true,
   vorbei: false,
   abschliessbarAb: null,
+  ohneStempeln: false,
   offeneTage: [],
   geaenderteTage: [],
   bestaetigung: null,

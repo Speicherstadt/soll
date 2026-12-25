@@ -52,6 +52,7 @@ export {
   hatAufzeichnungen,
   type MonatsPerson,
   mitAufzeichnungen,
+  ohneStempelnIm,
   personenDesMonats,
 } from "./monatspersonen.ts";
 export { pruefexportPerson } from "./pruefexport.ts";

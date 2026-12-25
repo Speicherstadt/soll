@@ -8,7 +8,7 @@ import {
   passwortVorgaenge,
   pins,
 } from "../../db/schema.ts";
-import { mitgliedschaftVon } from "../mitglieder/index.ts";
+import { mitgliedschaftVon, stempelausnahmenIn } from "../mitglieder/index.ts";
 import { iso } from "./zeit.ts";
 
 /*
@@ -65,11 +65,19 @@ const anmeldewegeVon = (db: Db, nutzerId: string) => ({
     })),
 });
 
-/** Role, joining and, once entered, the last day in the business (#180) */
+/** Role, joining, the last day once entered (#180) and when the person does not stamp (#141) */
 const mitgliedschaftTeil = (db: Db, betriebId: string, nutzerId: string) => {
   const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
   return mitglied
-    ? { rolle: mitglied.rolle, seit: iso(mitglied.seit), letzterTag: mitglied.letzterTag }
+    ? {
+        rolle: mitglied.rolle,
+        seit: iso(mitglied.seit),
+        letzterTag: mitglied.letzterTag,
+        stempeltNicht: stempelausnahmenIn(db, betriebId, nutzerId).map(({ ab, bis }) => ({
+          ab,
+          bis,
+        })),
+      }
     : null;
 };
 

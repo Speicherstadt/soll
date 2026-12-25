@@ -14,6 +14,7 @@ const FEHLER: Record<string, (name: { name: string }) => string> = {
   nicht_ueber_betrieb: (name) => m.passwort_nicht_ueber_betrieb(name),
   letzter_inhaber: () => m.person_fehler_letzter_inhaber(),
   keine_berechtigung: () => m.person_fehler_recht(),
+  nur_inhaber: () => m.person_fehler_nur_inhaber(),
   angenommen: (name) => m.einladung_schon_angenommen(name),
 };
 

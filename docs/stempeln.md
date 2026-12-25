@@ -10,7 +10,8 @@ description: >-
 
 Unter **Heute** stempelt jede Person, die für den Betrieb arbeitet, ihre Arbeitszeit: am Handy, am
 Tablet oder im Browser. Externe und Geräte stempeln hier nicht; am Eingang stempelt man am
-[Terminal](terminal.md) mit PIN oder QR-Code.
+[Terminal](terminal.md) mit PIN oder QR-Code. Für Inhaber, die nicht stempeln, gibt es die Angabe
+[„stempelt nicht“](#stempelt-nicht).
 
 ![„Heute“ am Desktop: eingestempelt seit 07:03, Soll, Ist, Pause und der Hinweis auf die fällige Pause nach § 4 ArbZG](assets/screenshots/heute-light-desktop.png#only-light)
 ![„Heute“ am Desktop: eingestempelt seit 07:03, Soll, Ist, Pause und der Hinweis auf die fällige Pause nach § 4 ArbZG](assets/screenshots/heute-dark-desktop.png#only-dark)
@@ -185,6 +186,40 @@ Stempelung trägt in der Liste die Marke „korrigiert“.
 Der Inhaber ordnet unter **Zeiten** jeder Person ein Arbeitszeitmodell zu; es gilt ab dem Tag der
 Zuordnung. Ein Modell, das einer Person zugeordnet ist, lässt sich nicht löschen.
 
+## Inhaber, die nicht stempeln { #stempelt-nicht }
+
+Unter **Einstellungen › Personen**, „Bearbeiten“, trägt ein Inhaber für sich oder einen anderen Inhaber
+ein: **stempelt nicht**. Das gilt ab diesem Tag, nie rückwirkend.
+
+**Die Grenze**: Die Angabe ist nur für Personen, die keine Arbeitnehmer des Betriebs sind. Für
+Beschäftigte muss der Arbeitgeber die Arbeitszeit erfassen (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG, 13.09.2022,
+1 ABR 22/21). Die Rolle „Inhaber“ in Soll regelt Rechte in der App und sagt nichts über das
+Arbeitsverhältnis; ob eine Person Arbeitnehmer ist, prüft der Betrieb, im Zweifel mit einer Fachperson.
+Damit niemand still aus der Erfassung fällt, ist die Angabe eng gefasst:
+
+- Sie geht nur bei Personen, deren **einzige** Rolle Inhaber ist. Für jede andere Rolle und für jede
+  Kombination mit einer anderen lehnt der Server sie ab.
+- Nur ein angemeldeter Inhaber setzt und beendet sie, kein Planer und kein [Zugang zur API](api.md).
+- Sie endet mit jedem [Rollenwechsel](anmeldung.md#rolle-andern) und mit dem
+  [Austritt](anmeldung.md#austritt). Wird die Person wieder Inhaber oder kommt sie zurück, stempelt sie,
+  bis ein Inhaber die Angabe neu einträgt.
+- Beginn und Ende stehen in der [Audit-Kette](audit-kette.md) und in der Auskunft nach Art. 15 DSGVO.
+
+| Was sich ändert | Ab wann |
+| --- | --- |
+| **Heute** zeigt keine Stempelkarte und keinen Hinweis auf ein fehlendes Arbeitszeitmodell. Vorn steht die [Stoppuhr](projektzeit.md#stoppuhr), ohne Projektzeit ein Satz mit dem Weg zu den bisherigen Zeiten. | sofort |
+| Keine [Erinnerungen](erinnerungen.md) an Gehen, Pause und Monat | sofort |
+| Der Monat ist weder zu bestätigen noch [abzuschließen](monatsabschluss.md) und hält die [DATEV-Datei](datev.md) nicht auf | ab dem ersten Monat, in dem die Angabe an jedem Tag gilt |
+
+Der Monat, in dem die Angabe beginnt oder endet, wird wie bisher bestätigt und abgeschlossen. Bisherige
+Stempelungen bleiben erhalten, geprüft, sichtbar und im [Prüfexport](pruefexport.md).
+
+**Wer trotzdem stempelt**, etwa am Terminal, über die API oder mit einer Stempelung, die noch auf dem
+Handy wartet, dessen Stempelung nimmt Soll an und prüft sie wie jede andere. Eine Aufzeichnung
+abzulehnen, hieße sie zu verlieren, und die Angabe könnte falsch sein. Solange die Schicht offen ist,
+zeigt Heute die Stempelkarte hinter der Stoppuhr, damit das Gehen möglich ist. Ein Monat mit einer
+Stempelung steht wieder in der Liste des Monatsabschlusses und wird abgeschlossen wie bei allen anderen.
+
 ## Für Entwickler
 
 Die Endpunkte liegen unter `/api/v1/arbeitszeit` und sind gesperrt, solange das Modul Arbeitszeit
@@ -201,6 +236,11 @@ aus ist:
 | `POST /stempelungen/:id/entfernen` | `{ grund }`, hängt eine Entfernung an | selbst; andere: Inhaber, Planer |
 | `GET /personen` | wer stempelt, mit dem Modell von heute, dazu mit `frueher: true`, wer nicht mehr stempelt oder ausgeschieden ist, aber Zeiten oder Abwesenheiten hat | Inhaber, Planer, Lohnbüro |
 | `PUT /personen/:nutzerId/modell` | `{ modellId, gueltigAb? }` | Inhaber |
+
+„Stempelt nicht“ setzt `PUT /api/v1/mitglieder/:nutzerId/stempelausnahme` und beendet `DELETE` auf
+demselben Pfad (Recht `mitglieder:rolle`, nur mit einer Sitzung; 409 `nur_inhaber` für jede andere
+Rolle). Die Tabelle `stempelausnahmen` hält die Zeiträume mit `ab` und `bis`; beendete bleiben stehen,
+weil sie erklären, warum ein Monat ohne Bestätigung ist.
 
 Die Tabelle `stempelungen` hat `betrieb_id`, die Person, Art, Zeitpunkt (Server) und Zeitpunkt des
 Geräts, Quelle (`app`, `terminal` oder `api` für einen [Zugang zur API](api.md)), `ersetzt` (die Zeile, die diese ersetzt), `entfernt`, Grund, wer und wann. In Kraft

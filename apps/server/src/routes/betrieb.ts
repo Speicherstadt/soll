@@ -1,4 +1,4 @@
-import { BRANCHEN, istTag } from "@soll/arbeitszeit";
+import { BRANCHEN, istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { Hono } from "hono";
 import { z } from "zod";
 import { darf } from "../auth/rollen.ts";
@@ -13,7 +13,7 @@ import {
   pruefeinstellungenSetzen,
   pruefeinstellungenVon,
 } from "../modules/betrieb/index.ts";
-import { namenVon } from "../modules/mitglieder/index.ts";
+import { namenVon, stempelausnahmeAm } from "../modules/mitglieder/index.ts";
 import { type Anfrage, recht } from "./kontext.ts";
 
 export const moduleSchema = z
@@ -55,6 +55,9 @@ export const betriebRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number)
         // one's own role, so the app knows what to offer (the server checks it again on each call)
         rolle: c.get("rolle"),
         module: moduleVon(betrieb),
+        // an owner who does not stamp (#141): Heute shows no stamp card
+        stempeltNicht:
+          stempelausnahmeAm(db, betrieb.betriebId, nutzerId, tagInBerlin(jetzt())) !== undefined,
         // what Soll changed by itself and tells the owner, who switches the modules (S-603)
         hinweis: darf(c.get("rolle"), "betrieb:module") ? hinweisVon(betrieb) : null,
         // the utilisation per person, switched on: every member sees since when (S-604, R-30)

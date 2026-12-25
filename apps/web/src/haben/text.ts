@@ -2,6 +2,7 @@ import { m } from "../paraglide/messages.js";
 import type { Stand } from "./typen.ts";
 
 const FEHLER: Record<string, () => string> = {
+  keine_berechtigung: m.person_fehler_recht,
   haben_fehlt: m.haben_fehler_fehlt,
   schluessel_falsch: m.haben_fehler_schluessel,
   token_fehlt: m.haben_fehler_token,

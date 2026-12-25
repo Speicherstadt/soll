@@ -34,12 +34,14 @@ const NUMMER = 40;
 export const habenKontakte = async (
   deps: HabenDeps,
   betriebId: string,
+  darfNoch: DarfNoch,
 ): Promise<{ ok: true; wert: Kontakt[] } | KontaktFehler> => {
   const anschluss = anschlussVon(deps.db, deps.schluessel, betriebId, deps.holen);
   if (!anschluss.ok) return anschluss;
   const antwort = await kontakteLesen(anschluss.wert);
   if (!antwort.ok)
     return { ok: false, grund: "haben", fehler: antwort.fehler, meldung: antwort.meldung };
+  if (!(await darfNoch())) return { ok: false, grund: "keine_berechtigung" };
   const verbunden = new Map(
     kundenLesen(deps.db, betriebId)
       .filter((k) => k.externQuelle === HABEN && k.externId !== null)

@@ -139,6 +139,16 @@ describe("a terminal whose pairing ends while the body is on the way", () => {
     return { status: antwort.status, stempel: stempelungen(server).length };
   };
 
+  it("has no body read before it is known to be paired", async () => {
+    const antwort = await testServer().app.request(`${TEST_URL}/api/v1/kiosk/stempeln`, {
+      method: "POST",
+      headers: { authorization: "Bearer falsch" },
+      body: new Blob([new Uint8Array(8 * 1024 * 1024)]).stream(),
+      duplex: "half",
+    } as RequestInit);
+    expect(antwort.status).toBe(401);
+  });
+
   it("stamps while it stays paired", async () => {
     expect(await amTerminal(async () => undefined)).toEqual({ status: 201, stempel: 1 });
   });

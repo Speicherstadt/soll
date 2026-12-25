@@ -2,6 +2,7 @@ import { istTag, type Tag, tageZwischen } from "@soll/arbeitszeit";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
+import { modulAktiv } from "../modules/betrieb/index.ts";
 import {
   adresseNormalisieren,
   type HabenDeps,
@@ -76,7 +77,8 @@ export const habenRouten = (
   haben: { schluessel: Uint8Array; holen: typeof fetch },
 ) => {
   const deps: HabenDeps = { db, schreibDb, schluessel: haben.schluessel, holen: haben.holen };
-  const darfNoch = (c: Context<Anfrage>) => () => c.get("darfNoch")(VERWALTEN);
+  const darfNoch = (c: Context<Anfrage>) => async () =>
+    (await c.get("darfNoch")(VERWALTEN)) && modulAktiv(db, c.get("betriebId"), "projektzeit");
   return new Hono<Anfrage>()
     .use(recht(VERWALTEN))
     .get("/zugang", (c) => c.json({ zugang: zugangLesen(db, c.get("betriebId")) }))
@@ -91,7 +93,7 @@ export const habenRouten = (
       return gesetzt.ok ? c.json({ zugang: gesetzt.wert }) : c.json({ fehler: gesetzt.grund }, 422);
     })
     .get("/kontakte", async (c) => {
-      const gelesen = await habenKontakte(deps, c.get("betriebId"));
+      const gelesen = await habenKontakte(deps, c.get("betriebId"), darfNoch(c));
       return gelesen.ok ? c.json({ kontakte: gelesen.wert }) : fehlerAntwort(c, gelesen);
     })
     .post("/kontakte/:kontaktId", async (c) => {

@@ -6,7 +6,7 @@ import { ELBHOF, HB, mitHaben, uebergeben, zugangSetzen } from "./haben-testhilf
  * do is asked again before anything more is written or sent
  */
 
-/** A Weber whose Haben, once `anhalten` is called, keeps back every answer until told */
+/** A Weber whose Haben, once it is set up, keeps back every answer until told */
 const mitWartendemHaben = async (optionen: { verbunden: boolean }) => {
   const da = Promise.withResolvers<void>();
   const weiter = Promise.withResolvers<void>();
@@ -31,7 +31,28 @@ const mitWartendemHaben = async (optionen: { verbunden: boolean }) => {
 };
 type W = Awaited<ReturnType<typeof mitWartendemHaben>>;
 
+/** Chooses a second business of their own in the session, while the role in the first one ends */
+const andererBetrieb = async (w: W) => {
+  const neu = { name: "Weber Zweitbetrieb", slug: "weber-zwei" };
+  const angelegt = await w.weber.anfrage("/api/auth/organization/create", { body: neu });
+  const { id } = (await angelegt.json()) as { id: string };
+  const gewaehlt = { body: { organizationId: id } };
+  expect((await w.weber.anfrage("/api/auth/organization/set-active", gewaehlt)).status).toBe(200);
+  w.server.sqlite.run(
+    "UPDATE mitgliedschaften SET rolle = 'mitarbeiter' WHERE nutzer_id = ? AND betrieb_id <> ?",
+    [w.weber.nutzerId, id],
+  );
+};
+
 const enden: [string, (w: W) => unknown][] = [
+  ["the role, while another business is chosen", andererBetrieb],
+  [
+    "the module",
+    async (w) => {
+      const aus = { method: "PATCH", body: { projektzeit: false } };
+      expect((await w.weber.anfrage("/api/v1/betrieb/module", aus)).status).toBe(200);
+    },
+  ],
   [
     "the role",
     (w) =>
@@ -61,17 +82,47 @@ describe("Haben answering after the caller's rights have ended", () => {
     const vorher = w.kunden();
     const spaet = w.weber.anfrage(`${HB}/kontakte/${ELBHOF}`, { body: {} });
     await w.da;
-    beenden(w);
+    await beenden(w);
     w.weiter();
     expect((await spaet).status).toBe(403);
     expect(w.kunden()).toBe(vorher);
+  });
+
+  it.each(enden)("lists no contacts without %s", async (_, beenden) => {
+    const w = await mitWartendemHaben({ verbunden: true });
+    const spaet = w.weber.anfrage(`${HB}/kontakte`);
+    await w.da;
+    await beenden(w);
+    w.weiter();
+    const antwort = await spaet;
+    expect(antwort.status).toBe(403);
+    expect(await antwort.json()).toEqual({ fehler: "keine_berechtigung" });
+  });
+
+  it("goes on with the next transfer where it stopped, nothing twice", async () => {
+    const w = await mitWartendemHaben({ verbunden: true });
+    const ids = [w.sandraMontage.buchungId, w.jonasFahrt.buchungId];
+    const rolle = (neu: string) =>
+      w.server.sqlite.run("UPDATE mitgliedschaften SET rolle = ? WHERE nutzer_id = ?", [
+        neu,
+        w.weber.nutzerId,
+      ]);
+    const spaet = uebergeben(w.weber, ids);
+    await w.da;
+    rolle("mitarbeiter");
+    w.weiter();
+    expect((await spaet).status).toBe(403);
+    rolle("inhaber");
+    expect((await uebergeben(w.weber, ids)).status).toBe(200);
+    expect(w.halt.rufe).toBe(2);
+    expect(w.haben.leistungen()).toHaveLength(2);
   });
 
   it.each(enden)("notes what Haben took and sends no more without %s", async (_, beenden) => {
     const w = await mitWartendemHaben({ verbunden: true });
     const spaet = uebergeben(w.weber, [w.sandraMontage.buchungId, w.jonasFahrt.buchungId]);
     await w.da;
-    beenden(w);
+    await beenden(w);
     w.weiter();
     expect((await spaet).status).toBe(403);
     expect(w.halt.rufe).toBe(1);

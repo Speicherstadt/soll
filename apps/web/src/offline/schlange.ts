@@ -18,10 +18,12 @@ import {
 const WIEDER_MS = 30_000;
 
 /** Web Locks across the app's tabs where the browser has them; one tab alone needs none */
-const sperre = <T>(arbeit: () => Promise<T>): Promise<T> =>
-  typeof navigator !== "undefined" && navigator.locks
-    ? navigator.locks.request("soll-warteschlange", arbeit)
-    : arbeit();
+const sperre =
+  (name: string) =>
+  <T>(arbeit: () => Promise<T>): Promise<T> =>
+    typeof navigator !== "undefined" && navigator.locks
+      ? navigator.locks.request(name, arbeit)
+      : arbeit();
 
 /**
  * The browser's parts for the queue, or null where it has none: WebCrypto needs a secure context
@@ -34,7 +36,8 @@ const imBrowser = (): Abhaengigkeiten | null =>
         subtle: crypto.subtle,
         api,
         jetzt: Date.now,
-        sperre,
+        sperre: sperre("soll-warteschlange"),
+        sendeSperre: sperre("soll-warteschlange-senden"),
         neueId: () => crypto.randomUUID(),
       }
     : null;
@@ -123,6 +126,11 @@ export const offlineSchlange = (konto: () => Konto | null, abstand: () => number
     auffrischen,
     aufnehmen,
     senden,
+    /** takes an entry the server refused off this device, once the person has seen it */
+    entfernen: async (eintrag: Eintrag) => {
+      await ablage?.eintragEntfernen(eintrag).catch(() => undefined);
+      await auffrischen();
+    },
     /** whether the browser says it has no network (the queue keeps the stamps meanwhile) */
     ohneNetz,
     /** starts trying again on `online` and on a timer; `danach` as in `senden` */

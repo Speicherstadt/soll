@@ -91,7 +91,8 @@ dem Gerät und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
 - Eine Karte zeigt, wie viele Stempelungen **noch nicht übertragen** sind; in der Liste tragen sie
   die Marke „wartet“ und lassen sich erst ändern, wenn sie beim Server sind.
 - Sobald das Netz zurück ist, überträgt Soll sie von selbst, in der Reihenfolge, in der gestempelt
-  wurde: beim Öffnen von Heute, wenn der Browser wieder online ist, und alle 30 Sekunden.
+  wurde: beim Öffnen von Heute, wenn der Browser wieder online ist, und alle 30 Sekunden. Was ein
+  Reverse Proxy antwortet, während Soll neu startet, zählt nicht als Antwort: Die Stempelung wartet.
 - Die Zeit eines Tipps nimmt das Gerät im Moment des Tippens, auch wenn gerade noch eine ältere
   Stempelung über ein langsames Netz unterwegs ist. Kommt die neue Stempelung deshalb erst mehr als
   zehn Sekunden nach dem Tippen an die Reihe, geht sie wie eine Stempelung ohne Netz hinaus, mit der
@@ -101,8 +102,9 @@ dem Gerät und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
   vorgeht, verschiebt also keine Arbeitszeit. Der Server speichert daneben die Zeit des Geräts und
   wann die Stempelung bei ihm ankam.
 - Lehnt der Server eine Stempelung ab (etwa weil der Monat schon abgeschlossen ist), bleibt sie unter
-  **Nicht angenommen** sichtbar; sie wird nicht noch einmal gesendet und lässt sich mit Grund
-  nachtragen.
+  **Nicht angenommen** mit Tag, Uhrzeit und Grund sichtbar; sie wird nicht noch einmal gesendet und
+  lässt sich mit Grund nachtragen. **Von diesem Gerät entfernen** nimmt sie nach einer
+  Rückfrage aus der Liste; das lässt sich nicht zurücknehmen.
 - Nach dem [letzten Tag im Betrieb](anmeldung.md#austritt) nimmt der Server nichts mehr an, auch keine
   älteren Stempelungen. Was noch wartet, bleibt auf dem Gerät; der Betrieb trägt die Zeiten mit Grund
   nach.
@@ -221,4 +223,9 @@ JSON-Array `["soll/stempel/1", geraetId, nummer, art, geraetZeitpunkt]`; die Sig
 SHA-256 in der Form von WebCrypto (r und s, je 32 Bytes, base64url). `nummernLuecken()` und
 `offlineZeitpunkt()` liegen daneben. In der App liegen Schlüssel, Warteschlange und der zuletzt
 geladene Tag in IndexedDB (`soll-offline`); Web Locks sorgen dafür, dass zwei Tabs keine Nummer
-doppelt vergeben. Der Service Worker hält die ganze App offline, nie die API.
+doppelt vergeben. Der Service Worker hält die ganze App offline, nie die API;
+er öffnet sie auch, wenn ein Proxy mit 404, 5xx oder einer leeren Seite antwortet oder drei Sekunden
+lang nichts kommt. Danach fragt die App erst nach der Sitzung und dann nach dem Tag; nach jeweils
+fünf Sekunden ohne Antwort nimmt sie, was das Gerät sich gemerkt hat. Kommt die Antwort doch noch,
+zeigt Heute sie. Ein Tipp liegt sofort in der Warteschlange, auch wenn ein älterer noch im Netz hängt;
+antwortet der Server nicht in drei Sekunden, zeigt Heute ihn als wartend.

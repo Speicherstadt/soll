@@ -44,6 +44,8 @@ type Optionen<V, T> = {
   immer?: boolean;
   /** what the answer itself tells, written to the cache before the keys load again */
   eintragen?: (client: QueryClient, variablen: V, daten: T) => void;
+  /** writes of the same name go out one after another, in the order they were made */
+  reihe?: string;
 };
 
 /**
@@ -58,6 +60,7 @@ export const aenderung = <V, T = unknown>(
 ) =>
   useMutation(() => ({
     mutationFn: senden,
+    ...(optionen.reihe ? { scope: { id: optionen.reihe } } : {}),
     onSuccess: async (antwort: Antwort<T>, variablen: V, _: unknown, kontext) => {
       if (antwort.ok) optionen.eintragen?.(kontext.client, variablen, antwort.daten);
       if (!antwort.ok && !optionen.immer) return;

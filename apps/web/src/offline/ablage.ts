@@ -94,7 +94,11 @@ const abgeschlossen = (tx: IDBTransaction): Promise<void> =>
 export const indexedDbAblage = (): Ablage => {
   let verbindung: Promise<IDBDatabase> | null = null;
   const db = () => {
-    verbindung ??= oeffnen();
+    // an opening that failed is tried again with the next call
+    verbindung ??= oeffnen().catch((fehler) => {
+      verbindung = null;
+      throw fehler;
+    });
     return verbindung;
   };
   const lesen = async <T>(speicher: string, schluessel: IDBValidKey): Promise<T | undefined> =>

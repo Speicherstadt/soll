@@ -30,6 +30,8 @@ export type TimePickerProps = {
   placeholder?: string;
   class?: string;
   onValue?: (wert: string) => void;
+  /** the text field was left, by keyboard or pointer */
+  onVerlassen?: () => void;
 };
 
 const aktuelleSprache = () =>
@@ -241,6 +243,7 @@ export const TimePicker = (props: TimePickerProps) => {
           setIntern(wert);
           props.onValue?.(wert);
         }}
+        onBlur={() => props.onVerlassen?.()}
         onClick={() => setzeOffen(true)}
       />
       <button

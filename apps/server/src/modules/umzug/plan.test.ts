@@ -275,7 +275,17 @@ describe("the plan of a takeover", () => {
   it("reports a record moved in the old tool and closes the month of the row in Soll only", () => {
     const stempelungen = gespeichert("sandra", zeit("z-1", "2026-08-03", 420, 900));
     const abwesenheiten = new Map([
-      ["a-1", { nutzerId: "sandra", art: "urlaub" as const, von: "2026-08-03", bis: "2026-08-07" }],
+      [
+        "a-1",
+        {
+          nutzerId: "sandra",
+          art: "urlaub" as const,
+          von: "2026-08-03",
+          bis: "2026-08-07",
+          ersterHalb: false,
+          letzterHalb: false,
+        },
+      ],
     ]);
     const vorhanden = { ...stand().vorhanden, stempelungen, abwesenheiten };
     const verschoben: ImportDaten = {

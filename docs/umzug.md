@@ -63,7 +63,8 @@ ausgeschaltet“ ab.
 - Jede übernommene Stempelung, Abwesenheit, jeder Kunde und Auftrag trägt den Import, das Werkzeug
   und seine **Kennung im alten Tool** (`extern_quelle`, `extern_id`). Bei der Person steht in der
   Liste der Stempelungen „übernommen aus Soll-CSV“; die Auskunft nach Art. 15 DSGVO nennt Import,
-  Werkzeug und Kennung jeder übernommenen Stempelung.
+  Werkzeug und Kennung jeder übernommenen Stempelung. Ein Kunde, den man später mit einem Kontakt in
+  Haben verbindet, bleibt für den nächsten Import derselbe.
 - Alles geht über die [Audit-Kette](audit-kette.md) wie jede andere Änderung.
 - Im [Prüfexport](pruefexport.md) ist „erfasst“ bei übernommenen Stempelungen der Zeitpunkt der
   Übernahme; wann sie im alten Tool erfasst wurden, steht in der Originaldatei.
@@ -542,8 +543,9 @@ in `Europe/Berlin` (24-Stunden- oder 12-Stunden-Format mit AM/PM, mit oder ohne 
   die letzten **89 Tage**; ältere Zeiten lädst du als CSV-Export.
 - **Clockify**: API-Schlüssel aus den Profileinstellungen sowie die Region des Arbeitsbereichs
   (Global `api.clockify.me`, EU `euc1`, USA `use2`, UK `euw2`, AU `apse2`). Im Free-Plan erlaubt
-  Clockify 30 Anfragen je Stunde; Soll ruft Seiten nacheinander ab und nur so weit, wie
-  `Last-Page` angibt.
+  Clockify 30 Anfragen je Stunde. Soll ruft Seiten nacheinander ab und nur so weit, wie `Last-Page`
+  angibt, und fragt Aufgaben nur für die Projekte ab, deren Zeiten im Zeitraum eine nennen. Reicht das
+  Kontingent trotzdem nicht, hilft ein kürzerer Zeitraum oder der CSV-Export.
 
 **Was daraus wird**:
 - **Zeiten werden Projektzeit**, keine Stempelungen der Arbeitszeit. Wer Arbeitszeit samt Kommen
@@ -552,6 +554,10 @@ in `Europe/Berlin` (24-Stunden- oder 12-Stunden-Format mit AM/PM, mit oder ohne 
   keinen Kunden, legt Soll es nicht neu an (`kunde_fehlt`); du ordnest es einem bestehenden Auftrag
   zu oder lässt es aus.
 - **Buchung ohne Projekt** wird eine interne Buchung.
+- **Externe** stehen in der Zuordnung, wenn die Datei Projektzeit enthält: Sie buchen in Soll, stempeln
+  aber nicht. Arbeitszeiten und Abwesenheiten, die man ihnen zuordnet, lehnt Soll mit Zeile ab.
+- **Gleiche Namen**: Heißen zwei Personen im Abruf gleich, steht ihre Kennung dahinter
+  („Jan Meyer (2)“), damit du beide einzeln zuordnest.
 - **Buchung ohne Aufgabe**: Wähle in der Zuordnung eine Tätigkeit für „ohne Tätigkeit“; ohne sie
   wird der Eintrag ausgelassen.
 - **Abgelehnt mit Zeile**: laufende Einträge, Einträge unter einer Minute oder ab 24 Stunden,

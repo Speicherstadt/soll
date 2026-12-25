@@ -95,19 +95,27 @@ export const KalenderDialog = (props: { onSchliessen: () => void }) => {
               </p>
             )}
           </Show>
-          <Fehler text={fehler()} />
+          <Fehler text={fehler() || (stand.data.ok ? "" : m.laden_fehler())} />
           <div class="flex flex-wrap justify-end gap-2">
             <Button variant="outline" onClick={() => setOffen(false)}>
               {m.plan_schliessen()}
             </Button>
             <Show when={abo()}>
-              <Button variant="outline" class="text-danger" onClick={() => void widerrufen()}>
+              <Button
+                variant="outline"
+                class="text-danger"
+                disabled={aendern.isPending}
+                onClick={() => void widerrufen()}
+              >
                 {m.plan_kalender_widerrufen()}
               </Button>
             </Show>
-            <Button onClick={() => void ausstellen()}>
-              {abo() ? m.plan_kalender_neu() : m.plan_kalender_erstellen()}
-            </Button>
+            {/* unknown whether there is a link: a new one would end it unasked */}
+            <Show when={stand.data.ok}>
+              <Button disabled={ausstellung.isPending} onClick={() => void ausstellen()}>
+                {abo() ? m.plan_kalender_neu() : m.plan_kalender_erstellen()}
+              </Button>
+            </Show>
           </div>
         </Loading>
       </div>

@@ -8,6 +8,9 @@ import { ruhe } from "../rahmen/ruhe.ts";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { TAG_AENDERT, tagQuelle } from "./quelle.ts";
 
+/** How long a tap waits for the server before the stamp shows as waiting and the buttons go on */
+const GEDULD_MS = 3_000;
+
 /**
  * Stamping on Heute: the running day from the server, the device's offline queue beside it (S-305),
  * and one function for a tap on a button. Soll never stamps by itself (CLAUDE.md).
@@ -49,7 +52,11 @@ export const heuteStempeln = () => {
     mutationFn: async (art: Stempelart): Promise<string> => {
       const eintrag = await schlange.aufnehmen(art);
       if (eintrag) {
-        const abgelehnt = await schlange.senden(neuLaden, eintrag.nummer);
+        const abgelehnt = await Promise.race([
+          schlange.senden(neuLaden, eintrag.nummer),
+          new Promise<false>((fertig) => setTimeout(() => fertig(false), GEDULD_MS)),
+        ]);
+        await schlange.auffrischen();
         if (!abgelehnt) ruhen();
         return "";
       }

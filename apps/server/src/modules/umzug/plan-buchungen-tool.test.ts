@@ -1,7 +1,7 @@
 import { type ImportBuchung, type ImportDaten, leer } from "@soll/import";
 import { describe, expect, it } from "vitest";
 import { planen } from "./plan.ts";
-import { stand, um, ZUORDNUNG } from "./plan-testhilfen.ts";
+import { stand, um, ZUORDNUNG, zeit } from "./plan-testhilfen.ts";
 
 /*
  * The plan of the bookings a tool kept itself (BAULISTE.md S-705): on the project and activity the
@@ -153,5 +153,19 @@ describe("bookings a tool kept itself", () => {
     const plan = planen(daten(MORGEN), ZUORDNUNG, null, s);
     expect(plan.zahlen.projekte.vorhanden).toBe(1);
     expect(plan.buchungen[0]?.projektId).toBe("soll-projekt-id");
+  });
+
+  it("books for external staff, whose time beside the booking is refused", () => {
+    const frieda = { ...ZUORDNUNG, personen: { "Sandra Kühn": "frieda" } };
+    const mitZeit = {
+      ...daten(MORGEN),
+      zeiten: [zeit("10", "2026-09-01", MORGEN.beginn, MORGEN.ende)],
+    };
+    const plan = planen(mitZeit, frieda, null, stand());
+    expect(plan.buchungen.map((b) => b.nutzerId)).toEqual(["frieda"]);
+    expect(plan.stempelungen).toEqual([]);
+    expect(plan.abgelehnt.map((a) => [a.art, a.grund])).toEqual([["zeiten", "person_unbekannt"]]);
+    const fremd = { ...ZUORDNUNG, personen: { "Sandra Kühn": "niemand" } };
+    expect(planen(mitZeit, fremd, null, stand()).buchungen).toEqual([]);
   });
 });

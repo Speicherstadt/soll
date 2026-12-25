@@ -19,16 +19,20 @@ Soll erinnert an drei Dinge:
 bis die Person ihr Gehen stempelt oder nachträgt. Ein automatisches Gehen wäre eine erfundene
 Aufzeichnung (BAG, 13.09.2022, 1 ABR 22/21).
 
-Jede Erinnerung kommt **höchstens einmal**: für dieselbe Schicht nur ein „Ausstempeln vergessen?“,
+Jede Erinnerung kommt **höchstens einmal** an: für dieselbe Schicht nur ein „Ausstempeln vergessen?“,
 für jede Stufe der Pause eine (nach einer Pause kann die nächste Stufe noch einmal kommen), für
-jeden Monat ein „Monat bestätigen“.
+jeden Monat ein „Monat bestätigen“. Erreicht sie niemanden, etwa weil der Mailserver gerade ausfällt,
+versucht Soll es später noch einmal, solange sie fällig ist. Endet der
+Server genau während des Sendens, schickt er sie danach nicht noch einmal.
 
 ## Einschalten
 
 Unter **Einstellungen → Erinnerungen**:
 
 - **Auf diesem Gerät einschalten** fragt den Browser nach der Erlaubnis für Benachrichtigungen und
-  meldet das Gerät für Web Push an. Jedes Gerät wird einzeln angemeldet und abgemeldet. Auf dem
+  meldet das Gerät für Web Push an. Jedes Gerät wird einzeln angemeldet und abgemeldet.
+  Wer sich in Soll abmeldet, meldet das Gerät auch hier ab: An einem geteilten Gerät liest sonst die
+  nächste Person mit. Nach dem Anmelden schaltet man es wieder ein. Auf dem
   iPhone gehen Benachrichtigungen nur, wenn Soll zum Home-Bildschirm hinzugefügt ist.
 - Jede Art lässt sich für sich abschalten.
 - **Per E-Mail, wenn kein Gerät sie bekommt**: Hat die Person kein Gerät angemeldet oder kommt
@@ -56,9 +60,12 @@ Der Server prüft jede Minute für jeden Betrieb mit dem Modul Arbeitszeit, welc
 ist. Das entscheidet eine reine Funktion aus den Stempelungen der letzten Tage, dem Stand des
 Vormonats, den Einstellungen und der Uhrzeit (`faelligeErinnerungen` in
 `apps/server/src/modules/erinnerungen/faellig.ts`); die Pause kommt aus derselben Rechnung wie der
-nächste Befund auf Heute (`tagesstand` in `packages/arbeitszeit`). Bevor eine Erinnerung hinausgeht,
+nächste Befund auf Heute (`naechstePause` in `packages/arbeitszeit`), auch wenn davor noch 8 Stunden
+erreicht werden. Bevor eine Erinnerung hinausgeht,
 wird sie mit Person, Art und Bezug in der Tabelle `erinnerungen` vermerkt, über die Audit-Kette; ein
-eindeutiger Index lässt jede nur einmal zu. Gefragt wird nur, wer erreichbar ist: Wer weder ein
+eindeutiger Index lässt jede nur einmal zu. Nimmt sie weder ein Gerät noch der Mailserver an, nimmt
+Soll den Vermerk zurück und versucht es nach 10 Minuten wieder, dann in doppelten Abständen bis
+höchstens 6 Stunden. Ein Fehler in einem Betrieb steht im Log und hält die anderen nicht auf. Gefragt wird nur, wer erreichbar ist: Wer weder ein
 Gerät noch eine Mail hat, bekommt die Erinnerung, sobald er ein Gerät anmeldet, solange sie noch
 fällig ist.
 

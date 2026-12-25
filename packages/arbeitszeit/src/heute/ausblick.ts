@@ -74,6 +74,16 @@ const erster = (kandidaten: readonly Kandidat[], jetzt: number): Ausblick | null
   return breiteste ?? ausblicke[0] ?? null;
 };
 
+/** While working: the next break owed, also while 8 or 10 hours come before it */
+export const pauseBeiArbeit = (
+  schicht: Schicht,
+  grenzen: ArbzgGrenzen,
+  jetzt: number,
+): Extract<Ausblick, { art: "pause" }> | null => {
+  const naechste = erster(pausen(schicht, grenzen), jetzt);
+  return naechste?.art === "pause" ? naechste : null;
+};
+
 /**
  * While working: the next limit of the running shift (counted as if it ended now, the minute begun
  * included) and of the day, whose minutes are `tagesMinuten`

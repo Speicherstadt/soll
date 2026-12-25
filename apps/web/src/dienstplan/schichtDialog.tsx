@@ -7,7 +7,7 @@ import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
-import { Feld, TextFeld, ZahlFeld, ZeitFeld } from "./felder.tsx";
+import { Feld, TextFeld, ZahlFeld, type Zeiten, ZeitFeld, zeitenGueltig } from "./felder.tsx";
 import {
   eingabeVon,
   PLAN_AENDERT,
@@ -27,7 +27,10 @@ const FEHLER: Record<string, () => string> = {
   ungueltig: () => m.plan_fehler_eingabe(),
 };
 
-const startwerte = (modus: SchichtModus, standortId: string): SchichtEingabe =>
+/** The shift as typed into the form */
+type Werte = Omit<SchichtEingabe, keyof Zeiten> & Zeiten;
+
+const startwerte = (modus: SchichtModus, standortId: string): Werte =>
   modus.art === "bearbeiten"
     ? eingabeVon(modus.schicht)
     : {
@@ -42,8 +45,8 @@ const startwerte = (modus: SchichtModus, standortId: string): SchichtEingabe =>
       };
 
 type Felder = {
-  werte: SchichtEingabe;
-  setze: (teil: Partial<SchichtEingabe>) => void;
+  werte: Werte;
+  setze: (teil: Partial<Werte>) => void;
   personen: readonly Planperson[];
   vorlagen: readonly Vorlage[];
   rollen: readonly string[];
@@ -161,7 +164,9 @@ export const SchichtDialog = (
   };
   const absenden = (event: SubmitEvent) => {
     event.preventDefault();
-    const eingabe = { ...werte(), rolle: werte().rolle.trim() };
+    const getippt = werte();
+    if (!zeitenGueltig(getippt)) return setFehler(m.plan_fehler_eingabe());
+    const eingabe = { ...getippt, rolle: getippt.rolle.trim() };
     // a change keeps the template the shift was planned from; only a new shift names one
     const { vorlageId: _vorlage, ...geaendert } = eingabe;
     void fertig(() =>
@@ -188,6 +193,7 @@ export const SchichtDialog = (
             <Button
               variant="outline"
               class="me-auto text-danger"
+              disabled={senden.isPending}
               onClick={() => void fertig(() => schichtEntfernen(modus.schicht.schichtId))}
             >
               {m.plan_entfernen()}
@@ -196,7 +202,9 @@ export const SchichtDialog = (
           <Button variant="outline" onClick={() => setOffen(false)}>
             {m.abbrechen()}
           </Button>
-          <Button type="submit">{m.plan_speichern()}</Button>
+          <Button type="submit" disabled={senden.isPending}>
+            {m.plan_speichern()}
+          </Button>
         </div>
       </form>
     </Dialog>

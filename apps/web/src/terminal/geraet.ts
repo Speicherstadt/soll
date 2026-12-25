@@ -1,7 +1,7 @@
 import type { kioskRouten } from "../../../server/src/routes/kiosk.ts";
 import { PFAD } from "../abfragen/schluessel.ts";
-import { type Antwort, anfrage, type Route, route } from "../api.ts";
-import { mitFrist } from "./frist.ts";
+import { type Antwort, anfrage, type Route, route, vonSoll } from "../api.ts";
+import { mitFrist } from "../frist.ts";
 import type { Kopplung } from "./typen.ts";
 
 /** Where the tablet keeps its pairing: one per browser, the kiosk has no other user */
@@ -43,7 +43,8 @@ export const KIOSK = {
 
 /**
  * A call of the kiosk's API with the device token, the only credential the tablet holds; a server
- * that does not answer within FRIST_MS counts as no network (S-803)
+ * that does not answer within FRIST_MS counts as no network (S-803), as does a proxy that answers in
+ * its place: the stamp then waits on the tablet
  */
 export const kioskAnfrage = <T>(
   token: string,
@@ -54,5 +55,7 @@ export const kioskAnfrage = <T>(
     anfrage(ziel, {
       ...(body === undefined ? {} : { body }),
       headers: { authorization: `Bearer ${token}` },
-    }),
+    }).then((antwort) =>
+      vonSoll(antwort) ? antwort : { ok: false as const, status: 0, fehler: "netz" },
+    ),
   );

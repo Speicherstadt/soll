@@ -1,4 +1,5 @@
 import type { Offlineeintrag } from "@soll/arbeitszeit";
+import { type Antwort, vonSoll } from "../api.ts";
 import type { Stempel } from "../zeiten/typen.ts";
 
 /**
@@ -49,14 +50,14 @@ export const anfrageFuer = (
  * What an answer means for the entry: taken (2xx, also the same entry again), wait and try later
  * (no network, signed out, no right just now, the server failing, or a session that does not know
  * the device: another person or business signed in meanwhile, e.g. from a tab left open on a shared
- * browser, or the server lost it and the device registers again), or refused for good (the server named what is wrong with this entry)
+ * browser, or the server lost it and the device registers again), or refused for good (the server named what is wrong with this entry).
+ * What a proxy in front of the server answers never decides over an entry: try later.
  */
-export const folge = (status: number, fehler = ""): "uebertragen" | "spaeter" | "abgelehnt" => {
-  if (status >= 200 && status < 300) return "uebertragen";
-  if (status === 0 || status === 401 || status === 403 || status === 408 || status === 429)
-    return "spaeter";
-  if (fehler === "geraet_unbekannt") return "spaeter";
-  return status >= 500 ? "spaeter" : "abgelehnt";
+export const folge = (antwort: Antwort<unknown>): "uebertragen" | "spaeter" | "abgelehnt" => {
+  if (!vonSoll(antwort)) return "spaeter";
+  if (antwort.ok) return "uebertragen";
+  if ([401, 403, 408, 429].includes(antwort.status) || antwort.status >= 500) return "spaeter";
+  return antwort.fehler === "geraet_unbekannt" ? "spaeter" : "abgelehnt";
 };
 
 /** A stamp of Heute that has not reached the server yet */

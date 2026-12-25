@@ -1,5 +1,6 @@
 import { type Stempelart, stempelNachricht } from "@soll/arbeitszeit";
 import type { Antwort } from "../api.ts";
+import { mitFrist } from "../frist.ts";
 import type { Ablage, Geraet } from "./ablage.ts";
 import { anfrageFuer, type Eintrag, folge, kontoSchluessel, wartende } from "./warteschlange.ts";
 
@@ -17,6 +18,11 @@ export type Abhaengigkeiten = {
   jetzt: () => number;
   /** runs `arbeit` alone across the app's tabs (Web Locks), so no number is given twice */
   sperre: <T>(arbeit: () => Promise<T>) => Promise<T>;
+  /**
+   * the same for sending, a lock of its own: a send on a network that hangs must never keep a tap
+   * from being stored
+   */
+  sendeSperre: <T>(arbeit: () => Promise<T>) => Promise<T>;
   neueId: () => string;
 };
 
@@ -52,6 +58,13 @@ const signieren = async (abh: Abhaengigkeiten, privat: CryptoKey, eintrag: Eintr
     ),
   );
 
+/** Changes the stored device under the lock, read afresh: a tap may have numbered on meanwhile */
+const geraetAendern = (abh: Abhaengigkeiten, konto: string, angemeldet: boolean) =>
+  abh.sperre(async () => {
+    const geraet = await abh.ablage.geraet(konto);
+    if (geraet) await abh.ablage.geraetSetzen({ ...geraet, angemeldet });
+  });
+
 /**
  * Whether the session is the person the device belongs to: a tab left open on a shared browser may
  * already send under the next person's session, and a key registered there would make the previous
@@ -80,7 +93,7 @@ const anmelden = async (abh: Abhaengigkeiten, geraet: Geraet): Promise<boolean> 
     body: { schluessel: geraet.schluessel },
   });
   if (!antwort.ok) return false;
-  await abh.ablage.geraetSetzen({ ...geraet, angemeldet: true });
+  await geraetAendern(abh, geraet.konto, true);
   return true;
 };
 
@@ -93,9 +106,8 @@ const anmelden = async (abh: Abhaengigkeiten, geraet: Geraet): Promise<boolean> 
 const neuAnmelden = async (abh: Abhaengigkeiten, konto: string): Promise<boolean> => {
   const geraet = await abh.ablage.geraet(konto);
   if (!geraet) return false;
-  const neu = { ...geraet, angemeldet: false };
-  await abh.ablage.geraetSetzen(neu);
-  return anmelden(abh, neu);
+  await geraetAendern(abh, konto, false);
+  return anmelden(abh, { ...geraet, angemeldet: false });
 };
 
 /**
@@ -115,13 +127,18 @@ export type Versand = {
   wartend: number;
 };
 
-export const warteschlange = (abh: Abhaengigkeiten) => {
+export const warteschlange = (mittel: Abhaengigkeiten) => {
+  // a call that hangs ends as no network, so the next try gets its turn
+  const abh = {
+    ...mittel,
+    api: (...a: Parameters<typeof mittel.api>) => mitFrist(mittel.api(...a)),
+  };
   /**
    * Takes a stamp into the queue: the next number of the device, signed with its key, stored with
    * the device's new last number in one step. Makes the device's key on the first stamp.
    */
   const aufnehmen = (konto: string, art: Stempelart): Promise<Eintrag> => {
-    // the time of the tap, before waiting for the lock: a send on a slow network may hold it
+    // the time of the tap, before waiting for the lock
     const geraetZeitpunkt = abh.jetzt();
     return abh.sperre(async () => {
       const geraet = (await abh.ablage.geraet(konto)) ?? (await geraetErzeugen(abh, konto));
@@ -146,10 +163,11 @@ export const warteschlange = (abh: Abhaengigkeiten) => {
   /**
    * Sends what waits for the person, oldest number first; `live` names the entry just stamped, which
    * goes live when its turn comes. An entry the server took leaves the queue; one it refused stays,
-   * marked; at the first that cannot go now the queue stops, so the numbers arrive in order.
+   * marked; at the first that cannot go now the queue stops, so the numbers arrive in order. A stamp
+   * taken meanwhile is stored at once and goes with the next call.
    */
   const uebertragen = (konto: string, live: number | null = null): Promise<Versand> =>
-    abh.sperre(async () => {
+    abh.sendeSperre(async () => {
       const offen = wartende(await abh.ablage.eintraege(konto));
       const geraet = await abh.ablage.geraet(konto);
       if (offen.length === 0 || !geraet || !(await anmelden(abh, geraet)))
@@ -164,7 +182,7 @@ export const warteschlange = (abh: Abhaengigkeiten) => {
         let antwort = await senden(eintrag);
         if (!antwort.ok && antwort.fehler === "geraet_unbekannt" && (await neuAnmelden(abh, konto)))
           antwort = await senden(eintrag);
-        const was = folge(antwort.status, antwort.ok ? "" : antwort.fehler);
+        const was = folge(antwort);
         if (was === "spaeter") return { uebertragen, wartend: offen.length - index };
         if (was === "uebertragen") await abh.ablage.eintragEntfernen(eintrag);
         else

@@ -7,7 +7,8 @@ import type { Holen } from "./kimai-holen.ts";
  * Fetch from Clockify's API v1 (BAULISTE.md S-707, docs.clockify.me):
  * X-Api-Key header, GET /user, /workspaces/{ws}/clients, /projects, /projects/{id}/tasks,
  * /user/{userId}/time-entries with start/end/page/page-size and Last-Page header. Requests run
- * sequentially and only page as far as Last-Page indicates.
+ * sequentially, only page as far as Last-Page indicates, and ask only for the tasks of projects whose
+ * entries name one.
  */
 
 export const CLOCKIFY_REGIONEN = {
@@ -26,6 +27,8 @@ type Ergebnis<T> = { ok: true; wert: T } | ({ ok: false } & ClockifyFehler);
 
 const GESAMT_MS = 5 * 60_000;
 const SEITE = 200;
+/** Entries are small and many; Clockify's help allows up to 5000 a page */
+const SEITE_EINTRAEGE = 1000;
 
 const holen = async (
   deps: ClockifyDeps,
@@ -75,24 +78,36 @@ const alleSeiten = async (
 
 const isoUtc = (ms: number): string => new Date(ms).toISOString().replace(".000Z", "Z");
 
+/**
+ * The projects an entry of the period names a task of, each once: a plan of 30 requests an hour has
+ * none to spare for the tasks of the other projects, which no booking needs. A project missing from
+ * the list (deleted, or the account no longer sees it) is not asked: its refusal would end the import.
+ */
+const projekteMitAufgabe = (eintraege: readonly unknown[], projekte: readonly unknown[]) => {
+  const bekannt = new Set(projekte.map((projekt) => (projekt as { id?: unknown } | null)?.id));
+  return [
+    ...new Set(
+      eintraege.flatMap((eintrag) => {
+        const { projectId, taskId } = (eintrag ?? {}) as { projectId?: unknown; taskId?: unknown };
+        return typeof projectId === "string" && bekannt.has(projectId) && taskId ? [projectId] : [];
+      }),
+    ),
+  ];
+};
+
 const aufgabenVon = async (
   deps: ClockifyDeps,
   basis: string,
   nurOeffentlich: boolean,
   kopf: Record<string, string>,
   ws: string,
-  projekte: readonly unknown[],
+  projekte: readonly string[],
   bisher: number,
   frist: number,
 ): Promise<Ergebnis<unknown[]>> => {
   const aufgaben: unknown[] = [];
   let summe = bisher;
-  for (const p of projekte) {
-    const pid =
-      typeof p === "object" && p !== null && typeof (p as { id?: unknown }).id === "string"
-        ? (p as { id: string }).id
-        : null;
-    if (!pid) continue;
+  for (const pid of projekte) {
     const teil = await alleSeiten(
       deps,
       basis,
@@ -166,19 +181,6 @@ export const clockifyAbrufen = async (
   if (!projekte.ok) return projekte;
   bisher += projekte.wert.length;
 
-  const aufgaben = await aufgabenVon(
-    deps,
-    basis,
-    nurOeffentlich,
-    kopf,
-    ws,
-    projekte.wert,
-    bisher,
-    frist,
-  );
-  if (!aufgaben.ok) return aufgaben;
-  bisher += aufgaben.wert.length;
-
   const start = isoUtc(beginnInBerlin(zeitraum.von));
   const end = isoUtc(beginnInBerlin(plusTage(zeitraum.bis, 1)));
   const eintraege = await alleSeiten(
@@ -187,11 +189,24 @@ export const clockifyAbrufen = async (
     nurOeffentlich,
     kopf,
     (s) =>
-      `/workspaces/${encodeURIComponent(ws)}/user/${encodeURIComponent(userId)}/time-entries?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&page=${s}&page-size=${SEITE}`,
+      `/workspaces/${encodeURIComponent(ws)}/user/${encodeURIComponent(userId)}/time-entries?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}&page=${s}&page-size=${SEITE_EINTRAEGE}`,
     bisher,
     frist,
   );
   if (!eintraege.ok) return eintraege;
+  bisher += eintraege.wert.length;
+
+  const aufgaben = await aufgabenVon(
+    deps,
+    basis,
+    nurOeffentlich,
+    kopf,
+    ws,
+    projekteMitAufgabe(eintraege.wert, projekte.wert),
+    bisher,
+    frist,
+  );
+  if (!aufgaben.ok) return aufgaben;
 
   return {
     ok: true,

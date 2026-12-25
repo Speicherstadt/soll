@@ -1,8 +1,8 @@
 import { Checkbox } from "@soll/ui";
 import { useQueryClient } from "@tanstack/solid-query";
 import { createSignal, For, Loading, Show } from "solid-js";
-import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
-import { alle, ressourcen } from "../abfragen/schluessel.ts";
+import { type Abgefragt, abfrage, aenderung, daten, listeAendern } from "../abfragen/abfrage.ts";
+import { alle, type Daten, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
@@ -20,6 +20,8 @@ const ARTEN: { art: keyof Wuensche; name: () => string; text: () => string }[] =
   { art: "mail", name: m.erinnerungen_mail, text: m.erinnerungen_mail_text },
 ];
 
+type Ansicht = Daten<typeof ressourcen.erinnerungen>;
+
 /** What a change to the reminders changes: the reminders as loaded */
 const ERINNERUNGEN_AENDERT = [alle(PFAD)];
 
@@ -34,13 +36,23 @@ export const Erinnerungen = () => {
   const ansicht = () => daten(abfrageErinnerungen.data);
   const [fehler, setFehler] = createSignal("");
   const speichern = aenderung(
-    (wuensche: Wuensche) => api(`${PFAD}/wuensche`, { method: "PUT", body: wuensche }),
+    async ({ art, an }: { art: keyof Wuensche; an: boolean }) => {
+      // a write sends all wishes, and the next one goes out before this one is loaded back: each
+      // builds on what the server took last, read only when its turn comes
+      const ressource = ressourcen.erinnerungen();
+      const stand = client.getQueryData<Abgefragt<Ansicht>>(ressource.schluessel);
+      const vorher = stand && daten(stand);
+      if (!vorher) return { ok: false as const, status: 0, fehler: "nicht_geladen" };
+      const wuensche = { ...vorher.wuensche, [art]: an };
+      const antwort = await api(`${PFAD}/wuensche`, { method: "PUT", body: wuensche });
+      if (antwort.ok) listeAendern(client, ressource, (alt) => ({ ...(alt ?? vorher), wuensche }));
+      return antwort;
+    },
     () => ERINNERUNGEN_AENDERT,
+    { reihe: PFAD },
   );
   const setzen = async (art: keyof Wuensche, an: boolean, feld: HTMLInputElement) => {
-    const vorher = ansicht();
-    if (!vorher) return;
-    const antwort = await speichern.mutate({ ...vorher.wuensche, [art]: an });
+    const antwort = await speichern.mutate({ art, an });
     if (!antwort.ok) {
       feld.checked = !an;
       return setFehler(m.fehler_speichern());

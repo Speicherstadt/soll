@@ -97,7 +97,9 @@ const passwortLink = (name: string, deps: CliDeps): number => {
     return 1;
   };
   // opening a missing file would create an empty database there
-  if (bestandPruefen(pfad) !== "soll") return scheitern("no database of Soll in SOLL_DATA_DIR");
+  // (a newer version's database fails there with the migration this binary lacks)
+  if (!["soll", "neuer"].includes(bestandPruefen(pfad)))
+    return scheitern("no database of Soll in SOLL_DATA_DIR");
   const datenbank = oeffneDatenbank(pfad, deps.jetzt());
   try {
     const link = betreiberLink(datenbank.schreibDb, name, deps.jetzt());

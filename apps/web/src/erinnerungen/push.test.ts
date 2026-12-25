@@ -4,6 +4,7 @@ import {
   type Abo,
   ausschalten,
   einschalten,
+  geraetVergessen,
   schluesselBytes,
   standLesen,
   type Umgebung,
@@ -124,5 +125,43 @@ describe("Web Push on this device", () => {
     const { u } = umgebung({ vorhanden, antwort: { ok: false, status: 0, fehler: "netz" } });
     expect(await ausschalten(u)).toEqual({ ok: false, grund: "server" });
     expect(vorhanden.beendet()).toBe(false);
+  });
+});
+
+describe("geraetVergessen, before a sign-out", () => {
+  const vergessen = async (antwort: Antwort<unknown>) => {
+    const vorhanden = abo();
+    const { u, aufrufe } = umgebung({ vorhanden, antwort });
+    return { erlaubt: await geraetVergessen(u), beendet: vorhanden.beendet(), aufrufe };
+  };
+
+  it("takes the device back at the server and ends the subscription", async () => {
+    const ergebnis = await vergessen({ ok: true, status: 204, daten: null });
+    expect(ergebnis).toMatchObject({ erlaubt: true, beendet: true });
+    expect(ergebnis.aufrufe).toEqual([
+      {
+        pfad: "/api/v1/arbeitszeit/erinnerungen/abos",
+        init: { method: "DELETE", body: { endpoint: "https://push.example.test/a" } },
+      },
+    ]);
+  });
+
+  it("ends the subscription also when the server refuses, and keeps it without a connection", async () => {
+    expect(await vergessen({ ok: false, status: 403, fehler: "modul_aus" })).toMatchObject({
+      erlaubt: true,
+      beendet: true,
+    });
+    expect(await vergessen({ ok: false, status: 0, fehler: "netz" })).toMatchObject({
+      erlaubt: false,
+      beendet: false,
+    });
+  });
+
+  it("asks nothing where the device is not registered or has no service worker", async () => {
+    for (const fall of [{}, { ohne: true }]) {
+      const { u, aufrufe } = umgebung(fall);
+      expect(await geraetVergessen(u)).toBe(true);
+      expect(aufrufe).toEqual([]);
+    }
   });
 });

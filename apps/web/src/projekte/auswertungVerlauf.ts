@@ -1,6 +1,6 @@
 import { wochenbeginn } from "@soll/arbeitszeit";
 import { tageVonBis } from "../abwesenheiten/kalender.ts";
-import { type Auswertung, type AuswertungBuchung, nach } from "./auswertungDaten.ts";
+import { type Auswertung, type AuswertungBuchung, abrechenbar, nach } from "./auswertungDaten.ts";
 
 /** A longer span than a month has a bar per week, so the bars stay readable on a phone */
 const TAGE_EINZELN = 31;
@@ -19,10 +19,10 @@ export const gesamtMinuten = (balken: Balken): number =>
 
 export type Verlauf = { jeWoche: boolean; balken: Balken[] };
 
-/** Billable is what is on an order with a billable activity, internal all else (docs, "Auslastung") */
-const summe = (buchungen: readonly AuswertungBuchung[], abrechenbar: boolean): number =>
+/** The minutes that are billable, or those that are internal */
+const summe = (buchungen: readonly AuswertungBuchung[], berechnet: boolean): number =>
   buchungen
-    .filter((b) => (b.auftrag !== null && b.taetigkeit.abrechenbar) === abrechenbar)
+    .filter((b) => abrechenbar(b) === berechnet)
     .reduce((minuten, b) => minuten + b.minuten, 0);
 
 /** The booked minutes of the selection per day, or per week from Monday; none booked is 0 */

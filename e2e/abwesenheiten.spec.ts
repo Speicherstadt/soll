@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { heuteImDienst, senden, weberMitSandra } from "./betrieb.ts";
+import { betriebAnlegen, heuteImDienst, senden, weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
 test.use({ locale: "de" });
@@ -116,4 +116,60 @@ test("Sandra reports sick; the team sees only „abwesend“, the owner the eAU 
   await expect(jonas.getByRole("region", { name: t("abw_erinnerungen_titel") })).toHaveCount(0);
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations).toEqual([]);
+});
+
+test("after a child was reported sick the form reports oneself again, as it shows", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/abwesenheiten");
+  const karte = page.getByRole("region", { name: t("abw_krank_titel") });
+  await karte.getByLabel(t("abw_krank_kind")).check();
+  await karte.getByRole("button", { name: t("abw_krank_melden") }).click();
+  await expect(page.getByRole("status").filter({ hasText: t("abw_krank_gemeldet") })).toBeVisible();
+  await expect(karte.getByLabel(t("abw_krank_ich"), { exact: true })).toBeChecked();
+  await expect(karte.getByLabel(t("abw_kind"), { exact: true })).toHaveCount(0);
+  const anfrage = page.waitForRequest((r) => r.url().endsWith("/krank"));
+  await karte.getByRole("button", { name: t("abw_krank_melden") }).click();
+  expect((await anfrage).postDataJSON()).toMatchObject({ art: "krank", kind: null });
+});
+
+test("a refused report of a sick child keeps the form as filled in", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.route("**/abwesenheiten/krank", (route) =>
+    route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  await page.goto("/abwesenheiten");
+  const karte = page.getByRole("region", { name: t("abw_krank_titel") });
+  await karte.getByLabel(t("abw_krank_kind")).check();
+  await karte.getByLabel(t("abw_kind"), { exact: true }).selectOption("2");
+  await karte.getByRole("button", { name: t("abw_krank_melden") }).click();
+  await expect(page.getByRole("alert").filter({ hasText: t("fehler_speichern") })).toBeVisible();
+  await expect(karte.getByLabel(t("abw_krank_kind"))).toBeChecked();
+  await expect(karte.getByLabel(t("abw_kind"), { exact: true })).toHaveValue("2");
+});
+
+test("a refused choice springs back: the certificate and the day it is due", async ({ page }) => {
+  await betriebAnlegen(page);
+  const ablehnen = (pfad: string) =>
+    page.route(`**/abwesenheiten/${pfad}`, (route) =>
+      route.fulfill({ status: 500, json: { fehler: "intern" } }),
+    );
+  await ablehnen("*/bescheinigung");
+  await page.goto("/abwesenheiten");
+  const karte = page.getByRole("region", { name: t("abw_krank_titel") });
+  await karte.getByRole("button", { name: t("abw_krank_melden") }).click();
+  const bescheinigung = karte.getByLabel(t("abw_bescheinigung"), { exact: true });
+  await bescheinigung.selectOption("eau");
+  await expect(page.getByRole("alert").filter({ hasText: t("fehler_speichern") })).toBeVisible();
+  await expect(bescheinigung).toHaveValue("");
+
+  await ablehnen("einstellungen");
+  await page.goto("/einstellungen");
+  const abTag = page.getByLabel(t("abw_einstellung_label"), { exact: true });
+  const vorher = await abTag.inputValue();
+  await abTag.selectOption({ index: 0 });
+  await expect(page.getByRole("alert").filter({ hasText: t("fehler_speichern") })).toBeVisible();
+  await expect(abTag).toHaveValue(vorher);
 });

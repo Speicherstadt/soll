@@ -17,7 +17,8 @@ export type ProjekteUebersicht = {
   aktiveTaetigkeiten: number;
   abrechenbareTaetigkeiten: number;
   abrechenbarProzent: number;
-  taetigkeitNamen: string[];
+  /** the first activities; the app names the fixed ones in each language (`taetigkeitName`) */
+  ersteTaetigkeiten: Taetigkeit[];
 };
 
 /** Clamps a budget consumption line to 0..100 % for progress bar rendering. */
@@ -77,7 +78,6 @@ export const projekteUebersichtDaten = (daten: {
     aktiveTaetigkeitenListe.length > 0
       ? Math.round((abrechenbareTaetigkeiten / aktiveTaetigkeitenListe.length) * 100)
       : 0;
-  const taetigkeitNamen = aktiveTaetigkeitenListe.slice(0, 4).map((t) => t.name);
 
   return {
     aktiveAuftraege: aktiveAuftraegeListe.length,
@@ -91,6 +91,6 @@ export const projekteUebersichtDaten = (daten: {
     aktiveTaetigkeiten: aktiveTaetigkeitenListe.length,
     abrechenbareTaetigkeiten,
     abrechenbarProzent,
-    taetigkeitNamen,
+    ersteTaetigkeiten: aktiveTaetigkeitenListe.slice(0, 4),
   };
 };

@@ -46,6 +46,7 @@ export const stand = (aenderung: Partial<Stand> = {}): Stand => {
     jetzt: um("2026-11-25T12:00:00+01:00"),
     module: { arbeitszeit: true, projektzeit: true, dienstplan: true },
     mitglieder: new Set(["sandra", "max"]),
+    bucher: new Set(["sandra", "max", "frieda"]),
     vorhanden: {
       stempelungen: new Map(),
       abwesenheiten: new Map(),

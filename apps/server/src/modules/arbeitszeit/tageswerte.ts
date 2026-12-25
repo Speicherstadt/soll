@@ -1,6 +1,6 @@
 import { type Abwesenheit, type SollGrundlagen, type Tag, tagesSoll } from "@soll/arbeitszeit";
 import type { Db } from "../../db/oeffnen.ts";
-import { sollGrundlagen } from "./grundlagen.ts";
+import { imArbeitsverhaeltnis, sollGrundlagen } from "./grundlagen.ts";
 import type { Monatsinhalt, Summen } from "./monatsinhalt.ts";
 import { sollAm } from "./zuordnungen.ts";
 
@@ -37,7 +37,7 @@ export const tageswerte = (
 ): Tageswert[] => {
   const grundlagen = sollGrundlagen(db, betriebId, nutzerId, tage);
   const ohneModell = (tag: Tag, { beschaeftigung, plan }: SollGrundlagen) =>
-    tag >= beschaeftigung.eintritt &&
+    imArbeitsverhaeltnis(beschaeftigung, tag) &&
     !plan?.has(tag) &&
     sollAm(db, betriebId, nutzerId, tag) === null;
   return tage.map((tag) => {

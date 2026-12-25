@@ -103,6 +103,9 @@ dem Ger채t und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
 - Lehnt der Server eine Stempelung ab (etwa weil der Monat schon abgeschlossen ist), bleibt sie unter
   **Nicht angenommen** sichtbar; sie wird nicht noch einmal gesendet und l채sst sich mit Grund
   nachtragen.
+- Nach dem [letzten Tag im Betrieb](anmeldung.md#austritt) nimmt der Server nichts mehr an, auch keine
+  채lteren Stempelungen. Was noch wartet, bleibt auf dem Ger채t; der Betrieb tr채gt die Zeiten mit Grund
+  nach.
 
 Soll stempelt auch ohne Netz **nie selbst aus**: In der Warteschlange steht nur, was die Person
 getippt hat.
@@ -196,7 +199,7 @@ aus ist:
 | `POST /stempelungen/nachtrag` | `{ nutzerId?, art, zeitpunkt, grund }` | selbst; andere: Inhaber, Planer |
 | `PATCH /stempelungen/:id` | `{ art, zeitpunkt, grund }`, h채ngt eine neue Zeile an | selbst; andere: Inhaber, Planer |
 | `POST /stempelungen/:id/entfernen` | `{ grund }`, h채ngt eine Entfernung an | selbst; andere: Inhaber, Planer |
-| `GET /personen` | wer stempelt, mit dem Modell von heute | Inhaber, Planer, Lohnb체ro |
+| `GET /personen` | wer stempelt, mit dem Modell von heute, dazu mit `frueher: true`, wer nicht mehr stempelt oder ausgeschieden ist, aber Zeiten oder Abwesenheiten hat | Inhaber, Planer, Lohnb체ro |
 | `PUT /personen/:nutzerId/modell` | `{ modellId, gueltigAb? }` | Inhaber |
 
 Die Tabelle `stempelungen` hat `betrieb_id`, die Person, Art, Zeitpunkt (Server) und Zeitpunkt des

@@ -4,7 +4,7 @@ import type { Auth } from "../auth/auth.ts";
 import { darf, type Recht } from "../auth/rollen.ts";
 import type { Db } from "../db/oeffnen.ts";
 import { type Modul, modulAktiv } from "../modules/betrieb/index.ts";
-import { mitgliedschaftVon } from "../modules/mitglieder/index.ts";
+import { aktivesMitglied } from "../modules/mitglieder/index.ts";
 import {
   type Abgelehnt,
   type Angemeldet,
@@ -16,21 +16,29 @@ import {
 
 /**
  * Who calls, for which business, in which role: set by `angemeldet` for every route of /api/v1.
- * `zugangId` names the personal access token of the call, null for a session (S-607).
+ * `zugangId` names the personal access token of the call, null for a session (S-607); `sitzungId` the
+ * session, null for a token.
  */
 export type Anfrage = {
-  Variables: { nutzerId: string; betriebId: string; rolle: string; zugangId: string | null };
+  Variables: {
+    nutzerId: string;
+    betriebId: string;
+    rolle: string;
+    zugangId: string | null;
+    sitzungId: string | null;
+  };
 };
 
 const sitzungAnmelden = async (
   auth: Auth,
   db: Db,
   headers: Headers,
+  jetzt: number,
 ): Promise<Angemeldet | Abgelehnt> => {
   const sitzung = await auth.sitzung(headers);
   if (!sitzung) return { ok: false, status: 401, fehler: "nicht_angemeldet" };
   if (!sitzung.betriebId) return { ok: false, status: 403, fehler: "kein_betrieb" };
-  const mitglied = mitgliedschaftVon(db, sitzung.betriebId, sitzung.nutzerId);
+  const mitglied = aktivesMitglied(db, sitzung.betriebId, sitzung.nutzerId, jetzt);
   if (!mitglied) return { ok: false, status: 403, fehler: "kein_mitglied" };
   return {
     ok: true,
@@ -38,6 +46,7 @@ const sitzungAnmelden = async (
     betriebId: sitzung.betriebId,
     rolle: mitglied.rolle,
     zugangId: null,
+    sitzungId: sitzung.sitzungId,
   };
 };
 
@@ -51,7 +60,7 @@ export const abgelehnt = (c: Context, anmeldung: Abgelehnt) => {
  * token in the token's business. State-changing cookie requests must pass the origin check
  * (Sec-Fetch-Site: same-origin, or Origin/Referer matching the instance URL) to stop cross-site
  * and sibling-subdomain CSRF. The role comes from Soll's mirror of the membership at every call,
- * so a member removed from the business loses access at once, and a token never carries more than
+ * so a new role holds at once and whoever left the business has no access after their last day, and a token never carries more than
  * its person's role. A wrong token is refused, never answered from a session beside it.
  */
 export const angemeldet = (
@@ -69,13 +78,14 @@ export const angemeldet = (
     const intern = (c.env as Record<symbol, unknown> | undefined)?.[MCP_INTERN] === true;
     const anmeldung =
       token === null
-        ? await sitzungAnmelden(auth, db, c.req.raw.headers)
+        ? await sitzungAnmelden(auth, db, c.req.raw.headers, zugang.jetzt())
         : tokenAnmelden(db, zugang, token, { zaehlen: !intern });
     if (!anmeldung.ok) return abgelehnt(c, anmeldung);
     c.set("nutzerId", anmeldung.nutzerId);
     c.set("betriebId", anmeldung.betriebId);
     c.set("rolle", anmeldung.rolle);
     c.set("zugangId", anmeldung.zugangId);
+    c.set("sitzungId", anmeldung.sitzungId);
     await next();
   };
 };

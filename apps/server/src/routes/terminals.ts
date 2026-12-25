@@ -1,8 +1,9 @@
+import { tagInBerlin } from "@soll/arbeitszeit";
 import { Hono } from "hono";
 import { z } from "zod";
 import { darf } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { mitgliederMitNamen, mitgliedschaftVon } from "../modules/mitglieder/index.ts";
+import { aktivesMitglied, mitgliederAm } from "../modules/mitglieder/index.ts";
 import { mitPin } from "../modules/pin/index.ts";
 import {
   ausweisAusstellen,
@@ -40,7 +41,7 @@ export const terminalRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
       const betriebId = c.get("betriebId");
       const pins = mitPin(db, betriebId);
       const ausweise = mitAusweis(db, betriebId);
-      const personen = mitgliederMitNamen(db, betriebId)
+      const personen = mitgliederAm(db, betriebId, tagInBerlin(jetzt()))
         .filter((mitglied) => darf(mitglied.rolle, "stempeln"))
         .map(({ nutzerId, name }) => ({
           nutzerId,
@@ -67,7 +68,7 @@ export const terminalRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
     )
     .post("/ausweise/:nutzerId", (c) => {
       const nutzerId = c.req.param("nutzerId");
-      const mitglied = mitgliedschaftVon(db, c.get("betriebId"), nutzerId);
+      const mitglied = aktivesMitglied(db, c.get("betriebId"), nutzerId, jetzt());
       if (!mitglied || !darf(mitglied.rolle, "stempeln"))
         return c.json({ fehler: "unbekannt" }, 404);
       return c.json(

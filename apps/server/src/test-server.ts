@@ -1,6 +1,9 @@
 import { dirname, join } from "node:path";
+import { plusTage, tagInBerlin } from "@soll/arbeitszeit";
 import { createApp } from "./app.ts";
 import { createAuth } from "./auth/auth.ts";
+import { mitgliedAufnehmen } from "./auth/mitglieder.ts";
+import { inEinem } from "./auth/passwort.ts";
 import { testDatenbank } from "./db/test-db.ts";
 import { ersatzHolen } from "./kimai-ersatz.ts";
 import type { Schichtquelle } from "./modules/arbeitszeit/index.ts";
@@ -143,6 +146,36 @@ const testApp = (optionen: Optionen, jetzt: () => number) => {
   return { datenbank, geheimerSchluessel, vapid, auth, app };
 };
 
+/** What happens to people in a business: joining a further one, a new role, leaving */
+const personalHelfer = (
+  schreibDb: ReturnType<typeof testDatenbank>["schreibDb"],
+  jetzt: () => number,
+) => {
+  /** Makes an account a member of a further business, or again of one it was removed from */
+  const aufnehmen = (nutzerId: string, betriebId: string, rolle: string) =>
+    inEinem(schreibDb, () =>
+      mitgliedAufnehmen(
+        schreibDb,
+        { betriebId, akteur: nutzerId, jetzt: jetzt() },
+        nutzerId,
+        rolle,
+      ),
+    );
+
+  type Anfrage = (pfad: string, init: { method: string; body: unknown }) => Promise<Response>;
+  type Aufrufer = { anfrage: Anfrage };
+  const rolleAendern = (wer: Aufrufer, nutzerId: string, rolle: string) =>
+    wer.anfrage(`/api/v1/mitglieder/${nutzerId}/rolle`, { method: "PUT", body: { rolle } });
+  /** Lets a person leave; without a day at once: their last day was yesterday */
+  const ausscheiden = (wer: Aufrufer, nutzerId: string, letzterTag?: string) =>
+    wer.anfrage(`/api/v1/mitglieder/${nutzerId}/austritt`, {
+      method: "PUT",
+      body: { letzterTag: letzterTag ?? plusTage(tagInBerlin(jetzt()), -1) },
+    });
+
+  return { aufnehmen, rolleAendern, ausscheiden };
+};
+
 /**
  * A server on a fresh test database with Better Auth, and helpers to act as people over HTTP, as a
  * browser would (cookies between calls)
@@ -227,6 +260,7 @@ export const testServer = (optionen: Optionen = {}) => {
 
   return {
     ...datenbank,
+    ...personalHelfer(datenbank.schreibDb, jetzt),
     app,
     auth,
     browser,

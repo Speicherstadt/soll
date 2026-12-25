@@ -56,8 +56,8 @@ ankommt, lehnt der Server ab; sie wird als Gegeneintrag erfasst.
 Inhaber und Planer öffnen unter **Zeiten → Monatsabschluss** mit **Alle Personen** die Liste des Monats:
 je Person, ob sie bestätigt hat, ob abgeschlossen ist, offene Schichten, die Zahl der Verstöße und
 Hinweise und der Saldo. Ein Klick auf den Namen öffnet den Monat der Person. In der Liste stehen alle, die
-bis zum Ende des Monats im Betrieb waren und stempeln, und wer im Monat gestempelt hat, auch wenn die
-Person inzwischen ausgeschieden ist.
+bis zum Ende des Monats im Betrieb waren und stempeln, und wer im Monat gestempelt hat, Urlaub hatte oder
+krank war, auch wenn die Person inzwischen [ausgeschieden](anmeldung.md#austritt) ist.
 
 Der Inhaber wählt mehrere Monate aus und schließt sie zusammen ab. Das tut je Person dasselbe wie
 **Monat abschließen**: Jeder Monat wird für sich geprüft, bekommt seinen eigenen Prüfwert, und der

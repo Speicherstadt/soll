@@ -5,10 +5,10 @@ import {
   apiZugaenge,
   einladungen,
   kalenderAbos,
-  mitgliedschaften,
   passwortVorgaenge,
   pins,
 } from "../../db/schema.ts";
+import { mitgliedschaftVon } from "../mitglieder/index.ts";
 import { iso } from "./zeit.ts";
 
 /*
@@ -65,13 +65,12 @@ const anmeldewegeVon = (db: Db, nutzerId: string) => ({
     })),
 });
 
-const mitgliedschaftVon = (db: Db, betriebId: string, nutzerId: string) => {
-  const zeile = db
-    .select()
-    .from(mitgliedschaften)
-    .where(and(eq(mitgliedschaften.betriebId, betriebId), eq(mitgliedschaften.nutzerId, nutzerId)))
-    .get();
-  return zeile ? { rolle: zeile.rolle, seit: iso(zeile.seit) } : null;
+/** Role, joining and, once entered, the last day in the business (#180) */
+const mitgliedschaftTeil = (db: Db, betriebId: string, nutzerId: string) => {
+  const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
+  return mitglied
+    ? { rolle: mitglied.rolle, seit: iso(mitglied.seit), letzterTag: mitglied.letzterTag }
+    : null;
 };
 
 const pinVon = (db: Db, betriebId: string, nutzerId: string) => {
@@ -158,7 +157,7 @@ export const kontoteil = (
   konto: kontoVon(db, nutzerId),
   anmeldung: anmeldewegeVon(db, nutzerId),
   sitzungen: sitzungenVon(db, betriebId, nutzerId),
-  mitgliedschaft: mitgliedschaftVon(db, betriebId, nutzerId),
+  mitgliedschaft: mitgliedschaftTeil(db, betriebId, nutzerId),
   pin: pinVon(db, betriebId, nutzerId),
   einladungen: einladungenVon(db, betriebId, nutzerId),
   zugaenge: zugaengeVon(db, betriebId, nutzerId),

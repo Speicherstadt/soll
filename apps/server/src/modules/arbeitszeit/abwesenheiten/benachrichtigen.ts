@@ -1,9 +1,9 @@
-import type { Abwesenheitsart, Tag } from "@soll/arbeitszeit";
+import { type Abwesenheitsart, type Tag, tagInBerlin } from "@soll/arbeitszeit";
 import { datumText } from "@soll/export";
 import { darf, type Recht } from "../../../auth/rollen.ts";
 import type { Db } from "../../../db/oeffnen.ts";
 import { type Mailer, zustellbar } from "../../mail/index.ts";
-import { adresseVon, mitgliederMitNamen, namenVon } from "../../mitglieder/index.ts";
+import { adresseVon, mitgliederAm, namenVon } from "../../mitglieder/index.ts";
 import type { AbwesenheitZeile } from "./lesen.ts";
 import type { GeplanteSchicht } from "./plan.ts";
 
@@ -39,8 +39,14 @@ const senden = async (
 };
 
 /** The addresses of the members with a right, except the person the absence is of */
-const adressenMit = (db: Db, betriebId: string, recht: Recht, ausser: string): string[] =>
-  mitgliederMitNamen(db, betriebId)
+const adressenMit = (
+  db: Db,
+  betriebId: string,
+  recht: Recht,
+  ausser: string,
+  jetzt: number,
+): string[] =>
+  mitgliederAm(db, betriebId, tagInBerlin(jetzt))
     .filter((m) => m.nutzerId !== ausser && darf(m.rolle, recht))
     .map((m) => adresseVon(db, m.nutzerId))
     .filter(zustellbar);
@@ -48,11 +54,16 @@ const adressenMit = (db: Db, betriebId: string, recht: Recht, ausser: string): s
 const nameVon = (db: Db, nutzerId: string) => namenVon(db, [nutzerId]).get(nutzerId) ?? "";
 
 /** A new request, to whoever decides on it */
-export const antragMelden = async (db: Db, mail: Mailer | null, zeile: AbwesenheitZeile) => {
+export const antragMelden = async (
+  db: Db,
+  mail: Mailer | null,
+  zeile: AbwesenheitZeile,
+  jetzt: number,
+) => {
   const name = nameVon(db, zeile.nutzerId);
   await senden(
     mail,
-    adressenMit(db, zeile.betriebId, "abwesenheiten:freigeben", zeile.nutzerId),
+    adressenMit(db, zeile.betriebId, "abwesenheiten:freigeben", zeile.nutzerId, jetzt),
     `Antrag: ${ART[zeile.art]} von ${name}`,
     `${name} beantragt ${ART[zeile.art]} ${zeitraum(zeile)}. Du kannst den Antrag in Soll unter Abwesenheiten freigeben oder ablehnen.`,
   );
@@ -99,13 +110,24 @@ export const krankheitMelden = async (
   mail: Mailer | null,
   zeile: AbwesenheitZeile,
   angaben: { faelligAm: Tag | null; offeneSchichten: readonly GeplanteSchicht[] },
+  jetzt: number,
 ) => {
   const name = nameVon(db, zeile.nutzerId);
-  const gesundheit = adressenMit(db, zeile.betriebId, "abwesenheiten:gesundheit", zeile.nutzerId);
-  const planer = adressenMit(db, zeile.betriebId, "abwesenheiten:freigeben", zeile.nutzerId).filter(
-    (adresse) => !gesundheit.includes(adresse),
+  const gesundheit = adressenMit(
+    db,
+    zeile.betriebId,
+    "abwesenheiten:gesundheit",
+    zeile.nutzerId,
+    jetzt,
   );
-  const planend = adressenMit(db, zeile.betriebId, "plan:planen", zeile.nutzerId);
+  const planer = adressenMit(
+    db,
+    zeile.betriebId,
+    "abwesenheiten:freigeben",
+    zeile.nutzerId,
+    jetzt,
+  ).filter((adresse) => !gesundheit.includes(adresse));
+  const planend = adressenMit(db, zeile.betriebId, "plan:planen", zeile.nutzerId, jetzt);
   const veroeffentlicht = angaben.offeneSchichten.filter((schicht) => !schicht.entwurf);
   /** Sends to each address the shifts it may know of */
   const jeSicht = async (an: readonly string[], betreff: string, zeilen: readonly string[]) => {

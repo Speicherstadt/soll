@@ -120,11 +120,17 @@ export const demoStartzustand = (): DemoZustand => ({
 });
 
 export const DEMO_PERSONEN = [
-  { nutzerId: "jonas", name: "Jonas Weber", rolle: "inhaber", modellId: "m1" },
-  { nutzerId: "anna", name: "Anna Brandt", rolle: "planer", modellId: "m1" },
-  { nutzerId: "sandra", name: "Sandra Kowalski", rolle: "mitarbeiter", modellId: "m1" },
-  { nutzerId: "max", name: "Max Petersen", rolle: "mitarbeiter", modellId: "m1" },
-  { nutzerId: "leon", name: "Leon Schulz", rolle: "mitarbeiter", modellId: "m2" },
+  { nutzerId: "jonas", name: "Jonas Weber", rolle: "inhaber", modellId: "m1", frueher: false },
+  { nutzerId: "anna", name: "Anna Brandt", rolle: "planer", modellId: "m1", frueher: false },
+  {
+    nutzerId: "sandra",
+    name: "Sandra Kowalski",
+    rolle: "mitarbeiter",
+    modellId: "m1",
+    frueher: false,
+  },
+  { nutzerId: "max", name: "Max Petersen", rolle: "mitarbeiter", modellId: "m1", frueher: false },
+  { nutzerId: "leon", name: "Leon Schulz", rolle: "mitarbeiter", modellId: "m2", frueher: false },
 ] satisfies Daten<typeof ressourcen.personen>["personen"];
 
 export const DEMO_MODELLE = [

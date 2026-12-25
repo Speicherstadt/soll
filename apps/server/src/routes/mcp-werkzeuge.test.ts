@@ -101,18 +101,8 @@ describe("the MCP tools", () => {
   });
 
   it("stop at once when the person leaves the business", async () => {
-    const { jonas, sandra, senden } = await mitToken();
-    const organisation = await json(
-      await jonas.anfrage(
-        `/api/auth/organization/get-full-organization?organizationId=${jonas.betriebId}`,
-      ),
-    );
-    const mitglied = (organisation.members as { id: string; userId: string }[]).find(
-      (m) => m.userId === sandra.nutzerId,
-    );
-    await jonas.anfrage("/api/auth/organization/remove-member", {
-      body: { memberIdOrEmail: mitglied?.id, organizationId: jonas.betriebId },
-    });
+    const { server, jonas, sandra, senden } = await mitToken();
+    await server.ausscheiden(jonas, sandra.nutzerId);
     const antwort = await senden({ jsonrpc: "2.0", id: 1, method: "tools/list" });
     expect(antwort.status).toBe(403);
   });

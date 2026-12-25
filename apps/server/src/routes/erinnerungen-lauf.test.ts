@@ -1,3 +1,4 @@
+import { plusTage } from "@soll/arbeitszeit";
 import { describe, expect, it } from "vitest";
 import {
   aboSpeichern,
@@ -51,6 +52,18 @@ describe("Ausstempeln vergessen", () => {
     expect(c.smtp.empfangen[0]?.betreff).toBe("Ausstempeln vergessen?");
     expect(c.smtp.empfangen[0]?.text).toContain("seit 07:00 Uhr");
     expect(c.smtp.empfangen[0]?.text).toContain(`${TEST_URL}/`);
+  });
+});
+
+describe("someone whose last day has passed (#180)", () => {
+  it("gets no message any more, by push or mail", async () => {
+    const c = await cafe();
+    await c.abonnieren(c.tom, "tom");
+    await c.stempeln(c.tom, "kommen", um(TAG, "07:00"));
+    await c.server.ausscheiden(c.mia, c.tom.nutzerId, plusTage(TAG, -1));
+    expect(await c.lauf(um(TAG, "17:00"))).toEqual([]);
+    expect(c.dienst.zugestellt).toEqual([]);
+    expect(c.smtp.empfangen).toEqual([]);
   });
 });
 

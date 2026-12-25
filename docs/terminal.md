@@ -189,6 +189,8 @@ Was dabei auf dem Tablet liegt und wie der Server es prüft:
   Ausweis nicht lesbar, Terminal bis Mitternacht gesperrt, Monat schon abgeschlossen), und jede Lücke in den Nummern. Ohne Netz kann
   das Tablet eine falsche PIN nicht erkennen; die Person sieht „gespeichert“, der Inhaber später die
   Ablehnung und trägt die Stempelung bei Bedarf mit Grund nach.
+- **Nach einem [Austritt](anmeldung.md#austritt)** zählt, wann gestempelt wurde, nicht wann übertragen:
+  Einträge bis zum Ende des letzten Tages gelten, spätere lehnt der Server als unbekannt ab.
 - **Entkoppeln** wirkt auch hier: Ein widerrufenes Terminal überträgt nichts mehr.
 
 Fehlt dem Browser WebCrypto oder IndexedDB (etwa ohne HTTPS), stempelt das Terminal nur mit Netz

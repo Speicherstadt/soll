@@ -11,6 +11,7 @@ import { dateispeicher } from "../modules/umzug/index.ts";
 import { abspielen, type Pruefwert } from "./ablauf.ts";
 import { type Aufgebaut, betriebAufbauen } from "./aufbau.ts";
 import { BETRIEBE, CAFE, WEBER } from "./betriebe.ts";
+import { erwarten } from "./client.ts";
 import { aufbauZeit, ereignisseBis } from "./plan.ts";
 import { type Zeitraum, zeitraumVon } from "./zeitraum.ts";
 
@@ -95,6 +96,12 @@ const spielen = async (
   const weber = await betriebAufbauen(umgebung, WEBER, angaben.heute);
   const cafe = await betriebAufbauen(umgebung, CAFE, angaben.heute);
   const pruefwerte = await abspielen({ weber, cafe }, PINS, ereignisse, uhrStellen);
+  // one invitation nobody has accepted yet, for the list under Einstellungen › Personen (#180)
+  const jonas = weber.personen.get("jonas")?.anfrage;
+  if (jonas)
+    await erwarten(jonas, "/api/v1/einladungen", {
+      body: { name: "Emre Yıldız", rolle: "mitarbeiter" },
+    });
   const befunde = (betriebId: string) => kettePruefen(offen.db, betriebId).length;
   return {
     ok: true,

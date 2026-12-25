@@ -78,7 +78,7 @@ Wartung 65 €; die Fahrt ist nicht abrechenbar. Für den Auftrag „Bäder Elbh
 unterschreibt die Kundin den [Stundennachweis](projektzeit.md) des mittleren Monats. Sandra und Anna
 nehmen Urlaub, der Inhaber gibt ihn frei; Max ist vier Tage krank, am vierten Tag ist die eAU
 abgerufen. Anna trägt ein vergessenes „Gehen“ nach und korrigiert ein zu spät gestempeltes „Kommen“,
-jeweils mit Grund.
+jeweils mit Grund. Eine Einladung für Emre Yıldız ist noch offen.
 
 **Café Elbblick** (Arbeitszeit, Dienstplan, Terminal): montags Ruhetag. Lea plant jede Woche am
 Donnerstag davor und veröffentlicht sie; alle stempeln am Tablet am Tresen mit ihrer PIN. Yusuf hat

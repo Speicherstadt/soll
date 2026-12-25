@@ -1,24 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { dateiText, exportPfad, PFAD, weberMitOktober, ZUORDNUNG } from "./datev-testhilfen.ts";
-import { json, nachtrag, um } from "./monat-testhilfen.ts";
+import { abschliessen, json, nachtrag, um } from "./monat-testhilfen.ts";
 
 /* Findings of the independent review of S-308 (PR #35) */
 
 type Welt = Awaited<ReturnType<typeof weberMitOktober>>;
 
 const entfernen = async (w: Welt, nutzerId: string) => {
-  const organisation = await json(
-    await w.jonas.anfrage(
-      `/api/auth/organization/get-full-organization?organizationId=${w.jonas.betriebId}`,
-    ),
-  );
-  const mitglied = (organisation.members as { id: string; userId: string }[]).find(
-    (m) => m.userId === nutzerId,
-  );
-  const weg = await w.jonas.anfrage("/api/auth/organization/remove-member", {
-    body: { memberIdOrEmail: mitglied?.id, organizationId: w.jonas.betriebId },
-  });
-  expect(weg.status).toBe(200);
+  const weg = await w.server.ausscheiden(w.jonas, nutzerId);
+  expect(weg.status).toBe(204);
 };
 
 describe("personnel numbers", () => {
@@ -92,7 +82,7 @@ describe("a person who left another business", () => {
   });
 });
 
-describe("a person who stamped in the month without a model and left", () => {
+describe("a person who stamped in the month without a model and was removed before #180", () => {
   it("keeps the export from being written instead of being left out silently", async () => {
     const w = await weberMitOktober();
     await w.zuordnung();
@@ -103,7 +93,8 @@ describe("a person who stamped in the month without a model and left", () => {
       expect((await nachtrag(w.anna, { art, zeitpunkt: um(zeit), grund: "Zettel" })).status).toBe(
         201,
       );
-    await entfernen(w, w.anna.nutzerId);
+    // before Soll knew a last day the membership was simply gone
+    w.server.sqlite.run("DELETE FROM mitgliedschaften WHERE nutzer_id = ?", [w.anna.nutzerId]);
     const antwort = await w.lohn.anfrage(exportPfad("2026-10", "lodas"));
     expect(antwort.status).toBe(409);
     expect((await json(antwort)).fehlend).toContainEqual(
@@ -118,6 +109,61 @@ describe("a person who stamped in the month without a model and left", () => {
     expect(danach.status).toBe(409);
     expect((await json(danach)).fehlend).toContainEqual(
       expect.objectContaining({ art: "modell", nutzerId: w.anna.nutzerId, tage: ["2026-10-07"] }),
+    );
+  });
+});
+
+/** Sandra's October is closed; Max worked a morning in it and never got a working-time model */
+const mitMax = async () => {
+  const w = await weberMitOktober();
+  const max = await w.server.eingeladen(w.jonas, "mitarbeiter", "max");
+  for (const [art, zeit] of [
+    ["kommen", "2026-10-07T08:00:00+02:00"],
+    ["gehen", "2026-10-07T12:00:00+02:00"],
+  ] as const)
+    await nachtrag(max, { art, zeitpunkt: um(zeit), grund: "Zettel" });
+  await w.zuordnung();
+  const datei = async () => {
+    const antwort = await w.lohn.anfrage(exportPfad("2026-10", "lodas"));
+    if (!antwort.ok) return (await json(antwort)).fehlend;
+    // the file names who worked but is not in it, so no wage is missed
+    const ohneModell = decodeURIComponent(antwort.headers.get("x-soll-ohne-modell") ?? "");
+    expect(ohneModell).toBe('["max"]');
+    return "datei";
+  };
+  expect(await datei()).toBe("datei");
+  return { ...w, max, datei };
+};
+
+describe("the DATEV file of a month with someone without a model", { timeout: 30_000 }, () => {
+  it("still comes when a last day in the future is entered", async () => {
+    const w = await mitMax();
+    await w.server.ausscheiden(w.jonas, w.max.nutzerId, "2027-01-31");
+    expect(await w.datei()).toBe("datei");
+  });
+
+  it("still comes after they left, with their month open", async () => {
+    const w = await mitMax();
+    await w.server.ausscheiden(w.jonas, w.max.nutzerId);
+    expect(await w.datei()).toBe("datei");
+  });
+
+  it("still comes after they left and their month was closed", async () => {
+    const w = await mitMax();
+    await w.server.ausscheiden(w.jonas, w.max.nutzerId);
+    expect((await abschliessen(w.jonas, w.max.nutzerId, { grund: "weg" })).status).toBe(201);
+    // closed for good, so what is missing can no longer be entered
+    await w.zuordnen(w.max.nutzerId);
+    expect(await w.datei()).toBe("datei");
+  });
+
+  it("waits for the month of someone who left with a model", async () => {
+    const w = await mitMax();
+    await w.zuordnen(w.max.nutzerId);
+    await w.server.ausscheiden(w.jonas, w.max.nutzerId);
+    const antwort = await w.lohn.anfrage(exportPfad("2026-10", "lodas"));
+    expect((await json(antwort)).fehlend).toContainEqual(
+      expect.objectContaining({ art: "monat_offen", nutzerId: w.max.nutzerId }),
     );
   });
 });

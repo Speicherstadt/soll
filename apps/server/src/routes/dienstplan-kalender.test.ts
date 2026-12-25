@@ -9,7 +9,7 @@ import {
   schichtVon,
   veroeffentlichen,
 } from "./dienstplan-testhilfen.ts";
-import { mitgliedId, mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
+import { mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
 
 /* The calendar feed of a person (S-503), after RFC 5545 */
 
@@ -176,13 +176,8 @@ describe("the token of the feed", () => {
     expect(await json(aus)).toEqual({ fehler: "modul_aus", modul: "dienstplan" });
     await c.mia.anfrage("/api/v1/betrieb/module", { method: "PATCH", body: { dienstplan: true } });
     expect((await abrufen(c.server, url)).status).toBe(200);
-    const weg = await c.mia.anfrage("/api/auth/organization/remove-member", {
-      body: {
-        memberIdOrEmail: await mitgliedId(c.mia, c.tom.nutzerId),
-        organizationId: c.mia.betriebId,
-      },
-    });
-    expect(weg.status).toBe(200);
+    const weg = await c.server.ausscheiden(c.mia, c.tom.nutzerId);
+    expect(weg.status).toBe(204);
     expect((await abrufen(c.server, url)).status).toBe(404);
   });
 

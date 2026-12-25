@@ -71,6 +71,7 @@ const zeilenVon = (
     schichten: arbeit.schichten.map(({ schichtId }) => ({ schichtId })),
     geraete: arbeit.geraete.map(({ geraetId }) => ({ geraetId })),
     mitgliedschaften: [{ nutzerId }],
+    austritte: [{ nutzerId }],
     pins: [{ nutzerId }],
     einladungen: einladungen.map(({ einladungId }) => ({ einladungId })),
     stundensaetze: projekt.stundensaetze.map(({ satzId }) => ({ satzId })),

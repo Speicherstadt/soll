@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { mitgliedschaftVon } from "../modules/mitglieder/index.ts";
+import { aktivesMitglied } from "../modules/mitglieder/index.ts";
 import { istNeuePin, istPin, pinPruefen, pinSetzen } from "../modules/pin/index.ts";
 import { pinKennung } from "../modules/terminal/index.ts";
 import { type Anfrage, recht } from "./kontext.ts";
@@ -33,7 +33,7 @@ export const pinRouten = (
   new Hono<Anfrage>()
     .put("/:nutzerId", recht("pin:setzen"), async (c) => {
       const nutzerId = c.req.param("nutzerId");
-      if (!mitgliedschaftVon(db, c.get("betriebId"), nutzerId))
+      if (!aktivesMitglied(db, c.get("betriebId"), nutzerId, jetzt()))
         return c.json({ fehler: "unbekannt" }, 404);
       const eingabe = neuePinSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
@@ -48,7 +48,7 @@ export const pinRouten = (
     })
     .post("/:nutzerId/pruefen", recht("pin:pruefen"), async (c) => {
       // a PIN outlives a membership in its table; a person who left the business is unknown here
-      if (!mitgliedschaftVon(db, c.get("betriebId"), c.req.param("nutzerId")))
+      if (!aktivesMitglied(db, c.get("betriebId"), c.req.param("nutzerId"), jetzt()))
         return c.json({ ergebnis: "unbekannt" }, 404);
       const eingabe = pinSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);

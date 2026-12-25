@@ -24,6 +24,8 @@ export const PlanDialoge = (props: {
   standortId: string;
   personen: readonly Planperson[];
   vorlagen: readonly Vorlage[];
+  /** whether the last load of the templates went through */
+  vorlagenGeladen: boolean;
   rollen: readonly string[];
   onSchliessen: () => void;
 }) => {
@@ -43,7 +45,11 @@ export const PlanDialoge = (props: {
         )}
       </Match>
       <Match when={props.offen?.art === "vorlagen"}>
-        <VorlagenDialog vorlagen={props.vorlagen} onSchliessen={props.onSchliessen} />
+        <VorlagenDialog
+          vorlagen={props.vorlagen}
+          geladen={props.vorlagenGeladen}
+          onSchliessen={props.onSchliessen}
+        />
       </Match>
       <Match when={props.offen?.art === "bedarf"}>
         <BedarfDialog

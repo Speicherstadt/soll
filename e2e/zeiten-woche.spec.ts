@@ -167,3 +167,24 @@ test("payroll sees another person's day without correcting it", async ({ page, b
   // only owner and planner correct another's times (rollen.ts on the server)
   await expect(lohn.getByRole("button", { name: t("nachtragen") })).toHaveCount(0);
 });
+
+test("a refused working-time model does not stay chosen", async ({ page, browser }) => {
+  const { jonas } = await weberMitWoche(page, browser);
+  await senden(jonas, "POST", "/api/v1/arbeitszeit/modelle", {
+    name: "Teilzeit",
+    sollMinuten: [240, 240, 240, 240, 240, 0, 0],
+    lohnArt: "monat",
+    lohnCent: null,
+    minijob: false,
+  });
+  await jonas.goto("/zeiten");
+  await jonas.getByLabel(t("zeiten_person")).selectOption({ label: "Sandra Kühn" });
+  const wahl = jonas.getByLabel(t("zeiten_modell"), { exact: true });
+  await expect(wahl.locator("option:checked")).toHaveText("Vollzeit");
+  await jonas.route("**/modell", (route) =>
+    route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  await wahl.selectOption({ label: "Teilzeit" });
+  await expect(jonas.getByRole("alert").filter({ hasText: t("fehler_speichern") })).toBeVisible();
+  await expect(wahl.locator("option:checked")).toHaveText("Vollzeit");
+});

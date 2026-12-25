@@ -25,9 +25,11 @@ export const ModellWahl = (props: { nutzerId: string; modellId: string | null })
       }),
     () => MODELL_AENDERT,
   );
-  const waehlen = async (modellId: string) => {
+  const waehlen = async (feld: HTMLSelectElement) => {
+    const modellId = feld.value;
     if (!modellId) return;
     const antwort = await zuweisen.mutate({ nutzerId: props.nutzerId, modellId });
+    if (!antwort.ok) feld.value = props.modellId ?? "";
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
   return (
@@ -39,7 +41,7 @@ export const ModellWahl = (props: { nutzerId: string; modellId: string | null })
         id={`${id}-modell`}
         class={feld}
         value={props.modellId ?? ""}
-        onChange={(event) => waehlen(event.currentTarget.value)}
+        onChange={(event) => waehlen(event.currentTarget)}
       >
         <option value="" disabled>
           {m.zeiten_modell_keins()}

@@ -5,6 +5,7 @@ import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { Plan } from "../dienstplan/plan.tsx";
 import { m } from "../paraglide/messages.js";
+import { Fehler } from "../rahmen/karte.tsx";
 import { Leer, Seite } from "../rahmen/seite.tsx";
 
 /**
@@ -19,7 +20,15 @@ const Dienstplan = () => {
   return (
     <Seite titel={m.nav_dienstplan()}>
       <Loading>
-        <Show when={liste().length > 0} fallback={<Leer text={m.plan_kein_standort()} />}>
+        <Fehler text={standorte.data.ok ? "" : m.laden_fehler()} />
+        <Show
+          when={liste().length > 0}
+          fallback={
+            <Show when={standorte.data.ok}>
+              <Leer text={m.plan_kein_standort()} />
+            </Show>
+          }
+        >
           <Plan standorte={liste()} tag={suche().tag} />
         </Show>
       </Loading>

@@ -5,6 +5,7 @@ import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { Fehler } from "../rahmen/karte.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { blockText } from "./block.tsx";
 import { monatKalenderTage, schichtFarbe } from "./farben.ts";
@@ -196,6 +197,7 @@ export const MonatsAnsicht = (props: {
         </Show>
       </div>
       <Loading>
+        <Fehler text={aktiveWochen().every((w) => w.data.ok) ? "" : m.laden_fehler()} />
         <div tabindex={0} class={SCROLL_RAHMEN}>
           <div class="grid min-w-[720px] grid-cols-7">
             <For each={wochentage()}>

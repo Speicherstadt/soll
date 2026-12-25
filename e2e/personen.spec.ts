@@ -1,6 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./betrieb.ts";
+import {
+  betriebAnlegen,
+  einladungAnnehmen,
+  einladungsLink,
+  senden,
+  zweiterBrowser,
+} from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
@@ -84,4 +90,31 @@ test("after one invitation the role falls back to employee, never to owner", asy
   await page.getByLabel(t("person_name")).fill("Max Brandt");
   await page.getByRole("button", { name: t("personen_einladen") }).click();
   expect((await anfrage).postDataJSON()).toEqual({ name: "Max Brandt", rolle: "mitarbeiter" });
+});
+
+test("a double click accepts an invitation once", async ({ page, browser }, info) => {
+  await betriebAnlegen(page);
+  const pfad = await einladungsLink(page, "Lea Hansen");
+  const lea = await zweiterBrowser(browser, info);
+  await lea.goto(pfad);
+  await lea.getByLabel(t("einladung_benutzername")).fill(`lea${crypto.randomUUID().slice(0, 6)}`);
+  await lea.getByLabel(t("passwort_label")).fill("lange-genug-123");
+  const gesendet: string[] = [];
+  lea.on("request", (anfrage) => {
+    if (anfrage.url().endsWith("/annehmen")) gesendet.push(anfrage.url());
+  });
+  await lea.getByRole("button", { name: t("einladung_knopf") }).dblclick();
+  await expect(lea).toHaveURL(/\/$/);
+  expect(gesendet).toHaveLength(1);
+});
+
+test("people and open invitations that did not load are named, not shown as none", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  await page.route(/\/api\/v1\/(mitglieder|einladungen)$/, (route) =>
+    route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  await zumTab(page);
+  await expect(page.getByRole("alert").filter({ hasText: t("laden_fehler") })).toHaveCount(2);
 });

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./betrieb.ts";
-import { ab, t } from "./plan.ts";
+import { ab, betriebMitPlan, t } from "./plan.ts";
 
 /*
  * Publishing the plan and the calendar feed (S-503): the owner publishes the week, Tom sees his
@@ -138,3 +138,19 @@ for (const theme of ["light", "dark"] as const) {
     expect((await new AxeBuilder({ page: tom }).analyze()).violations).toEqual([]);
   });
 }
+
+test("a calendar that did not load offers no new link, which would end the old one", async ({
+  page,
+}) => {
+  await betriebMitPlan(page);
+  await senden(page, "POST", "/api/v1/dienstplan/kalender", { sprache: "de" });
+  await page.route("**/dienstplan/kalender", (route) =>
+    route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  await page.goto("/dienstplan");
+  await page.getByRole("button", { name: t("plan_kalender"), exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: t("plan_kalender_titel") });
+  await expect(dialog.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(dialog.getByRole("button", { name: t("plan_kalender_erstellen") })).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: t("plan_schliessen") })).toBeVisible();
+});

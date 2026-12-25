@@ -23,20 +23,26 @@ const rollenName = (rolle: string) => ROLLEN_NAMEN[rolle as keyof typeof ROLLEN_
 const Annehmen = (props: { token: string; einladung: Einladung }) => {
   const navigate = useNavigate();
   const [fehler, setFehler] = createSignal("");
+  const [arbeitet, setArbeitet] = createSignal(false);
   const absenden = async (event: SubmitEvent) => {
     event.preventDefault();
+    // a second click while the first is on its way would find the invitation taken
+    if (arbeitet()) return;
+    setArbeitet(true);
     const daten = new FormData(event.currentTarget as HTMLFormElement);
     const benutzername = String(daten.get("benutzername")).trim();
     const passwort = String(daten.get("passwort"));
     const angenommen = await api(`/api/v1/einladung/${props.token}/annehmen`, {
       body: { benutzername, passwort },
     });
-    if (!angenommen.ok)
+    if (!angenommen.ok) {
+      setArbeitet(false);
       return setFehler(
         angenommen.fehler === "benutzername_vergeben"
           ? m.einladung_vergeben()
           : m.einladung_fehler(),
       );
+    }
     await api("/api/auth/sign-in/username", {
       body: { username: benutzername, password: passwort },
     });
@@ -72,7 +78,7 @@ const Annehmen = (props: { token: string; einladung: Einladung }) => {
           maxlength={128}
         />
         <Fehler text={fehler()} />
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" disabled={arbeitet()}>
           {m.einladung_knopf()}
         </Button>
       </form>

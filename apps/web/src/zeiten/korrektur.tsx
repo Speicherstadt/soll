@@ -88,7 +88,7 @@ export const KorrekturDialog = (props: { korrektur: Korrektur; onSchliessen: () 
         ? props.korrektur.stempel.zeitpunkt
         : minute === null
           ? null
-          : eingabeInBerlin(String(daten.get("datum") ?? ""), minute);
+          : eingabeInBerlin(String(daten.get("datum") ?? ""), minute, stempel()?.zeitpunkt);
     if (zeitpunkt === null) return setFehler(m.korrektur_fehler_zeit());
     const art = (daten.get("art") as Stempelart | null) ?? stempel()?.art ?? "kommen";
     const antwort = await speichern.mutate({ korrektur: props.korrektur, art, zeitpunkt, grund });

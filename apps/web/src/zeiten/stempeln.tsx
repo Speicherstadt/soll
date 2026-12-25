@@ -137,7 +137,15 @@ export const Stempeln = () => {
               )}
             </Show>
             <Fehler text={fehler()} />
-            <AbgelehntListe eintraege={schlange.abgelehnte()} />
+            <AbgelehntListe
+              eintraege={schlange.abgelehnte()}
+              onEntfernen={(eintrag) =>
+                void mitFokus(
+                  () => schlange.entfernen(eintrag),
+                  () => document.getElementById(hauptId),
+                )
+              }
+            />
             <div class="border-border border-t pt-4">
               <StempelListe
                 stempelungen={ansicht().stempelungen}

@@ -48,9 +48,11 @@ describe("monatChartDaten", () => {
     expect(daten.maxStunden).toBe(12);
   });
 
-  it("behandelt fehlendes Modell (sollMinuten=null) als 0 h Soll ohne NaN", () => {
-    const daten = monatChartDaten([zeile("2026-11-02", 300, null)]);
-    expect(daten.sollStunden).toEqual([0]);
-    expect(daten.kumSaldoStunden).toEqual([5]);
+  it("zeigt Arbeit an einem Tag ohne hinterlegtes Soll, zaehlt sie aber nicht als Plus", () => {
+    const daten = monatChartDaten([zeile("2026-11-02", 300, null), zeile("2026-11-03", 540, 480)]);
+    expect(daten.hatDaten).toBe(true);
+    expect(daten.istStunden).toEqual([5, 9]);
+    expect(daten.sollStunden).toEqual([0, 8]);
+    expect(daten.kumSaldoStunden).toEqual([0, 1]);
   });
 });

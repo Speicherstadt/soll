@@ -13,6 +13,7 @@ import {
   zeitProjekteAus,
   zeitTaetigkeitenAus,
 } from "@soll/import";
+import { sha256Of } from "@speicherstadt/gobd-kern/dateispeicher";
 import type { Db } from "../../db/oeffnen.ts";
 import { modulAktiv } from "../betrieb/index.ts";
 import {
@@ -26,7 +27,6 @@ import {
 import { standorteLesen } from "../standorte/index.ts";
 import { type Vorschaubefund, vorschauBefunde } from "./befunde.ts";
 import { dateiLesen } from "./datei.ts";
-import { sha256Von } from "./dateispeicher.ts";
 import { ARTEN, type Art } from "./plan-typen.ts";
 import { erfassteMitglieder } from "./stand.ts";
 import { MAX_LISTE } from "./uebernahme.ts";
@@ -112,7 +112,7 @@ export const vorschau = (
   return {
     datei: {
       name: eingabe.datei.name,
-      sha256: sha256Von(eingabe.datei.bytes),
+      sha256: sha256Of(eingabe.datei.bytes),
       bytes: eingabe.datei.bytes.length,
     },
     felder: eingabe.quelle.felder,

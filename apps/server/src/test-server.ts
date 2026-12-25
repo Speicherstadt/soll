@@ -95,7 +95,7 @@ const testApp = (optionen: Optionen, jetzt: () => number) => {
     push: optionen.push
       ? { vapid, kontakt: vapidKontakt(TEST_URL, undefined), senden: optionen.push }
       : null,
-    dateien: dateispeicher(() => join(dirname(datenbank.pfad), "dateien")),
+    dateien: dateispeicher({ verzeichnis: () => join(dirname(datenbank.pfad), "dateien") }),
     // never the network: without a stand-in, no Kimai answers
     kimai: {
       holen: ersatzHolen(

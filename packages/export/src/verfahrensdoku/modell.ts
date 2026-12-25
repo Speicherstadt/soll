@@ -4,9 +4,8 @@
  * converting it and `alsMarkdown` and `verfahrensdokuPdf` print it.
  *
  * Copied from firsttris/haben, packages/gobd-kern/src/verfahrensdoku/modell.ts (AGPL-3.0, same
- * author), as CLAUDE.md asks: no dependency on gobd-kern. Gaps instead of placeholders: a missing
- * statement stands as a gap in its section and the document counts as incomplete, so nothing looks
- * filled in that is not.
+ * author). Gaps instead of placeholders: a missing statement stands as a gap in its section and the
+ * document counts as incomplete, so nothing looks filled in that is not.
  */
 
 export type VerfahrensdokuAbschnitt = {

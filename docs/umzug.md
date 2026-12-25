@@ -55,7 +55,7 @@ ausgeschaltet“ ab.
 ## Nachvollziehbar
 
 - Die **Originaldatei** liegt unverändert im Datenverzeichnis unter `dateien/` in einem Ordner nach
-  ihrem SHA-256 (inhaltsadressiert, aus `gobd-kern` übernommen). Eine veränderte Datei fällt beim
+  ihrem SHA-256 (inhaltsadressiert, mit `@speicherstadt/gobd-kern`). Eine veränderte Datei fällt beim
   Herunterladen auf. Gesichert wird sie mit dem Datenverzeichnis, nicht mit `soll backup` (das
   sichert die Datenbank, siehe [Installation](installation.md)).
 - Jeder Import ist eine Zeile in der Tabelle `importe`: Werkzeug, SHA-256, Name und Größe der Datei,

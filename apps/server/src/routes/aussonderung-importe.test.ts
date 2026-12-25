@@ -6,9 +6,8 @@ import { aussondern } from "../modules/arbeitszeit/index.ts";
 import { kettePruefen, schreiben } from "../modules/audit/index.ts";
 import { dateispeicher } from "../modules/umzug/index.ts";
 import { testServer } from "../test-server.ts";
-import { IMP, JETZT, uebernehmen, weberZumUmzug } from "./importe-testhilfen.ts";
+import { JETZT, uebernehmen, weberZumUmzug } from "./importe-testhilfen.ts";
 import { abschliessen, bestaetigen } from "./monat-testhilfen.ts";
-import { json } from "./projektzeit-testhilfen.ts";
 
 /*
  * Retention of imports, their original files in dateien/ and shift swaps (schichttausche):
@@ -32,7 +31,7 @@ afterEach(() => {
 
 describe("retention of imports and shift swaps", () => {
   it("keeps import and file until every month of its times is removed, and respects shared files", async () => {
-    const speicher = dateispeicher(() => ordner);
+    const speicher = dateispeicher({ verzeichnis: () => ordner });
     const w = await weberZumUmzug();
     const zweiter = await w.server.inhaberMitBetrieb("Café Elbblick", "elbblick");
 
@@ -89,7 +88,7 @@ describe("retention of imports and shift swaps", () => {
     aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035, {
       dateiLoeschen: (s) => {
         geloescht.push(s);
-        void speicher.loeschen(s);
+        void speicher.entfernen(s);
       },
     });
     expect(anzahlImporte(w.weber.betriebId)).toBe(1);
@@ -102,7 +101,7 @@ describe("retention of imports and shift swaps", () => {
     const res2 = aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035, {
       dateiLoeschen: (s) => {
         geloescht.push(s);
-        void speicher.loeschen(s);
+        void speicher.entfernen(s);
       },
     });
     expect(res2.ausgesondert).toHaveLength(1);
@@ -119,7 +118,7 @@ describe("retention of imports and shift swaps", () => {
     aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035, {
       dateiLoeschen: (s) => {
         geloescht.push(s);
-        void speicher.loeschen(s);
+        void speicher.entfernen(s);
       },
     });
     await new Promise((r) => setTimeout(r, 20));
@@ -128,10 +127,6 @@ describe("retention of imports and shift swaps", () => {
     expect(await speicher.pruefen(sha)).toBe("fehlt");
     expect(kettePruefen(w.server.db, w.weber.betriebId)).toEqual([]);
     expect(kettePruefen(w.server.db, zweiter.betriebId)).toEqual([]);
-
-    // Silence unused import warning for json
-    expect(typeof json).toBe("function");
-    expect(IMP).toBe("/api/v1/importe");
   });
 
   it("removes shift swaps two years after the calendar year of their shift", async () => {

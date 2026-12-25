@@ -12,6 +12,7 @@ import type { Db } from "../../db/oeffnen.ts";
 import { abgeschlossenerInhalt } from "./abschluss.ts";
 import { abwesenheitstage } from "./abwesenheiten/lesen.ts";
 import { type Aenderung, aenderungenIn } from "./aenderungen.ts";
+import { arbzgEinstellungen } from "./grundlagen.ts";
 import { type Stempel, stempelungenIn } from "./stempelungen.ts";
 import { tageswerte, tageswerteDesInhalts } from "./tageswerte.ts";
 import { modellAm } from "./zuordnungen.ts";
@@ -67,7 +68,10 @@ export const tagLesen = (
   const umfeld = stempelungenIn(db, betriebId, nutzerId, von, bis);
   const modell = modellAm(db, betriebId, nutzerId, tag);
   const pausenabzug = modell?.pausenabzug === true;
-  const stand = tagesstand(umfeld, jetzt, tag, { pausenabzug });
+  const stand = tagesstand(umfeld, jetzt, tag, {
+    pausenabzug,
+    ...arbzgEinstellungen(db, betriebId),
+  });
   if (!stand.ok) return null;
   const amTag = stempelungenAm(umfeld, jetzt, tag);
   const ids = new Set(amTag.map((stempel) => stempel.stempelId));

@@ -960,7 +960,7 @@ Soll prüft deshalb vorsichtig: Mitteilung am Montag reicht für eine Schicht ab
 | Rundung | Austritt 30.4. nach erfüllter Wartezeit, 20 Tage, 4 volle Monate: 6,67 | 7 Tage | § 5 Abs. 1 Buchst. c, Abs. 2 BUrlG |
 | Wartezeit | Eintritt 1.6., 20 Tage, 7 volle Monate (Wartezeit am 30.11. erfüllt) | 20 Tage, kein Teilurlaub | §§ 4, 5 Abs. 1 Buchst. a BUrlG |
 | 4-Tage-Woche | Modell Mo–Do ohne eigenen Urlaub, ganzes Jahr | 16 Tage | § 3 Abs. 1 BUrlG (24 × 4 ÷ 6) |
-| Wartezeit am 31.12. | Eintritt 1.7., 20 Tage, Wartezeit am 31.12. erfüllt | 20 Tage, kein Teilurlaub | § 4 BUrlG; §§ 187 Abs. 2, 188 Abs. 2 BGB |
+| Eintritt 1.7. | 20 Tage, 6 volle Monate; der volle Urlaub entsteht erst nach den sechs Monaten, also am 1.1. | 6 × 20 ÷ 12 = 10 Tage | §§ 4, 5 Abs. 1 Buchst. a BUrlG; BAG, 17.11.2015, 9 AZR 179/15 |
 | Eintritt 2.7. | 20 Tage, 5 volle Monate (2.7. – 1.12.), Wartezeit erst am 1.1. erfüllt | 5 × 20 ÷ 12 = 8,33 → 8,5 Tage | § 5 Abs. 1 Buchst. a, Abs. 2 BUrlG |
 | Monatsmitte | Eintritt 15.8., 20 Tage, 4 volle Monate (15.8. – 14.12.) | 4 × 20 ÷ 12 = 6,67 → 7 Tage | § 5 Abs. 1 Buchst. a, Abs. 2 BUrlG; § 188 Abs. 2 BGB |
 | vor der Wartezeit | Eintritt 1.2., Austritt 30.6., 20 Tage, 5 volle Monate | 8,5 Tage | § 5 Abs. 1 Buchst. b BUrlG |

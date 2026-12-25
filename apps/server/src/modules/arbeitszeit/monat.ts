@@ -1,9 +1,11 @@
 import {
   type Abwesenheit,
   type Arbeitstag,
+  type ArbzgOptionen,
   arbeitstage,
   ausgleichszeitraum,
   type Befund,
+  beginnInBerlin,
   ersterTag,
   feiertage,
   hoechstarbeitszeit,
@@ -11,6 +13,7 @@ import {
   type Monat,
   monatsstand,
   monatVon,
+  plusTage,
   ruhepausen,
   ruhezeit,
   type Standort,
@@ -20,8 +23,13 @@ import {
 import { and, eq, gte, lte } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import { korrekturen } from "../../db/schema.ts";
-import { abwesenheitstage } from "./abwesenheiten/lesen.ts";
-import { beschaeftigungVon, imArbeitsverhaeltnis, standortVon } from "./grundlagen.ts";
+import { abwesenheitstage, neutraleTage } from "./abwesenheiten/lesen.ts";
+import {
+  arbzgEinstellungen,
+  beschaeftigungVon,
+  imArbeitsverhaeltnis,
+  standortVon,
+} from "./grundlagen.ts";
 import { startsaldenIm } from "./konten/stichtag.ts";
 import {
   type Aufzeichnung,
@@ -100,32 +108,74 @@ const feiertageUm = (standort: Standort | null, monat: Monat): Set<Tag> => {
 };
 
 /**
- * Days of leave and sickness are neutral in the Ausgleichszeitraum (docs/regeln.md R-03): whole days
- * of leave, sickness, Kind krank and Sonderurlaub; taking off overtime is compensation, not neutral
+ * What §§ 3 and 5 ArbZG need besides the month: the settings of the business (industry, chosen
+ * Ausgleichszeitraum), the holidays, and the neutral days of every month the periods read
  */
-const neutraleTage = (abwesenheiten: readonly Abwesenheit[]): Set<Tag> =>
-  new Set(
-    abwesenheiten.filter((a) => a.halb !== true && a.art !== "ueberstundenabbau").map((a) => a.tag),
+const pruefoptionen = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  monat: Monat,
+  jetzt: number,
+): ArbzgOptionen => {
+  const { von, bis } = lesefenster(monat);
+  const letzter = tagInBerlin(bis - 1);
+  const heute = tagInBerlin(jetzt);
+  // days as text YYYY-MM-DD: the earlier one sorts first; an open sickness counts up to it
+  const offenBis = [heute, letzter].sort()[0] as Tag;
+  return {
+    jetzt,
+    ...arbzgEinstellungen(db, betriebId),
+    feiertage: feiertageUm(standortVon(db, betriebId), monat),
+    neutral: neutraleTage(
+      abwesenheitstage(db, betriebId, nutzerId, tagInBerlin(von), letzter, offenBis),
+    ),
+  };
+};
+
+/** The longest a rest shortened under § 5 Abs. 2 ArbZG may wait for its balance (four weeks) */
+const RUHE_AUSGLEICH_TAGE = 28;
+
+/**
+ * R-05 over the month and, where the industry may shorten a rest, over the weeks after it in which
+ * the balance must lie: cut off at the month, the time after the last stamp read would count as that
+ * balance, and a rest never balanced would show no Verstoß
+ */
+const ruheBefunde = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  monat: Monat,
+  tage: readonly Arbeitstag[],
+  optionen: ArbzgOptionen,
+): Befund[] => {
+  if (optionen.branche === undefined || optionen.branche === "andere")
+    return ruhezeit(tage, optionen).befunde;
+  const bis = beginnInBerlin(plusTage(letzterTag(monat), RUHE_AUSGLEICH_TAGE + 2));
+  const weiter = arbeitstage(
+    stempelungenIn(db, betriebId, nutzerId, lesefenster(monat).von, bis),
+    optionen.jetzt,
   );
+  return ruhezeit(weiter.ok ? weiter.wert : tage, optionen).befunde;
+};
 
 /**
  * R-01 from the stamps, R-02, R-04 and R-05 as the day view checks them (S-304), R-03 over the
  * periods that reach into the month (docs/stempeln.md: the Ausgleichszeitraum comes with closing),
- * with the days of absence of the month neutral (S-401)
+ * with the days of absence neutral (S-401), all with the settings of the business
  */
 const befundeDesMonats = (
   tage: readonly Arbeitstag[],
   monat: Monat,
-  jetzt: number,
-  feiertageAmOrt: ReadonlySet<Tag>,
-  neutral: ReadonlySet<Tag>,
+  optionen: ArbzgOptionen,
+  ruhe: readonly Befund[],
 ): Befund[] =>
   [
     ...tage.flatMap((tag) => tag.befunde),
     ...hoechstarbeitszeit(tage).befunde,
-    ...ausgleichszeitraum(tage, { jetzt, feiertage: feiertageAmOrt, neutral }).befunde,
+    ...ausgleichszeitraum(tage, optionen).befunde,
     ...ruhepausen(tage).befunde,
-    ...ruhezeit(tage, { jetzt }).befunde,
+    ...ruhe,
   ].filter((befund) => befund.tage.some((tag) => monatVon(tag) === monat));
 
 /** Soll and Ist; null with the days that lack a model or the holidays ("nicht hinterlegt") */
@@ -258,7 +308,7 @@ export const monatJetzt = (
   const imMonat = alle.filter((tag) => monatVon(tag.tag) === monat);
   const gegeneintraege = gegeneintraegeVon(db, betriebId, nutzerId, { gebuchtIn: monat });
   const stand = summenDesMonats(db, betriebId, nutzerId, monat, imMonat, tage, abwesenheiten, plan);
-  const feiertageAmOrt = feiertageUm(standortVon(db, betriebId), monat);
+  const optionen = pruefoptionen(db, betriebId, nutzerId, monat, jetzt);
   return {
     inhalt: monatsinhalt({
       monat,
@@ -267,7 +317,12 @@ export const monatJetzt = (
       summen: stand.summen && mitGegeneintraegen(stand.summen, gegeneintraege),
       nichtHinterlegt: stand.nichtHinterlegt,
       befunde: [
-        ...befundeDesMonats(alle, monat, jetzt, feiertageAmOrt, neutraleTage(abwesenheiten)),
+        ...befundeDesMonats(
+          alle,
+          monat,
+          optionen,
+          ruheBefunde(db, betriebId, nutzerId, monat, alle, optionen),
+        ),
         ...stand.befunde,
       ],
       gegeneintraege,

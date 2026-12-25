@@ -100,11 +100,12 @@ Soll führt Urlaub in halben Tagen und rechnet den Anspruch eines Jahres so:
    (Minijob nach Plan) braucht die Arbeitstage je Woche als Angabe, sonst ist der Urlaub „nicht
    hinterlegt“.
 2. **Teilurlaub** (§ 5 Abs. 1 BUrlG): ein Zwölftel je vollem Monat, wenn die Wartezeit von sechs
-   Monaten (§ 4) im Jahr nicht erfüllt wird (Eintritt nach dem 1.7.), wenn die Person vor ihr
+   Monaten (§ 4) im Jahr nicht vor dem 31.12. endet (Eintritt ab dem 1.7.), wenn die Person vor ihr
    ausscheidet oder wenn sie in der ersten Hälfte des Jahres ausscheidet. Volle Monate zählen vom Tag
-   des Eintritts an: Eintritt 15.8. ergibt vier volle Monate bis 14.12. Wer am 1.7. eintritt, hat die
-   Wartezeit am 31.12. erfüllt und bekommt den vollen Urlaub; wer nach erfüllter Wartezeit im zweiten
-   Halbjahr ausscheidet, auch.
+   des Eintritts an: Eintritt 15.8. ergibt vier volle Monate bis 14.12. Der volle
+   Urlaub entsteht erst, wenn die sechs Monate vorbei sind (BAG, 17.11.2015, 9 AZR 179/15): Wer am
+   1.7. eintritt, bekommt für das Jahr sechs Zwölftel. Wer nach erfüllter Wartezeit im zweiten
+   Halbjahr ausscheidet, bekommt den vollen Urlaub.
 3. **Rundung** (§ 5 Abs. 2 BUrlG): Ein Bruchteil ab einem halben Tag wird auf einen vollen Tag
    aufgerundet (6,67 → 7, 2,5 → 3). Ein kleinerer Bruchteil wird nicht abgerundet, sondern bleibt
    geschuldet (BAG, 26.01.1989, 8 AZR 730/87); Soll macht daraus einen halben Tag (8,33 → 8,5).

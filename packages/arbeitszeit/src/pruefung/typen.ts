@@ -13,7 +13,8 @@ import { type ArbzgGrenzen, arbzgGrenzenAm } from "./grenzen.ts";
 export type PruefSchicht = Pick<
   Schicht,
   "tag" | "beginn" | "ende" | "pausen" | "bloecke" | "arbeitsMinuten"
-> & { einsaetze?: readonly Stueck[] };
+> &
+  Pick<Partial<Schicht>, "gestempelt"> & { einsaetze?: readonly Stueck[] };
 
 /** A working day: its Berlin calendar day and the shifts that begin on it, in order */
 export type PruefTag = { tag: Tag; schichten: readonly PruefSchicht[] };

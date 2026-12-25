@@ -76,15 +76,19 @@ const spanneIm = (jahr: number, beschaeftigung: UrlaubsEingaben["beschaeftigung"
   return von <= bis ? { von, bis } : null;
 };
 
-/** § 5 Abs. 1 BUrlG with § 4: the Wartezeit of six months ends as §§ 187, 188 BGB count it */
+/**
+ * § 5 Abs. 1 BUrlG with § 4: the Wartezeit of six months ends as §§ 187, 188 BGB count it. The full
+ * leave is earned only once the six months are over, on the day after (BAG, 17.11.2015,
+ * 9 AZR 179/15): whoever starts on 1 July earns Teilurlaub in that year.
+ */
 const urlaubsart = (
   jahr: number,
   beschaeftigung: UrlaubsEingaben["beschaeftigung"],
 ): Urlaubsart => {
-  const wartezeitEnde = monatsfristEnde(beschaeftigung.eintritt, 6);
+  const vollAb = plusTage(monatsfristEnde(beschaeftigung.eintritt, 6), 1);
   const austritt = beschaeftigung.austritt ?? null;
-  if (austritt !== null && austritt < wartezeitEnde) return "teil_b";
-  if (jahrVon(wartezeitEnde) > jahr) return "teil_a";
+  if (austritt !== null && austritt < vollAb) return "teil_b";
+  if (jahrVon(vollAb) > jahr) return "teil_a";
   if (austritt !== null && jahrVon(austritt) === jahr && austritt.slice(5) <= "06-30")
     return "teil_c";
   return "voll";

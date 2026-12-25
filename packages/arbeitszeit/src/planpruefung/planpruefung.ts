@@ -51,6 +51,8 @@ export type PlanPruefung = {
   standort: Standort;
   betrieb: PlanBetrieb;
   person: PlanPerson;
+  /** whole days of approved leave and sickness: neutral in the Ausgleichszeitraum (R-03) */
+  neutral?: ReadonlySet<Tag>;
   /** the wage of a month from the model in force (R-14, R-32) */
   lohnAm?: LohnAm;
   /** the contractual weekly time in minutes on a day (§ 4 Abs. 1 Satz 4 MuSchG) */
@@ -101,7 +103,7 @@ const alleRegeln = (
     arbzgBefunde(tage, {
       jetzt,
       feiertage: feiertageIn(tage, standort),
-      neutral: new Set(),
+      neutral: pruefung.neutral ?? new Set(),
       ...(betrieb.zeitraum ? { zeitraum: betrieb.zeitraum } : {}),
       ...(betrieb.beginn ? { beginn: betrieb.beginn } : {}),
       ...(betrieb.branche ? { branche: betrieb.branche } : {}),

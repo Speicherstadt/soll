@@ -37,8 +37,15 @@ const pauseNoetig = (arbeitsMinuten: number, grenzen: ArbzgGrenzen): number =>
 const ruhepausenMinuten = (schicht: PruefSchicht): number =>
   schicht.pausen.reduce((summe, pause) => summe + (pause.ruhepause ? pause.minuten : 0), 0);
 
+/** The same as they really lasted, seconds cut off: what § 4 ArbZG asks for */
+const gedauerteMinuten = (schicht: PruefSchicht): number =>
+  schicht.pausen.reduce(
+    (summe, pause) => summe + (pause.ruhepause ? (pause.dauerte ?? pause.minuten) : 0),
+    0,
+  );
+
 const zuWenigPause = (schicht: PruefSchicht, grenzen: ArbzgGrenzen): PauseFehltBefund[] => {
-  const pausenMinuten = ruhepausenMinuten(schicht);
+  const pausenMinuten = gedauerteMinuten(schicht);
   const fehlt = pauseNoetig(schicht.arbeitsMinuten, grenzen) - pausenMinuten;
   if (fehlt <= 0) return [];
   return [

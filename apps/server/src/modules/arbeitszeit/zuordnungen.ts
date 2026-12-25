@@ -40,7 +40,8 @@ export const sollAm = (db: Db, betriebId: string, nutzerId: string, tag: Tag): n
 
 /**
  * The person's models with the day each holds from: each assignment from its day, or from the
- * model's own first day if that is later; a later assignment that starts on the same day holds
+ * model's own first day if that is later. One whose model holds only from the day of the next
+ * assignment or after it never applied and is left out: it must not return over the later one
  */
 const zeitraeume = (db: Db, betriebId: string, nutzerId: string): { ab: Tag; modell: Modell }[] => {
   const liste = db
@@ -51,14 +52,15 @@ const zeitraeume = (db: Db, betriebId: string, nutzerId: string): { ab: Tag; mod
     )
     .orderBy(asc(modellzuordnungen.gueltigAb))
     .all()
-    .flatMap((zuordnung) => {
+    .flatMap((zuordnung, index, alle) => {
       const modell = modellLesen(db, betriebId, zuordnung.modellId);
       if (!modell) return [];
       // days as text YYYY-MM-DD: the later one sorts last
       const ab = [modell.gueltigAb, zuordnung.gueltigAb].sort()[1] as Tag;
-      return [{ ab, modell }];
+      const naechste = alle[index + 1]?.gueltigAb;
+      return naechste !== undefined && ab >= naechste ? [] : [{ ab, modell }];
     });
-  return [...new Map(liste.map((eintrag) => [eintrag.ab, eintrag])).values()];
+  return liste;
 };
 
 /**

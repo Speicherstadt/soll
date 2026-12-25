@@ -62,6 +62,10 @@ darf kein Block Arbeit zwischen zwei Ruhepausen länger als 6 Stunden sein, sons
 Befunde. Zwei Schichten an einem Tag, etwa 5 bis 8 Uhr und 17 bis 21 Uhr, schulden keine Pause:
 Zwischen ihnen liegen mindestens 9 Stunden.
 
+Pausen und Ruhezeit misst Soll sekundengenau zwischen den Stempelungen und lässt angefangene Minuten
+weg: Eine Pause von 30:10 Minuten reicht für 30, auch wenn die Arbeitszeit davor und danach
+zugunsten der Person auf volle Minuten gerundet ist.
+
 ## Ruhezeit (R-05, § 5 ArbZG)
 
 Vom letzten „Gehen“ eines Arbeitstags bis zum ersten „Kommen“ des nächsten müssen mindestens
@@ -93,7 +97,7 @@ genügt jeder der beiden Zeiträume; der Verstoß kommt erst, wenn beide abgelau
 Was der Betrieb einstellt, kommt als Parameter in die Prüfung. Branche, Ausgleichszeitraum und
 sein Beginn stellt der Inhaber unter **Einstellungen → Prüfung** ein (S-502, siehe
 [Dienstplan](dienstplan.md#einstellungen-zur-prufung)); der Ausgleich der Ruhezeit hat noch keine
-Einstellung. Solange etwas nicht eingestellt ist, gilt eine Vorgabe:
+Einstellung. Tag, Monat und Dienstplan prüfen mit denselben Einstellungen. Solange etwas nicht eingestellt ist, gilt eine Vorgabe:
 
 | Einstellung | Werte | Vorgabe |
 | --- | --- | --- |

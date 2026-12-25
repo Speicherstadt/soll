@@ -92,3 +92,22 @@ it.each(["registrierung", "getSubscription"])("signs out although %s never answe
   expect(senden).toHaveBeenCalledTimes(1);
   expect(await lauf).toBe("");
 });
+
+it("ends the subscription a browser names only after the sign-out", async () => {
+  vi.useFakeTimers();
+  const unsubscribe = vi.fn(async () => true);
+  const abo = { endpoint: "https://push.test/a", toJSON: () => ({}), unsubscribe };
+  const spaet = new Promise<typeof abo>((fertig) => setTimeout(() => fertig(abo), 6_000));
+  const vergessen = geraetVergessen({
+    registrierung: async () => ({
+      pushManager: { getSubscription: () => spaet, subscribe: async () => abo },
+    }),
+    erlaubnis: async () => "granted",
+    api: async () => ({ ok: true, status: 204, daten: null }),
+  });
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(await vergessen).toBe(true);
+  expect(unsubscribe).not.toHaveBeenCalled();
+  await vi.advanceTimersByTimeAsync(1_000);
+  expect(unsubscribe).toHaveBeenCalledTimes(1);
+});

@@ -48,6 +48,10 @@ Personen legt der Import nicht an: Sie werden vorher eingeladen ([Einrichtung](e
 in der Zuordnung gewählt. Eine Person, die auf „nicht übernehmen“ steht, und eine Abwesenheitsart
 ohne Gegenstück bleiben draußen und werden als „ausgelassen“ gezählt.
 
+**Externe** buchen in Soll Projektzeit, stempeln aber nicht. In der Zuordnung stehen sie nur bei
+Kimai, Toggl Track und Clockify, wenn der Import Buchungen enthält. Arbeitszeiten und Abwesenheiten,
+die man ihnen zuordnet, lehnt Soll mit Zeile ab.
+
 Zeiten und Abwesenheiten übernimmt Soll nur, solange das Modul Arbeitszeit an ist, Kunden und
 Aufträge nur mit dem Modul Projektzeit; sonst lehnt der Probelauf sie mit „Modul ist
 ausgeschaltet“ ab.
@@ -335,7 +339,7 @@ Minute abgerundet, Ende aufgerundet, die Pause abgerundet, nie zum Nachteil der 
 mit Zeile werden eine laufende Zeitbuchung, eine Zeit ab 24 Stunden und eine in der doppelten Stunde
 der Zeitumstellung im Oktober. Eine Zeit, die nicht übernommen wird (abgelehnt beim Einlesen oder
 im Probelauf, etwa in einem abgeschlossenen Monat), bringt auch keine Buchungen der Projektzeit
-mit. Sätze und Beträge aus Kimai übernimmt Soll nicht; Stundensätze legst
+mit. Ausnahme: Bei Externen lehnt Soll die Zeit ab, übernimmt aber die Buchung. Sätze und Beträge aus Kimai übernimmt Soll nicht; Stundensätze legst
 du in der [Projektzeit](projektzeit.md) an. Die Beschreibung einer Zeitbuchung kommt nicht mit.
 
 **Wiederholbar**: Kennungen sind Kimais ids (eine Zeit trägt die ihrer ersten Zeitbuchung, eine
@@ -554,10 +558,9 @@ in `Europe/Berlin` (24-Stunden- oder 12-Stunden-Format mit AM/PM, mit oder ohne 
   keinen Kunden, legt Soll es nicht neu an (`kunde_fehlt`); du ordnest es einem bestehenden Auftrag
   zu oder lässt es aus.
 - **Buchung ohne Projekt** wird eine interne Buchung.
-- **Externe** stehen in der Zuordnung, wenn die Datei Projektzeit enthält: Sie buchen in Soll, stempeln
-  aber nicht. Arbeitszeiten und Abwesenheiten, die man ihnen zuordnet, lehnt Soll mit Zeile ab.
-- **Gleiche Namen**: Heißen zwei Personen im Abruf gleich, steht ihre Kennung dahinter
-  („Jan Meyer (2)“), damit du beide einzeln zuordnest.
+- **Gleiche Namen**: Der CSV-Export unterscheidet Personen nur nach dem Namen; zwei Personen mit
+  gleichem Namen sind in der Zuordnung eine. Der Abruf über die API bringt nur die Zeiten der Person,
+  der der Schlüssel gehört.
 - **Buchung ohne Aufgabe**: Wähle in der Zuordnung eine Tätigkeit für „ohne Tätigkeit“; ohne sie
   wird der Eintrag ausgelassen.
 - **Abgelehnt mit Zeile**: laufende Einträge, Einträge unter einer Minute oder ab 24 Stunden,

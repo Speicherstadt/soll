@@ -41,6 +41,8 @@ export const tagQuelle = (anfrage: () => Anfrage, offline?: Offline) => {
         const neu = await tagHolen(r, offline, vorher, (spaet) => {
           // the day loaded again since is newer than this answer
           if (client.getQueryData<Geladen>(queryKey) !== neu) return false;
+          // a stamp went out after this was asked: only the load after it knows it
+          if (client.getQueryState(queryKey)?.isInvalidated) return false;
           client.setQueryData(queryKey, spaet);
           uhrStellen(spaet);
           return true;
@@ -58,7 +60,11 @@ export const tagQuelle = (anfrage: () => Anfrage, offline?: Offline) => {
     const nachladen = () => {
       const { schluessel } = ressource();
       if (client.getQueryData<Geladen>(schluessel)?.ohneNetz)
-        void client.invalidateQueries({ queryKey: schluessel }, { cancelRefetch: false });
+        // not `invalidateQueries`: nothing changed, so a late answer still counts
+        void client.refetchQueries(
+          { queryKey: schluessel, type: "active" },
+          { cancelRefetch: false },
+        );
     };
     const takt = setInterval(() => {
       setJetzt(Date.now() + abstand());

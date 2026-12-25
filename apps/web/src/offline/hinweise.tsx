@@ -1,6 +1,6 @@
-import { Button, Icon } from "@soll/ui";
+import { Button, Dialog, Icon } from "@soll/ui";
 import { CircleAlert, CloudOff, TriangleAlert } from "lucide";
-import { For, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import { ART_NAMEN, zeitpunktText } from "../zeiten/text.ts";
 import type { Luecke } from "../zeiten/typen.ts";
@@ -43,6 +43,41 @@ const GRUENDE: Record<string, () => string> = {
 
 const grundText = (grund: string) => (GRUENDE[grund] ?? (() => grund))();
 
+/** Asks before a refused entry leaves the device: nothing else has it */
+const EntfernenDialog = (props: {
+  eintrag: Eintrag;
+  onEntfernen: () => void;
+  onSchliessen: () => void;
+}) => {
+  const [offen, setOffen] = createSignal(true);
+  const entfernen = () => {
+    setOffen(false);
+    props.onEntfernen();
+  };
+  return (
+    <Dialog
+      offen={offen()}
+      titel={m.offline_entfernen()}
+      onSchliessen={props.onSchliessen}
+      aktionen={
+        <>
+          <Button variant="outline" onClick={() => setOffen(false)}>
+            {m.abbrechen()}
+          </Button>
+          <Button onClick={entfernen}>{m.offline_entfernen()}</Button>
+        </>
+      }
+    >
+      <p>
+        {m.offline_entfernen_text({
+          art: ART_NAMEN[props.eintrag.art](),
+          zeit: zeitpunktText(props.eintrag.geraetZeitpunkt),
+        })}
+      </p>
+    </Dialog>
+  );
+};
+
 /**
  * Entries the server refused, with day, time and reason: they stay in sight until the person, who
  * may have to add them by hand, takes them off the device
@@ -50,42 +85,60 @@ const grundText = (grund: string) => (GRUENDE[grund] ?? (() => grund))();
 export const AbgelehntListe = (props: {
   eintraege: Eintrag[];
   onEntfernen: (eintrag: Eintrag) => void;
-}) => (
-  <Show when={props.eintraege.length > 0}>
-    <section aria-labelledby="abgelehnt-titel" class="flex flex-col gap-2">
-      <h2 id="abgelehnt-titel" class="font-semibold text-[13px] text-muted-foreground">
-        {m.offline_abgelehnt_titel()}
-      </h2>
-      <ul class="flex flex-col gap-2">
-        <For each={props.eintraege}>
-          {(eintrag) => (
-            <li class="flex items-start gap-2.5 rounded-lg border border-border px-3 py-2">
-              <Icon icon={TriangleAlert} class="mt-0.5 shrink-0 text-danger" />
-              <div class="flex flex-col items-start gap-1.5">
-                <span>
-                  {m.offline_abgelehnt({
-                    art: ART_NAMEN[eintrag.art](),
-                    uhrzeit: zeitpunktText(eintrag.geraetZeitpunkt),
-                    nummer: String(eintrag.nummer),
-                  })}
-                </span>
-                <span class="text-muted-foreground">
-                  {m.abw_grund_zeile({ grund: grundText(eintrag.abgelehnt ?? "") })}
-                </span>
-                <Button variant="outline" onClick={() => props.onEntfernen(eintrag)}>
-                  {m.offline_entfernen()}
-                  <span class="sr-only">
-                    {`${ART_NAMEN[eintrag.art]()} ${zeitpunktText(eintrag.geraetZeitpunkt)}`}
-                  </span>
-                </Button>
-              </div>
-            </li>
-          )}
-        </For>
-      </ul>
-    </section>
-  </Show>
-);
+}) => {
+  const [gewaehlt, setGewaehlt] = createSignal<Eintrag | null>(null);
+  return (
+    <>
+      <Show when={props.eintraege.length > 0}>
+        <section aria-labelledby="abgelehnt-titel" class="flex flex-col gap-2">
+          <h2 id="abgelehnt-titel" class="font-semibold text-[13px] text-muted-foreground">
+            {m.offline_abgelehnt_titel()}
+          </h2>
+          <ul class="flex flex-col gap-2">
+            <For each={props.eintraege}>
+              {(eintrag) => (
+                <li class="flex items-start gap-2.5 rounded-lg border border-border px-3 py-2">
+                  <Icon icon={TriangleAlert} class="mt-0.5 shrink-0 text-danger" />
+                  <div class="flex min-w-0 flex-col items-start gap-1.5">
+                    <span>
+                      {m.offline_abgelehnt({
+                        art: ART_NAMEN[eintrag.art](),
+                        uhrzeit: zeitpunktText(eintrag.geraetZeitpunkt),
+                        nummer: String(eintrag.nummer),
+                      })}
+                    </span>
+                    <span class="text-muted-foreground">
+                      {m.abw_grund_zeile({ grund: grundText(eintrag.abgelehnt ?? "") })}
+                    </span>
+                    <Button
+                      variant="outline"
+                      class="h-auto! min-h-11 max-w-full whitespace-normal! py-1.5 md:min-h-9"
+                      onClick={() => setGewaehlt(eintrag)}
+                    >
+                      {m.offline_entfernen()}
+                      <span class="sr-only">
+                        {`${ART_NAMEN[eintrag.art]()} ${zeitpunktText(eintrag.geraetZeitpunkt)}`}
+                      </span>
+                    </Button>
+                  </div>
+                </li>
+              )}
+            </For>
+          </ul>
+        </section>
+      </Show>
+      <Show when={gewaehlt()}>
+        {(eintrag) => (
+          <EntfernenDialog
+            eintrag={eintrag()}
+            onEntfernen={() => props.onEntfernen(eintrag())}
+            onSchliessen={() => setGewaehlt(null)}
+          />
+        )}
+      </Show>
+    </>
+  );
+};
 
 /**
  * Numbers missing from a device of the person: a stamp may be lost, so the person and whoever reads

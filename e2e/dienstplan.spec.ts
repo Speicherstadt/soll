@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
-import { planAktion } from "./plan.ts";
+import { ab, betriebMitPlan, planAktion, planen } from "./plan.ts";
 
 test.use({ locale: "de" });
 const de = messagesOf("de");
@@ -302,6 +302,22 @@ test("a double click saves a shift, a need and a template once", async ({ page, 
     "/api/v1/dienstplan/bedarf",
     "/api/v1/dienstplan/vorlagen",
   ]);
+});
+
+test("a double click removes a shift once", async ({ page }) => {
+  await planen(page, await betriebMitPlan(page), ab(0), "09:00", "17:00", 30);
+  await page.goto(`/dienstplan?tag=${ab(0)}`);
+  const entfernt: string[] = [];
+  await page.route("**/dienstplan/schichten/*", async (route) => {
+    entfernt.push(route.request().method());
+    await new Promise((fertig) => setTimeout(fertig, 300));
+    await route.continue();
+  });
+  await page.locator("[data-zelle] button[draggable]").first().click();
+  const dialog = page.getByRole("dialog", { name: t("plan_bearbeiten") });
+  await dialog.getByRole("button", { name: t("plan_entfernen") }).dblclick();
+  await expect(dialog).toHaveCount(0);
+  expect(entfernt).toEqual(["DELETE"]);
 });
 
 test("sites, need and templates that did not load are not shown as none", async ({

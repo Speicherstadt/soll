@@ -60,7 +60,7 @@ export const OffeneEinladungen = (props: { onWiderrufen: (einladungId: string) =
   };
   return (
     <Loading>
-      <Show when={offene().length > 0 || !abgefragt.data.ok}>
+      <Show when={offene().length > 0 || fehler() || !abgefragt.data.ok}>
         <h3 class="mt-2 font-semibold">{m.einladungen_offene_titel()}</h3>
       </Show>
       <Fehler text={fehler() || (abgefragt.data.ok ? "" : m.laden_fehler())} />

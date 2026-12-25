@@ -1,6 +1,6 @@
 import type { Stempelart } from "@soll/arbeitszeit";
 import { skipToken, useQuery } from "@tanstack/solid-query";
-import { createEffect, createSignal, onSettled, snapshot } from "solid-js";
+import { createEffect, createSignal, onSettled, snapshot, untrack } from "solid-js";
 import { PFAD } from "../abfragen/schluessel.ts";
 import { anfrage } from "../api.ts";
 import {
@@ -284,7 +284,13 @@ const kioskStand = (z: Zustand) => {
     },
     (neu) => {
       if (!neu) return;
-      if ("abgelehnt" in neu) return z.abgelehnt(neu.abgelehnt, neu.bereit);
+      if ("abgelehnt" in neu) {
+        // nobody asked for this answer: without a network it takes no person from what they are at
+        const ohneNetz = !neu.abgelehnt.ok && neu.abgelehnt.status === 0;
+        if (ohneNetz && untrack(z.ansicht).art !== "bereit") z.schlange.netz(0);
+        else z.abgelehnt(neu.abgelehnt, neu.bereit);
+        return;
+      }
       z.schlange.netz(200);
       // the key pair of the offline queue, registered on the first start of a pairing (S-803)
       if (neu.ausweisSchluessel && neu.kopplung)

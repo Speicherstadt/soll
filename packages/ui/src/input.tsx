@@ -36,8 +36,9 @@ export const Input = (props: InputProps) => {
           {props.hinweis}
         </p>
       </Show>
+      {/* announced too when the field already has the focus, as after Enter in it */}
       <Show when={props.fehler}>
-        <p id={`${id}-fehler`} class="text-[12px] text-danger">
+        <p id={`${id}-fehler`} role="alert" class="text-[12px] text-danger">
           {props.fehler}
         </p>
       </Show>

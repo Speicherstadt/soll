@@ -160,6 +160,7 @@ test("38,5 hours a week are stored as whole minutes that sum to the week", async
   await expect(urlaub).toHaveAccessibleDescription(new RegExp(t("fehler_urlaubstage")));
   await expect(urlaub).toHaveAttribute("aria-invalid", "true");
   await expect(urlaub).toBeFocused();
+  await expect(vollzeit.getByRole("alert")).toHaveText(t("fehler_urlaubstage"));
   await urlaub.fill("400");
   await vollzeit.getByRole("button").click();
   await expect(urlaub).toHaveAccessibleDescription(new RegExp(t("fehler_urlaubstage")));
@@ -254,4 +255,94 @@ test("a site or model that could not be removed stays, and the step says so", as
   await weiter(page);
   await page.getByRole("button", { name: t("modell_entfernen", { name: "Aushilfe" }) }).click();
   await expect(page.getByRole("alert")).toHaveText(t("fehler_entfernen", { name: "Aushilfe" }));
+});
+
+/** A new business at the step with the working-time templates */
+const zuModellen = async (page: Page) => {
+  await betriebAnlegen(page, ALLE_MODULE, false);
+  await page.goto("/einrichtung");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("betrieb_titel"));
+  const weiter = page.getByRole("button", { name: t("einrichtung_weiter") });
+  await weiter.click();
+  await page.getByLabel(t("standort_name"), { exact: true }).fill("Werkstatt");
+  await page.getByRole("button", { name: t("standort_hinzufuegen") }).click();
+  await expect(page.getByRole("list", { name: t("standorte_liste") })).toContainText("Werkstatt");
+  await weiter.click();
+};
+
+test("each field names its own error, takes the focus, keeps what was typed", async ({ page }) => {
+  await zuModellen(page);
+  const karte = page.getByRole("form", { name: "Vollzeit" });
+  const h = karte.getByLabel(t("modell_stunden"));
+  const l = karte.getByLabel(t("modell_gehalt"));
+  const u = karte.getByLabel(t("modell_urlaub"));
+  const ab = karte.getByRole("button");
+  await h.fill("abc");
+  await l.fill("viel");
+  await u.fill("28,3");
+  await ab.click();
+  await expect(h).toHaveAccessibleDescription(new RegExp(t("fehler_stunden").slice(0, 12)));
+  await expect(h).toBeFocused();
+  await expect(l).not.toHaveAttribute("aria-invalid", "true");
+  await h.fill("38,5");
+  await ab.click();
+  await expect(l).toHaveAttribute("aria-invalid", "true");
+  await expect(l).toBeFocused();
+  await expect(h).not.toHaveAttribute("aria-invalid", "true");
+  await expect(h).toHaveValue("38,5");
+  await l.fill("3.200,00");
+  await ab.click();
+  await expect(u).toBeFocused();
+  await expect(l).toHaveValue("3.200,00");
+  await u.fill("366,5");
+  await u.press("Enter");
+  await expect(u).toHaveAttribute("aria-invalid", "true");
+  // percentage: at the form, as before
+  await u.fill("366");
+  await karte.locator("summary").click();
+  await karte.locator('[name="zuschlag-nacht"]').fill("x");
+  await ab.click();
+  await expect(karte.getByRole("alert")).toHaveText(t("fehler_prozent"));
+  await expect(u).not.toHaveAttribute("aria-invalid", "true");
+  await karte.locator('[name="zuschlag-nacht"]').fill("25");
+  await page.route("**/api/v1/arbeitszeit/modelle", (r) =>
+    r.request().method() === "POST"
+      ? r.fulfill({ status: 500, json: { fehler: "x" } })
+      : r.continue(),
+  );
+  await ab.click();
+  await expect(karte.getByRole("alert")).toHaveText(t("fehler_speichern"));
+  await page.unroute("**/api/v1/arbeitszeit/modelle");
+  const req = page.waitForRequest(
+    (r) => r.url().endsWith("/arbeitszeit/modelle") && r.method() === "POST",
+  );
+  await ab.click();
+  expect((await req).postDataJSON()).toMatchObject({
+    lohnCent: 320000,
+    urlaubHalbtage: 732,
+    sollMinuten: [462, 462, 462, 462, 462, 0, 0],
+    zuschlagssaetze: { nacht: 2500 },
+  });
+  await expect(page.getByRole("list", { name: t("modelle_liste") })).toContainText("38:30");
+  await expect(karte.getByRole("alert")).toHaveCount(0);
+});
+
+test("the mini-job is taken without a leave field", async ({ page }) => {
+  await zuModellen(page);
+  const karte = page.getByRole("form", { name: t("vorlage_minijob") });
+  await karte.getByLabel(t("modell_stundenlohn")).fill("x");
+  await karte.getByRole("button").click();
+  await expect(karte.getByLabel(t("modell_stundenlohn"))).toBeFocused();
+  await karte.getByLabel(t("modell_stundenlohn")).fill("13,90");
+  const req = page.waitForRequest(
+    (r) => r.url().endsWith("/arbeitszeit/modelle") && r.method() === "POST",
+  );
+  await karte.getByRole("button").click();
+  expect((await req).postDataJSON()).toMatchObject({
+    lohnCent: 1390,
+    urlaubHalbtage: null,
+    minijob: true,
+    sollMinuten: [0, 0, 0, 0, 0, 0, 0],
+  });
+  await expect(page.getByRole("list", { name: t("modelle_liste") })).toContainText("Minijob");
 });

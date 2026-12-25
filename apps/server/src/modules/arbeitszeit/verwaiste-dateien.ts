@@ -37,6 +37,12 @@ const genannt = (db: Db, sha256: string): boolean =>
     .limit(1)
     .get() !== undefined;
 
+/** A file from a time when the clock was ahead counts from now, or it would stay for years */
+const zeitRichten = async (ablage: Ablage, sha256: string, geaendert: Date, jetzt: number) => {
+  const ab = new Date(jetzt);
+  if (geaendert > ab) await utimes(ablage.pfad(sha256), ab, ab);
+};
+
 const verschieben = async (von: Ablage, nach: Ablage, sha256: string) => {
   await mkdir(dirname(nach.pfad(sha256)), { recursive: true, mode: 0o750 });
   await rename(von.pfad(sha256), nach.pfad(sha256));
@@ -55,6 +61,7 @@ const papierkorbLeeren = async (db: Db, speicher: Ablage, papierkorb: Ablage, je
         else await papierkorb.entfernen(sha256);
         return;
       }
+      await zeitRichten(papierkorb, sha256, eintrag.geaendert, jetzt);
       if (jetzt - eintrag.geaendert.getTime() < PAPIERKORB_MS) return;
       await papierkorb.entfernen(sha256);
       geloescht.push(sha256);
@@ -72,14 +79,22 @@ export const originaldateienAufraeumen = async (
 ): Promise<{ geloescht: number }> => {
   const geloescht = await papierkorbLeeren(db, speicher, papierkorb, jetzt);
   for await (const eintrag of speicher.auflisten()) {
-    if (jetzt - eintrag.geaendert.getTime() < SCHONFRIST_MS) continue;
+    const alt = jetzt - eintrag.geaendert.getTime() >= SCHONFRIST_MS;
     if (eintrag.art === "rest") {
-      await speicher.restEntfernen(eintrag.name);
+      if (alt) await speicher.restEntfernen(eintrag.name);
       continue;
     }
     const { sha256 } = eintrag;
     await mitOriginaldateien(async () => {
       if (genannt(db, sha256)) return;
+      await zeitRichten(speicher, sha256, eintrag.geaendert, jetzt);
+      if (!alt) return;
+      // a damaged file never replaces a good one that waits already
+      const beschaedigt = (await speicher.pruefen(sha256)) === "beschädigt";
+      if (beschaedigt && (await papierkorb.pruefen(sha256)) === "ok") {
+        await speicher.entfernen(sha256);
+        return;
+      }
       // its time in the bin counts from now, not from the import
       const ab = new Date(jetzt);
       await utimes(speicher.pfad(sha256), ab, ab);

@@ -81,7 +81,10 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
 
   // the original files of imports beside the database (S-701)
   const dateien = dateispeicher({ verzeichnis: () => join(env.dataDir, "dateien") });
-  const papierkorb = dateispeicher({ verzeichnis: () => join(env.dataDir, "dateien-papierkorb") });
+  // inside `dateien`, so a file moves within one disk; the storage lists only its own folders
+  const papierkorb = dateispeicher({
+    verzeichnis: () => join(env.dataDir, "dateien", "papierkorb"),
+  });
   const app = createApp({
     log: (line) => console.log(line),
     now: Date.now,

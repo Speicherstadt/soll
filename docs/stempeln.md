@@ -145,7 +145,8 @@ Kommt die fehlende Stempelung später doch noch an, nimmt der Server sie an und 
 verschwindet. Was nach der letzten Nummer fehlt, die beim Server ankam, zeigt sich erst mit der
 nächsten Stempelung des Geräts. Fehlen Nummern dort, wo ein Monat nach seiner
 [Aufbewahrungsfrist](monatsabschluss.md#aufbewahrung-und-aussonderung) entfernt wurde, ist das kein
-Hinweis: Sie können mit ihm gegangen sein. Monate, die mehr als einen Monat vor der Anmeldung des
+Hinweis: Sie können mit ihm gegangen sein. Auch eine Lücke, die Soll vorher gezeigt hat, verschwindet
+dann, wenn sie direkt an den entfernten Monat grenzt. Monate, die mehr als einen Monat vor der Anmeldung des
 Geräts liegen, zählen dabei nicht. Wer die Daten des Browsers löscht, löscht auch den Schlüssel; das
 Gerät bekommt dann einen neuen und zählt wieder ab 1.
 

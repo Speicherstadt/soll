@@ -106,7 +106,7 @@ Push-Dienst eines Browsers kann außerhalb stehen; er bekommt nur den verschlüs
 - Abwesenheiten werden mit den Monaten gelöscht, die sie berühren.
 - [falls übernommen] Übernommene Zeiten gelten wie in Soll erfasste. Die Originaldatei aus dem
   bisherigen Programm bewahren wir auf, bis der letzte Monat gelöscht ist, aus dem sie Zeiten
-  enthält; danach löscht Soll sie von selbst.
+  enthält; danach löscht Soll sie von selbst innerhalb von etwa einem Monat.
 - Zugänge zur API, Kalender-Abos und Benachrichtigungen löschen wir, wenn sie widerrufen werden.
   Abgelaufene Anmeldungen, Zugänge zur API und nicht angenommene Einladungen löscht Soll von selbst,
   in der Regel innerhalb von sechs Stunden nach ihrem Ablauf.

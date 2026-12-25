@@ -248,3 +248,20 @@ it("R-05 im Monat: ohne Ausgleich in vier Wochen ist eine am Monatsende verkürz
   const ruhe = befunde(await monat(w.sandra, "2026-11")).filter((x) => x.regel === "R-05");
   expect(ruhe.map((x) => x.schwere)).toEqual(["verstoss"]);
 });
+
+it("Urlaub: der Vertragsurlaub des Modells gilt, ohne ihn oder darunter der gesetzliche (§ 3 BUrlG)", async () => {
+  const w = await weber();
+  w.server.stelleUhr(um("2027-03-01T09:00:00+01:00"));
+  const rest = async (urlaubHalbtage: number | null, gueltigAb: string) => {
+    const sollMinuten = [480, 480, 480, 480, 480, 0, 0];
+    const modellId = await modellFuer(w, { sollMinuten, gueltigAb: "2026-01-01", urlaubHalbtage });
+    await zuordnen(w, w.anna.nutzerId, modellId, gueltigAb);
+    const { urlaub } = (await json(await w.anna.anfrage("/api/v1/arbeitszeit/konten"))) as {
+      urlaub: { toepfe: { jahr: number; anspruchHalbtage: number }[] };
+    };
+    return urlaub.toepfe.find((topf) => topf.jahr === 2027)?.anspruchHalbtage;
+  };
+  expect(await rest(56, "2026-01-01")).toBe(56);
+  expect(await rest(30, "2026-01-01")).toBe(40);
+  expect(await rest(null, "2026-01-01")).toBe(40);
+});

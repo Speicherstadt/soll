@@ -4,7 +4,9 @@ import { createSignal, For, Loading, Show } from "solid-js";
 import type { modellRouten } from "../../../server/src/routes/modelle.ts";
 import { abfrage, aenderung, daten, listeAendern } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
+import { tageText } from "../abwesenheiten/text.ts";
 import { type Antwort, anfrage, api, route } from "../api.ts";
+import { halbtageAus } from "../konten/eingabe.ts";
 import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
 import { Fehler } from "../rahmen/karte.tsx";
@@ -38,11 +40,15 @@ const modellBeschreibung = (modell: Modell) =>
   [
     wochenText(modell),
     lohnText(modell),
+    ...(modell.urlaubHalbtage === null
+      ? []
+      : [m.modell_urlaub_tage({ tage: tageText(modell.urlaubHalbtage) })]),
     ...(modell.pausenabzug ? [m.modell_pausenabzug()] : []),
   ].join(" · ");
 
 type Eingabe = Pick<Modell, "name" | "sollMinuten" | "lohnArt" | "lohnCent" | "minijob"> & {
   pausenabzug?: boolean;
+  urlaubHalbtage: number | null;
   zuschlagssaetze: NonNullable<ReturnType<typeof zuschlaegeAus>>;
 };
 
@@ -68,9 +74,13 @@ const VorlageKarte = (props: {
     const lohnText = String(daten.get("lohn")).trim();
     const lohnCent = lohnText === "" ? null : centAus(lohnText);
     const zuschlagssaetze = zuschlaegeAus(daten);
+    const urlaubText = String(daten.get("urlaub")).trim();
+    const urlaubHalbtage = urlaubText === "" ? null : halbtageAus(urlaubText);
     const pausenabzug = daten.get("pausenabzug") === "on";
     if (minuten === null) return setFehler(m.fehler_stunden());
     if (lohnCent === null && lohnText !== "") return setFehler(m.fehler_betrag());
+    if (urlaubText !== "" && (urlaubHalbtage === null || urlaubHalbtage < 0))
+      return setFehler(m.fehler_urlaubstage());
     if (zuschlagssaetze === null) return setFehler(m.fehler_prozent());
     // a second click while the first is on its way would create the model twice
     if (props.arbeitet) return;
@@ -82,6 +92,7 @@ const VorlageKarte = (props: {
       minijob: props.vorlage.minijob,
       pausenabzug,
       zuschlagssaetze,
+      urlaubHalbtage,
     });
     if (!antwort.ok) return setFehler(m.fehler_speichern());
     setFehler("");
@@ -111,6 +122,12 @@ const VorlageKarte = (props: {
           label={props.vorlage.lohnArt === "monat" ? m.modell_gehalt() : m.modell_stundenlohn()}
           hinweis={m.modell_lohn_hinweis()}
           name="lohn"
+          inputmode="decimal"
+        />
+        <Input
+          label={m.modell_urlaub()}
+          hinweis={m.modell_urlaub_hinweis()}
+          name="urlaub"
           inputmode="decimal"
         />
       </div>

@@ -72,6 +72,7 @@ export const modellabschnitte = (db: Db, betriebId: string, nutzerId: string): M
     ab,
     sollMinuten: modell.sollMinuten,
     pausenabzug: modell.pausenabzug,
+    urlaubHalbtage: modell.urlaubHalbtage,
   }));
 
 /** The person's models as payroll needs them: wage, mini-job and surcharges (S-308) */

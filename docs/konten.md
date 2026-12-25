@@ -93,7 +93,8 @@ abgeschlossenen Monat ein Abschluss, nennt Soll den Monat als Lücke.
 
 Soll führt Urlaub in halben Tagen und rechnet den Anspruch eines Jahres so:
 
-1. **Jahresurlaub**: der Urlaub des Arbeitszeitmodells, mindestens der gesetzliche Mindesturlaub von
+1. **Jahresurlaub**: der Urlaub des Arbeitszeitmodells (**Urlaubstage im Jahr**, ganze oder halbe
+   Tage nach Vertrag), mindestens der gesetzliche Mindesturlaub von
    24 Werktagen bei sechs Arbeitstagen, umgerechnet `24 × Arbeitstage je Woche ÷ 6` (§ 3 Abs. 1
    BUrlG): 20 Tage bei fünf, 16 bei vier Arbeitstagen. Liegt das Modell darunter, gilt der
    Mindesturlaub, und Soll weist am Modell darauf hin (R-23). Ein Modell ohne feste Minuten

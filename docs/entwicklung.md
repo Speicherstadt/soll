@@ -267,6 +267,10 @@ Das Schema steht in `apps/server/src/db/schema.ts`, größere Bereiche in Dateie
 `bun run db:generate` die Migration und die Datei, die sie ins Programm einbettet; eine schon
 eingecheckte Migration wird nie geändert.
 
+Eine neue Spalte an einer Tabelle der [Audit-Kette](audit-kette.md) steht zusätzlich mit ihrem
+Vorgabewert in `NEUE_SPALTEN` (`apps/server/src/modules/audit/tabellen.ts`); ein Test verlangt das.
+Sonst gälten nach dem Update alle Zeilen als geändert, die es vor der Spalte schon gab.
+
 Laufen Pull Requests nebeneinander, stoßen die Nummern der Migrationen zusammen. Dann bleiben
 `drizzle/` und `drizzle/meta/` von `main` unverändert; die eigene Migration des Branches und ihr
 Snapshot werden gelöscht und obendrauf neu erzeugt (in `apps/server`:

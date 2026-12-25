@@ -11,6 +11,7 @@ export {
   aussondern,
   aussonderungsSchleife,
 } from "./aussonderung.ts";
+export { verwaisteDateienLoeschen } from "./aussonderung-weiteres.ts";
 export { type GegeneintragErgebnis, gegeneintragAnlegen } from "./gegeneintraege.ts";
 export {
   type AnmeldeErgebnis,

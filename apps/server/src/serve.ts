@@ -6,7 +6,7 @@ import { createAuth } from "./auth/auth.ts";
 import { clientIpErmittler, mitClientIp } from "./auth/client-ip.ts";
 import { oeffneDatenbank } from "./db/oeffnen.ts";
 import { parseEnv } from "./env.ts";
-import { aussonderungsSchleife } from "./modules/arbeitszeit/index.ts";
+import { aussonderungsSchleife, verwaisteDateienLoeschen } from "./modules/arbeitszeit/index.ts";
 import {
   erinnerungsSchleife,
   pushPerFetch,
@@ -134,8 +134,12 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   // let someone in and has expired (#217)
   const log = (zeile: string) => console.log(zeile);
   aussonderungsSchleife(db, schreibDb, Date.now, log, undefined, {
-    dateiLoeschen: (sha) => void dateien.entfernen(sha),
-    danach: () => void abgelaufenesLoeschen(db, schreibDb, Date.now(), log),
+    danach: () => {
+      void abgelaufenesLoeschen(db, schreibDb, Date.now(), log);
+      verwaisteDateienLoeschen(db, dateien, Date.now()).catch((fehler) =>
+        log(JSON.stringify({ msg: "dateien aufräumen fehlgeschlagen", fehler: String(fehler) })),
+      );
+    },
   });
 
   // A checked backup a day, only when the operator asks for it (#218)

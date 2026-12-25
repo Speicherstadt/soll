@@ -1,4 +1,5 @@
 import { tagInBerlin } from "@soll/arbeitszeit";
+import type { AuflistbarerDateispeicher } from "@speicherstadt/gobd-kern/dateispeicher";
 import { and, eq } from "drizzle-orm";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import {
@@ -14,7 +15,7 @@ import { aussonderbarAb } from "./aufbewahrung.ts";
 /*
  * Retention of imports (with their original files) and shift swaps (BAULISTE.md):
  * - Imports that brought times or absences are removed once every month of those rows has been
- *   removed; the original file is deleted only when no remaining import references its SHA-256.
+ *   removed; the original file goes once no remaining import references its SHA-256.
  * - Shift swaps are removed two years after the end of the calendar year of their shift.
  */
 
@@ -47,40 +48,56 @@ const importNochGebraucht = (db: Db, betriebId: string, importId: string): boole
   return Boolean(abw);
 };
 
-export const importeAussondern = (
-  db: Db,
-  schreibDb: SchreibDb,
-  jetzt: number,
-  dateiLoeschen?: (sha256: string) => void,
-) => {
+export const importeAussondern = (db: Db, schreibDb: SchreibDb, jetzt: number) => {
   const alle = db
     .select({
       betriebId: importe.betriebId,
       importId: importe.importId,
-      dateiSha256: importe.dateiSha256,
       zahlen: importe.zahlen,
     })
     .from(importe)
     .all();
-  const kandidaten = new Set<string>();
   for (const imp of alle) {
     if (!hatZeitenOderAbwesenheiten(imp.zahlen)) continue;
     if (importNochGebraucht(db, imp.betriebId, imp.importId)) continue;
     schreiben(schreibDb, { betriebId: imp.betriebId, akteur: "system", jetzt }, (s) => {
       s.aussondern("importe", { importId: imp.importId });
     });
-    kandidaten.add(imp.dateiSha256);
   }
-  if (!dateiLoeschen) return;
-  for (const sha of kandidaten) {
-    const nochDa = db
+};
+
+/** How long a file may lie without its import: it is stored first, the rows follow */
+const SCHONFRIST_MS = 24 * 60 * 60_000;
+
+/**
+ * Deletes the original files no import names (any more): those of imports removed, and those left
+ * when a takeover was refused, the server stopped in between or a deletion failed. Read from the
+ * storage itself, so what one run misses the next one finds. Returns how many it deleted.
+ */
+export const verwaisteDateienLoeschen = async (
+  db: Db,
+  speicher: Pick<AuflistbarerDateispeicher, "auflisten" | "entfernen" | "restEntfernen">,
+  jetzt: number,
+): Promise<number> => {
+  const geloescht: string[] = [];
+  for await (const eintrag of speicher.auflisten()) {
+    if (jetzt - eintrag.geaendert.getTime() < SCHONFRIST_MS) continue;
+    if (eintrag.art === "rest") {
+      await speicher.restEntfernen(eintrag.name);
+      geloescht.push(eintrag.name);
+      continue;
+    }
+    const genannt = db
       .select({ id: importe.importId })
       .from(importe)
-      .where(eq(importe.dateiSha256, sha))
+      .where(eq(importe.dateiSha256, eintrag.sha256))
       .limit(1)
       .get();
-    if (!nochDa) dateiLoeschen(sha);
+    if (genannt) continue;
+    await speicher.entfernen(eintrag.sha256);
+    geloescht.push(eintrag.sha256);
   }
+  return geloescht.length;
 };
 
 export const schichttauscheAussondern = (db: Db, schreibDb: SchreibDb, jetzt: number) => {

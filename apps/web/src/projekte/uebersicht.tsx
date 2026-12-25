@@ -82,9 +82,7 @@ export const ProjekteUebersicht = (props: { quelle: ProjektQuelle }) => {
             <span>{m.projekte_tab_auftraege()}</span>
           </span>
           <Show when={stand().budgetWarnungen > 0}>
-            <Badge ton="warning">
-              {stand().budgetWarnungen} {m.budget_stufe_warnung()}
-            </Badge>
+            <Badge ton="warning">{m.budget_warnungen({ anzahl: stand().budgetWarnungen })}</Badge>
           </Show>
         </dt>
         <dd class="flex flex-1 items-center justify-between gap-3">

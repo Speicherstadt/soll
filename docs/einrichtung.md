@@ -135,10 +135,11 @@ solange der Betrieb Beschäftigte hat.
 ## Betrieb ohne Beschäftigte
 
 Wer die erste Frage mit Nein beantwortet, arbeitet allein: Soll hat dann nur das Modul Projektzeit.
-Es gibt kein Stempeln, keine Prüfung nach dem Arbeitszeitgesetz, keine Abwesenheiten, keinen
-Dienstplan und keine Erinnerungen; als Inhaber bist du kein Arbeitnehmer, für dich gilt das
-Arbeitszeitgesetz nicht (§ 2 Abs. 2 ArbZG). Heute sagt das und schickt dich zu Projekte, wo du deine
-Stunden buchst. Die Adressen der anderen Bereiche führen zu Heute, der Server lehnt ihre Aufrufe ab.
+Es gibt kein Stempeln, keine Prüfung nach dem Arbeitszeitgesetz, keine Abwesenheiten, keinen Dienstplan
+und keine Erinnerungen; als Inhaber bist du kein Arbeitnehmer, für dich gilt das Arbeitszeitgesetz nicht
+(§ 2 Abs. 2 ArbZG). Unter Heute buchst du deine Stunden mit der Stoppuhr und siehst darunter, was du in
+der laufenden Woche je Tag gebucht hast ([Projektzeit](projektzeit.md#solo-woche)). Die Adressen der
+anderen Bereiche führen zu Heute, der Server lehnt ihre Aufrufe ab.
 Die vier [festen Tätigkeiten](projektzeit.md#tatigkeiten) sind ausgeblendet: Vor der ersten Buchung
 legst du unter **Projekte → Tätigkeiten** eine eigene an oder blendest eine ein.
 

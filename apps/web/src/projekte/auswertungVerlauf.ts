@@ -13,6 +13,10 @@ export type Balken = {
   internMinuten: number;
 };
 
+/** All minutes of a bar, billable and internal */
+export const gesamtMinuten = (balken: Balken): number =>
+  balken.abrechenbarMinuten + balken.internMinuten;
+
 export type Verlauf = { jeWoche: boolean; balken: Balken[] };
 
 /** Billable is what is on an order with a billable activity, internal all else (docs, "Auslastung") */

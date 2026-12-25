@@ -1,10 +1,12 @@
-import { tagInBerlin } from "@soll/arbeitszeit";
+import { plusTage, tagInBerlin } from "@soll/arbeitszeit";
 import type { RoutenAntwort } from "../../../server/src/routes/antworttyp.ts";
 import type { betriebRouten } from "../../../server/src/routes/betrieb.ts";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 import type { Liste } from "../abwesenheiten/typen.ts";
 import type { Buchung } from "../stoppuhr/typen.ts";
 import type { TagAnsicht } from "../zeiten/typen.ts";
+
+const TAG_MS = 24 * 60 * 60_000;
 
 export const heuteTag = () => tagInBerlin(Date.now());
 
@@ -53,6 +55,23 @@ export const demoStartzustand = (): DemoZustand => ({
   stoppuhr: {
     laufend: null,
     buchungen: [
+      {
+        buchungId: "b0",
+        nutzerId: "jonas",
+        projektId: "p1",
+        taetigkeitId: "t2",
+        // shortcut: 24 hours back; the day after the clock changes shows an hour off
+        beginn: mitUhr(7, 0) - TAG_MS,
+        ende: mitUhr(11, 30) - TAG_MS,
+        tag: plusTage(heuteTag(), -1),
+        notiz: "Vorwand gesetzt",
+        abgerechnetAm: null,
+        minuten: 270,
+        kommen: { stempelId: "s0", zeitpunkt: mitUhr(7, 0) - TAG_MS },
+        externId: null,
+        externQuelle: null,
+        importId: null,
+      },
       {
         buchungId: "b1",
         nutzerId: "jonas",

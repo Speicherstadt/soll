@@ -22,7 +22,7 @@ const Abrechenbar = (props: {
     }
   >
     <Checkbox
-      class="min-h-9"
+      class="min-h-11 md:min-h-9"
       checked={props.taetigkeit.abrechenbar}
       aria-label={m.taetigkeit_abrechenbar_fuer({ name: taetigkeitName(props.taetigkeit) })}
       onChange={(event) => props.aendern(event.currentTarget.checked)}
@@ -140,7 +140,7 @@ export const Taetigkeiten = (props: { quelle: ProjektQuelle }) => {
             name="abrechenbar"
             value="ja"
             defaultChecked
-            class="flex h-9 items-center rounded-md border border-border px-3 sm:col-span-2"
+            class="flex h-9 max-md:min-h-11 items-center rounded-md border border-border px-3 sm:col-span-2"
           >
             {m.taetigkeit_abrechenbar()}
           </Checkbox>

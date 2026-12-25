@@ -105,10 +105,14 @@ describe("today in the business (#138)", () => {
     expect(heute.offen).toEqual([
       { nutzerId: w.sandra.nutzerId, name: "sandra", tag: "2026-11-19" },
     ]);
+    // with what it is and its norm (DESIGN.md, "Befund mit Norm")
     expect(heute.befunde).toContainEqual({
       nutzerId: w.max.nutzerId,
       name: "max",
       tag: "2026-11-18",
+      befunde: expect.arrayContaining([
+        expect.objectContaining({ schwere: "verstoss", norm: expect.stringContaining("ArbZG") }),
+      ]),
     });
     // a day with an open stamp stands there once, not again among the findings
     expect(heute.befunde).not.toContainEqual(expect.objectContaining({ tag: "2026-11-19" }));

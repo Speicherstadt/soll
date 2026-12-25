@@ -82,22 +82,27 @@ const standVon = (db: Db, betriebId: string, { nutzerId }: Person, lage: Lage) =
   };
 };
 
-/** The days of the last week before today that a finding of these months names, each once */
+/** The days of the last week before today that a finding of these months names, with its findings */
 const befundTage = (
   c: Context<Anfrage>,
   nutzerId: string,
   monate: readonly MonatStatus[],
   heute: Tag,
-): Tag[] => {
+) => {
   const ab = plusTage(heute, -BEFUND_TAGE);
-  return [
-    ...new Set(
-      monate
-        .filter((stand) => !stand.ausgesondert)
-        .flatMap((stand) => inhaltSicht(stand.inhalt, siehtGesundheit(c, nutzerId)).befunde)
-        .flatMap((befund) => befund.tage.filter((tag) => tag >= ab && tag < heute).slice(-1)),
-    ),
-  ].sort();
+  const jeTag = monate
+    .filter((stand) => !stand.ausgesondert)
+    .flatMap((stand) => inhaltSicht(stand.inhalt, siehtGesundheit(c, nutzerId)).befunde)
+    .flatMap((befund) =>
+      befund.tage
+        .filter((tag) => tag >= ab && tag < heute)
+        .slice(-1)
+        .map((tag) => ({ tag, befund })),
+    );
+  return [...new Set(jeTag.map(({ tag }) => tag))].sort().map((tag) => ({
+    tag,
+    befunde: jeTag.filter((eintrag) => eintrag.tag === tag).map(({ befund }) => befund),
+  }));
 };
 
 const unbestaetigtIst = (stand: MonatStatus) =>
@@ -123,8 +128,8 @@ const zuTun = (
     offen: offen.map((tag) => ({ ...person, tag })),
     // an open day is named once, above the findings it brings with it
     befunde: befundTage(c, person.nutzerId, monate, lage.heute)
-      .filter((tag) => !offen.includes(tag))
-      .map((tag) => ({ ...person, tag })),
+      .filter(({ tag }) => !offen.includes(tag))
+      .map((eintrag) => ({ ...person, ...eintrag })),
     unbestaetigt: monate[0] !== undefined && unbestaetigtIst(monate[0]),
   };
 };
@@ -134,7 +139,7 @@ const durchlassen = () => new Promise<void>((weiter) => setImmediate(weiter));
 
 /**
  * Today in the business (#138), for owner and planner: where everyone who stamps stands, by name and
- * never ranked, and what there is to do. Nothing that /zeiten does not show them already (§ 87 Abs. 1
+ * never ranked, and what there is to do. Nothing that /zeiten, /dienstplan and /abwesenheiten do not show them already (§ 87 Abs. 1
  * Nr. 6 BetrVG).
  */
 export const betriebHeute = async (db: Db, c: Context<Anfrage>, jetzt: number) => {

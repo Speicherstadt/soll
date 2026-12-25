@@ -1596,12 +1596,12 @@
   "betrieb_todo_nichts": "Нічого робити не потрібно.",
   "betrieb_todo_offen": "Незавершені відмітки ({anzahl})",
   "betrieb_todo_befunde": "Зауваження за останні 7 днів ({anzahl})",
-  "betrieb_todo_antraege": "Відкриті заяви: {anzahl}",
-  "betrieb_todo_unbestaetigt": "Не підтверджено за {monat}: {anzahl}",
+  "betrieb_todo_antraege": "Відкриті заяви про відсутність: {anzahl}",
+  "betrieb_todo_unbestaetigt": "Осіб без підтвердження за {monat}: {anzahl}",
   "betrieb_stand_arbeitet": "На роботі з {zeit}",
   "betrieb_stand_pause": "Перерва з {zeit}",
   "betrieb_stand_gegangen": "Пішов(-ла) о {zeit}",
   "betrieb_stand_abwesend": "Відсутній(-я)",
   "betrieb_stand_erwartet": "Заплановано з {zeit}, ще немає",
-  "betrieb_stand_nicht_da": "Прихід не відмічено"
+  "betrieb_todo_weitere": "Показати ще {anzahl}"
 }

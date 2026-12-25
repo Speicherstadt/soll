@@ -1596,12 +1596,12 @@
   "betrieb_todo_nichts": "Nothing to do.",
   "betrieb_todo_offen": "Open clockings ({anzahl})",
   "betrieb_todo_befunde": "Findings of the last 7 days ({anzahl})",
-  "betrieb_todo_antraege": "Open requests: {anzahl}",
-  "betrieb_todo_unbestaetigt": "Not confirmed for {monat}: {anzahl}",
+  "betrieb_todo_antraege": "Open absence requests: {anzahl}",
+  "betrieb_todo_unbestaetigt": "People without confirmation for {monat}: {anzahl}",
   "betrieb_stand_arbeitet": "Clocked in since {zeit}",
   "betrieb_stand_pause": "On break since {zeit}",
   "betrieb_stand_gegangen": "Left at {zeit}",
   "betrieb_stand_abwesend": "Absent",
   "betrieb_stand_erwartet": "Planned from {zeit}, not here yet",
-  "betrieb_stand_nicht_da": "Not clocked in"
+  "betrieb_todo_weitere": "Show {anzahl} more"
 }

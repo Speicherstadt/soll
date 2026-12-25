@@ -30,7 +30,7 @@ test("the owner sees who is there and what there is to do @phone", async ({
   await jonas.goto("/");
   const stand = jonas.getByRole("region", { name: t("betrieb_heute_titel") });
   await expect(stand.getByRole("listitem").filter({ hasText: "Sandra Kühn" })).toContainText(
-    t("betrieb_stand_nicht_da"),
+    t("stempeln_zustand_aus"),
   );
   const zuTun = jonas.getByRole("region", { name: t("betrieb_todo_titel") });
   await expect(zuTun).toContainText(t("betrieb_todo_offen", { anzahl: "1" }));

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/solid-router";
 import { createUniqueId, For, Show } from "solid-js";
 import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { type Daten, ressourcen } from "../abfragen/schluessel.ts";
-import { kurzerTag, monatText } from "../monat/text.ts";
+import { befundZeile, kurzerTag, monatText } from "../monat/text.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { uhrzeitText, zeitpunktText } from "./text.ts";
@@ -15,7 +15,7 @@ type Person = Heute["personen"][number];
 const seitText = (ms: number) =>
   tagInBerlin(ms) === tagInBerlin(Date.now()) ? uhrzeitText(ms) : zeitpunktText(ms);
 
-const KARTE = "flex flex-col gap-3 rounded-xl border border-border p-4";
+const KARTE = "flex flex-col gap-3 rounded-xl border border-border p-6";
 const SPRUNG = "inline-flex min-h-11 items-center text-primary underline md:min-h-8";
 
 const STAND: Record<Person["stand"], (zeit: string) => string> = {
@@ -24,29 +24,49 @@ const STAND: Record<Person["stand"], (zeit: string) => string> = {
   gegangen: (zeit) => m.betrieb_stand_gegangen({ zeit }),
   abwesend: () => m.betrieb_stand_abwesend(),
   erwartet: (zeit) => m.betrieb_stand_erwartet({ zeit }),
-  nicht_da: () => m.betrieb_stand_nicht_da(),
+  nicht_da: () => m.stempeln_zustand_aus(),
 };
 
+/** How many days a list shows before the rest folds away, so that the people stay in reach */
+const SICHTBAR = 5;
+
+type Eintrag = Heute["offen"][number] & { befunde?: Heute["befunde"][number]["befunde"] };
+
+const Liste = (props: { eintraege: Eintrag[] }) => (
+  <ul>
+    <For each={props.eintraege}>
+      {(eintrag) => (
+        <li>
+          <Link
+            to="/zeiten"
+            search={{ person: eintrag.nutzerId, datum: eintrag.tag }}
+            class={SPRUNG}
+          >
+            {eintrag.name}, {kurzerTag(eintrag.tag)}
+          </Link>
+          <For each={eintrag.befunde ?? []}>
+            {(befund) => <p class="text-muted-foreground text-sm">{befundZeile(befund)}</p>}
+          </For>
+        </li>
+      )}
+    </For>
+  </ul>
+);
+
 /** Days of people, each a jump to that day under Zeiten */
-const Tage = (props: { titel: string; eintraege: Heute["offen"] }) => (
+const Tage = (props: { titel: string; eintraege: Eintrag[] }) => (
   <Show when={props.eintraege.length > 0}>
     <div>
       <h3 class="font-medium">{props.titel}</h3>
-      <ul>
-        <For each={props.eintraege}>
-          {(eintrag) => (
-            <li>
-              <Link
-                to="/zeiten"
-                search={{ person: eintrag.nutzerId, datum: eintrag.tag }}
-                class={SPRUNG}
-              >
-                {eintrag.name}, {kurzerTag(eintrag.tag)}
-              </Link>
-            </li>
-          )}
-        </For>
-      </ul>
+      <Liste eintraege={props.eintraege.slice(0, SICHTBAR)} />
+      <Show when={props.eintraege.length > SICHTBAR}>
+        <details>
+          <summary class="min-h-11 cursor-pointer content-center md:min-h-8">
+            {m.betrieb_todo_weitere({ anzahl: props.eintraege.length - SICHTBAR })}
+          </summary>
+          <Liste eintraege={props.eintraege.slice(SICHTBAR)} />
+        </details>
+      </Show>
     </div>
   </Show>
 );
@@ -109,7 +129,10 @@ const Stand = (props: { personen: Person[] }) => {
               <Link to="/zeiten" search={{ person: person.nutzerId }} class={SPRUNG}>
                 {person.name}
               </Link>
-              <span class="text-muted-foreground">
+              <span class="inline-flex items-center gap-2 text-muted-foreground tabular-nums">
+                <Show when={person.stand === "arbeitet"}>
+                  <span class="size-2 rounded-full bg-success" aria-hidden="true" />
+                </Show>
                 {STAND[person.stand](seitText(person.zeit ?? 0))}
               </span>
             </li>

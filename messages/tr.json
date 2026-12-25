@@ -1596,12 +1596,12 @@
   "betrieb_todo_nichts": "Yapılacak bir şey yok.",
   "betrieb_todo_offen": "Açık kayıtlar ({anzahl})",
   "betrieb_todo_befunde": "Son 7 günün bulguları ({anzahl})",
-  "betrieb_todo_antraege": "Açık talepler: {anzahl}",
-  "betrieb_todo_unbestaetigt": "{monat} için onaylanmamış: {anzahl}",
+  "betrieb_todo_antraege": "Açık izin talepleri: {anzahl}",
+  "betrieb_todo_unbestaetigt": "{monat} için onay vermeyen kişi: {anzahl}",
   "betrieb_stand_arbeitet": "{zeit} saatinden beri çalışıyor",
   "betrieb_stand_pause": "{zeit} saatinden beri molada",
   "betrieb_stand_gegangen": "{zeit} saatinde çıktı",
   "betrieb_stand_abwesend": "Yok",
   "betrieb_stand_erwartet": "{zeit} için planlandı, henüz gelmedi",
-  "betrieb_stand_nicht_da": "Giriş yapılmadı"
+  "betrieb_todo_weitere": "{anzahl} kayıt daha göster"
 }

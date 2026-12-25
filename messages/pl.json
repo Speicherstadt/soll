@@ -1596,12 +1596,12 @@
   "betrieb_todo_nichts": "Nie ma nic do zrobienia.",
   "betrieb_todo_offen": "Niezamknięte rejestracje ({anzahl})",
   "betrieb_todo_befunde": "Uwagi z ostatnich 7 dni ({anzahl})",
-  "betrieb_todo_antraege": "Otwarte wnioski: {anzahl}",
-  "betrieb_todo_unbestaetigt": "Niepotwierdzone za {monat}: {anzahl}",
+  "betrieb_todo_antraege": "Otwarte wnioski o nieobecność: {anzahl}",
+  "betrieb_todo_unbestaetigt": "Osoby bez potwierdzenia za {monat}: {anzahl}",
   "betrieb_stand_arbeitet": "W pracy od {zeit}",
   "betrieb_stand_pause": "Przerwa od {zeit}",
   "betrieb_stand_gegangen": "Wyjście o {zeit}",
   "betrieb_stand_abwesend": "Nieobecność",
   "betrieb_stand_erwartet": "Zaplanowano od {zeit}, jeszcze nie ma",
-  "betrieb_stand_nicht_da": "Brak wejścia"
+  "betrieb_todo_weitere": "Pokaż jeszcze {anzahl}"
 }

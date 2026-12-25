@@ -90,7 +90,8 @@ Inhaber und Planer sehen unter **Heute**, unter Stempeluhr und Stoppuhr, den gan
   Tage, offene Anträge auf Abwesenheit und wie viele Personen den vorigen Monat noch nicht bestätigt
   haben. Jeder Eintrag führt zur Stelle.
 
-Die Übersicht zeigt nur, was diese Rollen unter **Zeiten** ohnehin sehen, ohne Verlauf, Rangliste
+Die Übersicht zeigt nur, was diese Rollen unter **Zeiten**, **Dienstplan** und **Abwesenheiten**
+ohnehin sehen, ohne Verlauf, Rangliste
 oder Kennzahlen je Person. Es gibt sie nur mit dem Modul Arbeitszeit. Für Betriebe mit Betriebsrat
 steht sie in der [Betriebsvereinbarung](betriebsvereinbarung.md).
 

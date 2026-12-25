@@ -1596,12 +1596,12 @@
   "betrieb_todo_nichts": "Nichts zu tun.",
   "betrieb_todo_offen": "Offene Stempelungen ({anzahl})",
   "betrieb_todo_befunde": "Befunde der letzten 7 Tage ({anzahl})",
-  "betrieb_todo_antraege": "Offene Anträge: {anzahl}",
-  "betrieb_todo_unbestaetigt": "Nicht bestätigt für {monat}: {anzahl}",
+  "betrieb_todo_antraege": "Offene Abwesenheitsanträge: {anzahl}",
+  "betrieb_todo_unbestaetigt": "Personen ohne Bestätigung für {monat}: {anzahl}",
   "betrieb_stand_arbeitet": "Eingestempelt seit {zeit}",
   "betrieb_stand_pause": "Pause seit {zeit}",
   "betrieb_stand_gegangen": "Gegangen um {zeit}",
   "betrieb_stand_abwesend": "Abwesend",
   "betrieb_stand_erwartet": "Geplant ab {zeit}, noch nicht da",
-  "betrieb_stand_nicht_da": "Nicht eingestempelt"
+  "betrieb_todo_weitere": "{anzahl} weitere zeigen"
 }

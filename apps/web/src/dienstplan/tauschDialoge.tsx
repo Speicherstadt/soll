@@ -19,6 +19,7 @@ export const AnbietenDialog = (props: {
   kollegen: readonly { nutzerId: string; name: string }[];
   anbieten: (schichtId: string, an: string | null) => Promise<Antwort<unknown>>;
   senden: Senden;
+  laeuft: boolean;
   onSchliessen: () => void;
 }) => {
   const [offen, setOffen] = createSignal(true);
@@ -73,7 +74,9 @@ export const AnbietenDialog = (props: {
           <Button type="button" variant="outline" onClick={() => setOffen(false)}>
             {m.abbrechen()}
           </Button>
-          <Button type="submit">{m.plan_tausch_senden()}</Button>
+          <Button type="submit" disabled={props.laeuft}>
+            {m.plan_tausch_senden()}
+          </Button>
         </div>
       </form>
     </Dialog>
@@ -85,6 +88,7 @@ export const AblehnenDialog = (props: {
   tausch: TauschAnsicht;
   ablehnen: (tauschId: string, grund: string) => Promise<Antwort<unknown>>;
   senden: Senden;
+  laeuft: boolean;
   onSchliessen: () => void;
 }) => {
   const [offen, setOffen] = createSignal(true);
@@ -122,7 +126,9 @@ export const AblehnenDialog = (props: {
           <Button type="button" variant="outline" onClick={() => setOffen(false)}>
             {m.abbrechen()}
           </Button>
-          <Button type="submit">{m.plan_tausch_ablehnen()}</Button>
+          <Button type="submit" disabled={props.laeuft}>
+            {m.plan_tausch_ablehnen()}
+          </Button>
         </div>
       </form>
     </Dialog>

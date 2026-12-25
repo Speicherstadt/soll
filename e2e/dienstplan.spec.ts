@@ -237,3 +237,99 @@ for (const theme of ["light", "dark"] as const) {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+/** The dialog for a new shift on Thursday in the row of open shifts */
+const neueSchicht = async (page: Page) => {
+  await zelle(page, null, wochentag(3))
+    .getByRole("button", { name: new RegExp(`^${t("plan_hinzufuegen_fuer", { ort: "" }).trim()}`) })
+    .click();
+  return page.getByRole("dialog", { name: t("plan_hinzufuegen") });
+};
+
+test("a time typed without a colon is taken as typed, one that is none is refused", async ({
+  page,
+  browser,
+}) => {
+  await elbblick(page, browser);
+  await page.goto("/dienstplan");
+  const dialog = await neueSchicht(page);
+  const beginn = dialog.getByLabel(t("plan_beginn"), { exact: true });
+  const speichern = dialog.getByRole("button", { name: t("plan_speichern") });
+  await beginn.selectText();
+  await beginn.pressSequentially("1000");
+  await expect(beginn).toHaveValue("1000");
+  // leaving the field writes it as a time
+  await page.keyboard.press("Tab");
+  await expect(beginn).toHaveValue("10:00");
+  await beginn.fill("99");
+  await speichern.click();
+  await expect(dialog.getByRole("alert")).toHaveText(t("plan_fehler_eingabe"));
+  await expect(beginn).toHaveValue("99");
+  // Enter saves without leaving the field first
+  await beginn.selectText();
+  await beginn.pressSequentially("1030");
+  await beginn.press("Enter");
+  await expect(dialog).toBeHidden();
+  await expect(zelle(page, null, wochentag(3))).toContainText("10:30–16:00");
+});
+
+test("a double click saves a shift, a need and a template once", async ({ page, browser }) => {
+  await elbblick(page, browser);
+  await page.goto("/dienstplan");
+  const gesendet: string[] = [];
+  page.on("request", (anfrage) => {
+    if (anfrage.method() === "POST") gesendet.push(new URL(anfrage.url()).pathname);
+  });
+  const dialog = await neueSchicht(page);
+  await dialog.getByRole("button", { name: t("plan_speichern") }).dblclick();
+  await expect(dialog).toBeHidden();
+
+  await planAktion(page, t("plan_bedarf"));
+  const bedarf = page.getByRole("dialog", { name: t("plan_bedarf_titel") });
+  await bedarf.getByLabel(t("plan_rolle")).fill("Theke");
+  await bedarf.getByRole("button", { name: t("plan_bedarf_neu") }).dblclick();
+  await expect(bedarf.getByRole("listitem").filter({ hasText: "Theke" })).toHaveCount(1);
+  await bedarf.getByRole("button", { name: t("plan_schliessen") }).click();
+
+  await planAktion(page, t("plan_vorlagen"));
+  const vorlagen = page.getByRole("dialog", { name: t("plan_vorlagen") });
+  await vorlagen.getByLabel(t("plan_vorlage_name")).fill("Früh");
+  await vorlagen.getByRole("button", { name: t("plan_vorlage_neu") }).dblclick();
+  await expect(vorlagen.getByRole("listitem").filter({ hasText: "Früh" })).toHaveCount(1);
+  await page.waitForLoadState("networkidle");
+  expect(gesendet).toEqual([
+    "/api/v1/dienstplan/schichten",
+    "/api/v1/dienstplan/bedarf",
+    "/api/v1/dienstplan/vorlagen",
+  ]);
+});
+
+test("sites, need and templates that did not load are not shown as none", async ({
+  page,
+  browser,
+}) => {
+  await elbblick(page, browser);
+  const scheitern = (pfad: string) =>
+    page.route(
+      (url) => url.pathname === `/api/v1/${pfad}`,
+      (route) => route.fulfill({ status: 500, json: { fehler: "intern" } }),
+    );
+  await scheitern("dienstplan/bedarf");
+  await scheitern("dienstplan/vorlagen");
+  await page.goto("/dienstplan");
+  await expect(page.getByRole("table", { name: t("plan_tabelle") })).toBeVisible();
+  await planAktion(page, t("plan_bedarf"));
+  const bedarf = page.getByRole("dialog", { name: t("plan_bedarf_titel") });
+  await expect(bedarf.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(bedarf.getByText(t("plan_bedarf_leer"))).toHaveCount(0);
+  await bedarf.getByRole("button", { name: t("plan_schliessen") }).click();
+  await planAktion(page, t("plan_vorlagen"));
+  const vorlagen = page.getByRole("dialog", { name: t("plan_vorlagen") });
+  await expect(vorlagen.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(vorlagen.getByText(t("plan_vorlagen_leer"))).toHaveCount(0);
+
+  await scheitern("standorte");
+  await page.reload();
+  await expect(page.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(page.getByText(t("plan_kein_standort"))).toHaveCount(0);
+});

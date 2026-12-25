@@ -5,12 +5,12 @@ import { alle, PFAD } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { TextFeld, ZahlFeld, ZeitFeld } from "./felder.tsx";
+import { TextFeld, ZahlFeld, type Zeiten, ZeitFeld, zeitenGueltig } from "./felder.tsx";
 import { minutenSpanne } from "./text.ts";
 import type { Vorlage } from "./typen.ts";
 
 /** A template as typed into the form */
-type Entwurf = Pick<Vorlage, "name" | "beginnMinute" | "endeMinute" | "pauseMinuten" | "rolle">;
+type Entwurf = Pick<Vorlage, "name" | "pauseMinuten" | "rolle"> & Zeiten;
 
 const LEER: Entwurf = {
   name: "",
@@ -23,12 +23,17 @@ const LEER: Entwurf = {
 /** The templates with a button to change and one to remove each */
 const VorlagenListe = (props: {
   vorlagen: readonly Vorlage[];
+  geladen: boolean;
   onBearbeiten: (vorlage: Vorlage) => void;
   onEntfernen: (vorlage: Vorlage) => void;
 }) => (
   <Show
     when={props.vorlagen.length > 0}
-    fallback={<p class="text-muted-foreground">{m.plan_vorlagen_leer()}</p>}
+    fallback={
+      <Show when={props.geladen}>
+        <p class="text-muted-foreground">{m.plan_vorlagen_leer()}</p>
+      </Show>
+    }
   >
     <ul class="m-0 flex list-none flex-col gap-1 p-0">
       <For each={props.vorlagen}>
@@ -96,6 +101,8 @@ const VorlageFelder = (props: { entwurf: Entwurf; setze: (teil: Partial<Entwurf>
  */
 export const VorlagenDialog = (props: {
   vorlagen: readonly Vorlage[];
+  /** whether the last load of the templates went through */
+  geladen: boolean;
   onSchliessen: () => void;
 }) => {
   const [offen, setOffen] = createSignal(true);
@@ -126,6 +133,7 @@ export const VorlagenDialog = (props: {
     event.preventDefault();
     const neu = { ...entwurf(), name: entwurf().name.trim(), rolle: entwurf().rolle.trim() };
     if (neu.name === "") return setFehler(m.plan_fehler_name());
+    if (!zeitenGueltig(neu)) return setFehler(m.plan_fehler_eingabe());
     const id = bearbeitet();
     const pfad = id ? `/api/v1/dienstplan/vorlagen/${id}` : "/api/v1/dienstplan/vorlagen";
     const antwort = await aendern.mutate(() =>
@@ -143,8 +151,10 @@ export const VorlagenDialog = (props: {
   return (
     <Dialog offen={offen()} titel={m.plan_vorlagen()} onSchliessen={props.onSchliessen}>
       <div class="flex flex-col gap-4">
+        <Fehler text={props.geladen ? "" : m.laden_fehler()} />
         <VorlagenListe
           vorlagen={props.vorlagen}
+          geladen={props.geladen}
           onBearbeiten={waehlen}
           onEntfernen={(v) => void entfernen(v)}
         />
@@ -165,7 +175,7 @@ export const VorlagenDialog = (props: {
             <Button variant="outline" onClick={() => setOffen(false)}>
               {m.plan_schliessen()}
             </Button>
-            <Button type="submit">
+            <Button type="submit" disabled={aendern.isPending}>
               {bearbeitet() ? m.plan_speichern() : m.plan_vorlage_neu()}
             </Button>
           </div>

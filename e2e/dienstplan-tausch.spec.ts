@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./betrieb.ts";
-import { ab, angabenSetzen, t } from "./plan.ts";
+import { ab, angabenSetzen, betriebMitPlan, planen, t } from "./plan.ts";
 
 /*
  * The shift swap (S-504): Tom offers his published late shift, Yusuf takes it over, the owner sees
@@ -147,3 +147,51 @@ for (const theme of ["light", "dark"] as const) {
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
+
+test("a double click offers and refuses a shift once", async ({ page, browser }) => {
+  const { tom } = await mitVeroeffentlichterSchicht(page, browser);
+  const gesendet: string[] = [];
+  for (const seite of [page, tom])
+    seite.on("request", (anfrage) => {
+      if (anfrage.method() === "POST") gesendet.push(anfrage.url().replace(/^.*\//, ""));
+    });
+  await tom.goto(`/dienstplan?tag=${ab(0)}`);
+  await bereich(tom)
+    .getByRole("button", { name: t("plan_tausch_anbieten") })
+    .click();
+  const angebot = tom.getByRole("dialog", { name: t("plan_tausch_anbieten") });
+  await angebot.getByRole("button", { name: t("plan_tausch_senden") }).dblclick();
+  await expect(angebot).toHaveCount(0);
+
+  await page.goto(`/dienstplan?tag=${ab(0)}`);
+  await bereich(page)
+    .getByRole("button", { name: t("plan_tausch_ablehnen") })
+    .click();
+  const absage = page.getByRole("dialog", { name: t("plan_tausch_ablehnen") });
+  await absage.getByLabel(t("plan_tausch_grund")).fill("Inventur");
+  await absage.getByRole("button", { name: t("plan_tausch_ablehnen") }).dblclick();
+  await expect(absage).toHaveCount(0);
+  expect(gesendet).toEqual(["tausch", "ablehnen"]);
+});
+
+test("a shift can be offered as soon as it is published", async ({ page }) => {
+  await planen(page, await betriebMitPlan(page), ab(0), "09:00", "17:00", 30);
+  await page.goto(`/dienstplan?tag=${ab(0)}`);
+  await expect(bereich(page).getByText(t("plan_tausch_leer"))).toBeVisible();
+  await page.getByRole("button", { name: t("plan_veroeffentlichen"), exact: true }).click();
+  await expect(
+    bereich(page).getByRole("button", { name: t("plan_tausch_anbieten") }),
+  ).toBeVisible();
+});
+
+test("a refused change of the approval setting springs back", async ({ page }) => {
+  await betriebMitPlan(page);
+  await page.goto("/dienstplan");
+  await page.route("**/tausch/regel", (route) =>
+    route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  const haken = page.getByRole("checkbox", { name: t("plan_tausch_ohne_freigabe") });
+  await haken.click();
+  await expect(bereich(page).getByRole("alert")).not.toBeEmpty();
+  await expect(haken).not.toBeChecked();
+});

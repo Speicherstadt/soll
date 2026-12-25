@@ -196,6 +196,7 @@ export const Plan = (props: { standorte: Standort[]; tag?: string | undefined })
         standortId={standortId()}
         personen={geladen()?.personen ?? []}
         vorlagen={vorlagen()}
+        vorlagenGeladen={!istPlaner() || vorlagenAbfrage.data.ok}
         rollen={rollen()}
         onSchliessen={() => setOffen(null)}
       />

@@ -73,3 +73,22 @@ test("R-21: nine hours in the span of the Mutterschutz", async ({ page }) => {
   const eintrag = await befundZeigt(page, ab(1), "R-21", t("plan_regel_r21"), ort);
   await expect(eintrag).toContainText("MuSchG");
 });
+
+test("data of a person that did not load is not shown as empty and cannot be saved over", async ({
+  page,
+}) => {
+  const ort = await betriebMitPlan(page);
+  await angabenSetzen(page, ort.nutzerId, {
+    geburtsdatum: "2010-05-01",
+    mutterschutz: [{ von: ab(0), bis: null }],
+  });
+  await page.goto(`/dienstplan?tag=${ab(0)}`);
+  await page.route("**/angaben", (route) =>
+    route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  await page.getByRole("button", { name: t("plan_angaben"), exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: t("plan_angaben") });
+  await expect(dialog.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(dialog.getByLabel(t("plan_angaben_geburtsdatum"))).toHaveCount(0);
+  await expect(dialog.getByRole("button", { name: t("plan_speichern") })).toBeDisabled();
+});

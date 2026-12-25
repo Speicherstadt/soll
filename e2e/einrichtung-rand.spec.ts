@@ -155,7 +155,18 @@ test("38,5 hours a week are stored as whole minutes that sum to the week", async
   );
   await vollzeit.getByLabel(t("modell_urlaub")).fill("28,3");
   await vollzeit.getByRole("button").click();
-  await expect(vollzeit.getByText(t("fehler_urlaubstage"))).toBeVisible();
+  // the message stands at the field, and the field has the focus to correct it
+  const urlaub = vollzeit.getByLabel(t("modell_urlaub"));
+  await expect(urlaub).toHaveAccessibleDescription(new RegExp(t("fehler_urlaubstage")));
+  await expect(urlaub).toHaveAttribute("aria-invalid", "true");
+  await expect(urlaub).toBeFocused();
+  await urlaub.fill("400");
+  await vollzeit.getByRole("button").click();
+  await expect(urlaub).toHaveAccessibleDescription(new RegExp(t("fehler_urlaubstage")));
+  // without fixed days the account has no entitlement, so there the field would promise one
+  await expect(
+    page.getByRole("form", { name: t("vorlage_minijob") }).getByLabel(t("modell_urlaub")),
+  ).toHaveCount(0);
   await vollzeit.getByLabel(t("modell_urlaub")).fill("28,5");
   await vollzeit.getByRole("button").click();
   const { sollMinuten, urlaubHalbtage } = (await gesendet).postDataJSON();

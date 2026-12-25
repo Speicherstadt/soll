@@ -92,6 +92,15 @@ test("the owner connects Haben, links the customer and hands the booking over @p
 
   await axeGruen(page);
 
+  // the role ended while Soll waited for Haben: the reason, not a request to check the input
+  await page.route(
+    `**${PZ}/haben/uebergabe`,
+    (route) => route.fulfill({ status: 403, json: { fehler: "keine_berechtigung" } }),
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: t("haben_uebergeben", { anzahl: "1" }) }).click();
+  await expect(page.getByText(t("person_fehler_recht"))).toBeVisible();
+
   await page.getByRole("button", { name: t("haben_uebergeben", { anzahl: "1" }) }).click();
   await expect(page.getByRole("status")).toHaveText(
     t("haben_uebergeben_ergebnis", { gesendet: "1" }),

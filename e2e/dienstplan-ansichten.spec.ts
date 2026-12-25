@@ -128,4 +128,6 @@ test("the month names a week that did not load", async ({ page }) => {
   if (ab(3).slice(0, 7) !== ab(7).slice(0, 7))
     await page.getByRole("button", { name: t("plan_naechster_monat") }).click();
   await expect(page.getByRole("alert")).toHaveText(t("laden_fehler"));
+  // its seven days say so themselves, or they would look like days off
+  await expect(page.getByText(t("plan_nicht_geladen"), { exact: true })).toHaveCount(7);
 });

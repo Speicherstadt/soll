@@ -40,6 +40,32 @@ test("switches the camera off after a minute without a code @terminal", async ({
   await expect.poll(kamera).toBe("ended");
 });
 
+test("a state that never comes does not take a person from the camera @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  const tablet = await tabletOeffnen(browser, test.info());
+  await koppeln(jonas, tablet);
+  // the tablet starts again, and the server is silent until the request is given up
+  const aufgeben: (() => void)[] = [];
+  await tablet.route(/\/api\/v1\/kiosk$/, async (route) => {
+    await new Promise<void>((weiter) => aufgeben.push(weiter));
+    await route.abort();
+  });
+  await tablet.reload();
+  await tablet.getByRole("button", { name: t("kiosk_qr_zeigen") }).click();
+  await expect(tablet.locator("video")).toBeVisible();
+  await expect.poll(() => aufgeben.length).toBeGreaterThan(0);
+  const gescheitert = tablet.waitForEvent("requestfailed");
+  for (const weiter of aufgeben) weiter();
+  await gescheitert;
+  await tablet.waitForTimeout(500);
+  await expect(tablet.locator("video")).toBeVisible();
+  await tablet.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(tablet.getByTestId("netz")).toContainText(t("kiosk_netz_aus"));
+});
+
 test("says no network until the server answers again @terminal", async ({
   page: jonas,
   browser,

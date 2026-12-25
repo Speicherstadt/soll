@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { mitClientIp } from "../auth/client-ip.ts";
 import { AUFRUFE_JE_MINUTE } from "../modules/zugaenge/index.ts";
 import { TEST_URL, testServer } from "../test-server.ts";
 import { mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
@@ -168,6 +169,37 @@ describe("the body of a request", () => {
     expect([angekuendigt.status, await angekuendigt.json()]).toEqual([413, { fehler: "zu_gross" }]);
     expect((await senden(mit, strom())).status).toBe(413);
     expect((await senden({ authorization: "Bearer soll_falsch" }, strom())).status).toBe(401);
+  });
+
+  // on a real server behind mitClientIp, as in serve.ts: there cancelling a body never settles
+  it.each([STEMPELN, "/mcp"])("is refused at %s while it is still being sent", async (pfad) => {
+    const { server, sandra } = await weber();
+    const { token } = await tokenVon(sandra);
+    const bun = Bun.serve({
+      port: 0,
+      hostname: "127.0.0.1",
+      fetch: (anfrage) => server.app.fetch(mitClientIp(anfrage, "192.0.2.1")),
+    });
+    const stuecke = Array.from({ length: 320 }, () => new Uint8Array(64 * 1024)).values();
+    const antwort = await fetch(new URL(pfad, bun.url), {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
+      body: new ReadableStream({
+        pull: async (strom) => {
+          await Bun.sleep(1);
+          const { done, value } = stuecke.next();
+          if (done) strom.close();
+          else strom.enqueue(value);
+        },
+      }),
+      signal: AbortSignal.timeout(4000),
+      duplex: "half",
+    } as RequestInit).then(
+      ({ status }) => status,
+      (fehler) => String(fehler),
+    );
+    await bun.stop(true);
+    expect(antwort).toBe(413);
   });
 
   it("counts a call with a token once against its limit", async () => {

@@ -12,13 +12,18 @@ export const koerperLesen = async (
   if (angekuendigt > grenze) return "zu_gross";
   if (!anfrage.body) return new Uint8Array(0);
   const teile: Uint8Array[] = [];
+  const leser = anfrage.body.getReader();
   // let: the running total over the chunks; summing them up again at each one would be quadratic
   let gesamt = 0;
-  // leaving the loop early cancels the stream
-  for await (const teil of anfrage.body) {
-    gesamt += teil.byteLength;
-    if (gesamt > grenze) return "zu_gross";
-    teile.push(teil);
+  // let: the chunk at hand, until the stream says it is done
+  for (let stueck = await leser.read(); !stueck.done; stueck = await leser.read()) {
+    gesamt += stueck.value.byteLength;
+    if (gesamt > grenze) {
+      // not awaited: behind mitClientIp it settles only once the caller stops sending
+      void leser.cancel().catch(() => {});
+      return "zu_gross";
+    }
+    teile.push(stueck.value);
   }
   return Buffer.concat(teile, gesamt);
 };

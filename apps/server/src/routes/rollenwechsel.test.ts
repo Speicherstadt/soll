@@ -54,6 +54,17 @@ describe("a change of role", () => {
     await w.server.ausscheiden(w.jonas, w.sandra.nutzerId);
     expect((await w.server.rolleAendern(w.jonas, w.sandra.nutzerId, "extern")).status).toBe(404);
   });
+
+  it("is refused for a session that has ended, asked in the transaction itself", async () => {
+    const { server, jonas, sandra } = await weber();
+    const wer = { betriebId: jonas.betriebId, akteur: jonas.nutzerId, jetzt: server.jetzt() };
+    const ergebnis = server.auth.mitglieder.rolleAendern(
+      { ...wer, sitzungId: "beendet" },
+      sandra.nutzerId,
+      "extern",
+    );
+    expect(ergebnis).toEqual({ ok: false, grund: "keine_berechtigung" });
+  });
 });
 
 describe("Better Auth's own routes for members", () => {

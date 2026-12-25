@@ -1,8 +1,8 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { aussondern } from "../modules/arbeitszeit/index.ts";
+import { aussondern, originaldateienAufraeumen } from "../modules/arbeitszeit/index.ts";
 import { kettePruefen, schreiben } from "../modules/audit/index.ts";
 import { dateispeicher } from "../modules/umzug/index.ts";
 import { testServer } from "../test-server.ts";
@@ -32,6 +32,7 @@ afterEach(() => {
 describe("retention of imports and shift swaps", () => {
   it("keeps import and file until every month of its times is removed, and respects shared files", async () => {
     const speicher = dateispeicher({ verzeichnis: () => ordner });
+    const papierkorb = dateispeicher({ verzeichnis: () => join(ordner, "papierkorb") });
     const w = await weberZumUmzug();
     const zweiter = await w.server.inhaberMitBetrieb("Café Elbblick", "elbblick");
 
@@ -84,30 +85,23 @@ describe("retention of imports and shift swaps", () => {
     expect(await speicher.pruefen(sha)).toBe("ok");
 
     // 2035-01-01: September 2026 is removed, October 2026 is NOT closed yet -> import & file stay
-    const geloescht: string[] = [];
-    aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035, {
-      dateiLoeschen: (s) => {
-        geloescht.push(s);
-        void speicher.entfernen(s);
-      },
-    });
+    const aufraeumen = () =>
+      originaldateienAufraeumen(w.server.db, speicher, papierkorb, NEUJAHR_2035);
+    aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035);
+    await aufraeumen();
     expect(anzahlImporte(w.weber.betriebId)).toBe(1);
-    expect(geloescht).toEqual([]);
+    expect(await speicher.pruefen(sha)).toBe("ok");
 
     // Close October 2026 in 2026 (at JETZT) -> removed on 2035-01-01, but second business still holds sha
     w.server.stelleUhr(JETZT);
     expect((await bestaetigen(w.sandra, "2026-10")).status).toBe(201);
     expect((await abschliessen(w.weber, w.sandra.nutzerId, { monat: "2026-10" })).status).toBe(201);
-    const res2 = aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035, {
-      dateiLoeschen: (s) => {
-        geloescht.push(s);
-        void speicher.entfernen(s);
-      },
-    });
+    const res2 = aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035);
+    await aufraeumen();
     expect(res2.ausgesondert).toHaveLength(1);
     expect(anzahlImporte(w.weber.betriebId)).toBe(0);
     expect(anzahlImporte(zweiter.betriebId)).toBe(1);
-    expect(geloescht).toEqual([]);
+    expect(await speicher.pruefen(sha)).toBe("ok");
     expect(await speicher.pruefen(sha)).toBe("ok");
 
     // Now close second business's September & October 2026 and run aussondern -> file is removed
@@ -115,18 +109,35 @@ describe("retention of imports and shift swaps", () => {
       expect((await bestaetigen(zweiter, m)).status).toBe(201);
       expect((await abschliessen(zweiter, zweiter.nutzerId, { monat: m })).status).toBe(201);
     }
-    aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035, {
-      dateiLoeschen: (s) => {
-        geloescht.push(s);
-        void speicher.entfernen(s);
-      },
-    });
-    await new Promise((r) => setTimeout(r, 20));
+    aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035);
+    await aufraeumen();
     expect(anzahlImporte(zweiter.betriebId)).toBe(0);
-    expect(geloescht).toEqual([sha]);
     expect(await speicher.pruefen(sha)).toBe("fehlt");
     expect(kettePruefen(w.server.db, w.weber.betriebId)).toEqual([]);
     expect(kettePruefen(w.server.db, zweiter.betriebId)).toEqual([]);
+  });
+
+  it("takes away a file left without its import, also a half written one, but none just stored", async () => {
+    const speicher = dateispeicher({ verzeichnis: () => ordner });
+    const papierkorb = dateispeicher({ verzeichnis: () => join(ordner, "papierkorb") });
+    const { db } = testServer();
+    const sha = await speicher.speichern(new TextEncoder().encode("Sandra;01.09.2026"));
+    const rest = join(ordner, sha.slice(0, 2), `${sha}.0123456789ab.tmp`);
+    writeFileSync(rest, "Sandra");
+    const stunde = 60 * 60_000;
+    const nach = (stunden: number) =>
+      originaldateienAufraeumen(db, speicher, papierkorb, Date.now() + stunden * stunde);
+    await nach(23);
+    expect(existsSync(rest)).toBe(true);
+    expect(await speicher.pruefen(sha)).toBe("ok");
+    expect(await nach(25)).toEqual({ geloescht: 0 });
+    expect(await speicher.pruefen(sha)).toBe("fehlt");
+    expect(existsSync(rest)).toBe(false);
+    // 30 days in the bin, counted from the move
+    expect(await nach(25 + 29 * 24)).toEqual({ geloescht: 0 });
+    expect(await papierkorb.pruefen(sha)).toBe("ok");
+    expect(await nach(26 + 30 * 24)).toEqual({ geloescht: 1 });
+    expect(await papierkorb.pruefen(sha)).toBe("fehlt");
   });
 
   it("removes shift swaps two years after the calendar year of their shift", async () => {

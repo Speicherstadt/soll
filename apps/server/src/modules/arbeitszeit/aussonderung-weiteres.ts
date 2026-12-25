@@ -14,7 +14,7 @@ import { aussonderbarAb } from "./aufbewahrung.ts";
 /*
  * Retention of imports (with their original files) and shift swaps (BAULISTE.md):
  * - Imports that brought times or absences are removed once every month of those rows has been
- *   removed; the original file is deleted only when no remaining import references its SHA-256.
+ *   removed; the original file goes once no remaining import references its SHA-256.
  * - Shift swaps are removed two years after the end of the calendar year of their shift.
  */
 
@@ -47,39 +47,21 @@ const importNochGebraucht = (db: Db, betriebId: string, importId: string): boole
   return Boolean(abw);
 };
 
-export const importeAussondern = (
-  db: Db,
-  schreibDb: SchreibDb,
-  jetzt: number,
-  dateiLoeschen?: (sha256: string) => void,
-) => {
+export const importeAussondern = (db: Db, schreibDb: SchreibDb, jetzt: number) => {
   const alle = db
     .select({
       betriebId: importe.betriebId,
       importId: importe.importId,
-      dateiSha256: importe.dateiSha256,
       zahlen: importe.zahlen,
     })
     .from(importe)
     .all();
-  const kandidaten = new Set<string>();
   for (const imp of alle) {
     if (!hatZeitenOderAbwesenheiten(imp.zahlen)) continue;
     if (importNochGebraucht(db, imp.betriebId, imp.importId)) continue;
     schreiben(schreibDb, { betriebId: imp.betriebId, akteur: "system", jetzt }, (s) => {
       s.aussondern("importe", { importId: imp.importId });
     });
-    kandidaten.add(imp.dateiSha256);
-  }
-  if (!dateiLoeschen) return;
-  for (const sha of kandidaten) {
-    const nochDa = db
-      .select({ id: importe.importId })
-      .from(importe)
-      .where(eq(importe.dateiSha256, sha))
-      .limit(1)
-      .get();
-    if (!nochDa) dateiLoeschen(sha);
   }
 };
 

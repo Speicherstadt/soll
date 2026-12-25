@@ -147,5 +147,9 @@ export const migrationen: readonly { tag: string; sql: string }[] = [
   {
     "tag": "0036_austritte",
     "sql": "CREATE TABLE `austritte` (\n\t`betrieb_id` text NOT NULL,\n\t`nutzer_id` text NOT NULL,\n\t`letzter_tag` text NOT NULL,\n\t`eingetragen_von` text NOT NULL,\n\t`eingetragen_am` integer NOT NULL,\n\tPRIMARY KEY(`betrieb_id`, `nutzer_id`)\n);\n"
+  },
+  {
+    "tag": "0037_urlaub_je_modell",
+    "sql": "ALTER TABLE `arbeitszeitmodelle` ADD `urlaub_halbtage` integer;"
   }
 ];

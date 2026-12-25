@@ -202,6 +202,11 @@ Importe, die in keiner Sicherung der Datenbank stecken.
 Danach prüft Soll die Audit-Kette jedes Betriebs und nennt das Ergebnis; findet die Prüfung etwas,
 ist die Datenbank trotzdem wiederhergestellt, der Befehl endet aber mit Code 1.
 
+Originale, die älter als 24 Stunden sind und die die eingespielte Datenbank nicht nennt, also die von
+Importen nach der Sicherung, verschiebt der Server nach dem Start nach `dateien/papierkorb/` und
+löscht sie dort nach 30 Tagen. Spielst du bis dahin eine Datenbank ein, die sie nennt, legt er sie
+von selbst zurück.
+
 Mit Docker Compose:
 
 ```sh

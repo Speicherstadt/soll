@@ -242,10 +242,10 @@ describe("deleting what expired", () => {
         danach,
       });
       expect(danach).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(0);
+      await vi.advanceTimersByTimeAsync(0);
       expect(log).toHaveBeenCalledTimes(1);
       expect(danach).toHaveBeenCalledTimes(1);
-      vi.advanceTimersByTime(1000);
+      await vi.advanceTimersByTimeAsync(1000);
       expect(danach).toHaveBeenCalledTimes(2);
       beenden();
     } finally {

@@ -90,7 +90,7 @@ lit. b und c DSGVO).
 | `stempelungen` | jede Fassung jeder Stempelung mit Grund, wer und wann, am Terminal mit Name des Tablets; nichts wird überschrieben |
 | `gegeneintraege`, `monatsabschluesse` | Korrekturen; Bestätigungen und Abschlüsse mit dem Inhalt des Monats und dem Prüfwert |
 | `aussonderungen` | die Monate, deren Inhalt nach Ablauf der Aufbewahrungsfrist entfernt wurde (S-901): Monat, Frist, abgeschlossen und entfernt am, ohne Inhalt |
-| `arbeitszeitmodelle`, `schichten`, `geraete` | zugeordnete Modelle mit Soll, Lohn, automatischem Pausenabzug und Sätzen der Zuschläge; Schichten mit Standort, auch im Entwurf; Geräte mit öffentlichem Schlüssel |
+| `arbeitszeitmodelle`, `schichten`, `geraete` | zugeordnete Modelle mit Soll, Lohn, Urlaub im Jahr, automatischem Pausenabzug und Sätzen der Zuschläge; Schichten mit Standort, auch im Entwurf; Geräte mit öffentlichem Schlüssel |
 | `schichttausche` | jeder Tausch einer Schicht (S-504), den die Person angeboten, an sich gerichtet bekommen oder übernommen hat: ihre Rolle darin, Status, Zeitpunkte und der Grund einer Ablehnung, ohne die andere Person und ohne den, der entschied |
 | `ausweis` | wann und von wem der QR-Code für das Terminal ausgestellt wurde (S-801), ohne seinen Wert und Hash, sonst `null` |
 | `karten` | die NFC-Karten der Person (S-802) mit Art, wann und von wem eingetragen und wann entzogen, ohne UID, Schlüssel und Lesezähler |

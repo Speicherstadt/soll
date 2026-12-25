@@ -134,6 +134,28 @@ const regelBefunde = (
     tag,
   );
 
+/**
+ * The day with the findings on rests (R-05) from who sees further than its stamps: a rest shortened
+ * under § 5 Abs. 2 ArbZG is balanced up to four weeks later. A rest that ends after `bis`, the first
+ * stamp not known there, keeps what was counted here.
+ */
+export const mitRuheBefunden = (
+  stand: Tagesstand,
+  befunde: readonly TagesBefund[],
+  bis = Number.POSITIVE_INFINITY,
+): Tagesstand => {
+  // a rest ends on the whole minute before its stamp
+  const minute = Math.floor(bis / MINUTE) * MINUTE;
+  const dort = (befund: TagesBefund) => "ruhe" in befund && befund.ruhe.ende < minute;
+  return {
+    ...stand,
+    befunde: [
+      ...stand.befunde.filter((befund) => !dort(befund)),
+      ...befunde.filter((befund) => dort(befund) && befund.tage.includes(stand.tag)),
+    ],
+  };
+};
+
 const ausblickFuer = (
   zustand: Stempelzustand,
   schicht: Schicht | undefined,

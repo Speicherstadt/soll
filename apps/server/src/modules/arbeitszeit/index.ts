@@ -54,6 +54,7 @@ export {
   mitAufzeichnungen,
   personenDesMonats,
 } from "./monatspersonen.ts";
+export { mitOriginaldateien } from "./originaldateien.ts";
 export { pruefexportPerson } from "./pruefexport.ts";
 export { type Pruefung, pruefwertEinesMonats } from "./pruefseite.ts";
 export {
@@ -91,5 +92,12 @@ export {
   type UebernommenerStempel,
   uebernommeneKennungen,
 } from "./uebernahme.ts";
+export { originaldateienAufraeumen } from "./verwaiste-dateien.ts";
 export { type Woche, wocheJetzt } from "./woche.ts";
-export { modellAm, modellZuordnen, sollAm, type ZuordnungErgebnis } from "./zuordnungen.ts";
+export {
+  lohnmodelle,
+  modellAm,
+  modellZuordnen,
+  sollAm,
+  type ZuordnungErgebnis,
+} from "./zuordnungen.ts";

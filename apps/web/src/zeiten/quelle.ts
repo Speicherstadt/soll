@@ -1,9 +1,10 @@
-import { type Tagesstand, tagesstand } from "@soll/arbeitszeit";
+import type { Tagesstand } from "@soll/arbeitszeit";
 import { useQuery, useQueryClient } from "@tanstack/solid-query";
 import { createMemo, createSignal, onSettled } from "solid-js";
 import { alle, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { mitWartenden } from "../offline/heute.ts";
 import { type Geladen, type Offline, tagHolen } from "./holen.ts";
+import { standVon } from "./stand.ts";
 import type { TagAnsicht } from "./typen.ts";
 
 /** How often the running day counts on: the minutes change once a minute */
@@ -85,11 +86,7 @@ export const tagQuelle = (anfrage: () => Anfrage, offline?: Offline) => {
   const stand = createMemo((): Tagesstand | null => {
     const tag = ansicht();
     if (!tag) return null;
-    const spaetester = Math.max(0, ...tag.umfeld.map((stempel) => stempel.zeitpunkt));
-    const neu = tagesstand(tag.umfeld, Math.max(jetzt(), tag.jetzt, spaetester), tag.tag, {
-      pausenabzug: tag.pausenabzug === true,
-    });
-    return neu.ok ? neu.wert : tag.stand;
+    return standVon(tag, jetzt());
   });
   return {
     ansicht,

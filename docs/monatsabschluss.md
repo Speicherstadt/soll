@@ -175,7 +175,8 @@ Die Frist beginnt mit dem Ende des Kalenderjahres, in dem der Monat abgeschlosse
 abgeschlossen im November 2026, ohne Lohnbezug, wird am 1. Januar 2029 entfernt. Ein Monat, der nie
 abgeschlossen wurde, wird nicht entfernt.
 
-Der Server prüft das beim Start und dann alle sechs Stunden. Entfernt werden die Stempelungen des
+Der Server prüft das beim Start und dann alle sechs Stunden. Er entfernt einen Monat nach dem anderen
+und beantwortet dazwischen Anfragen, denn am 1. Januar werden alle Monate eines Jahres zugleich fällig. Entfernt werden die Stempelungen des
 Monats (jede Fassung einer korrigierten Stempelung mit; eine entfernte Stempelung mit dem Monat der Schicht, zu der sie gehörte), die in ihm gebuchten Gegeneinträge, die
 Bestätigungen und der Abschluss, die Abwesenheiten, die ganz in entfernten Monaten liegen (auch
 abgelehnte und zurückgezogene Anträge; eine Abwesenheit, die in einen noch aufbewahrten Monat reicht,

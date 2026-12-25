@@ -1,8 +1,16 @@
-import { nummernLuecken, type Offlineeintrag, stempelNachricht } from "@soll/arbeitszeit";
+import {
+  monatVon,
+  nummernLuecken,
+  type Offlineeintrag,
+  plusMonate,
+  stempelNachricht,
+  tagInBerlin,
+} from "@soll/arbeitszeit";
 import { and, eq, isNotNull } from "drizzle-orm";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { geraete, stempelungen } from "../../db/schema.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
+import { ausgesonderteMonate } from "./abschluss.ts";
 
 /**
  * The devices that stamp offline (S-305): each has a non-extractable ECDSA P-256 key pair made by
@@ -126,11 +134,17 @@ export type GeraeteLuecke = { geraetId: string; von: number; bis: number };
 
 /**
  * The gaps in the numbers of every device of a person. The originals count, not the versions in
- * force: an entry removed with a reason later still arrived.
+ * force: an entry removed with a reason later still arrived. Numbers missing around a month removed
+ * after its retention period may have gone with it, so they are no gap (S-901). A month before the
+ * device was registered took none of its numbers, but for a stamp waiting offline over a month's end.
  */
 export const lueckenVon = (db: Db, betriebId: string, nutzerId: string): GeraeteLuecke[] => {
   const zeilen = db
-    .select({ geraetId: stempelungen.geraetId, nummer: stempelungen.nummer })
+    .select({
+      geraetId: stempelungen.geraetId,
+      nummer: stempelungen.nummer,
+      zeitpunkt: stempelungen.zeitpunkt,
+    })
     .from(stempelungen)
     .where(
       and(
@@ -141,11 +155,27 @@ export const lueckenVon = (db: Db, betriebId: string, nutzerId: string): Geraete
       ),
     )
     .all();
+  const entfernt = [...ausgesonderteMonate(db, betriebId, nutzerId)];
+  const angemeldet = new Map(
+    db
+      .select({ geraetId: geraete.geraetId, am: geraete.angelegtAm })
+      .from(geraete)
+      .where(and(eq(geraete.betriebId, betriebId), eq(geraete.nutzerId, nutzerId)))
+      .all()
+      .map(({ geraetId, am }) => [geraetId, plusMonate(monatVon(tagInBerlin(am)), -1)]),
+  );
   const jeGeraet = Map.groupBy(zeilen, (zeile) => zeile.geraetId as string);
   return [...jeGeraet].flatMap(([geraetId, eintraege]) =>
-    nummernLuecken(eintraege.map((eintrag) => eintrag.nummer as number)).map((luecke) => ({
-      geraetId,
-      ...luecke,
-    })),
+    nummernLuecken(eintraege.map((eintrag) => eintrag.nummer as number))
+      .filter(({ von, bis }) => {
+        const monat = (nummer: number) => {
+          const nachbar = eintraege.find((eintrag) => eintrag.nummer === nummer);
+          return nachbar && monatVon(tagInBerlin(nachbar.zeitpunkt));
+        };
+        const [davor, danach] = [monat(von - 1), monat(bis + 1)];
+        const ab = davor ?? angemeldet.get(geraetId);
+        return !entfernt.some((m) => (!ab || m >= ab) && (!danach || m <= danach));
+      })
+      .map((luecke) => ({ geraetId, ...luecke })),
   );
 };

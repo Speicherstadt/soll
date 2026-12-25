@@ -101,6 +101,8 @@ export const arbeitszeitmodelle = sqliteTable(
     pausenabzug: integer("pausenabzug", { mode: "boolean" }).notNull().default(false),
     // JSON object of the surcharges the model pays, in basis points (`Zuschlagssaetze`, S-207/S-308)
     zuschlagssaetze: text("zuschlagssaetze").notNull().default("{}"),
+    // leave a year by contract in half days; null: the statutory minimum of § 3 Abs. 1 BUrlG (R-23)
+    urlaubHalbtage: integer("urlaub_halbtage"),
     gueltigAb: text("gueltig_ab").notNull(),
     angelegtAm: integer("angelegt_am").notNull(),
   },

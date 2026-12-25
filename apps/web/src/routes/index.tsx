@@ -3,16 +3,11 @@ import { Loading, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import { ErsterSchritt } from "../projekte/ersterSchritt.tsx";
 import { Leer, Seite } from "../rahmen/seite.tsx";
-import { aktuelleModule, aktuellerBetrieb } from "../sitzung/sitzung.ts";
+import { hatRolle } from "../sitzung/rolle.ts";
+import { aktuelleModule } from "../sitzung/sitzung.ts";
 import { buchtProjektzeit } from "../stoppuhr/bucht.ts";
 import { Stoppuhr } from "../stoppuhr/stoppuhr.tsx";
 import { Stempeln } from "../zeiten/stempeln.tsx";
-
-/** Owner and planner keep customers and orders (rollen.ts on the server) */
-const verwaltet = () =>
-  (aktuellerBetrieb()?.rolle ?? "")
-    .split(",")
-    .some((rolle) => rolle.trim() === "inhaber" || rolle.trim() === "planer");
 
 /**
  * Heute: the stamp button and the running day with working time, the stopwatch with project time
@@ -25,14 +20,13 @@ const Heute = () => (
       when={aktuelleModule().arbeitszeit}
       fallback={
         <Show when={buchtProjektzeit()} fallback={<Leer text={m.heute_ohne_arbeitszeit()} />}>
-          <div class="flex flex-col gap-6">
-            <Show when={verwaltet()}>
-              <Loading>
-                <ErsterSchritt />
-              </Loading>
-            </Show>
-            <Stoppuhr mitWoche />
-          </div>
+          {/* owner and planner keep customers and orders (rollen.ts on the server) */}
+          <Show when={hatRolle("inhaber", "planer")}>
+            <Loading>
+              <ErsterSchritt />
+            </Loading>
+          </Show>
+          <Stoppuhr mitWoche />
         </Show>
       }
     >

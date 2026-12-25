@@ -59,11 +59,7 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
       fallback={
         <div class="flex flex-wrap items-center gap-3">
           <p class="text-muted-foreground">{m.auftrag_kunde_fehlt()}</p>
-          <Link
-            to="/projekte"
-            search={{ reiter: "kunden" }}
-            class={`${knopfLink} min-h-11 md:min-h-0`}
-          >
+          <Link to="/projekte" search={{ reiter: "kunden" }} class={knopfLink}>
             {m.kunde_anlegen()}
           </Link>
         </div>

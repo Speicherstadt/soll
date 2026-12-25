@@ -23,7 +23,7 @@ export const ErsterSchritt = () => {
       <Link
         to="/projekte"
         search={{ reiter: kundeFehlt() ? "kunden" : "auftraege" }}
-        class={`${knopfLink} min-h-11 md:min-h-0`}
+        class={`${knopfLink} shrink-0 self-start`}
       >
         {kundeFehlt() ? m.kunde_erster() : m.auftrag_erster()}
       </Link>

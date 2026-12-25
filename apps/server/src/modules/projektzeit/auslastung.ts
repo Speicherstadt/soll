@@ -4,6 +4,8 @@ import {
   auslastungJePerson,
   beginnInBerlin,
   ersterTag,
+  type Gebucht,
+  gebuchtImMonat,
   letzterTag,
   type Monat,
   type PersonAuslastung,
@@ -23,9 +25,15 @@ const fensterVon = (monat: Monat) => ({
 
 /**
  * The bookings of a month by their working day, each billable when it names an order and an
- * activity the business bills (docs/plan.md, "Abrechenbar und intern in der Auslastung")
+ * activity the business bills (docs/plan.md, "Abrechenbar und intern in der Auslastung"); of one
+ * person when `nutzerId` is given
  */
-const buchungenIm = (db: Db, betriebId: string, monat: Monat): AuslastungBuchung[] => {
+const buchungenIm = (
+  db: Db,
+  betriebId: string,
+  monat: Monat,
+  nutzerId?: string,
+): AuslastungBuchung[] => {
   const abrechenbar = new Set(
     taetigkeitenLesen(db, betriebId)
       .filter((taetigkeit) => taetigkeit.abrechenbar)
@@ -39,6 +47,7 @@ const buchungenIm = (db: Db, betriebId: string, monat: Monat): AuslastungBuchung
         eq(projektzeiten.betriebId, betriebId),
         gte(projektzeiten.tag, ersterTag(monat)),
         lte(projektzeiten.tag, letzterTag(monat)),
+        nutzerId === undefined ? undefined : eq(projektzeiten.nutzerId, nutzerId),
       ),
     )
     .all()
@@ -109,3 +118,13 @@ export const auslastungVon = (
     ohneBuchungMinuten: 0,
     abrechenbarProzent: null,
   };
+
+/** One person's booked time of a month, for a business that records no working time (#146) */
+export const gebuchtVon = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  monat: Monat,
+  jetzt: number,
+): Gebucht =>
+  gebuchtImMonat({ monat, jetzt, buchungen: buchungenIm(db, betriebId, monat, nutzerId) });

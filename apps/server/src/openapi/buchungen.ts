@@ -72,6 +72,12 @@ export const AUSLASTUNG: readonly Operation[] = unter("/api/v1/projektzeit", "Pr
     abfrage: auslastung.monatSchema,
   },
   {
+    methode: "get",
+    pfad: "/auslastung/gebucht",
+    zusammenfassung: "Die eigenen gebuchten Stunden eines Monats, nur ohne Modul Arbeitszeit",
+    abfrage: auslastung.monatSchema,
+  },
+  {
     methode: "put",
     pfad: "/auslastung/einstellung",
     zusammenfassung: "Die Auslastung je Person ein- oder ausschalten (Inhaber, § 87 BetrVG)",

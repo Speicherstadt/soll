@@ -88,7 +88,7 @@ export const Seitenleiste = () => {
           </Show>
         </span>
       </div>
-      <For each={bereicheFuer(aktuelleModule())}>
+      <For each={bereicheFuer(aktuelleModule(), aktuellerBetrieb())}>
         {(bereich) => (
           <Link
             to={bereich.pfad}

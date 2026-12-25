@@ -1,10 +1,10 @@
 import type { Tag } from "@soll/arbeitszeit";
-import { DatePicker } from "@soll/ui";
 import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { feld, knopfLink } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import type { Person } from "../zeiten/typen.ts";
 import { ALLE, pruefexportPfad, startZeitraum, zeitraumGueltig } from "./zeitraum.ts";
 

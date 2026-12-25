@@ -1,3 +1,4 @@
+import type { BudgetStufe } from "@soll/arbeitszeit";
 import { Badge, Icon } from "@soll/ui";
 import { Briefcase, Building2, Wrench } from "lucide";
 import { For, Show } from "solid-js";
@@ -9,10 +10,21 @@ import { projekteUebersichtDaten } from "./uebersichtDaten.ts";
 const RING_RADIUS = 17;
 const RING_UMFANG = 2 * Math.PI * RING_RADIUS;
 
-const BudgetRing = (props: { prozent: number; warnung: boolean }) => {
+const RING_FARBE: Record<BudgetStufe, string> = {
+  ok: "var(--primary)",
+  warnung: "var(--warning)",
+  aufgebraucht: "var(--danger)",
+};
+
+/** Full from 100 % on; the number inside goes on */
+const BudgetRing = (props: { prozent: number; stufe: BudgetStufe }) => {
   const offset = () => RING_UMFANG * (1 - Math.max(0, Math.min(100, props.prozent)) / 100);
   return (
-    <div aria-hidden="true" class="relative flex size-11 shrink-0 items-center justify-center">
+    <div
+      aria-hidden="true"
+      data-testid="budget-ring"
+      class="relative flex size-11 shrink-0 items-center justify-center"
+    >
       <svg class="-rotate-90 size-11" viewBox="0 0 44 44">
         <title>{`${props.prozent} %`}</title>
         <circle
@@ -28,14 +40,16 @@ const BudgetRing = (props: { prozent: number; warnung: boolean }) => {
           cy="22"
           r={RING_RADIUS}
           fill="none"
-          stroke={props.warnung ? "var(--warning)" : "var(--primary)"}
+          stroke={RING_FARBE[props.stufe]}
           stroke-width="4"
           stroke-linecap="round"
           stroke-dasharray={String(RING_UMFANG)}
           stroke-dashoffset={String(offset())}
         />
       </svg>
-      <span class="absolute font-mono font-semibold text-[10px] tabular-nums">
+      <span
+        class={`absolute font-mono font-semibold tabular-nums ${props.prozent > 999 ? "text-[8px]" : "text-[10px]"}`}
+      >
         {`${props.prozent}%`}
       </span>
     </div>
@@ -83,10 +97,7 @@ export const ProjekteUebersicht = (props: { quelle: ProjektQuelle }) => {
             </Show>
           </div>
           <Show when={stand().budgetAnteilProzent !== null}>
-            <BudgetRing
-              prozent={stand().budgetAnteilProzent ?? 0}
-              warnung={stand().budgetWarnungen > 0}
-            />
+            <BudgetRing prozent={stand().budgetAnteilProzent ?? 0} stufe={stand().budgetStufe} />
           </Show>
         </dd>
       </div>

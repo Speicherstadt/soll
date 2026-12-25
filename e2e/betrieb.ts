@@ -25,6 +25,13 @@ export const senden = async (page: Page, method: "POST" | "PUT", pfad: string, d
   return antwort.json();
 };
 
+/** The 10th of last month in Berlin, at an hour in UTC: whole minutes, a month that has ended */
+export const imVormonat = (stunde: number) => {
+  const heute = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(new Date());
+  const [jahr, monat] = heute.split("-").map(Number) as [number, number];
+  return Date.UTC(monat === 1 ? jahr - 1 : jahr, monat === 1 ? 11 : monat - 2, 10, stunde);
+};
+
 /** A fresh account, unique per test, signed in in the page's browser context (cookies shared) */
 export const kontoAnlegen = async (page: Page, name = "Jonas Weber") => {
   const email = `${crypto.randomUUID()}@betrieb.test`;
@@ -132,4 +139,28 @@ export const weberMitSandra = async (sandra: Page, browser: Browser, info: TestI
     gueltigAb: "2026-01-01",
   });
   return { jonas, nutzerId };
+};
+
+/**
+ * The person has a published shift of 8:00 today and the Soll comes from the plan. That makes today
+ * a working day on any date: on a holiday the model has no Soll (§ 2 Abs. 1 EntgFG), so checks on
+ * the Soll of today, or on a certificate due today (R-27), would fail there.
+ */
+export const heuteImDienst = async (jonas: Page, nutzerId: string) => {
+  const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(Date.now());
+  const { standortId } = await senden(jonas, "POST", "/api/v1/standorte", {
+    name: "Elbe",
+    land: "HH",
+  });
+  await senden(jonas, "POST", "/api/v1/dienstplan/schichten", {
+    standortId,
+    nutzerId,
+    tag,
+    beginnMinute: 9 * 60,
+    endeMinute: 17 * 60 + 30,
+    pauseMinuten: 30,
+    rolle: "Service",
+  });
+  await senden(jonas, "POST", "/api/v1/dienstplan/veroeffentlichen", { standortId, tag });
+  await senden(jonas, "PUT", "/api/v1/arbeitszeit/sollquellen", { quelle: "plan", ab: tag });
 };

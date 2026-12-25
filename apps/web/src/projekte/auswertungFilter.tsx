@@ -1,11 +1,20 @@
 import type { JSX } from "@solidjs/web";
-import { DatePicker, Icon } from "@soll/ui";
+import { istTag, tagInBerlin } from "@soll/arbeitszeit";
+import { Icon } from "@soll/ui";
 import { ChevronRight } from "lucide";
 import { createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { Auswahl } from "../monat/auswahl.tsx";
 import { m } from "../paraglide/messages.js";
-import { type AuswertungSuche, monatsSpanne, STAENDE, type Stand } from "./auswertungDaten.ts";
+import { DatePicker } from "../rahmen/datePicker.tsx";
+import {
+  type AuswertungSuche,
+  monatsSpanne,
+  type SetzeSuche,
+  STAENDE,
+  type Stand,
+  spanneVon,
+} from "./auswertungDaten.ts";
 import type { ProjektQuelle } from "./quelle.ts";
 import { taetigkeitName } from "./werte.ts";
 
@@ -70,9 +79,12 @@ export const AuswertungFilter = (props: {
   suche: AuswertungSuche;
   spanne: { von: string; bis: string };
   mitPerson: boolean;
-  setze: (teil: AuswertungSuche) => void;
+  setze: SetzeSuche;
 }) => {
   const id = createUniqueId();
+  // the other day from the router: the one on screen may still be the last while the next loads
+  const setzeSpanne = (teil: { von: string } | { bis: string }) =>
+    props.setze((alt) => ({ ...spanneVon(alt, tagInBerlin(Date.now())), ...teil }));
   const auftraege = () =>
     props.quelle
       .projekte()
@@ -91,14 +103,14 @@ export const AuswertungFilter = (props: {
           <DatePicker
             id={`${id}-start`}
             value={props.spanne.von}
-            onValue={(von) => props.setze({ von, bis: props.spanne.bis })}
+            onValue={(von) => istTag(von) && setzeSpanne({ von })}
           />
         </Feld>
         <Feld id={`${id}-ende`} label={m.nachweis_bis()}>
           <DatePicker
             id={`${id}-ende`}
             value={props.spanne.bis}
-            onValue={(bis) => props.setze({ von: props.spanne.von, bis })}
+            onValue={(bis) => istTag(bis) && setzeSpanne({ bis })}
           />
         </Feld>
         <Wahl

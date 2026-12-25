@@ -1,10 +1,11 @@
-import { tagInBerlin } from "@soll/arbeitszeit";
-import { Button, DatePicker, Dialog, Icon } from "@soll/ui";
+import { istTag, tagInBerlin } from "@soll/arbeitszeit";
+import { Button, Dialog, Icon } from "@soll/ui";
 import { CircleAlert, Plus } from "lucide";
 import { createSignal, createUniqueId, Loading, latest, Show } from "solid-js";
 import type { Antwort } from "../api.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { ruhe } from "../rahmen/ruhe.ts";
 import { beginnVorschlag } from "./dauer.ts";
@@ -191,7 +192,10 @@ export const Stoppuhr = () => {
                     <DatePicker
                       id={`${id}-tag`}
                       value={ansicht().tag}
-                      onValue={(wert) => setTag(wert || undefined)}
+                      onValue={(wert) => {
+                        // cleared: today
+                        if (wert === "" || istTag(wert)) setTag(wert || undefined);
+                      }}
                     />
                   </div>
                 </div>

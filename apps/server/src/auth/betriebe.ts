@@ -8,13 +8,12 @@ import { istDabei, mitgliedschaftVon } from "../modules/mitglieder/index.ts";
 /* The businesses of an account, for what Soll writes itself beside Better Auth (#180, #208) */
 
 /**
- * Every business an account belongs to now, by Better Auth's members and Soll's mirror: a business
+ * Every business an account is stored in, by Better Auth's members and Soll's mirror: a business
  * that is being created stands in the first before it stands in the second. One the person left
- * does not count, also while Better Auth still names them.
+ * counts too, as taking the last day back opens it to the account again.
  */
-export const betriebeVon = (db: Db, nutzerId: string, jetzt: number): string[] => {
-  const heute = tagInBerlin(jetzt);
-  const alle = new Set([
+export const alleBetriebeVon = (db: Db, nutzerId: string): string[] => [
+  ...new Set([
     ...db
       .select({ id: member.organizationId })
       .from(member)
@@ -27,8 +26,13 @@ export const betriebeVon = (db: Db, nutzerId: string, jetzt: number): string[] =
       .where(eq(mitgliedschaften.nutzerId, nutzerId))
       .all()
       .map(({ id }) => id),
-  ]);
-  return [...alle].filter((id) => {
+  ]),
+];
+
+/** Every business an account belongs to now, without those the person left */
+export const betriebeVon = (db: Db, nutzerId: string, jetzt: number): string[] => {
+  const heute = tagInBerlin(jetzt);
+  return alleBetriebeVon(db, nutzerId).filter((id) => {
     const mitglied = mitgliedschaftVon(db, id, nutzerId);
     return !mitglied || istDabei(mitglied, heute);
   });

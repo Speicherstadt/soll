@@ -19,7 +19,7 @@ export const abfrageSchema = z
     von: tag,
     bis: tag,
     format: z.enum(["csv", "pdf"]),
-    nutzerId: z.array(z.string().min(1).max(100)).max(100).optional(),
+    nutzerId: z.array(z.string().min(1).max(100)).max(200).optional(),
   })
   .strict()
   .refine(({ von, bis }) => von <= bis && bis < plusTage(von, LAENGSTENS_TAGE));

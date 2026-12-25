@@ -13,6 +13,7 @@ import { Seite } from "../rahmen/seite.tsx";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { ZeitenWechsler } from "../zeiten/ansichtWechsler.tsx";
 import { ModellWahl } from "../zeiten/modellWahl.tsx";
+import { personText } from "../zeiten/personText.ts";
 import { tagQuelle } from "../zeiten/quelle.ts";
 import { TagAnsicht } from "../zeiten/tagAnsicht.tsx";
 import { WochenAnsicht } from "../zeiten/wochenAnsicht.tsx";
@@ -76,6 +77,7 @@ const Zeiten = () => {
   const gewaehlt = () => nutzerId() ?? aktuellerBetrieb()?.nutzerId ?? "";
   const personenAbfrage = abfrage(ressourcen.personen);
   const personen = () => daten(personenAbfrage.data)?.personen ?? [];
+  const person = () => personen().find((p) => p.nutzerId === gewaehlt());
   const schritt = () => (woche() ? 7 : 1);
   return (
     <Seite titel={m.nav_zeiten()}>
@@ -94,7 +96,7 @@ const Zeiten = () => {
                 onChange={(event) => setze({ person: event.currentTarget.value })}
               >
                 <For each={personen()}>
-                  {(person) => <option value={person.nutzerId}>{person.name}</option>}
+                  {(person) => <option value={person.nutzerId}>{personText(person)}</option>}
                 </For>
               </select>
             </div>
@@ -127,13 +129,9 @@ const Zeiten = () => {
           </div>
         </div>
         <Loading>
-          <Show when={hatRolle("inhaber") && gewaehlt()}>
-            {(person) => (
-              <ModellWahl
-                nutzerId={person()}
-                modellId={personen().find((p) => p.nutzerId === person())?.modellId ?? null}
-              />
-            )}
+          {/* a model holds from today on, which no longer counts for who left or no longer stamps */}
+          <Show when={hatRolle("inhaber") && !person()?.frueher && gewaehlt()}>
+            {(nutzer) => <ModellWahl nutzerId={nutzer()} modellId={person()?.modellId ?? null} />}
           </Show>
         </Loading>
       </div>

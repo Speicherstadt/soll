@@ -79,6 +79,16 @@ const mitNamen = (db: Db, fehlend: readonly Fehlend[]) => {
   return fehlend.map((f) => ("nutzerId" in f ? { ...f, name: namen.get(f.nutzerId) ?? "" } : f));
 };
 
+/** Header of a file: who has records in the month but no model, as percent-encoded JSON */
+const OHNE_MODELL = "x-soll-ohne-modell";
+const ohneModellKopf = (db: Db, ids: readonly string[]): Record<string, string> => {
+  if (ids.length === 0) return {};
+  const namen = namenVon(db, ids);
+  return {
+    [OHNE_MODELL]: encodeURIComponent(JSON.stringify(ids.map((id) => namen.get(id) ?? ""))),
+  };
+};
+
 const kontextVon = (c: Context<Anfrage>, jetzt: () => number) => ({
   betriebId: c.get("betriebId"),
   akteur: c.get("nutzerId"),
@@ -105,7 +115,8 @@ export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =
       const eingabe = exportSchema.safeParse(c.req.query());
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       const { monat, ziel } = eingabe.data;
-      const ergebnis = datevDatei(db, c.get("betriebId"), monat, ziel);
+      const heute = tagInBerlin(jetzt());
+      const { ergebnis, ohneModell } = datevDatei(db, c.get("betriebId"), monat, ziel, heute);
       if (!ergebnis.ok)
         return c.json({ fehler: "nicht_hinterlegt", fehlend: mitNamen(db, ergebnis.fehlend) }, 409);
       const { dateiname, bytes } = ergebnis.datei;
@@ -113,6 +124,7 @@ export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =
         headers: {
           "content-type": "text/plain; charset=windows-1252",
           "content-disposition": `attachment; filename="${dateiname}"`,
+          ...ohneModellKopf(db, ohneModell),
         },
       });
     });

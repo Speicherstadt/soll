@@ -6,7 +6,7 @@ import { apiZugaenge, passwortVorgaenge } from "../db/schema.ts";
 import { type Kontext, type Schreiber, schreiben, sha256 } from "../modules/audit/index.ts";
 import { zustellbar } from "../modules/mail/index.ts";
 import { aktivesMitglied } from "../modules/mitglieder/index.ts";
-import { ausgeschieden, betriebeVon } from "./betriebe.ts";
+import { alleBetriebeVon, ausgeschieden, betriebeVon } from "./betriebe.ts";
 import { darf } from "./rollen.ts";
 
 /*
@@ -43,8 +43,9 @@ export type PasswortLink = { token: string; gueltigBis: number };
 export const inEinem = <T>(schreibDb: SchreibDb, arbeit: (db: Db) => T): T =>
   schreibDb.verbindung.transaction(() => arbeit(schreibDb.verbindung), { behavior: "immediate" });
 
-const nurIn = (db: Db, betriebId: string, nutzerId: string, jetzt: number): boolean =>
-  betriebeVon(db, nutzerId, jetzt).every((id) => id === betriebId);
+/** Whether the account opens no other business, now or once a last day there is taken back */
+const nurIn = (db: Db, betriebId: string, nutzerId: string): boolean =>
+  alleBetriebeVon(db, nutzerId).every((id) => id === betriebId);
 
 const inJedemBetrieb = (
   schreibDb: SchreibDb,
@@ -106,7 +107,7 @@ const inhaberLinkGilt = (db: Db, link: OffenerLink, jetzt: number): boolean => {
     person.seit <= vorgang.erstelltAm &&
     ersteller !== undefined &&
     darf(ersteller.rolle, "mitglieder:passwort") &&
-    nurIn(db, vorgang.betriebId, link.nutzerId, jetzt)
+    nurIn(db, vorgang.betriebId, link.nutzerId)
   );
 };
 
@@ -159,7 +160,8 @@ export type LinkErgebnis =
 
 /**
  * A link an owner makes for a member. Only for an account of this business alone: the account opens
- * every business it belongs to, and an owner may not enter another one through it. Not for oneself:
+ * every business it belongs to, and an owner may not enter another one through it, nor one the person
+ * left while that can still be taken back. Not for oneself:
  * a session left open would then change the password without the old one.
  */
 export const inhaberLink = (
@@ -171,8 +173,7 @@ export const inhaberLink = (
     if (!aktivesMitglied(db, kontext.betriebId, nutzerId, kontext.jetzt))
       return { ok: false, grund: "unbekannt" };
     if (nutzerId === kontext.akteur) return { ok: false, grund: "eigenes_konto" };
-    if (!nurIn(db, kontext.betriebId, nutzerId, kontext.jetzt))
-      return { ok: false, grund: "nicht_ueber_betrieb" };
+    if (!nurIn(db, kontext.betriebId, nutzerId)) return { ok: false, grund: "nicht_ueber_betrieb" };
     const vorgangId = crypto.randomUUID();
     const gueltigBis = kontext.jetzt + LINK_GUELTIG_MS.inhaber;
     schreiben(schreibDb, kontext, (s) =>

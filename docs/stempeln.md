@@ -199,7 +199,7 @@ aus ist:
 | `POST /stempelungen/nachtrag` | `{ nutzerId?, art, zeitpunkt, grund }` | selbst; andere: Inhaber, Planer |
 | `PATCH /stempelungen/:id` | `{ art, zeitpunkt, grund }`, hängt eine neue Zeile an | selbst; andere: Inhaber, Planer |
 | `POST /stempelungen/:id/entfernen` | `{ grund }`, hängt eine Entfernung an | selbst; andere: Inhaber, Planer |
-| `GET /personen` | wer stempelt, mit dem Modell von heute | Inhaber, Planer, Lohnbüro |
+| `GET /personen` | wer stempelt, mit dem Modell von heute, dazu mit `frueher: true`, wer nicht mehr stempelt oder ausgeschieden ist, aber Zeiten oder Abwesenheiten hat | Inhaber, Planer, Lohnbüro |
 | `PUT /personen/:nutzerId/modell` | `{ modellId, gueltigAb? }` | Inhaber |
 
 Die Tabelle `stempelungen` hat `betrieb_id`, die Person, Art, Zeitpunkt (Server) und Zeitpunkt des

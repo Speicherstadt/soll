@@ -9,7 +9,7 @@ import {
 import { and, eq, gte, lt } from "drizzle-orm";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
-import { stempelungen } from "../../db/schema.ts";
+import { abwesenheiten, stempelungen } from "../../db/schema.ts";
 import { istDabei, mitgliederMitNamen, namenVon } from "../mitglieder/index.ts";
 import { abwesenheitenIn } from "./abwesenheiten/lesen.ts";
 import { beschaeftigungVon } from "./grundlagen.ts";
@@ -42,6 +42,33 @@ export const abwesendIn = (db: Db, betriebId: string, monat: Monat): string[] =>
   return abwesenheitenIn(db, betriebId, { ...zeitraum, status: ["genehmigt"] })
     .filter(({ von, bis }) => bis !== null || von >= zeitraum.von)
     .map(({ nutzerId }) => nutzerId);
+};
+
+/**
+ * Whose times the business keeps: whoever has a stamp or an approved absence in it, also after they
+ * left or no longer stamp (§ 16 Abs. 2 ArbZG); with `nutzerId` only whether that person does
+ */
+export const mitAufzeichnungen = (db: Db, betriebId: string, nutzerId?: string): string[] => {
+  const gestempelt = db
+    .selectDistinct({ nutzerId: stempelungen.nutzerId })
+    .from(stempelungen)
+    .where(
+      and(
+        eq(stempelungen.betriebId, betriebId),
+        nutzerId === undefined ? undefined : eq(stempelungen.nutzerId, nutzerId),
+      ),
+    );
+  const abwesend = db
+    .selectDistinct({ nutzerId: abwesenheiten.nutzerId })
+    .from(abwesenheiten)
+    .where(
+      and(
+        eq(abwesenheiten.betriebId, betriebId),
+        eq(abwesenheiten.status, "genehmigt"),
+        nutzerId === undefined ? undefined : eq(abwesenheiten.nutzerId, nutzerId),
+      ),
+    );
+  return [...new Set([...gestempelt.all(), ...abwesend.all()].map((zeile) => zeile.nutzerId))];
 };
 
 /**

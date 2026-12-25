@@ -1519,7 +1519,7 @@
   "austritt_endet_titel": "Danach geht nicht mehr",
   "austritt_endet": "Anmelden und stempeln, auch am Terminal; Kalender-Link, Zugänge zur API, Benachrichtigungen und Passwort-Links dieses Betriebs.",
   "austritt_bleibt_titel": "Das bleibt",
-  "austritt_bleibt": "Zeiten, Abwesenheiten, Stundenzettel und Monatsabschlüsse. Nichts wird gelöscht. Auch Schichten nach diesem Tag bleiben im Dienstplan, bis du sie neu verteilst.",
+  "austritt_bleibt": "Zeiten, Abwesenheiten, Stundenzettel und Monatsabschlüsse. Nichts wird gelöscht. Auch Schichten nach diesem Tag bleiben im Dienstplan, bis du sie neu verteilst. Schon abgeschlossene Monate behalten ihr Soll.",
   "austritt_offline": "Was auf dem Handy noch nicht gesendet ist, kommt danach nicht mehr an. Fehlt eine Stempelung, trag sie unter Zeiten nach.",
   "austritt_zuruecknehmen": "Austritt zurücknehmen",
   "austritt_ausgeschieden": "Ausgeschieden ({anzahl})",
@@ -1529,5 +1529,7 @@
   "einladung_widerrufen_fuer": "Einladung widerrufen: {name}",
   "einladung_widerrufen_text": "Der Link geht dann sofort nicht mehr, auch wenn er schon verschickt ist. Einen neuen bekommt {name} mit einer neuen Einladung.",
   "einladung_schon_angenommen": "Die Einladung ist schon angenommen. {name} steht jetzt in der Liste der Personen.",
-  "anmelden_ausgeschieden": "Dein letzter Tag im Betrieb ist vorbei, deshalb kannst du dich nicht mehr anmelden. Deine Zeiten sind noch gespeichert; frag den Betrieb danach."
+  "anmelden_ausgeschieden": "Dein letzter Tag im Betrieb ist vorbei, deshalb kannst du dich nicht mehr anmelden. Deine Zeiten sind noch gespeichert; frag den Betrieb danach.",
+  "person_frueher": "{name} (frühere Zeiten)",
+  "datev_ohne_modell": "Nicht in der Datei: {namen}. In diesem Monat gibt es Zeiten oder Abwesenheiten, aber kein Arbeitszeitmodell. Kläre den Lohn mit dem Lohnbüro."
 }

@@ -83,8 +83,9 @@ hat, gelten dagegen weiter, bis sie nach sieben Tagen ablaufen.
 ### Was ein Inhaber nicht kann
 
 - **Konten, die auch zu einem anderen Betrieb gehören**, setzt er nicht zurück: Das Passwort öffnet auch
-  den anderen Betrieb. Der Server prüft das beim Erzeugen und noch einmal beim Einlösen. Es bleiben der
-  Weg per Mail und der Betreiber des Servers.
+  den anderen Betrieb. Das gilt auch, wenn die Person dort ausgeschieden ist: Nimmt jener Betrieb den
+  Austritt zurück, öffnet das Konto ihn wieder. Der Server prüft das beim Erzeugen und noch einmal beim
+  Einlösen. Es bleiben der Weg per Mail und der Betreiber des Servers.
 - **Das eigene Konto** setzt er nicht zurück, sonst käme jemand an einer offenen Sitzung ohne das
   bisherige Passwort zu einem neuen. Dafür gibt es das Ändern.
 - Ein Zugang zur API kann keinen Link erzeugen und kein Passwort ändern.

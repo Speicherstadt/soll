@@ -1519,7 +1519,7 @@
   "austritt_endet_titel": "Sonrasında artık mümkün değil",
   "austritt_endet": "Giriş yapma ve terminal dahil zaman kaydı; bu işletmenin takvim bağlantısı, API erişimleri, bildirimleri ve şifre bağlantıları.",
   "austritt_bleibt_titel": "Bunlar kalır",
-  "austritt_bleibt": "Süreler, devamsızlıklar, çalışma çizelgeleri ve kapatılmış aylar. Hiçbir şey silinmez. Bu günden sonraki vardiyalar da sen yeniden dağıtana kadar planda kalır.",
+  "austritt_bleibt": "Süreler, devamsızlıklar, çalışma çizelgeleri ve kapatılmış aylar. Hiçbir şey silinmez. Bu günden sonraki vardiyalar da sen yeniden dağıtana kadar planda kalır. Zaten kapatılmış aylar hedeflerini korur.",
   "austritt_offline": "Telefondan henüz gönderilmemiş kayıtlar sonrasında ulaşmaz. Eksik kayıt varsa Süreler bölümünde ekle.",
   "austritt_zuruecknehmen": "Ayrılışı geri al",
   "austritt_ausgeschieden": "Ayrılanlar ({anzahl})",
@@ -1529,5 +1529,7 @@
   "einladung_widerrufen_fuer": "Daveti iptal et: {name}",
   "einladung_widerrufen_text": "Bağlantı, gönderilmiş olsa bile hemen geçersiz olur. Yeni bağlantı için şu kişiyi yeniden davet et: {name}.",
   "einladung_schon_angenommen": "Davet zaten kabul edildi. Kişi artık listede: {name}.",
-  "anmelden_ausgeschieden": "İşletmedeki son günün geçti, bu yüzden artık giriş yapamazsın. Sürelerin hâlâ kayıtlı; onları işletmeden iste."
+  "anmelden_ausgeschieden": "İşletmedeki son günün geçti, bu yüzden artık giriş yapamazsın. Sürelerin hâlâ kayıtlı; onları işletmeden iste.",
+  "person_frueher": "{name} (geçmiş süreler)",
+  "datev_ohne_modell": "Dosyada olmayanlar: {namen}. Bu ayda süreler veya devamsızlıklar var ama çalışma süresi modeli yok. Ücreti bordro bürosuyla netleştir."
 }

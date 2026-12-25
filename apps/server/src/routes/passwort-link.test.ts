@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { kettePruefen } from "../modules/audit/index.ts";
-import { TEST_URL } from "../test-server.ts";
+import { TEST_URL, testServer } from "../test-server.ts";
 import { ALT, type Json, json, NEU, weber } from "./passwort-testhilfen.ts";
 
 const STUNDE = 60 * 60 * 1000;
@@ -109,6 +109,47 @@ describe("Angriff: an owner and an account of several businesses (#208)", () => 
     expect((await w.lesen(token)).status).toBe(404);
     expect(await w.setzen(token)).toBe(404);
     expect(await w.anmelden("sandra", ALT)).toBe(200);
+  });
+
+  it("refuses a link once the account joined a second business, also after it left there", async () => {
+    const w = await weber();
+    const { token } = await w.link(w.jonas, w.sandra.nutzerId);
+    const mia = await w.server.inhaberMitBetrieb("Café Elbblick", "elbblick");
+    w.server.aufnehmen(w.sandra.nutzerId, mia.betriebId, "mitarbeiter");
+    await w.server.ausscheiden(mia, w.sandra.nutzerId);
+    expect((await w.lesen(token)).status).toBe(404);
+    expect(await w.setzen(token)).toBe(404);
+  });
+
+  it("keeps the owner of one business out of another whose leaving is taken back", async () => {
+    const server = testServer();
+    const jonas = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
+    const mia = await server.inhaberMitBetrieb("Café Elbblick", "elbblick");
+    const anna = await server.eingeladen(jonas, "planer", "anna");
+    server.aufnehmen(anna.nutzerId, mia.betriebId, "mitarbeiter");
+    const link = () =>
+      mia.anfrage(`/api/v1/mitglieder/${anna.nutzerId}/passwortlink`, { method: "POST" });
+    // while Anna works in both, Mia gets no link (#208)
+    expect((await link()).status).toBe(409);
+
+    await server.ausscheiden(jonas, anna.nutzerId);
+    const antwort = await link();
+    if (antwort.status === 201) {
+      const token = String((await json(antwort)).link).split("/passwort/")[1];
+      await server
+        .browser()
+        .anfrage(`/api/v1/passwort/${token}`, { body: { passwort: "von-mia-gesetzt-1" } });
+    }
+    // the wrong date is taken back, as docs/anmeldung.md describes
+    await jonas.anfrage(`/api/v1/mitglieder/${anna.nutzerId}/austritt`, { method: "DELETE" });
+    const alsAnna = server.browser();
+    await alsAnna.anfrage("/api/auth/sign-in/username", {
+      body: { username: "anna", password: "von-mia-gesetzt-1" },
+    });
+    await alsAnna.anfrage("/api/auth/organization/set-active", {
+      body: { organizationId: jonas.betriebId },
+    });
+    expect((await alsAnna.anfrage("/api/v1/mitglieder")).status).toBe(401);
   });
 });
 

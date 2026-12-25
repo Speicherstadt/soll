@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { tagInBerlin } from "@soll/arbeitszeit";
 import { CSV_ROLLEN, type CsvRolle } from "@soll/import";
-import { Button, DatePicker, Dialog } from "@soll/ui";
+import { Button, Dialog } from "@soll/ui";
 import { useNavigate } from "@tanstack/solid-router";
 import { createSignal, For, Show, untrack } from "solid-js";
 import { schreiben } from "../abfragen/abfrage.ts";
@@ -11,6 +11,7 @@ import { Feld } from "../dienstplan/felder.tsx";
 import { ROLLEN_NAMEN } from "../einrichtung/namen.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb, sitzungNeu } from "../sitzung/sitzung.ts";
 import { fehlerText } from "./personenText.ts";
@@ -56,6 +57,7 @@ export const PersonDialog = (props: {
   const [rolle, setRolle] = createSignal(untrack(() => props.mitglied.rolle));
   // closed by the browser first, so the focus goes back to the button that opened it
   const [offen, setOffen] = createSignal(true);
+  const [zumAustritt, setZumAustritt] = createSignal(false);
   const { aendern, fehler, laeuft } = useAendern(
     () => props.mitglied,
     () => setOffen(false),
@@ -65,7 +67,11 @@ export const PersonDialog = (props: {
     void aendern("rolle", "PUT", { rolle: rolle() });
   };
   return (
-    <Dialog offen={offen()} titel={props.mitglied.name} onSchliessen={props.onSchliessen}>
+    <Dialog
+      offen={offen()}
+      titel={props.mitglied.name}
+      onSchliessen={() => (zumAustritt() ? props.onAustritt() : props.onSchliessen())}
+    >
       <form class="flex flex-col gap-4" onSubmit={speichern}>
         <Show when={props.mitglied.benutzername}>
           {(benutzername) => <p>{m.person_benutzername({ benutzername: benutzername() })}</p>}
@@ -90,7 +96,14 @@ export const PersonDialog = (props: {
         <Fehler text={fehler()} />
         <div class="flex flex-wrap justify-end gap-2">
           <Show when={props.inhaber}>
-            <Button variant="outline" class="me-auto" onClick={props.onAustritt}>
+            <Button
+              variant="outline"
+              class="me-auto"
+              onClick={() => {
+                setZumAustritt(true);
+                setOffen(false);
+              }}
+            >
               {props.mitglied.letzterTag ? m.austritt_aendern() : m.austritt_eintragen()}
             </Button>
           </Show>
@@ -161,10 +174,7 @@ export const AustrittDialog = (props: { mitglied: Mitglied; onSchliessen: () => 
           <Button variant="outline" onClick={() => setOffen(false)}>
             {m.abbrechen()}
           </Button>
-          <Button
-            type="submit"
-            disabled={laeuft() || tag() === "" || tag() === props.mitglied.letzterTag}
-          >
+          <Button type="submit" disabled={laeuft() || tag() === props.mitglied.letzterTag}>
             {props.mitglied.letzterTag ? m.austritt_aendern() : m.austritt_eintragen()}
           </Button>
         </div>

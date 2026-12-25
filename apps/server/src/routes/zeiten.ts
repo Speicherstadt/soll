@@ -12,8 +12,8 @@ import { darf } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import {
   aenderungenIn,
-  hatStempelungen,
   lueckenVon,
+  mitAufzeichnungen,
   modellAm,
   modellZuordnen,
   nachtragen,
@@ -59,7 +59,7 @@ type Person =
 /**
  * The person a call is about: oneself, or a member of the business who stamps, for whoever may;
  * external staff and devices do not stamp here (docs/plan.md, "Wer Stempelungen ändert"). Whoever
- * may see all times also reads the past stamps of someone who left or no longer stamps.
+ * may see all times also reads the past stamps and absences of someone who left or no longer stamps.
  */
 export const person = (
   db: Db,
@@ -75,17 +75,19 @@ export const person = (
   const stempelt = mitglied !== undefined && darf(mitglied.rolle, "stempeln");
   // the records stay readable two years (§ 16 Abs. 2 ArbZG), also after a person left or no
   // longer stamps; adding stamps stays for members who stamp
-  const frueher = benoetigt === "zeiten:alle" && hatStempelungen(db, c.get("betriebId"), ziel);
+  const frueher =
+    benoetigt === "zeiten:alle" && mitAufzeichnungen(db, c.get("betriebId"), ziel).length > 0;
   if (!stempelt && !frueher) return { ok: false, status: 404, fehler: "unbekannt" };
   return { ok: true, nutzerId: ziel };
 };
 
 /**
- * Who stamps reads their own days; so does whoever has stamps in the business but no longer stamps
+ * Who stamps reads their own days; so does whoever has records in the business but no longer stamps
  * (e.g. now external staff), read-only (Art. 15 DSGVO; docs/anmeldung.md, "die eigenen Daten")
  */
 export const liestEigene = (db: Db, c: Context<Anfrage>) =>
-  darf(c.get("rolle"), "stempeln") || hatStempelungen(db, c.get("betriebId"), c.get("nutzerId"));
+  darf(c.get("rolle"), "stempeln") ||
+  mitAufzeichnungen(db, c.get("betriebId"), c.get("nutzerId")).length > 0;
 
 /**
  * The days from `von` to `bis` with a change by hand, so the month and the week mark them
@@ -247,23 +249,33 @@ const stempelRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
       );
     });
 
+/**
+ * Whose times there are to see, by name: who stamps now, and marked `frueher` whoever left or no
+ * longer stamps but has records
+ */
+const personenMitZeiten = (db: Db, betriebId: string, heute: Tag) => {
+  const aktuell = mitgliederAm(db, betriebId, heute).filter(({ rolle }) => darf(rolle, "stempeln"));
+  const dabei = new Set(aktuell.map(({ nutzerId }) => nutzerId));
+  const frueher = mitAufzeichnungen(db, betriebId).filter((nutzerId) => !dabei.has(nutzerId));
+  const namen = namenVon(db, frueher);
+  return [
+    ...aktuell.map(({ nutzerId, name }) => ({ nutzerId, name, frueher: false })),
+    ...frueher
+      .map((nutzerId) => ({ nutzerId, name: namen.get(nutzerId) ?? "", frueher: true }))
+      .sort((a, b) => a.name.localeCompare(b.name, "de")),
+  ].map((person) => ({
+    ...person,
+    rolle: mitgliedschaftVon(db, betriebId, person.nutzerId)?.rolle ?? null,
+    modellId: modellAm(db, betriebId, person.nutzerId, heute)?.modellId ?? null,
+  }));
+};
+
 /** The people whose times the caller may see, with their model today, and assigning a model */
 const personenRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
-    .get("/", recht("zeiten:alle"), (c) => {
-      const heute = tagInBerlin(jetzt());
-      const betriebId = c.get("betriebId");
-      return c.json({
-        personen: mitgliederAm(db, betriebId, heute)
-          .filter(({ rolle }) => darf(rolle, "stempeln"))
-          .map(({ nutzerId, name, rolle }) => ({
-            nutzerId,
-            name,
-            rolle,
-            modellId: modellAm(db, betriebId, nutzerId, heute)?.modellId ?? null,
-          })),
-      });
-    })
+    .get("/", recht("zeiten:alle"), (c) =>
+      c.json({ personen: personenMitZeiten(db, c.get("betriebId"), tagInBerlin(jetzt())) }),
+    )
     .put("/:nutzerId/modell", recht("modelle:zuordnen"), async (c) => {
       const eingabe = await koerper(c, zuordnungSchema);
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);

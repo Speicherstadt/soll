@@ -175,3 +175,81 @@ test("a new role counts at once in an open session; the last owner keeps theirs"
   await expect(page.getByRole("tab", { name: t("einstellungen_tab_konto") })).toBeVisible();
   await expect(page.getByRole("tab", { name: t("einstellungen_tab_personen") })).toHaveCount(0);
 });
+
+test("the Prüfexport for everyone and the times keep someone who left", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page);
+  const sandra = await zweiterBrowser(browser, info);
+  await einladungAnnehmen(page, sandra, "Sandra");
+  await senden(sandra, "POST", "/api/v1/arbeitszeit/stempelungen", { art: "kommen" });
+  const { mitglieder } = await (await page.request.get("/api/v1/mitglieder")).json();
+  const id = mitglieder.find((m: { name: string }) => m.name === "Sandra").nutzerId as string;
+  await page.goto("/zeiten");
+  const wahl = page.getByLabel(t("zeiten_person"), { exact: true });
+  await expect(wahl.getByRole("option", { name: "Sandra" })).toHaveCount(1);
+  const csv = page.getByRole("link", { name: t("pruefexport_csv") });
+  await page.getByRole("link", { name: t("pruefexport_titel") }).click();
+  await expect(csv).toHaveAttribute("href", new RegExp(id));
+
+  const weg = await page.request.put(`/api/v1/mitglieder/${id}/austritt`, {
+    data: { letzterTag: gestern() },
+    headers: { origin: new URL(page.url()).origin },
+  });
+  expect(weg.status()).toBe(204);
+  await page.reload();
+  await expect(csv).toBeVisible();
+  await expect.soft(csv, "„Alle“ im Prüfexport").toHaveAttribute("href", new RegExp(id));
+  await page.goto("/zeiten");
+  await expect(wahl).toBeVisible();
+  await expect.soft(wahl.getByRole("option", { name: "Sandra" }), "Zeiten").toHaveCount(1);
+});
+
+test("closing the last-day dialog gives the focus back to „Bearbeiten“", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page);
+  const sandra = await zweiterBrowser(browser, info);
+  await einladungAnnehmen(page, sandra, "Sandra");
+  await zuPersonen(page);
+  const knopf = page.getByRole("button", { name: "Bearbeiten: Sandra" });
+  await knopf.click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(knopf).toBeFocused();
+  await knopf.click();
+  await dialog.getByRole("button", { name: t("austritt_eintragen") }).click();
+  await expect(dialog).toContainText(t("austritt_bleibt"));
+  await dialog.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(knopf).toBeFocused();
+});
+
+test("an empty or half-typed last day is refused at the field and never saved", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page);
+  const sandra = await zweiterBrowser(browser, info);
+  await einladungAnnehmen(page, sandra, "Sandra");
+  await zuPersonen(page);
+  await knopf(page, "person_bearbeiten_fuer", "Sandra").click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: t("austritt_eintragen") }).click();
+  const tag = dialog.getByLabel(t("austritt_tag"), { exact: true });
+  const gesendet: string[] = [];
+  page.on("request", (anfrage) => {
+    if (anfrage.method() === "PUT") gesendet.push(anfrage.url());
+  });
+  const meldung = () => tag.evaluate((feld: HTMLInputElement) => feld.validationMessage);
+  for (const text of ["", "31.1"]) {
+    await tag.fill(text);
+    await dialog.getByRole("button", { name: t("austritt_eintragen") }).click();
+    await expect(tag).toBeFocused();
+    expect(await meldung(), text).not.toBe("");
+  }
+  await expect(dialog).toBeVisible();
+  expect(gesendet).toEqual([]);
+});

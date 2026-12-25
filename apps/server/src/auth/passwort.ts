@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, inArray, like, lte, ne, or } from "drizzle-orm";
+import { and, eq, inArray, like, lt, lte, ne, or } from "drizzle-orm";
 import { account, passkey, session, user, verification } from "../db/auth-schema.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import { apiZugaenge, passwortVorgaenge } from "../db/schema.ts";
@@ -150,6 +150,25 @@ const erstellteBeenden = (db: Db, nutzerId: string): void => {
     .where(eq(passwortVorgaenge.erstelltVon, nutzerId));
   db.delete(verification).where(inArray(verification.id, erstellt)).run();
 };
+
+/**
+ * Deletes the sessions and verification values of all accounts that have expired, the hashes of
+ * links nobody used among them (#217). Better Auth takes a row up to and including `expires_at`, so
+ * it goes only after that instant. Who made a link stays in `passwort_vorgaenge`.
+ */
+export const abgelaufeneAnmeldedatenLoeschen = (
+  schreibDb: SchreibDb,
+  jetzt: number,
+): { sitzungen: number; bestaetigungen: number } =>
+  inEinem(schreibDb, (db) => {
+    const weg = (tabelle: typeof session | typeof verification): number =>
+      db
+        .delete(tabelle)
+        .where(lt(tabelle.expiresAt, new Date(jetzt)))
+        .returning({ id: tabelle.id })
+        .all().length;
+    return { sitzungen: weg(session), bestaetigungen: weg(verification) };
+  });
 
 const zugangsdaten = (nutzerId: string) =>
   and(eq(account.userId, nutzerId), eq(account.providerId, "credential"));

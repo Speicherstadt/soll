@@ -1461,8 +1461,8 @@ Stand für den nächsten Agenten, der den Loop aufnimmt. Erledigtes hier streich
   Person ausgesondert ist
 - [ ] Fristen für Schichten und gesendete Erinnerungen (Klasse V) und für abgerechnete
   Projektzeit, Stundennachweise und Übergaben an Haben (Klasse L)
-- [ ] Inhalte gelöschter Zeilen bleiben in `audit_inhalte`; abgelaufene Einladungen, Zugänge zur
-  API und Sitzungen bleiben als Zeile (`docs/loeschkonzept.md`, „Offene Punkte“)
+- [ ] Inhalte gelöschter Zeilen bleiben in `audit_inhalte` (`docs/loeschkonzept.md`, „Offene Punkte“)
+- [x] Abgelaufene Einladungen, Zugänge zur API, Sitzungen und Bestätigungswerte löschen (#217)
 - [x] Importe: Originaldateien unter `dateien/` und Zeilen in `importe` entfernen, wenn der letzte
   Monat ausgesondert ist, in den ihre Zeiten fallen; ebenso Fristen für `schichttausche`
 - [ ] Projektzeit über MCP buchen

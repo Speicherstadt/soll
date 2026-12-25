@@ -28,7 +28,9 @@ Zugänge.
 - **Ein Betrieb**: Ein Token gehört zu dem Betrieb, in dem es angelegt wurde. Wer in zwei Betrieben
   arbeitet, legt in jedem einen eigenen Zugang an.
 - **Widerrufen**: Jeder Zugang lässt sich in der Liste widerrufen; danach antwortet die API mit 401.
-- **Protokoll**: Anlegen, Widerrufen und der Tag der letzten Nutzung stehen in der
+- **Ablauf**: Ab seinem Ablauf gilt ein Zugang nicht mehr. Soll löscht ihn innerhalb von sechs Stunden
+  ([Löschkonzept](loeschkonzept.md#abgelaufene-zugangsmittel)); danach fehlt er in der Liste.
+- **Protokoll**: Anlegen, Widerrufen, das Löschen nach dem Ablauf und der Tag der letzten Nutzung stehen in der
   [Audit-Kette](audit-kette.md), die Nutzung höchstens einmal am Tag. In der
   [Auskunft](pruefexport.md) stehen Name und Daten jedes eigenen Zugangs, nie das Token.
 - **Verwalten nur angemeldet**: Zugänge legt man mit der Sitzung in der App an und widerruft sie
@@ -44,8 +46,8 @@ curl -H "Authorization: Bearer soll_…" https://soll.example/api/v1/arbeitszeit
 
 | Antwort | Bedeutung |
 | --- | --- |
-| 401 `zugang_ungueltig` | Token unbekannt, widerrufen oder älter als die Mitgliedschaft |
-| 401 `zugang_abgelaufen` | der Ablauf des Zugangs ist erreicht |
+| 401 `zugang_ungueltig` | Token unbekannt, widerrufen, nach dem Ablauf gelöscht oder älter als die Mitgliedschaft |
+| 401 `zugang_abgelaufen` | der Ablauf des Zugangs ist erreicht, der Zugang noch nicht gelöscht |
 | 403 `kein_mitglied` | die Person gehört nicht mehr zum Betrieb |
 | 403 `keine_berechtigung` | die Rolle darf das nicht |
 | 403 `modul_aus` | das Modul der Route ist im Betrieb abgeschaltet |

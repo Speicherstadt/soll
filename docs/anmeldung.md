@@ -160,7 +160,9 @@ Unter **Einstellungen › Personen** stehen die Einladungen, die noch niemand an
 Rolle, bis wann sie gelten und von wem sie sind. Den Link zeigt die Liste nicht noch einmal, der
 Server kennt nur seinen Hash. „Widerrufen“ löscht die Einladung; ihr Link gilt sofort nicht mehr. Wird
 sie im selben Moment angenommen, gilt genau eins von beiden: Der Server prüft und schreibt in einer
-Transaktion. Ein Planer widerruft nur Einladungen, die er auch aussprechen dürfte.
+Transaktion. Ein Planer widerruft nur Einladungen, die er auch aussprechen dürfte. Eine abgelaufene
+Einladung steht nicht mehr in der Liste, und Soll
+[löscht sie von selbst](loeschkonzept.md#abgelaufene-zugangsmittel).
 
 Eine Einladung gilt nur, solange die Person, die sie ausgesprochen hat, noch im Betrieb ist und diese
 Rolle noch vergeben darf. Sonst könnte jemand sich vor dem Austritt einen Weg zurück offenhalten.

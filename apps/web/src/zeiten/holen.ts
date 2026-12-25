@@ -42,8 +42,15 @@ export const tagHolen = async (
 ): Promise<Geladen> => {
   const merken = (tag: GemerkterTag) => void offline?.merken(tag).catch(() => undefined);
   const frage = anfrage(ziel);
-  const gemerkt = vorher?.ansicht ? undefined : await offline?.gemerkt().catch(() => undefined);
-  const antwort = await mitFrist(frage, gemerkt ? KURZE_FRIST_MS : FRIST_MS);
+  const mitErsatz = offline !== undefined && !vorher?.ansicht;
+  const erste = await mitFrist(frage, mitErsatz ? KURZE_FRIST_MS : FRIST_MS);
+  // the device is read only when the network fails: an answer that is here never waits for it
+  const gemerkt =
+    mitErsatz && !erste.ok && !vonSoll(erste)
+      ? await offline.gemerkt().catch(() => undefined)
+      : undefined;
+  const antwort =
+    mitErsatz && !erste.ok && !gemerkt ? await mitFrist(frage, FRIST_MS - KURZE_FRIST_MS) : erste;
   if (antwort.ok) {
     const tag = mitAbstand(antwort.daten);
     merken(tag);

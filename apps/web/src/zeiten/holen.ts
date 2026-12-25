@@ -24,24 +24,31 @@ export type Geladen = {
 /**
  * Asks the server for a day (the query function of `tagQuelle`). Without a network the day shown
  * stays (or, on Heute, the day kept on the device comes back); a refusal keeps the day shown and
- * names the error.
+ * names the error. With nothing shown yet and a day kept on the device the wait is short, so Heute
+ * opens on a network that hangs; the answer that comes after all goes to `nachtragen`.
  */
 export const tagHolen = async (
   ziel: Route<TagAnsicht>,
   offline: Offline | undefined,
   vorher: Geladen | undefined,
+  nachtragen: (spaet: Geladen) => void = () => undefined,
 ): Promise<Geladen> => {
-  const antwort = await mitFrist(anfrage(ziel), offline ? KURZE_FRIST_MS : FRIST_MS);
-  if (antwort.ok) {
-    const abstand = antwort.daten.jetzt - Date.now();
-    void offline?.merken({ ansicht: antwort.daten, abstand }).catch(() => undefined);
-    return { ansicht: antwort.daten, abstand, fehler: "", ohneNetz: false };
-  }
+  const angekommen = (daten: TagAnsicht): Geladen => {
+    const abstand = daten.jetzt - Date.now();
+    void offline?.merken({ ansicht: daten, abstand }).catch(() => undefined);
+    return { ansicht: daten, abstand, fehler: "", ohneNetz: false };
+  };
+  const frage = anfrage(ziel);
+  const gemerkt = vorher?.ansicht ? undefined : await offline?.gemerkt().catch(() => undefined);
+  const antwort = await mitFrist(frage, gemerkt ? KURZE_FRIST_MS : FRIST_MS);
+  if (antwort.ok) return angekommen(antwort.daten);
   // a proxy answering while the server starts again is no network either: the day kept shows
   const ohneNetz = !vonSoll(antwort);
   if (ohneNetz && vorher?.ansicht) return { ...vorher, fehler: "", ohneNetz };
-  const gemerkt = ohneNetz ? await offline?.gemerkt().catch(() => undefined) : undefined;
-  if (gemerkt) return { ansicht: gemerkt.ansicht, abstand: gemerkt.abstand, fehler: "", ohneNetz };
+  if (ohneNetz && gemerkt) {
+    void frage.then((spaet) => spaet.ok && nachtragen(angekommen(spaet.daten)));
+    return { ansicht: gemerkt.ansicht, abstand: gemerkt.abstand, fehler: "", ohneNetz };
+  }
   return {
     ansicht: vorher?.ansicht ?? null,
     abstand: vorher?.abstand ?? 0,

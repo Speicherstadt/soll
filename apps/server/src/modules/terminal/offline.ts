@@ -11,9 +11,11 @@ import { terminalEintraege } from "../../db/schema.ts";
 import {
   type OeffentlicherSchluessel,
   offlineStempeln,
+  type Stempel,
   type StempelErgebnis,
   schluesselPruefen,
   signaturGueltig,
+  stempelAendern,
   stempeln,
   stempelungenIn,
 } from "../arbeitszeit/index.ts";
@@ -136,14 +138,41 @@ const schonLive = (
   nutzerId: string,
   { art, geraetZeitpunkt }: Pick<OfflineEingabe, "art" | "geraetZeitpunkt">,
   getippt: number,
-): string | undefined =>
+): Stempel | undefined =>
   stempelungenIn(db, betriebId, nutzerId, getippt - 5_000, getippt + VERSPAETET_MS).find(
     (stempel) =>
       stempel.quelle === "terminal" &&
       !stempel.offline &&
       stempel.art === art &&
       (stempel.zeitpunkt < getippt + SELBER_TIPP_MS || stempel.geraetZeitpunkt === geraetZeitpunkt),
-  )?.stempelId;
+  );
+
+/** Stands with the correction in the person's record; German like every reason in the database */
+const VERSPAETET_GRUND = "Zeit des Tipps am Terminal: der Aufruf kam verspätet an";
+
+/**
+ * The live stamp as the answer to the entry of the same tap. One that arrived more than a minute late
+ * has the time it arrived: it is corrected to the time of the tap, which the entry signs. In a closed
+ * month it stays as it is.
+ */
+const mitTippzeit = (
+  db: Db,
+  schreibDb: SchreibDb,
+  kontext: Kontext,
+  live: Stempel,
+  getippt: number,
+): string => {
+  if (live.zeitpunkt < getippt + SELBER_TIPP_MS) return live.stempelId;
+  const { stempelId, art } = live;
+  const ergebnis = stempelAendern(db, schreibDb, kontext, {
+    stempelId,
+    art,
+    zeitpunkt: getippt,
+    grund: VERSPAETET_GRUND,
+    fuerAndere: false,
+  });
+  return ergebnis.ok ? ergebnis.stempel.stempelId : stempelId;
+};
 
 /**
  * A person stamps live at the terminal (`kontext.akteur`). A call the kiosk gave up may still arrive
@@ -246,10 +275,11 @@ export const offlineEintragAnnehmen = async (
   const kontext = { betriebId: terminal.betriebId, akteur: erkannt.nutzerId, jetzt };
   const live = schonLive(db, terminal.betriebId, erkannt.nutzerId, eingabe, zeit.zeitpunkt);
   if (live) {
+    const stempelId = mitTippzeit(db, schreibDb, kontext, live, zeit.zeitpunkt);
     schreiben(schreibDb, kontext, (s) =>
-      s.einfuegen("terminalEintraege", { ...zeile, stempelId: live, grund: null }),
+      s.einfuegen("terminalEintraege", { ...zeile, stempelId, grund: null }),
     );
-    return { art: "gestempelt", stempelId: live, vorhanden: true };
+    return { art: "gestempelt", stempelId, vorhanden: true };
   }
   const ergebnis = offlineStempeln(
     db,

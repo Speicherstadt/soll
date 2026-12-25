@@ -43,6 +43,8 @@ export const Bereit = (props: {
   karte: boolean;
   nfc: NfcStand;
   tastatur: (ziffernfeld: (taste: Taste) => void) => () => void;
+  /** a key of the number pad, on the screen or typed */
+  onTaste: () => void;
   onPin: (pin: string) => void;
   onScannen: () => void;
   onNfc: () => void;
@@ -51,6 +53,7 @@ export const Bereit = (props: {
   const gesperrt = () => props.meldung?.art === "gesperrt";
   const taste = (t: Taste) => {
     if (gesperrt() || props.beschaeftigt) return;
+    props.onTaste();
     if (t.art === "ok") {
       // the digits before an Enter may have come out in the same event (leser.ts)
       flush();

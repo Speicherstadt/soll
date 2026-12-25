@@ -71,3 +71,22 @@ test("opens Heute while the network hangs and stores every stamp at once", async
     .toEqual(["kommen", "gehen"]);
   await expect(page.getByTestId("wartend")).toBeHidden();
 });
+
+test("keeps an accepted stamp on the screen while the day loads slowly", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto(`${preview}/`);
+  const kommen = page.getByRole("button", { name: "Kommen", exact: true });
+  await expect(kommen).toBeVisible();
+  const langsam = (muster: string, ms: number) =>
+    page.route(muster, async (route) => {
+      await new Promise((fertig) => setTimeout(fertig, ms));
+      await route.continue().catch(() => undefined);
+    });
+  await langsam("**/api/v1/arbeitszeit/tag**", 6_000);
+  await langsam("**/api/v1/arbeitszeit/stempelungen**", 2_000);
+  const geladen = page.waitForResponse("**/api/v1/arbeitszeit/tag**");
+  await kommen.click();
+  await geladen;
+  await expect(page.getByTestId("wartend")).toBeHidden();
+  await expect(page.getByTestId("zustand")).toHaveText(/^Eingestempelt seit/);
+});

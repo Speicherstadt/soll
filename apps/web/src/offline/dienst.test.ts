@@ -1,6 +1,7 @@
 import { stempelNachricht } from "@soll/arbeitszeit";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { Antwort } from "../api.ts";
+import { FRIST_MS } from "../frist.ts";
 import { ablageImSpeicher } from "./ablage.ts";
 import { type Abhaengigkeiten, warteschlange } from "./dienst.ts";
 
@@ -338,4 +339,25 @@ describe("sending the queue (S-305)", () => {
     expect(aufrufe).toEqual([]);
     expect(await schlange.eintraege(SANDRA)).toMatchObject([{ nummer: 1, abgelehnt: null }]);
   });
+});
+
+it("ends the sending when a call is never answered, so what waits can go out later", async () => {
+  const schlange = warteschlange({
+    ablage: ablageImSpeicher(),
+    subtle: crypto.subtle,
+    jetzt: () => um("07:58"),
+    neueId: () => "00000000-0000-4000-8000-000000000001",
+    sperre: nacheinander(),
+    sendeSperre: nacheinander(),
+    api: () => new Promise(() => undefined),
+  });
+  await schlange.aufnehmen(TOM, "kommen");
+  vi.useFakeTimers();
+  try {
+    const versand = schlange.uebertragen(TOM);
+    await vi.advanceTimersByTimeAsync(2 * FRIST_MS);
+    expect(await versand).toEqual({ uebertragen: 0, wartend: 1 });
+  } finally {
+    vi.useRealTimers();
+  }
 });

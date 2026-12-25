@@ -13,6 +13,9 @@ import { Scannen } from "./scannen.tsx";
 import { Uhr } from "./uhr.tsx";
 import { bildschirmWachHalten, type WakeLock } from "./wachhalten.ts";
 
+/** How long after the last digit nobody is typing any more: a forgotten digit must not hold up a new version */
+const TIPPEN_MS = 30_000;
+
 /** Keeps the screen on and heals the kiosk: reload after an error when the network is back and for a new version */
 const wachUndHeil = (melden: () => void, frei: () => boolean) =>
   onSettled(() => {
@@ -72,9 +75,15 @@ const nfcBereit = (
 export const Kiosk = () => {
   const kiosk = kioskAblauf();
   const [neustart, setNeustart] = createSignal(false);
+  /** when a digit was typed last: a PIN half typed belongs to somebody at the tablet */
+  const [getippt, setGetippt] = createSignal(0);
   wachUndHeil(
     () => setNeustart(true),
-    () => kiosk.ansicht().art === "bereit" && !kiosk.karte() && !kiosk.beschaeftigt(),
+    () =>
+      kiosk.ansicht().art === "bereit" &&
+      !kiosk.karte() &&
+      !kiosk.beschaeftigt() &&
+      Date.now() - getippt() > TIPPEN_MS,
   );
   const Detector = qrDetector();
   const Leser = nfcLeser();
@@ -172,6 +181,7 @@ export const Kiosk = () => {
                 karte={kiosk.karte() !== null}
                 nfc={kiosk.nfc()}
                 tastatur={tastatur.hoeren}
+                onTaste={() => setGetippt(Date.now())}
                 onPin={kiosk.pin}
                 onScannen={kiosk.scannen}
                 onNfc={nfcErlauben}

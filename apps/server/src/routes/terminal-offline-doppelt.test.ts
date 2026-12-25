@@ -8,9 +8,9 @@ const aufbau = async () => {
   const geraet = await gekoppelt(server, inhaber);
   const offline = await offlineTablet(geraet);
   await offline.anmelden();
-  const live = () =>
+  const live = (geraetZeitpunkt = JETZT) =>
     geraet.anfrage("/api/v1/kiosk/stempeln", {
-      body: { ausweis: { pin: "471100" }, art: "kommen", geraetZeitpunkt: JETZT },
+      body: { ausweis: { pin: "471100" }, art: "kommen", geraetZeitpunkt },
     });
   const eintrag = (gesendetAm: number) =>
     offline.stempeln({ nummer: 1, ausweis: { pin: "471100" }, geraetZeitpunkt: JETZT, gesendetAm });
@@ -33,12 +33,29 @@ describe("one tap at the terminal, live call given up after 15 s", { timeout: 60
     expect(await e.stempel()).toEqual([["kommen", 0]]);
   });
 
-  it("makes one stamp when the live call arrives 90 s late, before the entry", async () => {
+  it("keeps the time of the tap when the live call arrives late, before the entry", async () => {
+    for (const spaet of [90_000, 600_000]) {
+      const e = await aufbau();
+      e.server.stelleUhr(JETZT + spaet);
+      expect((await e.live()).status).toBe(201);
+      e.server.stelleUhr(JETZT + spaet + 10_000);
+      await e.eintrag(JETZT + spaet + 10_000);
+      expect(await e.stempel()).toEqual([["kommen", 0]]);
+      // the entry sent again finds the stamp corrected and changes nothing
+      await e.eintrag(JETZT + spaet + 10_000);
+      expect(await e.stempel()).toEqual([["kommen", 0]]);
+    }
+  });
+
+  it("makes a second stamp for a second tap of the same kind", async () => {
     const e = await aufbau();
-    e.server.stelleUhr(JETZT + 90_000);
-    expect((await e.live()).status).toBe(201);
-    e.server.stelleUhr(JETZT + 100_000);
-    await e.eintrag(JETZT + 100_000);
-    expect(await e.stempel()).toHaveLength(1);
+    e.server.stelleUhr(JETZT + 20_000);
+    await e.eintrag(JETZT + 20_000);
+    e.server.stelleUhr(JETZT + 1_200_000);
+    expect((await e.live(JETZT + 1_200_000)).status).toBe(201);
+    expect(await e.stempel()).toEqual([
+      ["kommen", 0],
+      ["kommen", 1_200_000],
+    ]);
   });
 });

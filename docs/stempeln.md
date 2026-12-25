@@ -221,6 +221,7 @@ SHA-256 in der Form von WebCrypto (r und s, je 32 Bytes, base64url). `nummernLue
 geladene Tag in IndexedDB (`soll-offline`); Web Locks sorgen dafür, dass zwei Tabs keine Nummer
 doppelt vergeben. Der Service Worker hält die ganze App offline, nie die API;
 er öffnet sie auch, wenn ein Proxy mit 404, 5xx oder einer leeren Seite antwortet oder drei Sekunden
-lang nichts kommt. Danach wartet Heute höchstens fünf Sekunden auf den Server und zeigt dann den
-gemerkten Tag. Ein Tipp liegt sofort in der Warteschlange, auch wenn ein älterer noch im Netz hängt;
+lang nichts kommt. Danach fragt die App erst nach der Sitzung und dann nach dem Tag; nach jeweils
+fünf Sekunden ohne Antwort nimmt sie, was das Gerät sich gemerkt hat. Kommt die Antwort doch noch,
+zeigt Heute sie. Ein Tipp liegt sofort in der Warteschlange, auch wenn ein älterer noch im Netz hängt;
 antwortet der Server nicht in drei Sekunden, zeigt Heute ihn als wartend.

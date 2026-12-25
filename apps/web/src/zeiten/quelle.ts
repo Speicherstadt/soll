@@ -30,9 +30,18 @@ export const tagQuelle = (anfrage: () => Anfrage, offline?: Offline) => {
     return {
       queryKey: r.schluessel,
       queryFn: async ({ client, queryKey }) => {
-        const neu = await tagHolen(r, offline, client.getQueryData<Geladen>(queryKey));
-        setAbstand(neu.abstand);
-        setJetzt(Date.now() + neu.abstand);
+        const uhrStellen = (neu: Geladen) => {
+          setAbstand(neu.abstand);
+          setJetzt(Date.now() + neu.abstand);
+        };
+        const vorher = client.getQueryData<Geladen>(queryKey);
+        const neu = await tagHolen(r, offline, vorher, (spaet) => {
+          // the day loaded again since is newer than this answer
+          if (client.getQueryData<Geladen>(queryKey) !== neu) return;
+          client.setQueryData(queryKey, spaet);
+          uhrStellen(spaet);
+        });
+        uhrStellen(neu);
         return neu;
       },
     };

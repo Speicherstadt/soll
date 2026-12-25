@@ -26,7 +26,17 @@ const offline = (gemerkt?: GemerkterTag) => ({
   gemerkt: async () => gemerkt,
 });
 
-afterEach(() => vi.unstubAllGlobals());
+/** A server that answers after `ms` */
+const langsam = (ms: number, body: unknown) =>
+  vi.stubGlobal(
+    "fetch",
+    () => new Promise((fertig) => setTimeout(() => fertig(Response.json(body)), ms)),
+  );
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("tagHolen", () => {
   it("keeps the day and its distance to the server's clock, and stores it on the device", async () => {
@@ -89,5 +99,35 @@ describe("tagHolen", () => {
       fehler: "keine_berechtigung",
       ohneNetz: false,
     });
+  });
+
+  it("waits for a slow server when a day shows already or none is kept", async () => {
+    vi.useFakeTimers();
+    const vorher: Geladen = { ansicht: tag(1, "alt"), abstand: 0, fehler: "", ohneNetz: false };
+    const gemerkt = { ansicht: tag(2, "gemerkt"), abstand: 7 };
+    for (const [geraet, da] of [
+      [offline(gemerkt), vorher],
+      [offline(), undefined],
+    ] as const) {
+      langsam(6_000, tag(3, "neu"));
+      const geladen = tagHolen(ressourcen.tag({}), geraet, da);
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(await geladen).toMatchObject({ ansicht: { name: "neu" }, ohneNetz: false });
+    }
+  });
+
+  it("opens with the day kept after 5 s and hands on the answer that comes later", async () => {
+    vi.useFakeTimers();
+    langsam(6_000, tag(3, "neu"));
+    const nachtragen = vi.fn();
+    const gemerkt = { ansicht: tag(2, "gemerkt"), abstand: 7 };
+    const geladen = tagHolen(ressourcen.tag({}), offline(gemerkt), undefined, nachtragen);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(await geladen).toMatchObject({ ansicht: { name: "gemerkt" }, ohneNetz: true });
+    expect(nachtragen).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(nachtragen).toHaveBeenCalledWith(
+      expect.objectContaining({ ansicht: tag(3, "neu"), ohneNetz: false }),
+    );
   });
 });

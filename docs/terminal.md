@@ -174,7 +174,8 @@ gesperrtes Terminal fragt alle 15 Sekunden beim Server nach, ob es entsperrt ode
 - **Wake Lock**: Das Terminal hält den Bildschirm an, solange die Seite offen ist.
 - **Neuladen**: Nach einem Fehler sagt das Terminal, dass es neu startet, und lädt nach fünf
   Sekunden neu. Fällt das Netz aus, zeigt es das; kommt das Netz zurück, lädt es sofort neu.
-- **Neue Version**: Das Terminal fragt jede Stunde danach und lädt sie, sobald niemand davorsteht.
+- **Neue Version**: Das Terminal fragt jede Stunde danach und lädt sie, sobald niemand
+  davorsteht: keine erkannte Person, keine Karte und seit 30 Sekunden keine getippte Ziffer.
 - **Kamera**: Ohne erkannten QR-Code geht sie nach einer Minute aus.
 
 ## Ohne Netz
@@ -225,8 +226,10 @@ Was dabei auf dem Tablet liegt und wie der Server es prüft:
   er sich nicht in einen neuen Eintrag übernehmen.
 - **Antwort verloren**: Hat der Server eine Stempelung mit Netz gemacht, aber das Tablet die Antwort
   nicht bekommen, legt das Tablet sie in die Warteschlange; beim Übertragen erkennt der Server
-  dieselbe Stempelung (dieselbe Person und Art vom Terminal binnen einer Minute) und macht keine
-  zweite.
+  dieselbe Stempelung (dieselbe Person und Art vom Terminal binnen einer Minute oder, bis zu einer
+  Stunde lang, mit derselben Tippzeit) und macht keine zweite. Kam der Aufruf mehr als eine Minute
+  nach dem Tipp an, korrigiert der Server die Stempelung auf die Zeit des Tipps; die Korrektur steht
+  wie jede mit Grund in den Änderungen des Tages.
 - **Derselbe Eintrag zweimal** ergibt eine Stempelung; ein anderer Inhalt unter einer schon
   vergebenen Nummer wird abgelehnt.
 - **Was der Inhaber sieht**: Unter **Einstellungen → Terminal** steht bei jedem Terminal jeder

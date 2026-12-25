@@ -22,12 +22,14 @@ export const laufend = (a: Abwesenheit, heute: string) =>
 /** „Bescheinigung liegt vor“ as eAU or paper, and the last day once known */
 const Laufend = (props: { a: EigeneAbwesenheit; quelle: AbwesenheitQuelle }) => {
   const id = createUniqueId();
-  const setzen = (bescheinigung: string) =>
-    props.quelle.senden(() =>
+  const setzen = async (feld: HTMLSelectElement) => {
+    const ok = await props.quelle.senden(() =>
       api(`${BASIS}/${props.a.abwesenheitId}/bescheinigung`, {
-        body: { bescheinigung: bescheinigung === "" ? null : bescheinigung },
+        body: { bescheinigung: feld.value === "" ? null : feld.value },
       }),
     );
+    if (!ok) feld.value = props.a.bescheinigung ?? "";
+  };
   const beenden = (event: SubmitEvent) => {
     event.preventDefault();
     const bis = String(new FormData(event.currentTarget as HTMLFormElement).get("bis"));
@@ -55,7 +57,7 @@ const Laufend = (props: { a: EigeneAbwesenheit; quelle: AbwesenheitQuelle }) => 
           <select
             id={`${id}-b`}
             class={feld}
-            onChange={(event) => void setzen(event.currentTarget.value)}
+            onChange={(event) => void setzen(event.currentTarget)}
           >
             <option value="" selected={props.a.bescheinigung === null}>
               {m.abw_bescheinigung_keine()}
@@ -118,7 +120,9 @@ export const Krank = (props: {
         }),
       () => m.abw_krank_gemeldet(),
     );
-    if (ok) form.reset();
+    if (!ok) return;
+    form.reset();
+    setKind(false);
   };
   const laufende = () => props.abwesenheiten.filter((a) => laufend(a, props.heute));
   return (

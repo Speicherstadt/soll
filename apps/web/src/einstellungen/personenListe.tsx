@@ -102,6 +102,9 @@ export const PersonenListe = (props: { inhaber: boolean }) => {
         </Tbody>
       </Table>
       <Fehler text={fehler()} />
+      <Loading>
+        <Fehler text={abgefragt.data.ok ? "" : m.laden_fehler()} />
+      </Loading>
       <Show when={link()}>
         {(neu) => (
           <div class="flex flex-col gap-2 rounded-lg border border-border p-3">

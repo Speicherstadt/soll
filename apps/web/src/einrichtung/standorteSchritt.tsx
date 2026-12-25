@@ -136,6 +136,10 @@ export const StandorteSchritt = (props: {
         })),
     },
   );
+  const weg = async (standort: Standort) => {
+    const antwort = await entfernen.mutate(standort);
+    setFehler(antwort.ok ? "" : m.fehler_entfernen({ name: standort.name }));
+  };
   const arbeitet = () => anlegen.isPending;
   // before the list has loaded, it is read as empty, as the page shows it
   const weiter = () =>
@@ -163,7 +167,7 @@ export const StandorteSchritt = (props: {
                   <Button
                     variant="icon"
                     aria-label={m.standort_entfernen({ name: standort.name })}
-                    onClick={() => void entfernen.mutate(standort)}
+                    onClick={() => void weg(standort)}
                   >
                     <Icon icon={Trash2} />
                   </Button>

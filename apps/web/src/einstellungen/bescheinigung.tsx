@@ -29,8 +29,9 @@ export const BescheinigungEinstellung = () => {
       }),
     () => [alle(PFAD.abwesenheiten)],
   );
-  const setzen = async (wert: number) => {
-    const antwort = await speichern.mutate(wert);
+  const setzen = async (feld: HTMLSelectElement) => {
+    const antwort = await speichern.mutate(Number(feld.value));
+    if (!antwort.ok) feld.value = String(stand()?.bescheinigungAbTag);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
     setMeldung(antwort.ok ? m.abw_einstellung_gespeichert() : "");
   };
@@ -44,11 +45,7 @@ export const BescheinigungEinstellung = () => {
             <label for={id} class="font-medium">
               {m.abw_einstellung_label()}
             </label>
-            <select
-              id={id}
-              class={feld}
-              onChange={(e) => void setzen(Number(e.currentTarget.value))}
-            >
+            <select id={id} class={feld} onChange={(e) => void setzen(e.currentTarget)}>
               <For each={BESCHEINIGUNG_AB_TAG}>
                 {(tag) => (
                   <option value={tag} selected={tag === s().bescheinigungAbTag}>

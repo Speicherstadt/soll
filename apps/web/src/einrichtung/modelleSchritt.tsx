@@ -159,6 +159,10 @@ export const ModelleSchritt = (props: {
         })),
     },
   );
+  const weg = async (modell: Modell) => {
+    const antwort = await entfernen.mutate(modell);
+    setFehler(antwort.ok ? "" : m.fehler_entfernen({ name: modell.name }));
+  };
   const arbeitet = () => anlegen.isPending;
   // before the list has loaded, it is read as empty, as the page shows it
   const weiter = () =>
@@ -184,7 +188,7 @@ export const ModelleSchritt = (props: {
                   <Button
                     variant="icon"
                     aria-label={m.modell_entfernen({ name: modell.name })}
-                    onClick={() => void entfernen.mutate(modell)}
+                    onClick={() => void weg(modell)}
                   >
                     <Icon icon={Trash2} />
                   </Button>

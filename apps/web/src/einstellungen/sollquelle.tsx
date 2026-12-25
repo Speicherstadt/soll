@@ -11,6 +11,7 @@ import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { istInhaber } from "../sitzung/ziel.ts";
+import { kalendertag } from "../zugaenge/text.ts";
 
 type Stand = Daten<typeof ressourcen.sollquellen>;
 type Quelle = Stand["quellen"][number]["quelle"];
@@ -68,7 +69,9 @@ export const SollquelleEinstellung = () => {
     }
     setFehler(
       antwort.fehler === "monat_gesperrt"
-        ? m.target_source_earliest({ date: s.fruehestens ?? "" })
+        ? m.target_source_earliest({
+            date: s.fruehestens ? kalendertag(s.fruehestens) : "",
+          })
         : antwort.fehler === "dienstplan_aus"
           ? m.target_source_needs_plan()
           : m.fehler_speichern(),
@@ -87,7 +90,7 @@ export const SollquelleEinstellung = () => {
                   <p class="text-sm font-medium" role="status">
                     {m.target_source_now({
                       source: NAMEN[letzte().quelle](),
-                      date: letzte().ab,
+                      date: kalendertag(letzte().ab),
                     })}
                   </p>
                 )}

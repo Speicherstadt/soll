@@ -87,7 +87,7 @@ const mitStempeln = (db: Db, betriebId: string, monat: Monat): Set<string> =>
  * model by its end, and whoever left before it but stamped in it, with a model. Of a person whose
  * membership is gone (removed before Soll knew a last day) every record counts, as nobody could say
  * later whether there was a model. Who has records but no model is named by `ohneModell`. An owner
- * who does not stamp (#141) is waited for only when they stamped in the month all the same.
+ * who does not stamp (#141) is waited for only with a stamp or an absence in the month.
  */
 const beschaeftigt = (db: Db, betriebId: string, monat: Monat): string[] => {
   const mitglieder = new Map(mitgliedschaftenIn(db, betriebId).map((m) => [m.nutzerId, m]));
@@ -141,14 +141,10 @@ const ausgeschieden = (db: Db, betriebId: string, tag: Tag): Set<string> =>
       .map(({ nutzerId }) => nutzerId),
   );
 
-/**
- * Who was absent in the month; leave planned past the last day is nothing of the months after it,
- * and an owner's who does not stamp (#141) nothing to pay
- */
+/** Who was absent in the month; leave planned past the last day is nothing of the months after it */
 const abwesendImBetrieb = (db: Db, betriebId: string, monat: Monat): string[] => {
   const vorher = ausgeschieden(db, betriebId, ersterTag(monat));
-  const ohneStempeln = ohneStempelnIm(db, betriebId, monat);
-  return abwesendIn(db, betriebId, monat).filter((id) => !vorher.has(id) && !ohneStempeln.has(id));
+  return abwesendIn(db, betriebId, monat).filter((id) => !vorher.has(id));
 };
 
 /**

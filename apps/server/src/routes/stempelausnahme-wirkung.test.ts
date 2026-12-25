@@ -14,9 +14,12 @@ import { mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
 const MONAT = "/api/v1/arbeitszeit/monat";
 type Welt = Awaited<ReturnType<typeof weber>>;
 
-const setzen = async (w: Pick<Welt, "jonas">) => {
+const setzen = async (
+  w: Pick<Welt, "jonas">,
+  inhaber: Pick<Welt["jonas"], "anfrage"> = w.jonas,
+) => {
   const pfad = `/api/v1/mitglieder/${w.jonas.nutzerId}/stempelausnahme`;
-  expect((await w.jonas.anfrage(pfad, { method: "PUT" })).status).toBe(204);
+  expect((await inhaber.anfrage(pfad, { method: "PUT" })).status).toBe(204);
 };
 const uebersicht = async (w: Welt, monat: string) => {
   const liste = await json(await w.jonas.anfrage(`${MONAT}/uebersicht?monat=${monat}`));
@@ -26,6 +29,18 @@ const lohn = (w: Welt, monat: string) =>
   lohndaten(w.server.db, w.jonas.betriebId, monat, "2027-02-02");
 const eigenerMonat = async (w: Welt, monat: string) =>
   json(await w.jonas.anfrage(`${MONAT}?monat=${monat}`));
+
+/** Payroll waits for the month, so it is in the list, its page offers to close it, and that works */
+const offenUndAbschliessbar = async (w: Welt, monat: string) => {
+  expect(lohn(w, monat).offen).toContain(w.jonas.nutzerId);
+  expect(await uebersicht(w, monat)).toContain(w.jonas.nutzerId);
+  expect((await eigenerMonat(w, monat)).ohneStempeln).toBe(false);
+  const antwort = await w.jonas.anfrage(`${MONAT}/abschliessen`, {
+    body: { monat, nutzerId: w.jonas.nutzerId, grund: "Abschluss für die Lohnabrechnung" },
+  });
+  expect(antwort.status, await antwort.text()).toBeLessThan(300);
+  expect(lohn(w, monat).offen).not.toContain(w.jonas.nutzerId);
+};
 
 describe("the months of an owner who does not stamp", () => {
   it("are neither listed nor waited for from the first whole one, not before", async () => {
@@ -92,14 +107,50 @@ describe("the months of an owner who does not stamp", () => {
     expect(await uebersicht(w, "2026-10")).toContain(w.jonas.nutzerId);
   });
 
-  it("are nobody's to close or pay for leave alone", async () => {
+  it("come back with approved leave in them, and payroll names an owner without a model", async () => {
     const w = await weberMitAbwesenheiten();
+    const karin = await w.server.eingeladen(w.jonas, "inhaber", "karin");
+    for (const person of [w.jonas, karin]) {
+      await setzen({ jonas: person } as unknown as Welt, w.jonas);
+      await genehmigt(w, person, { von: "2026-12-07", bis: "2026-12-11" });
+    }
+    w.server.stelleUhr(um("2027-02-02T09:00:00+01:00"));
+    expect(await uebersicht(w, "2026-12")).toEqual(
+      expect.arrayContaining([w.jonas.nutzerId, karin.nutzerId]),
+    );
+    expect((await eigenerMonat(w, "2026-12")).ohneStempeln).toBe(false);
+    expect(lohn(w, "2026-12").offen).toContain(w.jonas.nutzerId);
+    expect(lohn(w, "2026-12").ohneModell).toEqual([karin.nutzerId]);
+    // the month after has nothing in it again
+    expect(await uebersicht(w, "2027-01")).not.toContain(karin.nutzerId);
+    expect((await eigenerMonat(w, "2027-01")).ohneStempeln).toBe(true);
+  });
+
+  it("can be closed whenever payroll waits for them: after a stamp by mistake was removed", async () => {
+    const w = await weber();
     await setzen(w);
-    await genehmigt(w, w.jonas, { von: "2026-12-07", bis: "2026-12-11" });
+    w.server.stelleUhr(um("2026-12-07T09:00:00+01:00"));
+    const { stempelId } = await stempeln(w.jonas, "kommen");
+    const weg = await w.jonas.anfrage(`/api/v1/arbeitszeit/stempelungen/${stempelId}/entfernen`, {
+      body: { grund: "Versehen" },
+    });
+    expect(weg.status).toBeLessThan(300);
+    w.server.stelleUhr(um("2027-02-02T09:00:00+01:00"));
+    await offenUndAbschliessbar(w, "2026-12");
+  });
+
+  it("can be closed on both sides of a night shift across the end of the month", async () => {
+    const w = await weber();
+    await setzen(w);
     w.server.stelleUhr(um("2027-01-04T09:00:00+01:00"));
-    expect(await uebersicht(w, "2026-12")).not.toContain(w.jonas.nutzerId);
-    expect(lohn(w, "2026-12")).toMatchObject({ ohneModell: [] });
-    expect(lohn(w, "2026-12").offen).not.toContain(w.jonas.nutzerId);
+    for (const [art, zeit] of [
+      ["kommen", "2026-12-31T20:00:00+01:00"],
+      ["gehen", "2027-01-01T02:00:00+01:00"],
+    ] as const)
+      expect((await nachtrag(w.jonas, { art, zeitpunkt: um(zeit), grund: "x" })).status).toBe(201);
+    w.server.stelleUhr(um("2027-02-02T09:00:00+01:00"));
+    await offenUndAbschliessbar(w, "2026-12");
+    await offenUndAbschliessbar(w, "2027-01");
   });
 
   it("count again from the month in which the owner becomes an employee", async () => {

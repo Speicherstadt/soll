@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, type TestInfo, test } from "@playwright/test";
 import {
   ALLE_MODULE,
   betriebAnlegen,
@@ -7,7 +7,7 @@ import {
   senden,
   zweiterBrowser,
 } from "./betrieb.ts";
-import { messagesOf } from "./locales.ts";
+import { locales, messagesOf } from "./locales.ts";
 import { thema, uebergaengeFertig } from "./thema.ts";
 
 // An owner who does not stamp (#141): Einstellungen › Personen, and Heute without the stamp card
@@ -123,3 +123,82 @@ test("is not offered for anyone but an owner @phone", async ({ page, browser }, 
   await expect(dialog.getByLabel(t("person_rolle"))).toBeVisible();
   await expect(dialog).not.toContainText(t("person_stempelt_nicht"));
 });
+
+/** Karin, a second owner marked as not stamping, on Heute in an app of her own */
+const karinAufHeute = async (page: Page, browser: Browser, info: TestInfo) => {
+  await betriebAnlegen(page);
+  const karin = await zweiterBrowser(browser, info);
+  const nutzerId = await einladungAnnehmen(page, karin, "Karin", "inhaber");
+  const kopf = { headers: { origin: "http://localhost:5178" } };
+  const pfad = `/api/v1/mitglieder/${nutzerId}`;
+  expect((await page.request.put(`${pfad}/stempelausnahme`, kopf)).status()).toBe(204);
+  await karin.goto("/");
+  await expect(karin.getByRole("heading", { name: t("stoppuhr_titel") })).toBeVisible();
+  await expect(knopf(karin, "stempeln_kommen")).toHaveCount(0);
+  const wirdMitarbeiter = async () => {
+    const antwort = await page.request.put(`${pfad}/rolle`, {
+      ...kopf,
+      data: { rolle: "mitarbeiter" },
+    });
+    expect(antwort.status()).toBe(204);
+  };
+  return { karin, wirdMitarbeiter };
+};
+
+test("a former owner gets the stamp card back on opening Heute, without a reload @phone", async ({
+  page,
+  browser,
+}, info) => {
+  const { karin, wirdMitarbeiter } = await karinAufHeute(page, browser, info);
+  await karin
+    .getByRole("link", { name: t("nav_zeiten"), exact: true })
+    .first()
+    .click();
+  await expect(karin).toHaveURL(/\/zeiten/);
+  await wirdMitarbeiter();
+  await karin
+    .getByRole("link", { name: t("nav_heute"), exact: true })
+    .first()
+    .click();
+  await expect(knopf(karin, "stempeln_kommen")).toBeVisible();
+});
+
+test("a former owner gets the stamp card back on return to the app and with the network back @phone", async ({
+  page,
+  browser,
+}, info) => {
+  const { karin, wirdMitarbeiter } = await karinAufHeute(page, browser, info);
+  await wirdMitarbeiter();
+  // no network: Heute stays as the device last knew it
+  await karin.route("**/api/v1/betrieb", (route) => route.abort());
+  const gescheitert = karin.waitForEvent("requestfailed");
+  await karin.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await gescheitert;
+  await expect(karin.getByRole("heading", { name: t("stoppuhr_titel") })).toBeVisible();
+  await expect(knopf(karin, "stempeln_kommen")).toHaveCount(0);
+  await karin.unroute("**/api/v1/betrieb");
+  await karin.evaluate(() => window.dispatchEvent(new Event("online")));
+  await expect(knopf(karin, "stempeln_kommen")).toBeVisible();
+});
+
+for (const lang of locales) {
+  test.describe(`at 320 px in ${lang}`, () => {
+    test.use({ locale: lang, viewport: { width: 320, height: 700 } });
+    test("the dialog of an owner scrolls in one direction only (WCAG 1.4.10)", async ({ page }) => {
+      const texte = messagesOf(lang);
+      await betriebAnlegen(page);
+      const breite = async () => {
+        await page.goto("/einstellungen");
+        await page.getByRole("tab", { name: texte.einstellungen_tab_personen ?? "" }).click();
+        const name = (texte.person_bearbeiten_fuer ?? "").replace("{name}", "Jonas Weber");
+        await page.getByRole("button", { name }).click();
+        const dialog = page.getByRole("dialog");
+        await expect(dialog).toBeVisible();
+        return dialog.evaluate((e) => e.scrollWidth - e.clientWidth);
+      };
+      expect(await breite()).toBe(0);
+      await markieren(page);
+      expect(await breite()).toBe(0);
+    });
+  });
+}

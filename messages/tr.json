@@ -1526,7 +1526,7 @@
   "person_stempelt_nicht": "Zaman kaydı yapmaz",
   "person_stempelt_nicht_seit": "{tag} tarihinden beri zaman kaydı yapmaz",
   "person_stempelt_nicht_text": "Bugün sayfasında artık zaman kaydı kartı görünmez; kayıt ve onay hatırlatmaları hemen, ay kapanışı ise bir sonraki tam aydan itibaren kalkar. Önceki süreler kalır. Yine de kayıt yapan kişinin süresi eskisi gibi kaydedilir ve denetlenir.",
-  "person_stempelt_nicht_grenze": "Yalnızca işletmenin çalışanı olmayan kişiler için. Çalışanların çalışma süresi kaydedilmelidir (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG 1 ABR 22/21). İşletme sahibi rolü bu konuda bir şey söylemez; şüphen varsa önce bir uzmana danış.",
+  "person_stempelt_nicht_grenze": "Yalnızca § 2 Abs. 2 ArbSchG anlamında çalışan (“Beschäftigte”) olmayan kişiler için; meslek eğitimi görenler ve işçi benzeri kişiler de çalışan sayılır. Çalışanların çalışma süresi kaydedilmelidir (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG 1 ABR 22/21). İşletme sahibi rolü bu konuda bir şey söylemez; şüphen varsa önce bir uzmana danış.",
   "person_stempelt_nicht_setzen": "Bugünden itibaren zaman kaydı yapmasın",
   "person_stempelt_nicht_beenden": "Bugünden itibaren yeniden zaman kaydı yapsın",
   "austritt_eintragen": "Ayrılışı gir",

@@ -59,7 +59,7 @@ Hinweise und der Saldo. Ein Klick auf den Namen öffnet den Monat der Person. In
 bis zum Ende des Monats im Betrieb waren und stempeln, und wer im Monat gestempelt hat, Urlaub hatte oder
 krank war, auch wenn die Person inzwischen [ausgeschieden](anmeldung.md#austritt) ist. Ein Inhaber, der
 den ganzen Monat [nicht stempelt](stempeln.md#stempelt-nicht), steht nur darin, wenn er trotzdem
-gestempelt hat.
+gestempelt hat, Urlaub hatte oder krank war.
 
 Der Inhaber wählt mehrere Monate aus und schließt sie zusammen ab. Das tut je Person dasselbe wie
 **Monat abschließen**: Jeder Monat wird für sich geprüft, bekommt seinen eigenen Prüfwert, und der

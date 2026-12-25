@@ -1526,7 +1526,7 @@
   "person_stempelt_nicht": "Does not clock in",
   "person_stempelt_nicht_seit": "Does not clock in since {tag}",
   "person_stempelt_nicht_text": "The page “Today” no longer shows the time clock. Reminders to clock and to confirm stop at once; closing the month stops from the next full month. Earlier times stay. Whoever clocks in all the same is recorded and checked as before.",
-  "person_stempelt_nicht_grenze": "Only for people who are not employees of the business. The working time of employees must be recorded (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG 1 ABR 22/21). The role Owner says nothing about that; if in doubt, ask a legal expert first.",
+  "person_stempelt_nicht_grenze": "Only for people who are not “Beschäftigte” under § 2 Abs. 2 ArbSchG: not employees, trainees or persons similar to employees. Their working time must be recorded (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG 1 ABR 22/21). The role Owner says nothing about that; if in doubt, ask a legal expert first.",
   "person_stempelt_nicht_setzen": "Stop clocking from today",
   "person_stempelt_nicht_beenden": "Clock again from today",
   "austritt_eintragen": "Enter last day",

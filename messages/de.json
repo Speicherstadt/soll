@@ -1526,7 +1526,7 @@
   "person_stempelt_nicht": "Stempelt nicht",
   "person_stempelt_nicht_seit": "Stempelt nicht seit {tag}",
   "person_stempelt_nicht_text": "Unter „Heute“ steht keine Stempelkarte mehr. Erinnerungen ans Stempeln und Bestätigen entfallen sofort, der Monatsabschluss ab dem nächsten vollen Monat. Frühere Zeiten bleiben. Wer trotzdem stempelt, wird aufgezeichnet und geprüft wie bisher.",
-  "person_stempelt_nicht_grenze": "Nur für Personen, die keine Arbeitnehmer des Betriebs sind. Für Beschäftigte ist die Arbeitszeit zu erfassen (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG 1 ABR 22/21). Die Rolle Inhaber sagt darüber nichts; kläre Zweifel vorher mit einer Fachperson.",
+  "person_stempelt_nicht_grenze": "Nur für Personen, die keine Beschäftigten nach § 2 Abs. 2 ArbSchG sind, also auch keine Auszubildenden und keine arbeitnehmerähnlichen Personen. Für Beschäftigte ist die Arbeitszeit zu erfassen (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG 1 ABR 22/21). Die Rolle Inhaber sagt darüber nichts; kläre Zweifel vorher mit einer Fachperson.",
   "person_stempelt_nicht_setzen": "Ab heute „stempelt nicht“ eintragen",
   "person_stempelt_nicht_beenden": "Ab heute wieder stempeln",
   "austritt_eintragen": "Austritt eintragen",

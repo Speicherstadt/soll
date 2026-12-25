@@ -66,6 +66,7 @@ const StempeltNicht = (props: {
     <p>{m.person_stempelt_nicht_grenze()}</p>
     <Button
       variant="outline"
+      class="h-auto! min-h-9 max-w-full whitespace-normal! py-1.5"
       disabled={props.laeuft}
       onClick={() => props.onAendern(props.ab === null ? "PUT" : "DELETE")}
     >

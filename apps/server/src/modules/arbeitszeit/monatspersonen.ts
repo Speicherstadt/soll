@@ -72,14 +72,24 @@ export const mitAufzeichnungen = (db: Db, betriebId: string, nutzerId?: string):
 };
 
 /**
- * Who stamps on no day of a month (#141): the owners excepted on every day of it they were in the
- * business. A month with any other day in it stays as it is, and so does one with a stamp, which the
- * callers look for.
+ * Whose month is nobody's to close, as they do not stamp (#141): the owners excepted on every day of
+ * it they were in the business, with nothing recorded in it. A stamp counts by its instant, also a
+ * removed one, so a shift across the end of the month is in both; so does approved leave or sickness.
+ * The list of the month, its page and payroll all ask here, or payroll waits for a month without a
+ * button to close it.
  */
-export const ohneStempelnIm = (db: Db, betriebId: string, monat: Monat): Set<string> =>
-  new Set(
+export const ohneStempelnIm = (db: Db, betriebId: string, monat: Monat): Set<string> => {
+  const zeitraum = { von: ersterTag(monat), bis: letzterTag(monat) };
+  const aufgezeichnet = new Set([
+    ...gestempeltIn(db, betriebId, monat),
+    ...abwesenheitenIn(db, betriebId, { ...zeitraum, status: ["genehmigt"] }).map(
+      ({ nutzerId }) => nutzerId,
+    ),
+  ]);
+  return new Set(
     stempelausnahmenIn(db, betriebId)
       .filter(({ nutzerId, ab, bis }) => {
+        if (aufgezeichnet.has(nutzerId)) return false;
         const beschaeftigt = beschaeftigungVon(db, betriebId, nutzerId);
         const beginnt = ab <= ersterTag(monat) || ab <= (beschaeftigt?.eintritt ?? "");
         const austritt = beschaeftigt?.austritt ?? letzterTag(monat);
@@ -87,12 +97,13 @@ export const ohneStempelnIm = (db: Db, betriebId: string, monat: Monat): Set<str
       })
       .map(({ nutzerId }) => nutzerId),
   );
+};
 
 /**
  * The people whose month the business closes (#213), by name: who stamps and was employed in it,
  * and whoever stamped in it, whose records are kept as well (§ 16 Abs. 2 ArbZG), or, no member any
- * more and without a last day (before #180), was absent in it. An owner who did not stamp in the
- * whole month (#141) is there only with a stamp in it.
+ * more and without a last day (before #180), was absent in it. An owner who does not stamp (#141) is
+ * there only with a stamp or an absence in it.
  */
 export const personenDesMonats = (db: Db, betriebId: string, monat: Monat): MonatsPerson[] => {
   const mitglieder = mitgliederMitNamen(db, betriebId);
@@ -108,9 +119,7 @@ export const personenDesMonats = (db: Db, betriebId: string, monat: Monat): Mona
   const vorherGegangen = new Set(
     mitglieder.filter((m) => !istDabei(m, ersterTag(monat))).map(({ nutzerId }) => nutzerId),
   );
-  const abwesend = abwesendIn(db, betriebId, monat).filter(
-    (id) => !vorherGegangen.has(id) && !ohneStempeln.has(id),
-  );
+  const abwesend = abwesendIn(db, betriebId, monat).filter((id) => !vorherGegangen.has(id));
   const ids = [...new Set([...angestellt, ...gestempeltIn(db, betriebId, monat), ...abwesend])];
   const namen = namenVon(db, ids);
   return ids

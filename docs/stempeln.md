@@ -191,10 +191,12 @@ Zuordnung. Ein Modell, das einer Person zugeordnet ist, lässt sich nicht lösch
 Unter **Einstellungen › Personen**, „Bearbeiten“, trägt ein Inhaber für sich oder einen anderen Inhaber
 ein: **stempelt nicht**. Das gilt ab diesem Tag, nie rückwirkend.
 
-**Die Grenze**: Die Angabe ist nur für Personen, die keine Arbeitnehmer des Betriebs sind. Für
-Beschäftigte muss der Arbeitgeber die Arbeitszeit erfassen (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG, 13.09.2022,
-1 ABR 22/21). Die Rolle „Inhaber“ in Soll regelt Rechte in der App und sagt nichts über das
-Arbeitsverhältnis; ob eine Person Arbeitnehmer ist, prüft der Betrieb, im Zweifel mit einer Fachperson.
+**Die Grenze**: Die Angabe ist nur für Personen, die keine Beschäftigten nach § 2 Abs. 2 ArbSchG sind.
+Beschäftigte sind dort nicht nur Arbeitnehmer, sondern unter anderem auch Auszubildende und
+arbeitnehmerähnliche Personen. Für Beschäftigte muss der Arbeitgeber die Arbeitszeit erfassen
+(§ 3 Abs. 2 Nr. 1 ArbSchG, BAG, 13.09.2022, 1 ABR 22/21). Die Rolle „Inhaber“ in Soll regelt Rechte in
+der App und sagt darüber nichts; ob eine Person dazugehört, prüft der Betrieb, im Zweifel mit einer
+Fachperson.
 Damit niemand still aus der Erfassung fällt, ist die Angabe eng gefasst:
 
 - Sie geht nur bei Personen, deren **einzige** Rolle Inhaber ist. Für jede andere Rolle und für jede
@@ -209,7 +211,7 @@ Damit niemand still aus der Erfassung fällt, ist die Angabe eng gefasst:
 | --- | --- |
 | **Heute** zeigt keine Stempelkarte und keinen Hinweis auf ein fehlendes Arbeitszeitmodell. Vorn steht die [Stoppuhr](projektzeit.md#stoppuhr), ohne Projektzeit ein Satz mit dem Weg zu den bisherigen Zeiten. | sofort |
 | Keine [Erinnerungen](erinnerungen.md) an Gehen, Pause und Monat | sofort |
-| Der Monat ist weder zu bestätigen noch [abzuschließen](monatsabschluss.md) und hält die [DATEV-Datei](datev.md) nicht auf | ab dem ersten Monat, in dem die Angabe an jedem Tag gilt |
+| Der Monat ist weder zu bestätigen noch [abzuschließen](monatsabschluss.md) und hält die [DATEV-Datei](datev.md) nicht auf | ab dem ersten Monat, in dem die Angabe an jedem Tag gilt und in dem nichts aufgezeichnet ist |
 
 Der Monat, in dem die Angabe beginnt oder endet, wird wie bisher bestätigt und abgeschlossen. Bisherige
 Stempelungen bleiben erhalten, geprüft, sichtbar und im [Prüfexport](pruefexport.md).
@@ -218,7 +220,15 @@ Stempelungen bleiben erhalten, geprüft, sichtbar und im [Prüfexport](pruefexpo
 Handy wartet, dessen Stempelung nimmt Soll an und prüft sie wie jede andere. Eine Aufzeichnung
 abzulehnen, hieße sie zu verlieren, und die Angabe könnte falsch sein. Solange die Schicht offen ist,
 zeigt Heute die Stempelkarte hinter der Stoppuhr, damit das Gehen möglich ist. Ein Monat mit einer
-Stempelung steht wieder in der Liste des Monatsabschlusses und wird abgeschlossen wie bei allen anderen.
+Stempelung steht wieder in der Liste des Monatsabschlusses und wird abgeschlossen wie bei allen anderen,
+auch wenn die Stempelung später entfernt wurde. Eine Schicht über das Monatsende zählt in beiden Monaten.
+
+**Urlaub und Krankheit** zählen ebenso: Ein Monat mit einer genehmigten Abwesenheit steht in der Liste
+und wird abgeschlossen. Ohne Arbeitszeitmodell nennt der DATEV-Export die Person beim Herunterladen.
+
+**Wird die Person Mitarbeiter**, während ihre App offen ist, fragt Heute den Server beim Öffnen, bei der
+Rückkehr in die App und sobald das Netz zurück ist, und zeigt die Stempelkarte ohne Neuladen. Ohne Netz
+bleibt der letzte bekannte Stand; Zeiten aus dieser Lücke trägt die Person nach.
 
 ## Für Entwickler
 

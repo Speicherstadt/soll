@@ -13,6 +13,7 @@ const PROJEKTE_AENDERT = [
   alle(PFAD.satzPersonen),
   // names and rates of the evaluation (#140)
   alle(PFAD.auswertung),
+  alle(PFAD.auslastungGebucht),
 ];
 
 /**

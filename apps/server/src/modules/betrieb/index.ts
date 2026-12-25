@@ -62,18 +62,33 @@ export const beschaeftigte = (db: Db, betriebId: string): number =>
     .filter(({ rolle }) => istBeschaeftigt(rolle)).length;
 
 /**
+ * What a write that switches working time on carries along: an evaluation per person from before is
+ * off, so with employees only a new decision of the owner starts it (#146, § 87 Abs. 1 Nr. 6
+ * BetrVG). Nothing while working time is on already or stays off.
+ */
+const mitArbeitszeit = (
+  betrieb: Betrieb,
+  an: boolean | undefined,
+): { auswertungJePersonSeit?: null } =>
+  an === true && !betrieb.modulArbeitszeit ? { auswertungJePersonSeit: null } : {};
+
+/**
  * Switches working time back on once the business has employees, whichever way they came (an
  * invitation, a change of role): the duty to record holds for them (BAG 1 ABR 22/21, § 3 Abs. 2
  * Nr. 1 ArbSchG). Called after every change of membership; the owner is told why (S-603).
  */
 export const arbeitszeitPflichtWahren = (db: Db, schreibDb: SchreibDb, kontext: Kontext): void => {
-  if (modulAktiv(db, kontext.betriebId, "arbeitszeit")) return;
-  if (!betriebLesen(db, kontext.betriebId) || beschaeftigte(db, kontext.betriebId) === 0) return;
+  const betrieb = betriebLesen(db, kontext.betriebId);
+  if (!betrieb || betrieb.modulArbeitszeit || beschaeftigte(db, kontext.betriebId) === 0) return;
   schreiben(schreibDb, kontext, (s) =>
     s.aendern(
       "betriebe",
       { betriebId: kontext.betriebId },
-      { modulArbeitszeit: true, pflichtHinweisAm: kontext.jetzt },
+      {
+        modulArbeitszeit: true,
+        pflichtHinweisAm: kontext.jetzt,
+        ...mitArbeitszeit(betrieb, true),
+      },
     ),
   );
 };
@@ -108,7 +123,8 @@ export const moduleSetzen = (
   kontext: Kontext,
   aenderung: { [M in Modul]?: boolean | undefined },
 ): ModulErgebnis => {
-  if (!betriebLesen(db, kontext.betriebId)) return { ok: false, grund: "kein_betrieb" };
+  const betrieb = betriebLesen(db, kontext.betriebId);
+  if (!betrieb) return { ok: false, grund: "kein_betrieb" };
   if (aenderung.arbeitszeit === false && beschaeftigte(db, kontext.betriebId) > 0) {
     return { ok: false, grund: "arbeitszeit_pflicht" };
   }
@@ -119,10 +135,14 @@ export const moduleSetzen = (
     ]),
   );
   if (Object.keys(werte).length === 0) {
-    return { ok: true, module: moduleVon(betriebLesen(db, kontext.betriebId) as Betrieb) };
+    return { ok: true, module: moduleVon(betrieb) };
   }
   const neu = schreiben(schreibDb, kontext, (s) =>
-    s.aendern("betriebe", { betriebId: kontext.betriebId }, werte),
+    s.aendern(
+      "betriebe",
+      { betriebId: kontext.betriebId },
+      { ...werte, ...mitArbeitszeit(betrieb, aenderung.arbeitszeit) },
+    ),
   );
   return { ok: true, module: moduleVon(neu) };
 };
@@ -141,7 +161,8 @@ export const betriebEinrichten = (
   kontext: Kontext,
   angaben: { name: string; land: Land; fragen: Fragen },
 ): EinrichtenErgebnis => {
-  if (!betriebLesen(db, kontext.betriebId)) return { ok: false, grund: "kein_betrieb" };
+  const bisher = betriebLesen(db, kontext.betriebId);
+  if (!bisher) return { ok: false, grund: "kein_betrieb" };
   const module = moduleAusFragen(angaben.fragen);
   if (!module.arbeitszeit && beschaeftigte(db, kontext.betriebId) > 0)
     return { ok: false, grund: "arbeitszeit_pflicht" };
@@ -150,7 +171,12 @@ export const betriebEinrichten = (
     s.aendern(
       "betriebe",
       { betriebId: kontext.betriebId },
-      { name: angaben.name, land: angaben.land, ...spalten },
+      {
+        name: angaben.name,
+        land: angaben.land,
+        ...spalten,
+        ...mitArbeitszeit(bisher, module.arbeitszeit),
+      },
     ),
   );
   return { ok: true, betrieb };

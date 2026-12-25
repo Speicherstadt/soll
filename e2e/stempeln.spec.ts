@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { weberMitSandra } from "./betrieb.ts";
+import { heuteImDienst, weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
 test.use({ locale: "de" });
@@ -18,7 +18,8 @@ test("stamps a day on Heute with the minutes and the next finding @phone", async
   page,
   browser,
 }) => {
-  await weberMitSandra(page, browser, test.info());
+  const { jonas, nutzerId } = await weberMitSandra(page, browser, test.info());
+  await heuteImDienst(jonas, nutzerId);
   await page.goto("/");
   await expect(laufend(page)).toContainText(t("stempeln_zustand_aus"));
   await expect(laufend(page)).toContainText("8:00");

@@ -1,11 +1,12 @@
 import { tagInBerlin } from "@soll/arbeitszeit";
-import { Button, DatePicker, Icon, Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
+import { Button, Icon, Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
 import { Trash2 } from "lucide";
 import { createSignal, createUniqueId, For } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { centAus, euroText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { type ProjektQuelle, zeilenAktionen } from "./quelle.ts";
 import { LeerText, NeuFormular } from "./teile.tsx";

@@ -11,6 +11,8 @@ import {
   TreePalm,
 } from "lucide";
 import { m } from "../paraglide/messages.js";
+import type { Betrieb } from "../sitzung/ziel.ts";
+import { hatAuswertungen } from "./auswertungen.ts";
 import { sichtbar, tabPfade } from "./module.ts";
 
 export type Bereich = {
@@ -48,9 +50,11 @@ const TABS: readonly Bereich[] = [
   { pfad: "/mehr", name: () => m.nav_mehr(), icon: Ellipsis },
 ];
 
-/** The sidebar: the areas of the modules the business uses */
-export const bereicheFuer = (module: Module): Bereich[] =>
-  BEREICHE.filter((bereich) => sichtbar(module, bereich.pfad));
+/** The sidebar: the areas of the modules the business uses, Auswertungen for whom it shows something */
+export const bereicheFuer = (module: Module, betrieb: Betrieb | null): Bereich[] =>
+  BEREICHE.filter(
+    ({ pfad }) => sichtbar(module, pfad) && (pfad !== "/auswertungen" || hatAuswertungen(betrieb)),
+  );
 
 /** The tab bar: Heute, Zeiten, two more areas of the modules, Mehr */
 export const tabsFuer = (module: Module): Bereich[] => {
@@ -59,7 +63,7 @@ export const tabsFuer = (module: Module): Bereich[] => {
 };
 
 /** What "Mehr" lists on a phone: every area of the modules the tab bar does not show */
-export const mehrFuer = (module: Module): Bereich[] => {
+export const mehrFuer = (module: Module, betrieb: Betrieb | null): Bereich[] => {
   const pfade = tabPfade(module);
-  return bereicheFuer(module).filter((bereich) => !pfade.includes(bereich.pfad));
+  return bereicheFuer(module, betrieb).filter((bereich) => !pfade.includes(bereich.pfad));
 };

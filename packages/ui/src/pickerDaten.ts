@@ -89,7 +89,9 @@ export const popoverPosition = (
 };
 
 /** Returns empty string if value is empty or a valid YYYY-MM-DD within [min, max], else an error key */
-export const datumGueltig = (wert: string, min?: string, max?: string): string => {
+export type DatumFehler = "format" | "min" | "max";
+
+export const datumGueltig = (wert: string, min?: string, max?: string): DatumFehler | "" => {
   if (wert === "") return "";
   if (!ISO_DATUM.test(wert)) return "format";
   const [j, m, t] = wert.split("-").map(Number);
@@ -112,7 +114,10 @@ export const wochentagKuerzel = (sprache: string): string[] => {
   );
 };
 
-/** Formats an ISO YYYY-MM-DD date in the active locale (e.g. 27.11.2026 in de, 11/27/2026 in en) */
+/**
+ * Formats an ISO YYYY-MM-DD date in the active locale (e.g. 27.11.2026 in de, 11/27/2026 in en) for
+ * the left-to-right field, so without the right-to-left marks of Arabic, which would shuffle it
+ */
 export const datumAnzeigen = (wert: string, sprache: string): string => {
   if (!ISO_DATUM.test(wert)) return wert;
   const [j, m, t] = wert.split("-").map(Number);
@@ -121,7 +126,9 @@ export const datumAnzeigen = (wert: string, sprache: string): string => {
     month: "2-digit",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(Date.UTC(j ?? 0, (m ?? 1) - 1, t ?? 1, 12)));
+  })
+    .format(new Date(Date.UTC(j ?? 0, (m ?? 1) - 1, t ?? 1, 12)))
+    .replace(/[\u200e\u200f]/g, "");
 };
 
 export type ZeitFeld = "day" | "month" | "year" | "hour" | "minute";

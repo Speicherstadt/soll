@@ -32,7 +32,15 @@ export type KontoLuecke = {
   ok: false;
   grund: "nicht_hinterlegt" | "ausgesondert";
   monate: Monat[];
+  /** what the leave account lacks, where Soll knows it (#216) */
+  fehlt?: ModellLuecke;
 };
+
+/** Why a person's models give no leave: `beginn` is the first day the account needs one */
+export type ModellLuecke =
+  | { art: "modell"; beginn: Tag }
+  | { art: "modell_ab"; beginn: Tag; ab: Tag }
+  | { art: "arbeitstage" };
 
 export type UrlaubsGrundlage = {
   ok: true;
@@ -94,6 +102,14 @@ const urlaubsAnpassungen = (zeilen: readonly AnpassungZeile[]): Urlaubsanpassung
     return z.art === "urlaub_korrektur" ? [{ jahr: z.jahr, halbtage: z.halbtage }] : [];
   });
 
+/** No model, one that holds later than the account begins, or one without working days */
+const modellLuecke = ({ modelle, beschaeftigung }: SollGrundlagen, start: Tag): ModellLuecke => {
+  const beginn = beschaeftigung.eintritt > start ? beschaeftigung.eintritt : start;
+  const [ab] = modelle.map((modell) => modell.ab).sort();
+  if (ab === undefined) return { art: "modell", beginn };
+  return ab > beginn ? { art: "modell_ab", beginn, ab } : { art: "arbeitstage" };
+};
+
 /** Approved leave per day from `ab` on, charged as `tagesSoll` counts it (§ 9 BUrlG) */
 const genommenAb = (
   db: Db,
@@ -136,8 +152,10 @@ export const urlaubsGrundlage = (
   const ausgesondert = ausgesondertAb(db, betriebId, nutzerId, ab);
   if (ausgesondert.length > 0) return { ok: false, grund: "ausgesondert", monate: ausgesondert };
   const jahre = jahreVon(grundlagen, startJahr, jahrVon(heute));
+  if (jahre === null)
+    return { ...NICHT_HINTERLEGT, fehlt: modellLuecke(grundlagen, `${ab.slice(0, 4)}-01-01`) };
   const genommen = genommenAb(db, grundlagen, { betriebId, nutzerId }, ab, heute);
-  if (jahre === null || genommen === null) return NICHT_HINTERLEGT;
+  if (genommen === null) return NICHT_HINTERLEGT;
   const hinweise = hinweiseVon(db, betriebId, nutzerId);
   const eingaben = abStichtag(
     {

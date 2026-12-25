@@ -96,6 +96,7 @@ export const PFAD = {
   auslastung: `${PZ}/auslastung`,
   auslastungPersonen: `${PZ}/auslastung/personen`,
   auslastungIch: `${PZ}/auslastung/ich`,
+  auslastungGebucht: `${PZ}/auslastung/gebucht`,
   auswertung: `${PZ}/auswertung`,
   habenZugang: `${PZ}/haben/zugang`,
   habenKontakte: `${PZ}/haben/kontakte`,
@@ -213,6 +214,9 @@ export const ressourcen = {
     mitParametern(route<typeof auslastungRouten, "/personen">(PFAD.auslastungPersonen), { monat }),
   auslastungIch: (monat: string) =>
     mitParametern(route<typeof auslastungRouten, "/ich">(PFAD.auslastungIch), { monat }),
+  /** one's own booked month, for a business without Arbeitszeit (#146) */
+  auslastungGebucht: (monat: string) =>
+    mitParametern(route<typeof auslastungRouten, "/gebucht">(PFAD.auslastungGebucht), { monat }),
   /** the evaluation of project time (#140): the finished bookings of a span, filtered */
   auswertung: (parameter: {
     von: string;

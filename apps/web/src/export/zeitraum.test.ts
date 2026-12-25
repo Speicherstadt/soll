@@ -22,6 +22,9 @@ describe("zeitraumGueltig", () => {
     expect(zeitraumGueltig("2024-10-01", "2026-10-02")).toBe(false);
     expect(zeitraumGueltig("2026-11-01", "2026-10-01")).toBe(false);
     expect(zeitraumGueltig("", "2026-10-01")).toBe(false);
+    // half typed: no download for it (#216)
+    expect(zeitraumGueltig("03.03.26", "2026-10-01")).toBe(false);
+    expect(zeitraumGueltig("2026-10-01", "24.12.202")).toBe(false);
   });
 });
 

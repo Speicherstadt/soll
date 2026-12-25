@@ -31,9 +31,13 @@ const verwaltet = () => hatRolle("inhaber", "planer");
 const Projekte = () => {
   const suche = Route.useSearch();
   const navigate = useNavigate();
-  const setze = (teil: Suche) =>
+  const setze = (teil: Suche | ((alt: Suche) => Suche)) =>
     // from the router's search, not the last render's: two quick steps keep both
-    void navigate({ to: "/projekte", search: (alt) => ({ ...alt, ...teil }), replace: true });
+    void navigate({
+      to: "/projekte",
+      search: (alt) => ({ ...alt, ...(typeof teil === "function" ? teil(alt) : teil) }),
+      replace: true,
+    });
   // the role as the session had it when the page opened: the root route loads it before any page
   const quelle = projektQuelle(untrack(verwaltet));
   const inhaber = untrack(() => hatRolle("inhaber"));

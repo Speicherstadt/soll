@@ -1,7 +1,7 @@
 import { Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
 import { Link } from "@tanstack/solid-router";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
-import { feld } from "../einrichtung/stil.ts";
+import { feld, knopfLink } from "../einrichtung/stil.ts";
 import { centAus, dauerText, euroText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
@@ -56,7 +56,14 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
   return (
     <Show
       when={kunden().length > 0}
-      fallback={<p class="text-muted-foreground">{m.auftrag_kunde_fehlt()}</p>}
+      fallback={
+        <div class="flex flex-wrap items-center gap-3">
+          <p class="text-muted-foreground">{m.auftrag_kunde_fehlt()}</p>
+          <Link to="/projekte" search={{ reiter: "kunden" }} class={knopfLink}>
+            {m.kunde_anlegen()}
+          </Link>
+        </div>
+      }
     >
       <NeuFormular
         label={m.auftrag_anlegen()}

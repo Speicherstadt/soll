@@ -273,7 +273,7 @@ export const DEMO_PROJEKTE = [
 
 export const DEMO_TAETIGKEITEN = [
   {
-    taetigkeitId: "t1",
+    taetigkeitId: "fahrt",
     name: "Fahrt",
     abrechenbar: true,
     fest: true,

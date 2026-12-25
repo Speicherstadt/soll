@@ -199,7 +199,7 @@ Für die [Verfahrensdokumentation](verfahrensdokumentation.md) nach den GoBD (BM
 28.11.2019, Rz. 107 ff. und 151 ff.), die Soll aus dem Stand des Betriebs erzeugt, beschreibt dieser
 Abschnitt, wie der Monatsabschluss Unveränderbarkeit herstellt. Der Text
 zum Prüfwert folgt dem Baustein `pruefwert` aus `packages/gobd-kern/src/verfahrensdoku/kern.ts` in
-[Haben](https://github.com/firsttris/haben), erweitert um den Bezug auf den Monat.
+[Speicherstadt/bausteine](https://github.com/Speicherstadt/bausteine/tree/main/packages/gobd-kern), erweitert um den Bezug auf den Monat.
 
 **Prüfwert.** Der Prüfwert ist Nummer und Hash des Eintrags im Protokoll, mit dem der Monat einer
 Person abgeschlossen wurde. Außerhalb des Servers aufbewahrt, auf dem Stundenzettel der Person,

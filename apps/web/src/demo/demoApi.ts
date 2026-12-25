@@ -307,7 +307,7 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
       buchungId: `b-${Date.now()}`,
       nutzerId: "jonas",
       projektId: body.projektId ? String(body.projektId) : null,
-      taetigkeitId: String(body.taetigkeitId ?? "t1"),
+      taetigkeitId: String(body.taetigkeitId ?? "fahrt"),
       beginn: aufMinute(Date.now()),
       ende: null,
       tag: heuteTag(),

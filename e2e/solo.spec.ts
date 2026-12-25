@@ -441,3 +441,116 @@ test("the first employee switches working time on and the owner reads why @phone
   await expect(page.getByRole("alert")).toHaveText(t("fehler_arbeitszeit_pflicht"));
   await expect(arbeitszeit).toBeChecked();
 });
+
+test("the settings of a business without employees name no working time law @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.goto("/einstellungen");
+  const dienstplan = page.getByRole("checkbox", { name: t("modul_dienstplan") });
+  await expect(dienstplan).toBeVisible();
+  await expect(page.getByRole("main")).not.toContainText("§");
+  await expect(page.getByRole("heading", { name: t("pruefung_titel") })).toHaveCount(0);
+  await expect(page.getByText(t("modul_nur_mit_beschaeftigten"))).toHaveCount(2);
+});
+
+test("with working time the settings keep the checks and name no hint", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await expect(page.getByRole("heading", { name: t("pruefung_titel") })).toBeVisible();
+  await expect(page.getByText(t("modul_nur_mit_beschaeftigten"))).toHaveCount(0);
+});
+
+test("Heute leads a new business to its first customer and its first order @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.goto("/");
+  await page.getByRole("link", { name: t("kunde_erster") }).click();
+  await page.getByRole("button", { name: t("kunde_anlegen") }).click();
+  const kunde = page.getByRole("dialog", { name: t("kunde_anlegen") });
+  await kunde.getByLabel(t("kunde_name")).fill("Bäckerei Harms");
+  await kunde.getByRole("button", { name: t("kunde_anlegen") }).click();
+  await expect(kunde).toHaveCount(0);
+
+  await page.goto("/");
+  await page.getByRole("link", { name: t("auftrag_erster") }).click();
+  await page.getByRole("button", { name: t("auftrag_anlegen") }).click();
+  const auftrag = page.getByRole("dialog", { name: t("auftrag_anlegen") });
+  await auftrag.getByLabel(t("auftrag_name"), { exact: true }).fill("Webseite");
+  await auftrag.getByRole("button", { name: t("auftrag_anlegen") }).click();
+  await expect(auftrag).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: t("stoppuhr_titel") })).toBeVisible();
+  await expect(page.getByRole("link", { name: t("auftrag_erster") })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: t("kunde_erster") })).toHaveCount(0);
+});
+
+test("the orders without a customer lead to the tab of the customers @phone", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.goto("/projekte");
+  await page.getByRole("link", { name: t("kunde_anlegen") }).click();
+  await expect(page.getByRole("tab", { name: t("projekte_tab_kunden") })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
+test("Heute counts an archived customer as none @phone", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.goto("/projekte?reiter=kunden");
+  await page.getByRole("button", { name: t("kunde_anlegen") }).click();
+  const kunde = page.getByRole("dialog", { name: t("kunde_anlegen") });
+  await kunde.getByLabel(t("kunde_name")).fill("Bäckerei Harms");
+  await kunde.getByRole("button", { name: t("kunde_anlegen") }).click();
+  await expect(kunde).toHaveCount(0);
+  const archivieren = t("archivieren").replace("{name}", "Bäckerei Harms");
+  await page.getByRole("button", { name: archivieren }).click();
+  await expect(page.getByRole("row", { name: /Bäckerei Harms/ })).toContainText(t("archiviert"));
+
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: t("kunde_erster") })).toBeVisible();
+  await expect(page.getByRole("link", { name: t("auftrag_erster") })).toHaveCount(0);
+});
+
+test("the buttons of the empty screens are large enough to tap @phone", async ({
+  page,
+  isMobile,
+}) => {
+  // DESIGN.md asks for 44 px on the phone; at the desktop they keep the height of every button
+  const height = isMobile ? 44 : 36;
+  await betriebAnlegen(page, FREELANCER);
+  for (const [path, name] of [
+    ["/", t("kunde_erster")],
+    ["/projekte", t("kunde_anlegen")],
+  ] as const) {
+    await page.goto(path);
+    const link = page.getByRole("link", { name });
+    await expect(link).toBeVisible();
+    expect((await link.boundingBox())?.height, path).toBeGreaterThanOrEqual(height);
+  }
+});
+
+test("an external in a business without employees gets no next step @phone", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page, FREELANCER);
+  const erika = await zweiterBrowser(browser, info);
+  await einladungAnnehmen(page, erika, "Erika Extern", "extern");
+  await erika.goto("/");
+  await expect(erika.getByRole("heading", { name: t("stoppuhr_titel") })).toBeVisible();
+  await erika.waitForLoadState("networkidle");
+  await expect(erika.getByRole("link", { name: t("kunde_erster") })).toHaveCount(0);
+  await erika.close();
+});
+
+test("no next step while the customers could not be loaded", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  await page.route("**/api/v1/projektzeit/kunden", (route) => route.abort());
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: t("stoppuhr_titel") })).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByRole("link", { name: t("kunde_erster") })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: t("auftrag_erster") })).toHaveCount(0);
+});

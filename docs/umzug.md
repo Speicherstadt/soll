@@ -238,8 +238,8 @@ Minuten) ergibt ohne Ende 440 Minuten; eine Pause wie `0,33` Stunden zählt 19 M
 
 **Projekt und Tätigkeit**: Jeder Wert der Spalten Projekt und Tätigkeit wird in der Zuordnung einem
 vorhandenen, nicht archivierten Auftrag (mit seinem Kunden) beziehungsweise einer weder
-archivierten noch ausgeblendeten Tätigkeit zugeordnet oder nicht übernommen; Soll schlägt den Auftrag oder die Tätigkeit gleichen Namens oder
-gleicher Nummer vor. Für Zeiten mit Projekt, aber ohne Tätigkeit, wählst du die Tätigkeit unter
+archivierten noch ausgeblendeten Tätigkeit zugeordnet oder nicht übernommen; Soll schlägt den Auftrag
+oder die Tätigkeit gleichen Namens oder gleicher Nummer vor. Für Zeiten mit Projekt, aber ohne Tätigkeit, wählst du die Tätigkeit unter
 „ohne Tätigkeit“. Aus einer solchen Zeit werden neben den Stempelungen Buchungen der
 [Projektzeit](projektzeit.md): eine für jedes Arbeitsstück vor und nach der Pause in der Mitte, am
 Arbeitstag der Zeit, mit Import, Werkzeug und Kennung. Ist das Modul Projektzeit aus oder liegt

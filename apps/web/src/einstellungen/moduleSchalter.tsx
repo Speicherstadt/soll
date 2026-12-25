@@ -1,6 +1,6 @@
 import { MODULE, type Modul } from "@soll/arbeitszeit";
 import { Checkbox } from "@soll/ui";
-import { createSignal, For } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import { api } from "../api.ts";
 import { MODUL_NAMEN } from "../einrichtung/namen.ts";
 import { m } from "../paraglide/messages.js";
@@ -15,6 +15,9 @@ const MODUL_TEXTE: Record<Modul, () => string> = {
   terminal: m.modul_terminal_text,
 };
 
+/** The modules that do nothing without employees; without working time their entry says so (#148) */
+const NUR_MIT_BESCHAEFTIGTEN: readonly Modul[] = ["dienstplan", "terminal"];
+
 /**
  * The modules, switched later as in the setup (S-303); only the owner switches them. The server keeps
  * working time on while there are employees and deletes no data of a module switched off.
@@ -25,6 +28,7 @@ export const ModuleSchalter = () => {
     const betrieb = aktuellerBetrieb();
     return betrieb !== null && istInhaber(betrieb);
   };
+  const ohneArbeitszeit = () => aktuellerBetrieb()?.module.arbeitszeit === false;
   const schalten = async (modul: Modul, an: boolean, feld: HTMLInputElement) => {
     const antwort = await api("/api/v1/betrieb/module", { method: "PATCH", body: { [modul]: an } });
     if (!antwort.ok) {
@@ -57,6 +61,9 @@ export const ModuleSchalter = () => {
               <span class="flex flex-col">
                 <span class="font-medium">{MODUL_NAMEN[modul]()}</span>
                 <span class="text-muted-foreground">{MODUL_TEXTE[modul]()}</span>
+                <Show when={ohneArbeitszeit() && NUR_MIT_BESCHAEFTIGTEN.includes(modul)}>
+                  <span class="text-muted-foreground">{m.modul_nur_mit_beschaeftigten()}</span>
+                </Show>
               </span>
             </Checkbox>
           )}

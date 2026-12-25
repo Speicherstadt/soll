@@ -74,12 +74,10 @@ const Einstellungen = () => {
           <Karte>
             <ModuleSchalter />
           </Karte>
-          <Show when={inhaber()}>
+          <Show when={inhaber() && arbeitszeit()}>
             <Karte>
               <PruefungEinstellungen />
             </Karte>
-          </Show>
-          <Show when={inhaber() && arbeitszeit()}>
             <Karte>
               <BescheinigungEinstellung />
             </Karte>

@@ -65,27 +65,34 @@ test("fields with their own height keep it, buttons and icons sit right @phone",
   expect(versatz).toBe(0);
 });
 
-// the wider icon buttons must not take the width of the color below the name
-for (const locale of ["de", "tr", "uk"] as const)
-  test.describe(`in ${locale}`, () => {
+/** The row of an order on a phone of 390 px, where the wider icon buttons leave little room */
+const auftragAmHandy = async (page: Page) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await betriebAnlegen(page);
+  const { kundeId } = await senden(page, "POST", "/api/v1/projektzeit/kunden", { name: "Elbhof" });
+  await senden(page, "POST", "/api/v1/projektzeit/projekte", {
+    kundeId,
+    name: "Bad Elbhof",
+    farbe: "blau",
+    budgetMinuten: 2400,
+  });
+  await page.goto("/projekte");
+  const zeile = page.getByRole("row", { name: /Bad Elbhof/ });
+  const farbe = zeile.locator("select:visible");
+  await expect(farbe).toHaveValue("blau");
+  await page.evaluate(() => document.fonts.ready);
+  return { zeile, farbe };
+};
+
+for (const locale of ["de", "tr", "pl", "uk"] as const)
+  test.describe(`an order on a phone in ${locale}`, () => {
     test.use({ locale });
-    test("every color of an order is readable at 390 px @phone", async ({ page, isMobile }) => {
+    test("every color is readable, and tabbing to remove shows it @phone", async ({
+      page,
+      isMobile,
+    }) => {
       test.skip(!isMobile, "the color stands below the name on a phone only");
-      await page.setViewportSize({ width: 390, height: 844 });
-      await betriebAnlegen(page);
-      const { kundeId } = await senden(page, "POST", "/api/v1/projektzeit/kunden", {
-        name: "Elbhof",
-      });
-      await senden(page, "POST", "/api/v1/projektzeit/projekte", {
-        kundeId,
-        name: "Bad Elbhof",
-        farbe: "blau",
-        budgetMinuten: 2400,
-      });
-      await page.goto("/projekte");
-      const farbe = page.getByRole("row", { name: /Bad Elbhof/ }).locator("select:visible");
-      await expect(farbe).toHaveValue("blau");
-      await page.evaluate(() => document.fonts.ready);
+      const { zeile, farbe } = await auftragAmHandy(page);
       const abgeschnitten = await farbe.evaluate((element) => {
         const feld = element as HTMLSelectElement;
         const stil = getComputedStyle(feld);
@@ -101,5 +108,15 @@ for (const locale of ["de", "tr", "uk"] as const)
           .filter((text) => stift.measureText(text).width > platz);
       });
       expect(abgeschnitten).toEqual([]);
+      // with 4 px of the button in view the browser does not scroll the table to it
+      await farbe.focus();
+      await page.keyboard.press("Tab");
+      await page.keyboard.press("Tab");
+      const entfernen = zeile.getByRole("button").last();
+      await expect(entfernen).toBeFocused();
+      await expect(entfernen).toBeInViewport({ ratio: 0.9 });
+      await page.screenshot({
+        path: `/tmp/claude-0/s/660365380562/scratchpad/farbe-${locale}.png`,
+      });
     });
   });

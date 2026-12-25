@@ -19,8 +19,15 @@ export const Aktionen = (props: {
   archiviertAm: number | null;
   archivieren: (archiviert: boolean) => void;
   entfernen: () => void;
+  /** one below the other on a phone, where the row is tall enough: side by side the second is cut off */
+  gestapelt?: boolean;
 }) => (
-  <div class="flex justify-end md:gap-1">
+  <div
+    class={[
+      "flex justify-end md:gap-1",
+      { "max-sm:flex-col max-sm:items-end": props.gestapelt === true },
+    ]}
+  >
     <Show
       when={props.archiviertAm === null}
       fallback={

@@ -184,6 +184,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                   <Td class="hidden py-1.5 sm:table-cell">{farbWahl(projekt)}</Td>
                   <Td>
                     <Aktionen
+                      gestapelt
                       name={projekt.name}
                       archiviertAm={projekt.archiviertAm}
                       archivieren={(an) => aktionen.archivieren(projekt.projektId, an)}

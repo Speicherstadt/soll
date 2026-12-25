@@ -261,7 +261,9 @@ Wiederherstellung).
 
 Jede Anfrage schreibt eine Zeile JSON ins Log, mit Methode, Pfad, Status und Dauer. Die Query der
 Adresse (etwa der Token eines Kalender-Feeds) steht nur als `?…` darin, der Token eines Links zum Einladen oder
-Zurücksetzen als `…`, Header und Inhalte nie.
+Zurücksetzen als `…`, Header und Inhalte nie. Wirft eine Route einen unerwarteten Fehler, kommt eine Zeile mit
+`fehler`, `path` und `stelle` dazu; von einer gescheiterten Abfrage steht dort nur die Meldung der
+Datenbank, nie die Werte.
 
 ## Datenbank
 

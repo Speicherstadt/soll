@@ -1,12 +1,13 @@
 import { Button, Dialog, Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
-import { createSignal, For, Loading, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import type { terminalRouten } from "../../../server/src/routes/terminals.ts";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { AusweisDialog } from "./ausweis.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
+import { type Ausweis, AusweisDialog } from "./ausweis.tsx";
 
 type Person = Daten<typeof ressourcen.terminalPersonen>["personen"][number];
 
@@ -78,11 +79,19 @@ const PinDialog = (props: {
  * in the business, and the QR code, issued for printing, issued anew or revoked
  */
 export const TerminalPersonen = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.terminalPersonen);
   const personen = () => daten(abgefragt.data)?.personen ?? [];
   const [pinFuer, setPinFuer] = createSignal<Person | null>(null);
-  const [ausweis, setAusweis] = createSignal<{ name: string; wert: string } | null>(null);
+  /**
+   * Issued and not seen yet, shown one after another: each is shown once and cannot come back. One a
+   * person at most, as a newer code or its withdrawal ends the one before
+   */
+  const [ausweise, setAusweise] = createSignal<(Ausweis & { nutzerId: string })[]>([]);
+  /** For whom a code is being issued: a second click would end the code the first one brings */
+  const unterwegs = new Set<string>();
   const [fehler, setFehler] = createSignal("");
+  const [frage, setFrage] = createSignal<{ person: Person; neu: boolean } | null>(null);
   const ausweisPfad = (person: Person) => `/api/v1/terminal/ausweise/${person.nutzerId}` as const;
   const ausstellung = aenderung(
     (person: Person) =>
@@ -94,20 +103,29 @@ export const TerminalPersonen = () => {
   const entzug = aenderung(
     (person: Person) => api(ausweisPfad(person), { method: "DELETE" }),
     AENDERT,
+    { immer: true },
   );
   const ausstellen = async (person: Person) => {
-    const antwort = await ausstellung.mutate(person);
+    const { nutzerId, name } = person;
+    if (unterwegs.has(nutzerId)) return;
+    unterwegs.add(nutzerId);
+    const antwort = await ausstellung.mutate(person).finally(() => unterwegs.delete(nutzerId));
     if (!antwort.ok) return setFehler(m.fehler_speichern());
     setFehler("");
-    setAusweis({ name: person.name, wert: antwort.daten.wert });
+    const neu = { nutzerId, name, wert: antwort.daten.wert };
+    setAusweise((vorher) => [...vorher.filter((a) => a.nutzerId !== nutzerId), neu]);
   };
   const entziehen = async (person: Person) => {
     const antwort = await entzug.mutate(person);
-    setFehler(antwort.ok ? "" : m.fehler_speichern());
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
+    if (istWeg(antwort))
+      setAusweise((vorher) => vorher.filter((a) => a.nutzerId !== person.nutzerId));
   };
   return (
     <section class="flex flex-col gap-3">
-      <h2 class="font-semibold">{m.terminal_personen_titel()}</h2>
+      <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+        {m.terminal_personen_titel()}
+      </h2>
       <p class="text-muted-foreground">{m.terminal_personen_text()}</p>
       <Table beschriftung={m.terminal_personen_titel()}>
         <Thead>
@@ -145,7 +163,11 @@ export const TerminalPersonen = () => {
                         aria-label={(person().ausweis
                           ? m.terminal_qr_neu_name
                           : m.terminal_qr_ausstellen_name)({ name: person().name })}
-                        onClick={() => ausstellen(person())}
+                        onClick={() =>
+                          person().ausweis
+                            ? setFrage({ person: person(), neu: true })
+                            : void ausstellen(person())
+                        }
                       >
                         {person().ausweis ? m.terminal_qr_neu() : m.terminal_qr_ausstellen()}
                       </Button>
@@ -154,7 +176,7 @@ export const TerminalPersonen = () => {
                           variant="ghost"
                           size="sm"
                           aria-label={m.terminal_qr_entziehen_name({ name: person().name })}
-                          onClick={() => entziehen(person())}
+                          onClick={() => setFrage({ person: person(), neu: false })}
                         >
                           {m.terminal_qr_entziehen()}
                         </Button>
@@ -173,7 +195,30 @@ export const TerminalPersonen = () => {
         onSchliessen={() => setPinFuer(null)}
         onGesetzt={() => setPinFuer(null)}
       />
-      <AusweisDialog ausweis={ausweis()} onSchliessen={() => setAusweis(null)} />
+      <Show when={frage()}>
+        {(gestellt) => (
+          <Rueckfrage
+            titel={(gestellt().neu ? m.terminal_qr_neu_name : m.terminal_qr_entziehen_name)({
+              name: gestellt().person.name,
+            })}
+            text={(gestellt().neu ? m.terminal_qr_neu_text : m.terminal_qr_entziehen_text)()}
+            knopf={gestellt().neu ? m.terminal_qr_neu() : m.terminal_qr_entziehen()}
+            ueberschrift={titel}
+            laeuft={ausstellung.isPending || entzug.isPending}
+            onJa={() => (gestellt().neu ? ausstellen : entziehen)(gestellt().person)}
+            onSchliessen={() => setFrage(null)}
+          />
+        )}
+      </Show>
+      {/* after the question has closed, or its focus could not go back to the button */}
+      <Show when={frage() ? null : ausweise()[0]} keyed>
+        {(ausweis) => (
+          <AusweisDialog
+            ausweis={ausweis}
+            onSchliessen={() => setAusweise((vorher) => vorher.filter((a) => a !== ausweis))}
+          />
+        )}
+      </Show>
     </section>
   );
 };

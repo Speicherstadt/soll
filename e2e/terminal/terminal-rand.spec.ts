@@ -46,6 +46,9 @@ test("a revoked tablet goes back to pairing @terminal", async ({ page: jonas, br
   await jonas
     .getByRole("button", { name: t("terminal_entkoppeln_name", { name: "Lager" }) })
     .click();
+  const frage = jonas.getByRole("dialog");
+  await expect(frage).toContainText(t("terminal_entkoppeln_text"));
+  await frage.getByRole("button", { name: t("terminal_entkoppeln"), exact: true }).click();
   await expect(jonas.getByText(t("terminal_keine"))).toBeVisible();
   await pinTippen(tablet, "471100");
   await expect(tablet.getByRole("heading", { name: t("kiosk_koppeln_titel") })).toBeVisible();
@@ -98,6 +101,9 @@ test("a locked tablet learns that it was revoked and goes back to pairing @termi
   await jonas
     .getByRole("button", { name: t("terminal_entkoppeln_name", { name: "Lager" }) })
     .click();
+  const frage = jonas.getByRole("dialog");
+  await expect(frage).toContainText(t("terminal_entkoppeln_text"));
+  await frage.getByRole("button", { name: t("terminal_entkoppeln"), exact: true }).click();
   await expect(jonas.getByText(t("terminal_keine"))).toBeVisible();
   // half a minute later the locked tablet, on which nobody can tap, knows
   await tablet.clock.fastForward("00:30");

@@ -141,3 +141,94 @@ for (const theme of ["light", "dark"] as const) {
     await axe(tablet);
   });
 }
+
+test("a printed QR code is replaced or withdrawn only after asking @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  const max = { name: "Max Peters" };
+  const dialog = jonas.getByRole("dialog");
+  const knopf = (name: string) => jonas.getByRole("button", { name: t(name, max) });
+  const bild = dialog.getByRole("img", { name: t("terminal_qr_bild", max) });
+  await knopf("terminal_qr_ausstellen_name").click();
+  await expect(bild).toBeVisible();
+  await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
+
+  await knopf("terminal_qr_neu_name").click();
+  await expect(dialog).toContainText(t("terminal_qr_neu_text"));
+  await expect(bild).toHaveCount(0);
+  await axe(jonas);
+  await dialog.getByRole("button", { name: t("terminal_qr_neu"), exact: true }).click();
+  await expect(bild).toBeVisible();
+  await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
+  await expect(knopf("terminal_qr_neu_name")).toBeFocused();
+
+  await knopf("terminal_qr_entziehen_name").click();
+  await expect(dialog).toContainText(t("terminal_qr_entziehen_text"));
+  await dialog.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(knopf("terminal_qr_entziehen_name")).toBeFocused();
+  await knopf("terminal_qr_entziehen_name").click();
+  await dialog.getByRole("button", { name: t("terminal_qr_entziehen"), exact: true }).click();
+  await expect(knopf("terminal_qr_ausstellen_name")).toBeVisible();
+});
+
+test("a double click issues one QR code, and one withdrawn elsewhere is no error @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  const max = { name: "Max Peters" };
+  const dialog = jonas.getByRole("dialog");
+  const knopf = (name: string) => jonas.getByRole("button", { name: t(name, max) });
+  const wege: string[] = [];
+  jonas.on("request", (anfrage) => {
+    if (anfrage.method() === "POST" && anfrage.url().includes("/ausweise/"))
+      wege.push(anfrage.url());
+  });
+  await knopf("terminal_qr_ausstellen_name").dblclick();
+  await expect(dialog.getByRole("img", { name: t("terminal_qr_bild", max) })).toBeVisible();
+  await jonas.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  expect(wege).toHaveLength(1);
+
+  await jonas.request.delete(wege[0] ?? "", { headers: { origin: new URL(jonas.url()).origin } });
+  await knopf("terminal_qr_entziehen_name").click();
+  await dialog.getByRole("button", { name: t("terminal_qr_entziehen"), exact: true }).click();
+  await expect(knopf("terminal_qr_ausstellen_name")).toBeVisible();
+  await expect(jonas.getByRole("alert")).toHaveCount(0);
+});
+
+test("two QR codes replaced on a slow network are both shown, none is lost @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  const dialog = jonas.getByRole("dialog");
+  const knopf = (name: string, person: string) =>
+    jonas.getByRole("button", { name: t(name, { name: person }) });
+  const bild = (person: string) =>
+    dialog.getByRole("img", { name: t("terminal_qr_bild", { name: person }) });
+  const ja = dialog.getByRole("button", { name: t("terminal_qr_neu"), exact: true });
+  for (const person of ["Max Peters", "Sandra Kühn"]) {
+    await knopf("terminal_qr_ausstellen_name", person).click();
+    await expect(bild(person)).toBeVisible();
+    await jonas.keyboard.press("Escape");
+  }
+  await jonas.route("**/api/v1/terminal/ausweise/**", async (route) => {
+    await new Promise((weiter) => setTimeout(weiter, 1_000));
+    await route.continue();
+  });
+  await knopf("terminal_qr_neu_name", "Max Peters").click();
+  await ja.click();
+  await jonas.keyboard.press("Escape");
+  await knopf("terminal_qr_neu_name", "Sandra Kühn").click();
+  // one at a time: the button waits for the answer about Max
+  await expect(ja).toBeDisabled();
+  await ja.click();
+  await expect(bild("Max Peters")).toBeVisible();
+  await jonas.keyboard.press("Escape");
+  await expect(bild("Sandra Kühn")).toBeVisible();
+  await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
+  await expect(dialog).toHaveCount(0);
+});

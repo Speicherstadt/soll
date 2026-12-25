@@ -22,6 +22,7 @@ const EINLADUNG = route<typeof einladungRouten, "/", "$post">("/api/v1/einladung
  * that is shown once here, as in the setup's last step; the person joins the list on accepting it
  */
 export const Personen = (props: { inhaber: boolean }) => {
+  const titel = createUniqueId();
   const rollen = () => (props.inhaber ? CSV_ROLLEN : PLANER_ROLLEN);
   const rolleId = createUniqueId();
   const [einladungen, setEinladungen] = createSignal<Einladung[]>([]);
@@ -53,7 +54,9 @@ export const Personen = (props: { inhaber: boolean }) => {
   };
   return (
     <section class="flex flex-col gap-3">
-      <h2 class="font-semibold">{m.personen_titel()}</h2>
+      <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+        {m.personen_titel()}
+      </h2>
       <p class="text-muted-foreground">{m.personen_text()}</p>
       <PersonenListe inhaber={props.inhaber} />
       <h3 class="mt-2 font-semibold">{m.personen_einladen_titel()}</h3>
@@ -90,6 +93,7 @@ export const Personen = (props: { inhaber: boolean }) => {
         </ul>
       </Show>
       <OffeneEinladungen
+        ueberschrift={titel}
         onWiderrufen={(id) =>
           setEinladungen(einladungen().filter(({ einladungId }) => einladungId !== id))
         }

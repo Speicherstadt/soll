@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { fehlerAntwort, komprimiert, kopfzeilen } from "./antwort.ts";
 import type { Auth } from "./auth/auth.ts";
 import type { Db, SchreibDb } from "./db/oeffnen.ts";
 import { formatRequestLog, type LogSink, redactUrl } from "./log.ts";
@@ -229,6 +230,9 @@ export const createApp = (deps: AppDeps) => {
       }),
     );
   });
+
+  app.use(kopfzeilen, komprimiert());
+  app.onError(fehlerAntwort(log));
 
   app.get("/health", (c) => c.json({ status: "ok", version }));
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));

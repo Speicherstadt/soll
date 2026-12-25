@@ -1,10 +1,11 @@
 import { Button, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
-import { createSignal, For, Loading, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { zeitpunktText } from "../zeiten/text.ts";
 import { KarteDialog, type Kartenart } from "./karteDialog.tsx";
 
@@ -20,23 +21,28 @@ const ART: Record<Kartenart, () => string> = {
  * once, and a dialog to enter one; no UID or key comes back from the server
  */
 export const TerminalKarten = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.terminalKarten);
   const personenAbfrage = abfrage(ressourcen.terminalPersonen);
   const karten = () => daten(abgefragt.data)?.karten ?? [];
   const personen = () => daten(personenAbfrage.data)?.personen ?? [];
   const [offen, setOffen] = createSignal(false);
   const [fehler, setFehler] = createSignal("");
+  const [gewaehlt, setGewaehlt] = createSignal<Karte | null>(null);
   const entzug = aenderung(
     (karte: Karte) => api(`${PFAD.terminalKarten}/${karte.karteId}`, { method: "DELETE" }),
     () => [alle(PFAD.terminalKarten)],
+    { immer: true },
   );
   const entziehen = async (karte: Karte) => {
     const antwort = await entzug.mutate(karte);
-    setFehler(antwort.ok ? "" : m.fehler_speichern());
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
   };
   return (
     <section class="flex flex-col items-start gap-3">
-      <h2 class="font-semibold">{m.terminal_karten_titel()}</h2>
+      <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+        {m.terminal_karten_titel()}
+      </h2>
       <p class="text-muted-foreground">{m.terminal_karten_text()}</p>
       <Show when={karten().length > 0} fallback={<p>{m.terminal_karten_keine()}</p>}>
         <Table beschriftung={m.terminal_karten_titel()}>
@@ -63,7 +69,7 @@ export const TerminalKarten = () => {
                         variant="ghost"
                         size="sm"
                         aria-label={m.terminal_karte_entziehen_name({ name: karte().name })}
-                        onClick={() => entziehen(karte())}
+                        onClick={() => setGewaehlt(karte())}
                       >
                         {m.terminal_qr_entziehen()}
                       </Button>
@@ -79,6 +85,19 @@ export const TerminalKarten = () => {
         {m.terminal_karte_eintragen()}
       </Button>
       <Fehler text={fehler()} />
+      <Show when={gewaehlt()}>
+        {(karte) => (
+          <Rueckfrage
+            titel={m.terminal_karte_entziehen_name({ name: karte().name })}
+            text={m.terminal_karte_entziehen_text()}
+            knopf={m.terminal_qr_entziehen()}
+            ueberschrift={titel}
+            laeuft={entzug.isPending}
+            onJa={() => entziehen(karte())}
+            onSchliessen={() => setGewaehlt(null)}
+          />
+        )}
+      </Show>
       <KarteDialog offen={offen()} personen={personen()} onSchliessen={() => setOffen(false)} />
     </section>
   );

@@ -1,9 +1,9 @@
 import { quelleVon } from "@soll/import";
+import type { Dateispeicher } from "@speicherstadt/gobd-kern/dateispeicher";
 import { and, desc, eq } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import { importe } from "../../db/schema.ts";
 import { namenVon } from "../mitglieder/index.ts";
-import type { Dateispeicher } from "./dateispeicher.ts";
 import { keineZahlen, type Zahlen } from "./plan-typen.ts";
 
 /* The imports a business took over, newest first, and the original file of each (S-701) */
@@ -73,7 +73,8 @@ export const importDatei = async (
   const zeile = importZeile(db, betriebId, importId);
   if (!zeile) return { ok: false, grund: "unbekannt" };
   const zustand = await speicher.pruefen(zeile.dateiSha256);
-  if (zustand !== "ok") return { ok: false, grund: zustand };
+  // the answer of the API keeps its ASCII spelling
+  if (zustand !== "ok") return { ok: false, grund: zustand === "fehlt" ? "fehlt" : "beschaedigt" };
   return {
     ok: true,
     name: zeile.dateiName,

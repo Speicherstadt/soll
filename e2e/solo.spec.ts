@@ -20,6 +20,12 @@ const t = (key: string) => de[key] ?? key;
 
 const FREELANCER = { beschaeftigte: false, schichten: false, kunden: true, stempelort: false };
 
+/** A business of one starts with the fixed activities hidden (#147): shows the two used here */
+const festeEinblenden = async (page: Page) => {
+  for (const id of ["fahrt", "lager"])
+    await senden(page, "PATCH", `/api/v1/projektzeit/taetigkeiten/${id}`, { archiviert: false });
+};
+
 /** The names of the links of the navigation: the sidebar at the desktop, the tab bar on a phone */
 const navigation = (page: Page) =>
   page.getByRole("navigation", { name: t("nav_bereiche") }).getByRole("link");
@@ -52,9 +58,14 @@ test("a business of one sees its own booked hours on Auswertungen, no team hint 
   const { kundeId } = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
   const { projektId } = await senden(page, "POST", `${PZ}/projekte`, { kundeId, name: "Website" });
   const design = await senden(page, "POST", `${PZ}/taetigkeiten`, { name: "Design" });
+  // an own one: a business of one starts with the fixed activities hidden (#147)
+  const anfahrt = await senden(page, "POST", `${PZ}/taetigkeiten`, {
+    name: "Anfahrt",
+    abrechenbar: false,
+  });
   for (const [projekt, taetigkeitId, von, bis] of [
     [projektId, design.taetigkeitId, 7, 10],
-    [null, "fahrt", 10, 11],
+    [null, anfahrt.taetigkeitId, 10, 11],
   ])
     await senden(page, "POST", `${PZ}/buchungen`, {
       projektId: projekt,
@@ -97,6 +108,7 @@ const mitBuchungen = async (page: Page) => {
   const ende = Math.floor(Date.now() / 60_000) * 60_000;
   const heute = tagInBerlin(ende);
   const minuten = Math.min(30, (ende - beginnInBerlin(heute)) / 60_000);
+  await festeEinblenden(page);
   const { kundeId } = await senden(page, "POST", `${PZ}/kunden`, { name: "Elbhof" });
   const auftrag = { kundeId, name: "Bad Elbhof" };
   const { projektId } = await senden(page, "POST", `${PZ}/projekte`, auftrag);
@@ -218,6 +230,7 @@ test("a day that does not load leaves the week and the running stopwatch @phone"
   page,
 }) => {
   await betriebAnlegen(page, FREELANCER);
+  await festeEinblenden(page);
   await page.goto("/");
   await page.getByRole("button", { name: t("stoppuhr_starten") }).click();
   const stoppen = page.getByRole("button", { name: t("stoppuhr_stoppen") });
@@ -292,6 +305,7 @@ for (const laeuft of [false, true])
     page,
   }) => {
     await betriebAnlegen(page, FREELANCER);
+    await festeEinblenden(page);
     if (laeuft) await starten(page, "fahrt");
     await page.goto("/projekte");
     await wechseln(page, "nav_heute");
@@ -305,6 +319,7 @@ for (const laeuft of [false, true])
 
 test("coming to Heute after a stop in the bar shows the stopwatch @phone", async ({ page }) => {
   await betriebAnlegen(page, FREELANCER);
+  await festeEinblenden(page);
   await starten(page, "fahrt");
   await page.goto("/projekte");
   const leiste = page.getByRole("region", { name: t("stoppuhr_leiste") });
@@ -318,6 +333,7 @@ test("a day of the week shows what runs now, switched on another device @phone",
   page,
 }) => {
   await betriebAnlegen(page, FREELANCER);
+  await festeEinblenden(page);
   await starten(page, "fahrt");
   await page.goto("/");
   await expect(karte(page)).toContainText(t("taetigkeit_fahrt"));
@@ -343,6 +359,7 @@ test("a device's clock a week ahead does not move the week @phone", async ({ pag
 
 test("a chosen day keeps the half filled form @phone", async ({ page }) => {
   await betriebAnlegen(page, FREELANCER);
+  await festeEinblenden(page);
   await senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId: null, taetigkeitId: "fahrt" });
   await senden(page, "POST", `${PZ}/stoppuhr/stopp`, {});
   await page.goto("/");

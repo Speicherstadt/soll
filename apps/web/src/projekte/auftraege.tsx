@@ -136,7 +136,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
         <NeuerAuftrag quelle={props.quelle} />
       </Show>
       <LeerText leer={props.quelle.projekte().length === 0} text={m.auftraege_leer()} />
-      <Table beschriftung={m.auftraege_liste()}>
+      <Table beschriftung={m.auftraege_liste()} class="max-md:[&_:is(td,th)]:px-1.5">
         <Thead>
           <Tr>
             <Th>{m.auftrag_name()}</Th>
@@ -172,9 +172,10 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                   <span class="block text-[12px] text-muted-foreground">
                     {[kundeName(projekt.kundeId), projekt.nummer].filter(Boolean).join(" · ")}
                   </span>
-                  {/* on the phone the color is chosen below the name: a column of its own is too narrow */}
+                  {/* on the phone the color is chosen below the name: a column of its own is too
+                      narrow; as wide as the longest name, or the cell would cut it off */}
                   <Show when={props.quelle.verwalten}>
-                    <div class="mt-1.5 sm:hidden">{farbWahl(projekt)}</div>
+                    <div class="mt-1.5 w-max sm:hidden">{farbWahl(projekt)}</div>
                   </Show>
                 </Td>
                 <Td class="py-1.5">
@@ -190,6 +191,7 @@ export const Auftraege = (props: { quelle: ProjektQuelle }) => {
                   <Td class="hidden py-1.5 sm:table-cell">{farbWahl(projekt)}</Td>
                   <Td>
                     <Aktionen
+                      gestapelt
                       name={projekt.name}
                       archiviertAm={projekt.archiviertAm}
                       archivieren={(an) => aktionen.archivieren(projekt.projektId, an)}

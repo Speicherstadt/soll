@@ -25,7 +25,7 @@ const AUFTRAEGE = {
   p2: { projektId: "p2", name: "Heizungstausch Petersen", nummer: "" },
   p3: { projektId: "p3", name: "Wartung Speicherblick", nummer: "" },
 };
-const FAHRT = { taetigkeitId: "t1", name: "Fahrt", abrechenbar: false };
+const FAHRT = { taetigkeitId: "fahrt", name: "Fahrt", abrechenbar: false };
 const MONTAGE = { taetigkeitId: "t2", name: "Montage", abrechenbar: true };
 const WARTUNG = { taetigkeitId: "t3", name: "Wartung", abrechenbar: true };
 

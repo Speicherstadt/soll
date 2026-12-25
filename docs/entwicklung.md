@@ -379,10 +379,12 @@ Herstellers vor.
   LStDV § 4, DSGVO, alle auf gesetze-im-internet.de; BAG 1 ABR 22/21; EuGH C-55/18 (CCOO),
   C-151/02 (Jaeger), C-518/15 (Matzak).
 - **GoBD**: BMF-Schreiben vom 28.11.2019 (GoBD), Rz. 107 ff. (Unveränderbarkeit) und 151 ff.
-  (Verfahrensdokumentation). `packages/gobd-kern` in `firsttris/haben` ist eine Quelle zum
-  Abschreiben: der Prüfwert (`pruefwert.ts`), die Texte der Verfahrensdokumentation
-  (`verfahrensdoku/`), der inhaltsadressierte Dateispeicher (`dateispeicher.ts`). Abgeschriebener
-  Code nennt seine Quelle; keine Abhängigkeit davon, vorerst kein gemeinsames Paket.
+  (Verfahrensdokumentation). Das Format des Prüfwerts und der Dateispeicher unter dem SHA-256 kommen
+  aus `@speicherstadt/gobd-kern` (`./pruefwert`, `./dateispeicher`;
+  [Speicherstadt/bausteine](https://github.com/Speicherstadt/bausteine/tree/main/packages/gobd-kern)).
+  Die Hash-Kette ist Solls eigene, weil `./sql` und `./sperren` dort PostgreSQL voraussetzen; die
+  Texte der Verfahrensdokumentation sind aus `verfahrensdoku/` im selben Paket abgeschrieben und
+  nennen ihre Quelle.
 - **Kennwort**: `Speicherstadt/kennwort` für denselben Stack in der Praxis (Solid 2, Hono, Better
   Auth, Paraglide, das UI-Paket, CI und Doku).
 - **Haben**: `firsttris/haben`, `docs/api.md` für `POST /api/v1/leistungen`, `docs/lohn.md` für die

@@ -161,7 +161,7 @@ export const Wechsel = (props: {
   return (
     <form
       aria-label={m.stoppuhr_neu()}
-      class="grid grid-cols-1 gap-3 rounded-lg bg-muted/25 p-3.5 sm:grid-cols-2 sm:items-end"
+      class="grid grid-cols-1 gap-3 rounded-lg bg-muted/25 p-3.5 sm:grid-cols-2 sm:items-start"
       onSubmit={async (event) => {
         event.preventDefault();
         if (props.arbeitet) return;

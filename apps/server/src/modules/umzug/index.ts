@@ -2,6 +2,8 @@
  * The move from other tools (S-701): preview, dry run and takeover of an import, the original file
  * in the content-addressed store, the list of imports; the fetch from Clockodo's API (S-703)
  */
+
+export { type Dateispeicher, dateispeicher } from "@speicherstadt/gobd-kern/dateispeicher";
 export {
   CLOCKIFY_REGIONEN,
   type ClockifyDeps,
@@ -19,7 +21,6 @@ export {
 } from "./clockodo-abruf.ts";
 export { type CrewmeisterZugang, crewmeisterAbrufen } from "./crewmeister-abruf.ts";
 export { MAX_BYTES } from "./datei.ts";
-export { type Dateispeicher, dateispeicher } from "./dateispeicher.ts";
 export {
   type KimaiDeps,
   type KimaiFehler,

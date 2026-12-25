@@ -79,7 +79,7 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   const kontakt = vapidKontakt(env.url, env.smtp?.von);
 
   // the original files of imports beside the database (S-701)
-  const dateien = dateispeicher(() => join(env.dataDir, "dateien"));
+  const dateien = dateispeicher({ verzeichnis: () => join(env.dataDir, "dateien") });
   const app = createApp({
     log: (line) => console.log(line),
     now: Date.now,
@@ -131,7 +131,7 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
 
   // Removal after the retention period, at the start and every 6 hours (S-901)
   aussonderungsSchleife(db, schreibDb, Date.now, (zeile) => console.log(zeile), undefined, {
-    dateiLoeschen: (sha) => void dateien.loeschen(sha),
+    dateiLoeschen: (sha) => void dateien.entfernen(sha),
   });
 
   // A checked backup a day, only when the operator asks for it (#218)

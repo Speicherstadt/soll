@@ -66,7 +66,9 @@ test("the owner keeps customers, orders with a budget, activities and rates @pho
   ]) {
     const zeile = page.getByRole("row", { name: new RegExp(t(key)) });
     await expect(zeile).toContainText(t("taetigkeit_intern"));
-    await expect(zeile.getByRole("button")).toHaveCount(0);
+    const ausblenden = t("taetigkeit_ausblenden", { name: t(key) });
+    await expect(zeile.getByRole("button")).toHaveCount(1);
+    await expect(zeile.getByRole("button", { name: ausblenden })).toBeVisible();
   }
   await page.getByRole("button", { name: t("taetigkeit_anlegen") }).click();
   dialog = page.getByRole("dialog");

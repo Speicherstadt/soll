@@ -46,8 +46,7 @@ Session hakt nur in ihrer Phase ab und rebased vor jedem Merge auf `origin/main`
   Binary eingebettet. Jede Schreiboperation hängt in derselben Transaktion ein Kettenglied an
   (Akteur, Zeitpunkt, Tabelle, Zeile, Hash des Inhalts, Hash des Vorgängers); der Inhalt liegt
   getrennt vom Kettenglied, damit er nach der Frist ausgesondert werden kann. Prüfung der Kette und
-  Prüfwert „Nr. 1234 · <SHA-256>“ nach `pruefwert.ts` aus gobd-kern in `firsttris/haben` (kopiert,
-  Quelle im Kommentar).
+  Prüfwert „Nr. 1234 · <SHA-256>“ (Format aus `@speicherstadt/gobd-kern/pruefwert`).
   Fertig, wenn: eine geänderte Zeile und ein geändertes Kettenglied bei der Prüfung auffallen, ein
   entfernter Inhalt die Prüfung nicht bricht und ein Test über alle Schreibfunktionen zeigt, dass
   keine an der Kette vorbei schreibt. Dazu: ein entferntes oder abgeschnittenes Kettenglied und eine
@@ -714,8 +713,8 @@ S-701 und unabhängig voneinander.
     Inhaber (`403` für jede andere Rolle); die Routen hängen an keinem Modul, aber Zeiten und
     Abwesenheiten werden nur bei eingeschalteter Arbeitszeit, Kunden und Aufträge nur bei
     eingeschalteter Projektzeit übernommen, sonst je Datensatz `modul_aus`.
-  - **Ablage**: die Originaldatei liegt im inhaltsadressierten Speicher (aus `dateispeicher.ts` von
-    gobd-kern kopiert, Quelle im Code) unter ihrem SHA-256 und lässt sich vom Inhaber wieder
+  - **Ablage**: die Originaldatei liegt im inhaltsadressierten Speicher
+    (`@speicherstadt/gobd-kern/dateispeicher`) unter ihrem SHA-256 und lässt sich vom Inhaber wieder
     herunterladen, eine veränderte Datei fällt beim Lesen auf; jede Übernahme ist eine Zeile in
     `importe` (Werkzeug, SHA-256, Name und Größe der Datei, Zuordnung, Zahlen, wer, wann), nur
     angefügt. Übernommene Stempelungen (Kommen, Gehen, Pause in der Mitte wie in S-502, Quelle

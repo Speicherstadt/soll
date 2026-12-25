@@ -169,8 +169,32 @@ test("the chosen language stays after a reload", async ({ page }) => {
   );
 });
 
+// scrolling the row must not move the page: the settings rebuild their tabs on a module switch
+test("switching a module keeps the scroll position @phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.goto("/einstellungen");
+  const schalter = page.getByRole("checkbox", { name: text("modul_terminal") });
+  await expect(schalter).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await schalter.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  const vorher = await page.evaluate(() => window.scrollY);
+  const an = await schalter.isChecked();
+  const reiter = page.getByRole("tab", { name: text("einstellungen_tab_terminal") });
+  await expect(reiter).toHaveCount(an ? 1 : 0);
+  await schalter.click();
+  // the tabs are rebuilt once the session is loaded again: the Terminal tab comes or goes
+  await expect(reiter).toHaveCount(an ? 0 : 1);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(vorher);
+});
+
 test.describe("in Arabic", () => {
   test.use({ locale: "ar" });
+
+  test("the chosen tab is in view from right to left @phone", async ({ page }) => {
+    await page.goto("/projekte?reiter=haben");
+    const tabs = page.getByRole("tablist").getByRole("tab");
+    await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+  });
 
   test("the layout mirrors: the sidebar sits on the right", async ({ page }) => {
     await page.goto("/");
@@ -234,12 +258,17 @@ test("projekte and verfahrensdoku do not overflow horizontally on phone @phone",
     );
     expect(overflow, `${route} overflowed`).toBe(false);
   }
-  const tablist = page.getByRole("tablist");
+  // one row that scrolls sideways; the chosen tab is in view after a change and after loading (#187)
   await page.goto("/projekte");
-  for (const tab of await tablist.getByRole("tab").all()) {
-    await expect(tab).toBeVisible();
-    const box = await tab.boundingBox();
-    const breite = page.viewportSize()?.width ?? 0;
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(breite);
-  }
+  const tabs = page.getByRole("tablist").getByRole("tab");
+  await expect(tabs.first()).toBeVisible();
+  const oben = await Promise.all(
+    (await tabs.all()).map(async (tab) => (await tab.boundingBox())?.y),
+  );
+  expect(new Set(oben).size).toBe(1);
+  await expect(tabs.last()).not.toBeInViewport({ ratio: 0.99 });
+  await tabs.last().click();
+  await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+  await page.reload();
+  await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
 });

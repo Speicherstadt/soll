@@ -1,5 +1,6 @@
 import type { Monat } from "@soll/arbeitszeit";
 import type { Gelesen, LeseFehler, Quelle, Spaltenwahl, Zuordnung } from "@soll/import";
+import type { Dateispeicher } from "@speicherstadt/gobd-kern/dateispeicher";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import {
   abwesenheitenUebernehmen,
@@ -18,7 +19,6 @@ import {
   taetigkeitenUebernehmen,
 } from "../projektzeit/index.ts";
 import { dateiLesen } from "./datei.ts";
-import type { Dateispeicher } from "./dateispeicher.ts";
 import { planen } from "./plan.ts";
 import type { Abgelehnt, Monatssperre, NeuerSaldo, Plan, Zahlen } from "./plan-typen.ts";
 import { standLesen } from "./stand.ts";

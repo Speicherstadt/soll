@@ -79,7 +79,7 @@ Formatierung, HTML kommt nicht durch.
 
 Gliederung, Datenmodell (Abschnitte mit Absätzen, Listen und Lücken), die Angaben zum Betrieb und
 das Markdown stammen aus `packages/gobd-kern/src/verfahrensdoku/` in
-[Haben](https://github.com/firsttris/haben) und sind für Soll angepasst: Haben sichert mit Triggern
+[Speicherstadt/bausteine](https://github.com/Speicherstadt/bausteine/tree/main/packages/gobd-kern) und sind für Soll angepasst: Haben sichert mit Triggern
 in PostgreSQL, Soll mit seiner eigenen Kette im Code und dem Prüfwert bei den Beschäftigten
 ([Audit-Kette](audit-kette.md)). Der Code liegt in `packages/export/src/verfahrensdoku/` (reine
 Funktionen, Golden-Tests für „Weber Haustechnik“ und „Café Elbblick“) und

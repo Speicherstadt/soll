@@ -69,3 +69,26 @@ it.each(["server", "browser"])(
     expect(await lauf).toBe("");
   },
 );
+
+it.each(["registrierung", "getSubscription"])("signs out although %s never answers", async (wo) => {
+  vi.useFakeTimers();
+  const nie = new Promise<never>(() => undefined);
+  const umgebung: Umgebung = {
+    registrierung: () =>
+      wo === "registrierung"
+        ? nie
+        : Promise.resolve({ pushManager: { getSubscription: () => nie, subscribe: () => nie } }),
+    erlaubnis: async () => "granted",
+    api: async () => ({ ok: true, status: 204, daten: null }),
+  };
+  const senden = vi.fn(async () => ({ ok: true as const, status: 200, daten: {} }));
+  const lauf = abmeldenAblauf({
+    vergessen: () => geraetVergessen(umgebung),
+    senden,
+    loeschen: () => undefined,
+    pruefen: async () => ({ art: "abgemeldet" }),
+  });
+  await vi.advanceTimersByTimeAsync(5_000);
+  expect(senden).toHaveBeenCalledTimes(1);
+  expect(await lauf).toBe("");
+});

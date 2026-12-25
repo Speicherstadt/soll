@@ -106,13 +106,16 @@ const hoechstens = <T>(arbeit: Promise<T>): Promise<T | undefined> => {
 /**
  * Before a sign-out: this device receives no more of the person's reminders, since the next one to use
  * it may be someone else. The server is asked while the session still allows it; whatever it answers
- * (also nothing in time: neither step may hold up the sign-out),
- * the browser's subscription ends, so a push it still sends comes back as gone and the server drops it.
+ * (also nothing in time: no step here may hold up the sign-out), the browser's subscription ends, so a push it still sends comes back as gone and the server drops it.
  * False without a connection: nothing changed, and the sign-out would not get through either.
  */
 export const geraetVergessen = async (u: Umgebung): Promise<boolean> => {
-  const registrierung = await u.registrierung().catch(() => null);
-  const abo = await registrierung?.pushManager.getSubscription().catch(() => null);
+  const abo = await hoechstens(
+    u
+      .registrierung()
+      .then((registrierung) => registrierung?.pushManager.getSubscription())
+      .catch(() => null),
+  );
   if (!abo) return true;
   const antwort = await hoechstens(
     u.api(`${PFAD}/abos`, { method: "DELETE", body: { endpoint: abo.endpoint } }),

@@ -62,6 +62,11 @@ export const anGeraete = async (
       return angenommen(status);
     }),
   );
+  for (const e of ergebnisse)
+    if (e.status === "rejected")
+      console.log(
+        JSON.stringify({ msg: "push an ein gerät fehlgeschlagen", fehler: String(e.reason) }),
+      );
   return ergebnisse.some((e) => e.status === "fulfilled" && e.value);
 };
 

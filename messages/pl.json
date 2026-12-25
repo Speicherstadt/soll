@@ -1525,7 +1525,7 @@
   "person_fehler_nur_inhaber": "„Nie rejestruje czasu” jest możliwe tylko u osób, których jedyną rolą jest Właściciel.",
   "person_stempelt_nicht": "Nie rejestruje czasu",
   "person_stempelt_nicht_seit": "Nie rejestruje czasu od {tag}",
-  "person_stempelt_nicht_text": "Strona Dziś nie pokazuje już karty rejestracji, a przypomnienia o rejestrowaniu i potwierdzaniu znikają od razu; zamknięcie miesiąca odpada od następnego pełnego miesiąca. Wcześniejsze czasy pozostają. Kto mimo to zarejestruje czas, jest ewidencjonowany i sprawdzany jak dotąd.",
+  "person_stempelt_nicht_text": "Strona Dziś nie pokazuje już karty rejestracji, a przypomnienia o rejestrowaniu i potwierdzaniu znikają od razu; zamknięcie miesiąca odpada od następnego pełnego miesiąca. Wcześniejsze czasy pozostają. Kto mimo to zarejestruje czas, jest ewidencjonowany i sprawdzany jak dotąd; miesiąc z rejestracją czasu, urlopem lub chorobą nadal się zamyka.",
   "person_stempelt_nicht_grenze": "Tylko dla osób, które nie są zatrudnionymi („Beschäftigte”) według § 2 Abs. 2 ArbSchG, czyli ani pracownikami, ani uczniami zawodu, ani osobami o statusie zbliżonym do pracownika. Czas pracy zatrudnionych trzeba ewidencjonować (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG 1 ABR 22/21). Rola Właściciel nic o tym nie mówi; w razie wątpliwości zapytaj najpierw specjalistę.",
   "person_stempelt_nicht_setzen": "Od dziś bez rejestrowania czasu",
   "person_stempelt_nicht_beenden": "Od dziś znów rejestruje czas",

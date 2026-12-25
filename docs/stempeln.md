@@ -219,7 +219,7 @@ Stempelungen bleiben erhalten, geprüft, sichtbar und im [Prüfexport](pruefexpo
 **Wer trotzdem stempelt**, etwa am Terminal, über die API oder mit einer Stempelung, die noch auf dem
 Handy wartet, dessen Stempelung nimmt Soll an und prüft sie wie jede andere. Eine Aufzeichnung
 abzulehnen, hieße sie zu verlieren, und die Angabe könnte falsch sein. Solange die Schicht offen ist,
-zeigt Heute die Stempelkarte hinter der Stoppuhr, damit das Gehen möglich ist. Ein Monat mit einer
+zeigt Heute die Stempelkarte über der Stoppuhr, damit das Gehen gleich zu sehen ist. Ein Monat mit einer
 Stempelung steht wieder in der Liste des Monatsabschlusses und wird abgeschlossen wie bei allen anderen,
 auch wenn die Stempelung später entfernt wurde. Eine Schicht über das Monatsende zählt in beiden Monaten.
 

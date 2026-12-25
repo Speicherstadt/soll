@@ -202,3 +202,28 @@ for (const lang of locales) {
     });
   });
 }
+
+/** Seen without scrolling: on the first screen and above the tab bar (as in heute-handy.spec.ts) */
+const gehenOhneScrollen = async (page: Page) => {
+  await page.goto("/");
+  const gehen = knopf(page, "stempeln_gehen");
+  await expect(gehen).toBeVisible();
+  await expect(page.getByRole("heading", { name: t("stoppuhr_titel"), exact: true })).toBeVisible();
+  const leiste = page.getByRole("navigation", { name: t("nav_bereiche") });
+  const [taste, unten] = await Promise.all([gehen.boundingBox(), leiste.boundingBox()]);
+  return (taste?.y ?? 0) + (taste?.height ?? 0) <= (unten?.y ?? 0);
+};
+
+test("Gehen of an open shift is on the first screen, marked or not @phone", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "the first screen of a phone");
+  await page.setViewportSize({ width: 412, height: 915 });
+  await betriebAnlegen(page);
+  await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen", { art: "kommen" });
+  expect(await gehenOhneScrollen(page), "an owner who stamps").toBe(true);
+
+  await markieren(page);
+  expect(await gehenOhneScrollen(page), "an owner marked as not stamping").toBe(true);
+});

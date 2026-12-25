@@ -4,12 +4,20 @@ import { migrationen } from "./migrationen.gen.ts";
 import { migrieren } from "./migrieren.ts";
 import * as schema from "./schema.ts";
 
+/**
+ * Sorts and index builds that need more than the page cache go to memory, not to a file: the
+ * container is read-only but for /data, and SQLite, finding no directory for temporary files, would
+ * fail with SQLITE_IOERR_GETTEMPPATH, in a long report as in a migration on a large table
+ */
+const OHNE_TEMPDATEIEN = "PRAGMA temp_store = MEMORY";
+
 export const oeffneSqlite = (pfad: string): Database => {
   const sqlite = new Database(pfad, { create: true, strict: true });
   // WAL: readers do not wait for the writer (docs/plan.md, "Technologie")
   sqlite.run("PRAGMA journal_mode = WAL");
   sqlite.run("PRAGMA foreign_keys = ON");
   sqlite.run("PRAGMA busy_timeout = 5000");
+  sqlite.run(OHNE_TEMPDATEIEN);
   return sqlite;
 };
 
@@ -48,6 +56,7 @@ export const oeffneDatenbank = (pfad: string, jetzt: number): Datenbank => {
   // A read-only connection still writes TEMP tables, and one named like a table of Soll would shadow
   // it for every read; query_only refuses those too (sqlite.org/pragma.html#pragma_query_only)
   lesend.run("PRAGMA query_only = ON");
+  lesend.run(OHNE_TEMPDATEIEN);
   return {
     db: alsDrizzle(lesend),
     schreibDb: { verbindung: alsDrizzle(sqlite) } as SchreibDb,
@@ -70,12 +79,13 @@ export const nurLesendOeffnen = (pfad: string): { db: Db; schliessen: () => void
   return { db: alsDrizzle(lesend), schliessen: () => lesend.close() };
 };
 
-/** What a file holds, before it is copied or restored */
-export type Bestand = "soll" | "fremd" | "kaputt";
+/** What a file holds, before it is copied or restored; `neuer`: a newer version of Soll wrote it */
+export type Bestand = "soll" | "neuer" | "fremd" | "kaputt";
 
 /**
  * Looks at an existing file read-only: a database SQLite finds intact (`PRAGMA integrity_check`) with
- * the migrations' bookkeeping table is Soll's; one without it is another app's (S-905)
+ * the migrations' bookkeeping table is Soll's; one without it is another app's (S-905), one with a
+ * migration this version does not have comes from a newer one
  */
 export const bestandPruefen = (pfad: string): Bestand => {
   try {
@@ -88,7 +98,10 @@ export const bestandPruefen = (pfad: string): Bestand => {
       const buchhaltung = lesend
         .query("SELECT 1 FROM sqlite_schema WHERE type = 'table' AND name = 'soll_migrationen'")
         .get();
-      return buchhaltung ? "soll" : "fremd";
+      if (!buchhaltung) return "fremd";
+      const bekannt = new Set(migrationen.map((migration) => migration.tag));
+      const angewandt = lesend.query<{ tag: string }, []>("SELECT tag FROM soll_migrationen").all();
+      return angewandt.every(({ tag }) => bekannt.has(tag)) ? "soll" : "neuer";
     } finally {
       lesend.close();
     }

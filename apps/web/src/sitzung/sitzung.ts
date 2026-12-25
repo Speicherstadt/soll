@@ -1,7 +1,8 @@
 import { createSignal } from "solid-js";
 import type { betriebRouten } from "../../../server/src/routes/betrieb.ts";
 import { abfrageCache } from "../abfragen/client.ts";
-import { anfrage, api, route } from "../api.ts";
+import { type Antwort, anfrage, api, route } from "../api.ts";
+import { KURZE_FRIST_MS, mitFrist } from "../frist.ts";
 import { ALLE_MODULE } from "../rahmen/module.ts";
 import { type AbmeldenErgebnis, abmeldenAblauf } from "./abmelden.ts";
 import type { Betrieb, Zustand } from "./ziel.ts";
@@ -99,37 +100,70 @@ const ersteId = (daten: unknown): string | undefined => {
 
 const BETRIEB = route<typeof betriebRouten, "/">("/api/v1/betrieb");
 
-const abfragen = async (nochmal = true): Promise<Zustand> => {
-  const antwort = await anfrage(BETRIEB);
+/** What an answer of the server says about the session; no answer leaves the business kept here */
+const deuten = async (antwort: Antwort<Betrieb>, nochmal = true): Promise<Zustand> => {
   if (antwort.ok) return { art: "bereit", betrieb: antwort.daten };
   if (antwort.status === 401) return { art: "abgemeldet" };
   if (antwort.status === 403 && ["kein_betrieb", "kein_mitglied"].includes(antwort.fehler)) {
-    return nochmal && (await ersterBetriebAktiv()) ? abfragen(false) : { art: "ohne_betrieb" };
+    return nochmal && (await ersterBetriebAktiv())
+      ? deuten(await anfrage(BETRIEB), false)
+      : { art: "ohne_betrieb" };
   }
   return { art: "offline", betrieb: gemerkt() };
 };
 
 let laufend: Promise<Zustand> | null = null;
 
-/** The session, asked of the server once per page load */
-export const sitzungLaden = (): Promise<Zustand> => {
-  if (laufend) return laufend;
-  const diese: Promise<Zustand> = abfragen().then((neu) => {
-    // an answer to a question asked again since (sitzungNeu) was read before what changed
-    if (laufend !== diese) return laufend ?? neu;
-    setze(neu);
-    if (neu.art !== "offline") merken(neu.art === "bereit" ? neu.betrieb : null);
-    return neu;
-  });
+// let: main.tsx sets it once the router exists
+let nichtMehrOffen: () => void = () => undefined;
+
+/**
+ * What to do when an answer that came late says that nobody is signed in here (or in no business):
+ * the page was opened with the business kept on the device, so the router has to choose anew
+ */
+export const beiSpaeterAbsage = (tun: () => void): void => {
+  nichtMehrOffen = tun;
+};
+
+const uebernehmen = (neu: Zustand): void => {
+  setze(neu);
+  if (neu.art !== "offline") merken(neu.art === "bereit" ? neu.betrieb : null);
+};
+
+/**
+ * Asks for the session and takes the answer, unless it was asked again since: an older answer was
+ * read before what changed. With a business kept on the device (`kurz`) the app opens with it on a
+ * network that hangs, and the answer that comes after all is taken then.
+ */
+const fragen = (kurz: boolean): Promise<Zustand> => {
+  const frage = anfrage(BETRIEB);
+  const spaetNoch = async () => {
+    const neu = await deuten(await frage);
+    if (neu.art === "offline" || laufend !== diese) return;
+    laufend = Promise.resolve(neu);
+    uebernehmen(neu);
+    if (neu.art !== "bereit") nichtMehrOffen();
+  };
+  const diese: Promise<Zustand> = (kurz ? mitFrist(frage, KURZE_FRIST_MS) : frage)
+    .then((antwort) => deuten(antwort))
+    .then((neu) => {
+      if (laufend !== diese) return laufend ?? neu;
+      uebernehmen(neu);
+      if (kurz && neu.art === "offline") void spaetNoch();
+      return neu;
+    });
   laufend = diese;
   return diese;
 };
 
-/** Asks the server again, after signing in or out, setting up or switching modules */
-export const sitzungNeu = (): Promise<Zustand> => {
-  laufend = null;
-  return sitzungLaden();
-};
+/** The session, asked of the server once per page load */
+export const sitzungLaden = (): Promise<Zustand> => laufend ?? fragen(gemerkt() !== null);
+
+/**
+ * Asks the server again, after signing in or out, setting up or switching modules. It waits for the
+ * answer: the business kept on the device may be that of the person before.
+ */
+export const sitzungNeu = (): Promise<Zustand> => fragen(false);
 
 /**
  * The server ended the session: what this device stored of the business goes now, whatever the

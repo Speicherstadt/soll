@@ -86,7 +86,6 @@
 1 apps/web/src/stundennachweis/unterschrift.tsx let flaeche
 1 apps/web/src/stundennachweis/unterschrift.tsx let striche
 1 apps/web/src/stundennachweis/unterschrift.tsx let zieht
-1 apps/web/src/terminal/frist.ts let uhr
 1 apps/web/src/terminal/kiosk.tsx let abbruch
 1 apps/web/src/terminal/neuladen.ts let geplant
 1 apps/web/src/terminal/offline/ablage.ts let verbindung

@@ -26,7 +26,17 @@ const offline = (gemerkt?: GemerkterTag) => ({
   gemerkt: async () => gemerkt,
 });
 
-afterEach(() => vi.unstubAllGlobals());
+/** A server that answers after `ms` */
+const langsam = (ms: number, body: unknown) =>
+  vi.stubGlobal(
+    "fetch",
+    () => new Promise((fertig) => setTimeout(() => fertig(Response.json(body)), ms)),
+  );
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("tagHolen", () => {
   it("keeps the day and its distance to the server's clock, and stores it on the device", async () => {
@@ -60,6 +70,22 @@ describe("tagHolen", () => {
     });
   });
 
+  it("brings back the day kept on the device when a proxy answers while the server starts", async () => {
+    const gemerkt = { ansicht: tag(2, "gemerkt"), abstand: 7 };
+    for (const [text, status] of [
+      ["404 page not found", 404],
+      ["Bad Gateway", 502],
+      ["", 200],
+    ] as const) {
+      vi.stubGlobal("fetch", async () => new Response(text, { status }));
+      expect(await tagHolen(ressourcen.tag({}), offline(gemerkt), undefined)).toMatchObject({
+        ansicht: gemerkt.ansicht,
+        fehler: "",
+        ohneNetz: true,
+      });
+    }
+  });
+
   it("names a refusal and keeps what was shown", async () => {
     antwortet(403, { fehler: "keine_berechtigung" });
     const vorher: Geladen = { ansicht: tag(1), abstand: 5, fehler: "", ohneNetz: false };
@@ -73,5 +99,47 @@ describe("tagHolen", () => {
       fehler: "keine_berechtigung",
       ohneNetz: false,
     });
+  });
+
+  it("waits for a slow server when a day shows already or none is kept", async () => {
+    vi.useFakeTimers();
+    const vorher: Geladen = { ansicht: tag(1, "alt"), abstand: 0, fehler: "", ohneNetz: false };
+    const gemerkt = { ansicht: tag(2, "gemerkt"), abstand: 7 };
+    for (const [geraet, da] of [
+      [offline(gemerkt), vorher],
+      [offline(), undefined],
+    ] as const) {
+      langsam(6_000, tag(3, "neu"));
+      const geladen = tagHolen(ressourcen.tag({}), geraet, da);
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect(await geladen).toMatchObject({ ansicht: { name: "neu" }, ohneNetz: false });
+    }
+  });
+
+  it("opens with the day kept after 5 s and hands on the answer that comes later", async () => {
+    vi.useFakeTimers();
+    langsam(6_000, tag(3, "neu"));
+    const nachtragen = vi.fn(() => true);
+    const geraet = offline({ ansicht: tag(2, "gemerkt"), abstand: 7 });
+    const merken = vi.spyOn(geraet, "merken");
+    const geladen = tagHolen(ressourcen.tag({}), geraet, undefined, nachtragen);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(await geladen).toMatchObject({ ansicht: { name: "gemerkt" }, ohneNetz: true });
+    expect(nachtragen).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(nachtragen).toHaveBeenCalledWith(
+      expect.objectContaining({ ansicht: tag(3, "neu"), ohneNetz: false }),
+    );
+    expect(merken).toHaveBeenCalledWith(expect.objectContaining({ ansicht: tag(3, "neu") }));
+  });
+
+  it("does not keep a late answer on the device when the day was loaded again since", async () => {
+    vi.useFakeTimers();
+    langsam(6_000, tag(3, "vor dem Tipp"));
+    const geraet = offline({ ansicht: tag(2, "gemerkt"), abstand: 7 });
+    const merken = vi.spyOn(geraet, "merken");
+    void tagHolen(ressourcen.tag({}), geraet, undefined, () => false);
+    await vi.advanceTimersByTimeAsync(6_000);
+    expect(merken).not.toHaveBeenCalled();
   });
 });

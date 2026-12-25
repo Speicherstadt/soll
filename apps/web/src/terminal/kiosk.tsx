@@ -4,7 +4,7 @@ import { kioskAblauf, type Nfc } from "./ablauf.ts";
 import { Bereit } from "./bereit.tsx";
 import { Koppeln } from "./koppeln.tsx";
 import { kioskTastatur } from "./leser.ts";
-import { neuladenBeiFehler } from "./neuladen.ts";
+import { neuladenBeiFehler, neuladenBeiNeuerVersion } from "./neuladen.ts";
 import { type NdefLeserKlasse, type NfcKarte, nfcLesen, nfcLeser } from "./nfc.ts";
 import { GespeichertAnsicht, OhneNetzAnsicht } from "./offline/ansichten.tsx";
 import { ErkanntAnsicht, GestempeltAnsicht } from "./person.tsx";
@@ -13,21 +13,40 @@ import { Scannen } from "./scannen.tsx";
 import { Uhr } from "./uhr.tsx";
 import { bildschirmWachHalten, type WakeLock } from "./wachhalten.ts";
 
-/** Keeps the screen on and heals the kiosk: reload after an error and when the network is back */
-const wachUndHeil = (melden: () => void) =>
+/** How long after the last digit nobody is typing any more: a forgotten digit must not hold up a new version */
+const TIPPEN_MS = 30_000;
+
+/** Keeps the screen on and heals the kiosk: reload after an error when the network is back and for a new version */
+const wachUndHeil = (kiosk: ReturnType<typeof kioskAblauf>) => {
+  const [neustart, setNeustart] = createSignal(false);
+  // when a digit was typed last: a PIN half typed belongs to somebody at the tablet
+  const [getippt, setGetippt] = createSignal(0);
+  const frei = () =>
+    kiosk.ansicht().art === "bereit" &&
+    !kiosk.karte() &&
+    !kiosk.beschaeftigt() &&
+    Date.now() - getippt() > TIPPEN_MS;
   onSettled(() => {
     const wach = bildschirmWachHalten((navigator as { wakeLock?: WakeLock }).wakeLock, document);
     const heil = neuladenBeiFehler({
       fenster: window,
       neuladen: () => location.reload(),
-      melden,
+      melden: () => setNeustart(true),
       warten: (aufgabe, ms) => setTimeout(aufgabe, ms),
+    });
+    const neu = neuladenBeiNeuerVersion({
+      dienste: navigator.serviceWorker,
+      frei,
+      neuladen: () => location.reload(),
     });
     return () => {
       wach();
       heil();
+      neu();
     };
   });
+  return { neustart, onTaste: () => setGetippt(Date.now()) };
+};
 
 /**
  * Listens for NFC cards while the kiosk is open (S-802). Chrome asks for permission on the first
@@ -65,8 +84,7 @@ const nfcBereit = (
  */
 export const Kiosk = () => {
   const kiosk = kioskAblauf();
-  const [neustart, setNeustart] = createSignal(false);
-  wachUndHeil(() => setNeustart(true));
+  const { neustart, onTaste } = wachUndHeil(kiosk);
   const Detector = qrDetector();
   const Leser = nfcLeser();
   const nfcErlauben = Leser ? nfcBereit(Leser, kiosk.karteGelesen, kiosk.setNfc) : () => undefined;
@@ -163,6 +181,7 @@ export const Kiosk = () => {
                 karte={kiosk.karte() !== null}
                 nfc={kiosk.nfc()}
                 tastatur={tastatur.hoeren}
+                onTaste={onTaste}
                 onPin={kiosk.pin}
                 onScannen={kiosk.scannen}
                 onNfc={nfcErlauben}

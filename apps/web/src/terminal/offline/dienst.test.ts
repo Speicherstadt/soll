@@ -85,7 +85,7 @@ const aufbau = (antworten: (aufruf: Aufruf) => number | [number, string] = () =>
       return (
         status >= 200 && status < 300
           ? { ok: true, status, daten: {} }
-          : { ok: false, status, fehler }
+          : { ok: false, status, fehler, koerper: status === 0 ? undefined : { fehler } }
       ) as Antwort<unknown>;
     },
   };
@@ -247,6 +247,14 @@ describe("the tablet's offline queue (S-803)", () => {
   });
 });
 
+const ja = (status: number): Antwort<unknown> => ({ ok: true, status, daten: {} });
+const nein = (status: number, fehler = "ungueltig"): Antwort<unknown> => ({
+  ok: false,
+  status,
+  fehler,
+  koerper: { fehler },
+});
+
 describe("the queue as data (S-803)", () => {
   it("keeps every credential but the 20-second receipt", () => {
     expect(offlineAusweis(PIN)).toEqual(PIN);
@@ -255,13 +263,14 @@ describe("the queue as data (S-803)", () => {
   });
 
   it("tries again later without network, while locked or before the key, else gives up", () => {
-    expect([200, 201].map((s) => folge(s))).toEqual(["uebertragen", "uebertragen"]);
-    expect([0, 403, 408, 423, 429, 500, 503].map((s) => folge(s))).toEqual(
-      Array(7).fill("spaeter"),
+    expect([200, 201].map((s) => folge(ja(s)))).toEqual(["uebertragen", "uebertragen"]);
+    expect(folge({ ok: false, status: 0, fehler: "netz" })).toBe("spaeter");
+    expect([403, 408, 423, 429, 500, 503].map((s) => folge(nein(s)))).toEqual(
+      Array(6).fill("spaeter"),
     );
-    expect(folge(409, "schluessel_fehlt")).toBe("spaeter");
-    expect(folge(409, "doppelt")).toBe("abgelehnt");
-    expect([400, 422].map((s) => folge(s))).toEqual(["abgelehnt", "abgelehnt"]);
-    expect(folge(401, "terminal_unbekannt")).toBe("entkoppelt");
+    expect(folge(nein(409, "schluessel_fehlt"))).toBe("spaeter");
+    expect(folge(nein(409, "doppelt"))).toBe("abgelehnt");
+    expect([400, 422].map((s) => folge(nein(s)))).toEqual(["abgelehnt", "abgelehnt"]);
+    expect(folge(nein(401, "terminal_unbekannt"))).toBe("entkoppelt");
   });
 });

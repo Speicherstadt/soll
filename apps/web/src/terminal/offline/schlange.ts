@@ -1,4 +1,6 @@
 import type { Stempelart } from "@soll/arbeitszeit";
+import { type Antwort, vonSoll } from "../../api.ts";
+import { entkoppelt } from "../meldung.ts";
 import type { Ausweis } from "../typen.ts";
 
 /**
@@ -81,15 +83,16 @@ export const koerperFuer = (eintrag: KioskEintrag, gesendetAm: number) => ({
  * What an answer means for an entry: taken (2xx, the same entry again too); try later (no network,
  * the server failing, the terminal locked or its module off, its key not yet registered); refused
  * for good (the server kept it with its reason, or the entry is wrong: it leaves the tablet, the
- * owner sees the refusal or the gap); or the terminal is revoked and sends nothing more
+ * owner sees the refusal or the gap); or the terminal is revoked and sends nothing more. What a
+ * proxy in front of the server answers never decides over an entry: try later.
  */
 export const folge = (
-  status: number,
-  fehler = "",
+  antwort: Antwort<unknown>,
 ): "uebertragen" | "spaeter" | "abgelehnt" | "entkoppelt" => {
-  if (status >= 200 && status < 300) return "uebertragen";
-  if (status === 401) return "entkoppelt";
-  if ([0, 403, 408, 423, 429].includes(status) || status >= 500) return "spaeter";
-  if (status === 409 && fehler === "schluessel_fehlt") return "spaeter";
+  if (!vonSoll(antwort)) return "spaeter";
+  if (antwort.ok) return "uebertragen";
+  if (entkoppelt(antwort)) return "entkoppelt";
+  if ([401, 403, 408, 423, 429].includes(antwort.status) || antwort.status >= 500) return "spaeter";
+  if (antwort.status === 409 && antwort.fehler === "schluessel_fehlt") return "spaeter";
   return "abgelehnt";
 };

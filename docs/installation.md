@@ -198,7 +198,10 @@ die Datenbank ändern. Mehr unter
 `soll restore <datei>` legt eine Sicherung in ein leeres Datenverzeichnis. Liegt dort schon eine
 `soll.db`, lehnt Soll ab: Erst wird der Server gestoppt und die alte Datenbank beiseitegelegt. Das
 Volume bleibt: Darin liegen auch die übrigen Sicherungen und unter `dateien/` die Originale der
-Importe, die in keiner Sicherung der Datenbank stecken.
+Importe, die in keiner Sicherung der Datenbank stecken. Originale, die die
+eingespielte Datenbank nicht nennt, also die von Importen nach der Sicherung, verschiebt Soll nach
+`dateien-papierkorb/` und löscht sie dort nach 30 Tagen. Spielst du bis dahin eine Datenbank ein, die
+sie nennt, legt Soll sie beim Start von selbst zurück.
 Danach prüft Soll die Audit-Kette jedes Betriebs und nennt das Ergebnis; findet die Prüfung etwas,
 ist die Datenbank trotzdem wiederhergestellt, der Befehl endet aber mit Code 1.
 

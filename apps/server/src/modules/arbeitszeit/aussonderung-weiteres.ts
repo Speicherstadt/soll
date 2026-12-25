@@ -1,5 +1,4 @@
 import { tagInBerlin } from "@soll/arbeitszeit";
-import type { AuflistbarerDateispeicher } from "@speicherstadt/gobd-kern/dateispeicher";
 import { and, eq } from "drizzle-orm";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import {
@@ -11,7 +10,6 @@ import {
 } from "../../db/schema.ts";
 import { schreiben } from "../audit/index.ts";
 import { aussonderbarAb } from "./aufbewahrung.ts";
-import { mitOriginaldateien } from "./originaldateien.ts";
 
 /*
  * Retention of imports (with their original files) and shift swaps (BAULISTE.md):
@@ -65,43 +63,6 @@ export const importeAussondern = (db: Db, schreibDb: SchreibDb, jetzt: number) =
       s.aussondern("importe", { importId: imp.importId });
     });
   }
-};
-
-/** How long a file may lie without its import: it is stored first, the rows follow */
-const SCHONFRIST_MS = 24 * 60 * 60_000;
-
-/**
- * Deletes the original files no import names (any more): those of imports removed, and those left
- * when a takeover was refused, the server stopped in between or a deletion failed. Read from the
- * storage itself, so what one run misses the next one finds. Returns how many it deleted.
- */
-export const verwaisteDateienLoeschen = async (
-  db: Db,
-  speicher: Pick<AuflistbarerDateispeicher, "auflisten" | "entfernen" | "restEntfernen">,
-  jetzt: number,
-): Promise<number> => {
-  const geloescht: string[] = [];
-  for await (const eintrag of speicher.auflisten()) {
-    if (jetzt - eintrag.geaendert.getTime() < SCHONFRIST_MS) continue;
-    if (eintrag.art === "rest") {
-      await speicher.restEntfernen(eintrag.name);
-      geloescht.push(eintrag.name);
-      continue;
-    }
-    const { sha256 } = eintrag;
-    await mitOriginaldateien(async () => {
-      const genannt = db
-        .select({ id: importe.importId })
-        .from(importe)
-        .where(eq(importe.dateiSha256, sha256))
-        .limit(1)
-        .get();
-      if (genannt) return;
-      await speicher.entfernen(sha256);
-      geloescht.push(sha256);
-    });
-  }
-  return geloescht.length;
 };
 
 export const schichttauscheAussondern = (db: Db, schreibDb: SchreibDb, jetzt: number) => {

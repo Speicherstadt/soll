@@ -40,7 +40,7 @@ Datenschutzbeauftragten benennen (§ 38 BDSG); Ihre Ansprechperson für den Date
 | Daten | Wozu |
 | --- | --- |
 | Beginn, Ende und Pausen Ihrer Arbeit, mit jeder Änderung, ihrem Grund und wer sie gemacht hat | Pflicht zur Erfassung der Arbeitszeit (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG, Beschluss vom 13.09.2022, 1 ABR 22/21); Aufzeichnung der Arbeit über acht Stunden (§ 16 Abs. 2 ArbZG); Aufzeichnung bei Minijob und in den Branchen des § 2a SchwarzArbG (§ 17 Abs. 1 MiLoG); Ihr Lohn und Ihre Konten |
-| Prüfung jedes Tages nach dem Arbeitszeitgesetz (Höchstarbeitszeit, Pausen, Ruhezeit, Nacht, Sonntag) | Schutz Ihrer Gesundheit; wir sehen einen Verstoß und können handeln |
+| Prüfung jedes Tages nach dem Arbeitszeitgesetz (Höchstarbeitszeit, Pausen, Ruhezeit) [mit Dienstplan: und jeder geplanten Schicht, auch Nacht und Sonntag] | Schutz Ihrer Gesundheit; wir sehen einen Verstoß und können handeln |
 | Monatsabschluss mit Ihrer Bestätigung und einem Prüfwert | Sie können später nachprüfen, dass niemand Ihren Monat geändert hat |
 | [falls übernommen] Zeiten und Abwesenheiten aus unserem bisherigen Programm [Name] (Import), mit der Originaldatei des Exports und der Kennung jeder Zeile dort | Übernahme Ihrer bisherigen Aufzeichnungen nach Soll; die Originaldatei zeigt, woher eine übernommene Zeit stammt |
 | Arbeitszeitmodell (Soll je Wochentag) und Lohn je Monat oder Stunde | Soll, Ist, Überstunden, Mindestlohn, Zuschläge |

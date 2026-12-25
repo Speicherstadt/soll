@@ -65,6 +65,11 @@ Minijob-Grenze und den steuerfreien Teil der Zuschläge. Die Minijob-Grenze selb
 und kommt mit den Jahreswerten; der Assistent nennt keinen Betrag. Mindestens ein Modell ist
 nötig. Die Löhne der Modelle sehen nur der Inhaber und das Lohnbüro.
 
+Unter **Urlaubstage im Jahr** steht der Urlaub nach Vertrag, in ganzen oder halben Tagen (`28`,
+`28,5`). Leer heißt gesetzlicher Mindesturlaub ([Konten](konten.md#urlaub)). Beim Minijob nach Plan
+bleibt der Urlaub „nicht hinterlegt“. Nach der Einrichtung lässt sich ein Modell in der App nicht
+mehr ändern; neue legst du über die [API](api.md) an.
+
 Unter **Zuschläge (§ 3b EStG)** trägt eine Vorlage die Sätze für Nacht (20 bis 6 Uhr), Sonntag und
 Feiertag in Prozent des Stundenlohns ein (`25`, `12,5`); leer heißt kein Zuschlag. 0 bis 4 Uhr gilt
 wie Nacht, der 25. und 26.12. und der 1.5. wie Feiertag. Soll rechnet damit die

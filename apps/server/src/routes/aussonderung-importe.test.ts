@@ -2,7 +2,7 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { aussondern, verwaisteDateienLoeschen } from "../modules/arbeitszeit/index.ts";
+import { aussondern, originaldateienAufraeumen } from "../modules/arbeitszeit/index.ts";
 import { kettePruefen, schreiben } from "../modules/audit/index.ts";
 import { dateispeicher } from "../modules/umzug/index.ts";
 import { testServer } from "../test-server.ts";
@@ -32,6 +32,7 @@ afterEach(() => {
 describe("retention of imports and shift swaps", () => {
   it("keeps import and file until every month of its times is removed, and respects shared files", async () => {
     const speicher = dateispeicher({ verzeichnis: () => ordner });
+    const papierkorb = dateispeicher({ verzeichnis: () => join(ordner, "papierkorb") });
     const w = await weberZumUmzug();
     const zweiter = await w.server.inhaberMitBetrieb("Café Elbblick", "elbblick");
 
@@ -84,7 +85,8 @@ describe("retention of imports and shift swaps", () => {
     expect(await speicher.pruefen(sha)).toBe("ok");
 
     // 2035-01-01: September 2026 is removed, October 2026 is NOT closed yet -> import & file stay
-    const aufraeumen = () => verwaisteDateienLoeschen(w.server.db, speicher, NEUJAHR_2035);
+    const aufraeumen = () =>
+      originaldateienAufraeumen(w.server.db, speicher, papierkorb, NEUJAHR_2035);
     aussondern(w.server.db, w.server.schreibDb, NEUJAHR_2035);
     await aufraeumen();
     expect(anzahlImporte(w.weber.betriebId)).toBe(1);
@@ -115,18 +117,27 @@ describe("retention of imports and shift swaps", () => {
     expect(kettePruefen(w.server.db, zweiter.betriebId)).toEqual([]);
   });
 
-  it("deletes a file left without its import, also a half written one, but none just stored", async () => {
+  it("takes away a file left without its import, also a half written one, but none just stored", async () => {
     const speicher = dateispeicher({ verzeichnis: () => ordner });
+    const papierkorb = dateispeicher({ verzeichnis: () => join(ordner, "papierkorb") });
     const { db } = testServer();
     const sha = await speicher.speichern(new TextEncoder().encode("Sandra;01.09.2026"));
     const rest = join(ordner, sha.slice(0, 2), `${sha}.0123456789ab.tmp`);
     writeFileSync(rest, "Sandra");
     const stunde = 60 * 60_000;
-    expect(await verwaisteDateienLoeschen(db, speicher, Date.now() + 23 * stunde)).toBe(0);
+    const nach = (stunden: number) =>
+      originaldateienAufraeumen(db, speicher, papierkorb, Date.now() + stunden * stunde);
+    await nach(23);
+    expect(existsSync(rest)).toBe(true);
     expect(await speicher.pruefen(sha)).toBe("ok");
-    expect(await verwaisteDateienLoeschen(db, speicher, Date.now() + 25 * stunde)).toBe(2);
+    expect(await nach(25)).toEqual({ geloescht: 0 });
     expect(await speicher.pruefen(sha)).toBe("fehlt");
     expect(existsSync(rest)).toBe(false);
+    // 30 days in the bin, counted from the move
+    expect(await nach(25 + 29 * 24)).toEqual({ geloescht: 0 });
+    expect(await papierkorb.pruefen(sha)).toBe("ok");
+    expect(await nach(26 + 30 * 24)).toEqual({ geloescht: 1 });
+    expect(await papierkorb.pruefen(sha)).toBe("fehlt");
   });
 
   it("removes shift swaps two years after the calendar year of their shift", async () => {

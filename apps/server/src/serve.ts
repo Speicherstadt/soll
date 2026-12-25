@@ -6,7 +6,7 @@ import { createAuth } from "./auth/auth.ts";
 import { clientIpErmittler, mitClientIp } from "./auth/client-ip.ts";
 import { oeffneDatenbank } from "./db/oeffnen.ts";
 import { parseEnv } from "./env.ts";
-import { aussonderungsSchleife, verwaisteDateienLoeschen } from "./modules/arbeitszeit/index.ts";
+import { aussonderungsSchleife, originaldateienAufraeumen } from "./modules/arbeitszeit/index.ts";
 import {
   erinnerungsSchleife,
   pushPerFetch,
@@ -81,6 +81,7 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
 
   // the original files of imports beside the database (S-701)
   const dateien = dateispeicher({ verzeichnis: () => join(env.dataDir, "dateien") });
+  const papierkorb = dateispeicher({ verzeichnis: () => join(env.dataDir, "dateien-papierkorb") });
   const app = createApp({
     log: (line) => console.log(line),
     now: Date.now,
@@ -136,7 +137,7 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   aussonderungsSchleife(db, schreibDb, Date.now, log, undefined, {
     danach: () => {
       void abgelaufenesLoeschen(db, schreibDb, Date.now(), log);
-      verwaisteDateienLoeschen(db, dateien, Date.now()).catch((fehler) =>
+      originaldateienAufraeumen(db, dateien, papierkorb, Date.now()).catch((fehler) =>
         log(JSON.stringify({ msg: "dateien aufräumen fehlgeschlagen", fehler: String(fehler) })),
       );
     },

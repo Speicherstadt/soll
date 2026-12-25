@@ -15,6 +15,11 @@ in Minuten. Ein Tag vor der ersten Regelversion (1.1.2026) und ein Jahr ohne
 [Jahreswert](jahreswerte.md) heißen „nicht hinterlegt“; Soll rechnet nie mit dem Wert eines anderen
 Jahres.
 
+!!! note "Nur im Dienstplan"
+
+    Mindestlohn und Minijob-Grenze prüft Soll beim Einplanen im [Dienstplan](dienstplan.md). Die
+    Regel zur Aufzeichnung binnen sieben Tagen ist gerechnet, die App zeigt ihren Befund noch nicht.
+
 ## Aufzeichnung binnen sieben Tagen (R-13, § 17 Abs. 1 MiLoG)
 
 Für Minijobs und für alle Beschäftigten in den Branchen des § 2a SchwarzArbG muss jeder Arbeitstag

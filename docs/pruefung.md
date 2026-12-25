@@ -98,7 +98,8 @@ genügt jeder der beiden Zeiträume; der Verstoß kommt erst, wenn beide abgelau
 Was der Betrieb einstellt, kommt als Parameter in die Prüfung. Branche, Ausgleichszeitraum und
 sein Beginn stellt der Inhaber unter **Einstellungen → Prüfung** ein (S-502, siehe
 [Dienstplan](dienstplan.md#einstellungen-zur-prufung)); der Ausgleich der Ruhezeit hat noch keine
-Einstellung. Tag, Monat und Dienstplan prüfen mit denselben Einstellungen. Solange etwas nicht eingestellt ist, gilt eine Vorgabe:
+Einstellung. Alle prüfen mit derselben Branche, Monat und Dienstplan auch mit
+demselben Ausgleichszeitraum. Solange etwas nicht eingestellt ist, gilt eine Vorgabe:
 
 | Einstellung | Werte | Vorgabe |
 | --- | --- | --- |

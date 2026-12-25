@@ -11,7 +11,6 @@ export {
   aussondern,
   aussonderungsSchleife,
 } from "./aussonderung.ts";
-export { verwaisteDateienLoeschen } from "./aussonderung-weiteres.ts";
 export { type GegeneintragErgebnis, gegeneintragAnlegen } from "./gegeneintraege.ts";
 export {
   type AnmeldeErgebnis,
@@ -93,6 +92,7 @@ export {
   type UebernommenerStempel,
   uebernommeneKennungen,
 } from "./uebernahme.ts";
+export { originaldateienAufraeumen } from "./verwaiste-dateien.ts";
 export { type Woche, wocheJetzt } from "./woche.ts";
 export {
   lohnmodelle,

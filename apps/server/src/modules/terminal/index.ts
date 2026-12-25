@@ -25,6 +25,7 @@ export {
   type OfflineStand,
   offlineEintragAnnehmen,
   offlineStand,
+  schonAusWarteschlange,
   terminalSchluesselAnmelden,
 } from "./offline.ts";
 export { FEHLVERSUCHE_BIS_SPERRE } from "./sperre.ts";

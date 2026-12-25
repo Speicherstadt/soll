@@ -11,6 +11,7 @@ import {
   erkennen,
   FEHLVERSUCHE_BIS_SPERRE,
   koppeln,
+  schonAusWarteschlange,
   type Terminal,
   type TerminalSchluessel,
   terminalVonToken,
@@ -192,12 +193,23 @@ export const kioskRouten = (
         return c.json(abgelehnt(ergebnis), ergebnis.grund === "gesperrt" ? 423 : 401);
       // the person stamps, through the terminal: they are the actor, the row names the terminal
       const kontext = { betriebId: terminal.betriebId, akteur: ergebnis.nutzerId, jetzt: jetzt() };
-      const stempel = stempeln(db, schreibDb, kontext, {
-        art: eingabe.data.art,
-        geraetZeitpunkt: eingabe.data.geraetZeitpunkt ?? null,
-        quelle: "terminal",
-        terminalId: terminal.terminalId,
-      });
+      const { art, geraetZeitpunkt } = eingabe.data;
+      const da = schonAusWarteschlange(
+        db,
+        terminal.betriebId,
+        ergebnis.nutzerId,
+        art,
+        geraetZeitpunkt,
+        kontext.jetzt,
+      );
+      const stempel = da
+        ? { ok: true as const, stempel: da }
+        : stempeln(db, schreibDb, kontext, {
+            art,
+            geraetZeitpunkt: geraetZeitpunkt ?? null,
+            quelle: "terminal",
+            terminalId: terminal.terminalId,
+          });
       if (!stempel.ok) return c.json({ fehler: stempel.grund }, STEMPEL_STATUS[stempel.grund]);
       const rest = personUndTag(db, terminal.betriebId, ergebnis.nutzerId, kontext.jetzt);
       return c.json({ stempel: stempel.stempel, ...rest }, 201);

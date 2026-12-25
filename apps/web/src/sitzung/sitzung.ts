@@ -2,6 +2,7 @@ import { createSignal } from "solid-js";
 import type { betriebRouten } from "../../../server/src/routes/betrieb.ts";
 import { abfrageCache } from "../abfragen/client.ts";
 import { anfrage, api, route } from "../api.ts";
+import { FRIST_MS, KURZE_FRIST_MS, mitFrist } from "../frist.ts";
 import { ALLE_MODULE } from "../rahmen/module.ts";
 import { type AbmeldenErgebnis, abmeldenAblauf } from "./abmelden.ts";
 import type { Betrieb, Zustand } from "./ziel.ts";
@@ -100,7 +101,8 @@ const ersteId = (daten: unknown): string | undefined => {
 const BETRIEB = route<typeof betriebRouten, "/">("/api/v1/betrieb");
 
 const abfragen = async (nochmal = true): Promise<Zustand> => {
-  const antwort = await anfrage(BETRIEB);
+  // every page waits for this: on a network that hangs the business kept on the device opens the app
+  const antwort = await mitFrist(anfrage(BETRIEB), gemerkt() ? KURZE_FRIST_MS : FRIST_MS);
   if (antwort.ok) return { art: "bereit", betrieb: antwort.daten };
   if (antwort.status === 401) return { art: "abgemeldet" };
   if (antwort.status === 403 && ["kein_betrieb", "kein_mitglied"].includes(antwort.fehler)) {

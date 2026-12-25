@@ -43,3 +43,31 @@ test("opens Heute without a network with the day last seen and stamps into the q
   const tag = await (await page.request.get(`${preview}/api/v1/arbeitszeit/tag`)).json();
   expect(tag.stempelungen).toMatchObject([{ art: "kommen", offline: true, nummer: 1 }]);
 });
+
+test("opens Heute while the network hangs and stores every stamp at once", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto(`${preview}/`);
+  const kommen = page.getByRole("button", { name: "Kommen", exact: true });
+  const gehen = page.getByRole("button", { name: "Gehen", exact: true });
+  await expect(kommen).toBeVisible();
+  // a Wi-Fi without a way out: no call is ever answered
+  await page.route("**/api/**", () => undefined);
+  await page.reload();
+  await expect(kommen).toBeVisible({ timeout: 20_000 });
+  await kommen.click();
+  await expect(page.getByTestId("zustand")).toHaveText(/^Eingestempelt seit/);
+  await gehen.click({ timeout: 10_000 });
+  await expect(page.getByTestId("zustand")).not.toHaveText(/^Eingestempelt seit/);
+  await page.unroute("**/api/**");
+  await page.reload();
+  await expect
+    .poll(
+      async () => {
+        const tag = await (await page.request.get(`${preview}/api/v1/arbeitszeit/tag`)).json();
+        return tag.stempelungen.map((s: { art: string }) => s.art);
+      },
+      { timeout: 40_000 },
+    )
+    .toEqual(["kommen", "gehen"]);
+  await expect(page.getByTestId("wartend")).toBeHidden();
+});

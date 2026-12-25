@@ -4,7 +4,7 @@ import { kioskAblauf, type Nfc } from "./ablauf.ts";
 import { Bereit } from "./bereit.tsx";
 import { Koppeln } from "./koppeln.tsx";
 import { kioskTastatur } from "./leser.ts";
-import { neuladenBeiFehler } from "./neuladen.ts";
+import { neuladenBeiFehler, neuladenBeiNeuerVersion } from "./neuladen.ts";
 import { type NdefLeserKlasse, type NfcKarte, nfcLesen, nfcLeser } from "./nfc.ts";
 import { GespeichertAnsicht, OhneNetzAnsicht } from "./offline/ansichten.tsx";
 import { ErkanntAnsicht, GestempeltAnsicht } from "./person.tsx";
@@ -13,8 +13,8 @@ import { Scannen } from "./scannen.tsx";
 import { Uhr } from "./uhr.tsx";
 import { bildschirmWachHalten, type WakeLock } from "./wachhalten.ts";
 
-/** Keeps the screen on and heals the kiosk: reload after an error and when the network is back */
-const wachUndHeil = (melden: () => void) =>
+/** Keeps the screen on and heals the kiosk: reload after an error when the network is back and for a new version */
+const wachUndHeil = (melden: () => void, frei: () => boolean) =>
   onSettled(() => {
     const wach = bildschirmWachHalten((navigator as { wakeLock?: WakeLock }).wakeLock, document);
     const heil = neuladenBeiFehler({
@@ -23,9 +23,15 @@ const wachUndHeil = (melden: () => void) =>
       melden,
       warten: (aufgabe, ms) => setTimeout(aufgabe, ms),
     });
+    const neu = neuladenBeiNeuerVersion({
+      dienste: navigator.serviceWorker,
+      frei,
+      neuladen: () => location.reload(),
+    });
     return () => {
       wach();
       heil();
+      neu();
     };
   });
 
@@ -66,7 +72,10 @@ const nfcBereit = (
 export const Kiosk = () => {
   const kiosk = kioskAblauf();
   const [neustart, setNeustart] = createSignal(false);
-  wachUndHeil(() => setNeustart(true));
+  wachUndHeil(
+    () => setNeustart(true),
+    () => kiosk.ansicht().art === "bereit" && !kiosk.karte() && !kiosk.beschaeftigt(),
+  );
   const Detector = qrDetector();
   const Leser = nfcLeser();
   const nfcErlauben = Leser ? nfcBereit(Leser, kiosk.karteGelesen, kiosk.setNfc) : () => undefined;

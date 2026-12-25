@@ -6,7 +6,7 @@ import {
   terminalNachricht,
 } from "@soll/arbeitszeit";
 import { type Antwort, vonSoll } from "../../api.ts";
-import { mitFrist } from "../frist.ts";
+import { mitFrist } from "../../frist.ts";
 import type { KioskAblage, KioskGeraet, Schluessel } from "./ablage.ts";
 import {
   folge,

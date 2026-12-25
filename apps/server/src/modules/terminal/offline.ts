@@ -118,17 +118,50 @@ const wieVorher = (zeile: EintragZeile): OfflineErgebnis =>
  */
 export const SELBER_TIPP_MS = 60_000;
 
-/** A live terminal stamp of the person, of this kind, from the tap to a minute after it */
+/**
+ * How late a call that hung on the network may still arrive: with the very time of the tap it is the
+ * same tap, whatever came first
+ */
+const VERSPAETET_MS = 60 * 60_000;
+
+/**
+ * A live terminal stamp of the person, of this kind, from the tap to a minute after it, or later
+ * with the same time of the tap
+ */
 const schonLive = (
   db: Db,
   betriebId: string,
   nutzerId: string,
-  art: Stempelart,
+  { art, geraetZeitpunkt }: Pick<OfflineEingabe, "art" | "geraetZeitpunkt">,
   getippt: number,
 ): string | undefined =>
-  stempelungenIn(db, betriebId, nutzerId, getippt - 5_000, getippt + SELBER_TIPP_MS).find(
-    (stempel) => stempel.quelle === "terminal" && !stempel.offline && stempel.art === art,
+  stempelungenIn(db, betriebId, nutzerId, getippt - 5_000, getippt + VERSPAETET_MS).find(
+    (stempel) =>
+      stempel.quelle === "terminal" &&
+      !stempel.offline &&
+      stempel.art === art &&
+      (stempel.zeitpunkt < getippt + SELBER_TIPP_MS || stempel.geraetZeitpunkt === geraetZeitpunkt),
   )?.stempelId;
+
+/**
+ * The stamp the tablet's queue already brought for the tap of a live call that arrives after it: the
+ * kiosk gave the call up and queued the stamp, the network delivered the call all the same
+ */
+export const schonAusWarteschlange = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  art: Stempelart,
+  geraetZeitpunkt: number | undefined,
+  jetzt: number,
+) =>
+  stempelungenIn(db, betriebId, nutzerId, jetzt - VERSPAETET_MS, jetzt + 1).find(
+    (stempel) =>
+      stempel.quelle === "terminal" &&
+      stempel.offline &&
+      stempel.art === art &&
+      stempel.geraetZeitpunkt === geraetZeitpunkt,
+  );
 
 /** The parts of an entry the server keeps: number, kind, the device's time and the hash */
 const zeileVon = (terminal: Terminal, eingabe: OfflineEingabe, hash: string, jetzt: number) => ({
@@ -204,7 +237,7 @@ export const offlineEintragAnnehmen = async (
     );
   // the person stamps, through the terminal: they are the actor, the row names the terminal
   const kontext = { betriebId: terminal.betriebId, akteur: erkannt.nutzerId, jetzt };
-  const live = schonLive(db, terminal.betriebId, erkannt.nutzerId, eingabe.art, zeit.zeitpunkt);
+  const live = schonLive(db, terminal.betriebId, erkannt.nutzerId, eingabe, zeit.zeitpunkt);
   if (live) {
     schreiben(schreibDb, kontext, (s) =>
       s.einfuegen("terminalEintraege", { ...zeile, stempelId: live, grund: null }),

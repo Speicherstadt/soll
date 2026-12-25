@@ -1,7 +1,7 @@
 import type { kioskRouten } from "../../../server/src/routes/kiosk.ts";
 import { PFAD } from "../abfragen/schluessel.ts";
 import { type Antwort, anfrage, type Route, route, vonSoll } from "../api.ts";
-import { mitFrist } from "./frist.ts";
+import { mitFrist } from "../frist.ts";
 import type { Kopplung } from "./typen.ts";
 
 /** Where the tablet keeps its pairing: one per browser, the kiosk has no other user */

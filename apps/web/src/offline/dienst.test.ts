@@ -18,6 +18,17 @@ const sitzungVon = (konto: string) => {
   return { betriebId, nutzerId, name: "Café Elbblick", rolle: "mitarbeiter" };
 };
 
+/** A lock that runs one task after the other */
+const nacheinander = () => {
+  // let: the end of the queue moves on with every task
+  let kette: Promise<unknown> = Promise.resolve();
+  return <T>(arbeit: () => Promise<T>): Promise<T> => {
+    const lauf = kette.then(arbeit, arbeit);
+    kette = lauf.catch(() => undefined);
+    return lauf;
+  };
+};
+
 /**
  * The queue with a map for IndexedDB, the runtime's WebCrypto and a stand-in for the API that answers
  * with the statuses given (200 for everything else; GET /api/v1/betrieb names the session `sitzung`);
@@ -28,7 +39,6 @@ const aufbau = (antworten: (aufruf: Aufruf) => Antwortcode = () => 200, sitzung 
   const aufrufe: Aufruf[] = [];
   let uhr = um("07:58");
   let ids = 0;
-  let kette: Promise<unknown> = Promise.resolve();
   // while set, every call of the API waits for it (a slow network)
   let halt: Promise<void> | null = null;
   const abh: Abhaengigkeiten = {
@@ -36,11 +46,8 @@ const aufbau = (antworten: (aufruf: Aufruf) => Antwortcode = () => 200, sitzung 
     subtle: crypto.subtle,
     jetzt: () => uhr,
     neueId: () => `00000000-0000-4000-8000-00000000000${++ids}`,
-    sperre: (arbeit) => {
-      const lauf = kette.then(arbeit, arbeit);
-      kette = lauf.catch(() => undefined);
-      return lauf;
-    },
+    sperre: nacheinander(),
+    sendeSperre: nacheinander(),
     api: async (pfad, init) => {
       const aufruf = {
         pfad,
@@ -266,6 +273,21 @@ describe("sending the queue (S-305)", () => {
     weiter();
     await senden;
     expect(await tippen).toMatchObject({ nummer: 2, geraetZeitpunkt: um("12:00") });
+  });
+
+  it("stores a stamp at once while an older one hangs on the network, and numbers on after it", async () => {
+    const { schlange, ablage, anhalten } = aufbau();
+    await schlange.aufnehmen(TOM, "kommen");
+    const weiter = anhalten();
+    const senden = schlange.uebertragen(TOM);
+    // without the network ever answering
+    expect(await schlange.aufnehmen(TOM, "gehen")).toMatchObject({ nummer: 2 });
+    expect((await schlange.eintraege(TOM)).map((e) => e.art)).toEqual(["kommen", "gehen"]);
+    weiter();
+    await senden;
+    // registering the device meanwhile did not take the number back
+    expect(await ablage.geraet(TOM)).toMatchObject({ letzteNummer: 2, angemeldet: true });
+    expect(await schlange.uebertragen(TOM)).toEqual({ uebertragen: 1, wartend: 0 });
   });
 
   it("sends a stamp whose turn comes long after the tap as an offline entry, not live", async () => {

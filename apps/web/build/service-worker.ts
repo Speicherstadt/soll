@@ -40,7 +40,9 @@ const seite = async (request) => {
   const netz = fetch(request).catch(() => null);
   const frist = new Promise((fertig) => setTimeout(() => fertig(null), FRIST_MS));
   const antwort = await Promise.race([netz, frist]);
-  if (antwort && antwort.status !== 404 && antwort.status < 500) return antwort;
+  // an empty 200 is a proxy without a route to Soll (Caddy)
+  const leer = antwort?.headers.get("content-length") === "0";
+  if (antwort && !leer && antwort.status !== 404 && antwort.status < 500) return antwort;
   return (await caches.match("/")) ?? antwort ?? (await netz) ?? Response.error();
 };
 

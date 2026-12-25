@@ -151,6 +151,11 @@ describe("opening the app through the service worker", () => {
     expect(await antwort.text()).toBe("aus dem Cache");
   });
 
+  it("shows the cached app when a proxy without a route to Soll answers an empty 200", async () => {
+    const leer = new Response(null, { status: 200, headers: { "content-length": "0" } });
+    expect(await (await oeffnen(async () => leer)).text()).toBe("aus dem Cache");
+  });
+
   it("shows the cached app without a network", async () => {
     const antwort = await oeffnen(() => Promise.reject(new TypeError("offline")));
     expect(await antwort.text()).toBe("aus dem Cache");

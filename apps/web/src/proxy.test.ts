@@ -39,6 +39,24 @@ describe("a reverse proxy answering in place of Soll", () => {
     });
   });
 
+  it.each([
+    ["409 as a page", () => new Response("Conflict", { status: 409 })],
+    ["an empty 201", () => new Response(null, { status: 201 })],
+  ])("does not take the tablet's key for registered or taken: %s", async (_, antwort) => {
+    const schlange = kioskSchlange({
+      ablage: kioskAblageImSpeicher(),
+      subtle: crypto.subtle,
+      jetzt: Date.now,
+      sperre: (arbeit) => arbeit(),
+      api,
+    });
+    vi.stubGlobal("fetch", async () => antwort());
+    const server = { kty: "EC", crv: "P-256", x: "", y: "" };
+    expect(await schlange.vorbereiten("token", TERMINAL, server)).toMatchObject({
+      angemeldet: "nein",
+    });
+  });
+
   it("keeps every entry on the tablet, sends it once Soll is back", async () => {
     const schlange = kioskSchlange({
       ablage: kioskAblageImSpeicher(),

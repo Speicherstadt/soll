@@ -99,7 +99,7 @@ const VorlageKarte = (props: {
 }) => {
   const [fehler, setFehler] = createSignal<Fehlstelle | null>(null);
   const name = () => VORLAGE_NAMEN[props.vorlage.id]();
-  /** The message of one field; not as a spread, which would put the template's hours back */
+  /** The message of one field */
   const am = (feld: Feld) => {
     const stelle = fehler();
     return stelle?.feld === feld ? stelle.text : "";
@@ -136,7 +136,8 @@ const VorlageKarte = (props: {
             hinweis={m.modell_stunden_hinweis()}
             name="stunden"
             inputmode="numeric"
-            value={dauerText(props.vorlage.wochenMinuten)}
+            // `value` would be written again with the message and undo what was typed
+            defaultValue={dauerText(props.vorlage.wochenMinuten)}
             required
             fehler={am("stunden")}
           />

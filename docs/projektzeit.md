@@ -377,9 +377,10 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
 - **Geld.** Inhaber und Planer sehen je Buchung den Betrag, wie im [Budget](#budgets): eine
   abgerechnete Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an
   ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“. Interne Zeit, also eine Buchung
-  ohne Auftrag oder mit einer Tätigkeit, die der Betrieb nicht abrechnet, hat keinen Betrag und zählt
-  nicht zur Summe **offen**. Dazu kommen die Summe und die Summe **offen**: alles,
-  was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
+  ohne Auftrag oder mit einer Tätigkeit, die der Betrieb nicht abrechnet, hat keinen Betrag, solange
+  sie nicht abgerechnet ist; ihr Stand kann trotzdem **offen** sein. Dazu kommen die Summe und die
+  Summe **offen**: die Beträge aller Buchungen, die noch nicht abgerechnet sind, auch was schon im
+  Nachweis steht. Fehlt einer Buchung der Satz,
   steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
 - **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl,
   abrechenbar und intern wie in der [Auslastung](#auslastung) gestapelt; ist der Zeitraum länger als 31 Tage, ein Balken je Woche ab Montag.

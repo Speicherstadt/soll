@@ -84,7 +84,7 @@ lit. b und c DSGVO).
 | Teil | Inhalt |
 | --- | --- |
 | `hinweise` | Zwecke, Rechtsgrundlage, Empfänger, Speicherdauer, Rechte, Herkunft, keine automatisierte Entscheidung (Art. 15 Abs. 1 lit. a bis h) |
-| `konto`, `anmeldung`, `sitzungen` | Name, E-Mail, Benutzername; Anmeldewege und Passkeys; Sitzungen in diesem Betrieb und solche, in denen noch kein Betrieb gewählt ist, mit Adresse und Browser |
+| `konto`, `anmeldung`, `sitzungen` | Name, E-Mail, Benutzername und Bild; Anmeldewege und Passkeys; Sitzungen in diesem Betrieb und solche, in denen noch kein Betrieb gewählt ist, mit Adresse und Browser |
 | `mitgliedschaft`, `einladungen`, `pin` | Rolle und seit wann; die angenommene Einladung; ob eine PIN gesetzt und gesperrt ist |
 | `passwortVorgaenge` | wann ein neues Passwort gesetzt, ein Link dafür erzeugt oder ein Passkey angelegt oder entfernt wurde, auf welchem Weg und von wem, ohne Link und Hash; nur in der eigenen Auskunft |
 | `stempelungen` | jede Fassung jeder Stempelung mit Grund, wer und wann, am Terminal mit Name des Tablets; nichts wird überschrieben |

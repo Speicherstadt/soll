@@ -19,11 +19,12 @@ Soll erinnert an drei Dinge:
 bis die Person ihr Gehen stempelt oder nachträgt. Ein automatisches Gehen wäre eine erfundene
 Aufzeichnung (BAG, 13.09.2022, 1 ABR 22/21).
 
-Jede Erinnerung kommt **höchstens einmal** an: für dieselbe Schicht nur ein „Ausstempeln vergessen?“,
+Jede Erinnerung kommt **in der Regel nur einmal** an: für dieselbe Schicht nur ein „Ausstempeln vergessen?“,
 für jede Stufe der Pause eine (nach einer Pause kann die nächste Stufe noch einmal kommen), für
 jeden Monat ein „Monat bestätigen“. Erreicht sie niemanden, etwa weil der Mailserver gerade ausfällt,
-versucht Soll es später noch einmal, solange sie fällig ist. Endet der
-Server genau während des Sendens, schickt er sie danach nicht noch einmal.
+versucht Soll es später noch einmal, solange sie fällig ist. Bleibt nur die Antwort des Push-Dienstes
+oder Mailservers aus, obwohl er sie angenommen hat, kann sie dabei doppelt kommen. Endet der Server
+genau während des Sendens, schickt er sie danach nicht noch einmal.
 
 ## Einschalten
 

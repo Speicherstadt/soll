@@ -7,7 +7,6 @@ import {
   tabelleVorlageXlsx,
 } from "@soll/import";
 import { type Context, Hono, type TypedResponse } from "hono";
-import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import {
@@ -90,9 +89,6 @@ const VORLAGEN = new Map<string, { typ: string; bytes: () => Uint8Array }>([
   ],
 ]);
 
-/** base64 of 5 MiB with the JSON around it */
-const MAX_KOERPER = Math.ceil((MAX_BYTES * 4) / 3) + 64 * 1024;
-
 /**
  * A body refused, as JSON with its status: a plain `Response` here would hide every answer of the
  * routes from Hono's types, and so from the web (docs/entwicklung.md, "Daten laden")
@@ -155,7 +151,6 @@ export const importRouten = (
 ) =>
   new Hono<Anfrage>()
     .use(recht("umzug:importieren"))
-    .use(bodyLimit({ maxSize: MAX_KOERPER, onError: (c) => c.json({ fehler: "zu_gross" }, 413) }))
     .route("/abruf", abrufRouten(abruf, jetzt))
     .get("/", (c) => c.json({ importe: importeLesen(db, c.get("betriebId")) }))
     .post("/vorschau", async (c) => {

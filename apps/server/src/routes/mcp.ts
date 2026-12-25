@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import type { Db } from "../db/oeffnen.ts";
 import { type Api, mcpServerFuer } from "../mcp/server.ts";
 import type { Aufruf } from "../mcp/werkzeuge.ts";
+import { koerperLesen } from "./koerper.ts";
 import { abgelehnt } from "./kontext.ts";
 import { bearer, MCP_INTERN, tokenAnmelden, type ZugangDeps } from "./zugang-anmeldung.ts";
 
@@ -38,40 +39,6 @@ const apiMit =
     );
     return { status: antwort.status, daten: await antwort.json().catch(() => null) };
   };
-
-/** Reads the POST body up to `grenze` bytes, also for chunked streams without Content-Length. */
-const koerperLesen = async (
-  anfrage: Request,
-  grenze: number,
-): Promise<Uint8Array<ArrayBuffer> | "zu_gross"> => {
-  const angekuendigt = Number(anfrage.headers.get("content-length") ?? 0);
-  if (angekuendigt > grenze) return "zu_gross";
-  if (!anfrage.body) return new Uint8Array(0);
-  const leser = anfrage.body.getReader();
-  const teile: Uint8Array[] = [];
-  let gesamt = 0;
-  try {
-    while (true) {
-      const { done, value } = await leser.read();
-      if (done) break;
-      gesamt += value.byteLength;
-      if (gesamt > grenze) {
-        await leser.cancel().catch(() => {});
-        return "zu_gross";
-      }
-      teile.push(value);
-    }
-  } finally {
-    leser.releaseLock();
-  }
-  const ausgabe = new Uint8Array(gesamt);
-  let versatz = 0;
-  for (const teil of teile) {
-    ausgabe.set(teil, versatz);
-    versatz += teil.byteLength;
-  }
-  return ausgabe;
-};
 
 /**
  * Rejects JSON-RPC batch arrays (so one HTTP request always stays one call against the rate limit)

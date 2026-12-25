@@ -1,0 +1,181 @@
+import { describe, expect, it } from "vitest";
+import { AUFRUFE_JE_MINUTE } from "../modules/zugaenge/index.ts";
+import { TEST_URL, testServer } from "../test-server.ts";
+import { mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
+
+/*
+ * What a request may do is decided once it has arrived in full: its rights may end while the body is
+ * still on its way
+ */
+
+const STEMPELN = "/api/v1/arbeitszeit/stempelungen";
+
+const KOMMEN = JSON.stringify({ art: "kommen" });
+const KUNDE = JSON.stringify({ name: "Bäckerei Krause" });
+const KUNDEN = "/api/v1/projektzeit/kunden";
+
+const weber = async () => {
+  const server = testServer();
+  const jonas = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
+  const sandra = await server.eingeladen(jonas, "planer", "sandra");
+  return { server, jonas, sandra };
+};
+type Server = Awaited<ReturnType<typeof weber>>["server"];
+
+/** The headers of a browser that signed in as sandra */
+const sitzungVon = async (server: Server, betriebId: string) => {
+  const kopf = { "content-type": "application/json", origin: TEST_URL };
+  const an = await server.app.request(`${TEST_URL}/api/auth/sign-in/username`, {
+    method: "POST",
+    headers: kopf,
+    body: JSON.stringify({ username: "sandra", password: "lange-genug-123" }),
+  });
+  const cookie = an.headers
+    .getSetCookie()
+    .map((zeile) => zeile.split(";")[0])
+    .join("; ");
+  await server.app.request(`${TEST_URL}/api/auth/organization/set-active`, {
+    method: "POST",
+    headers: { ...kopf, cookie },
+    body: JSON.stringify({ organizationId: betriebId }),
+  });
+  return { ...kopf, cookie };
+};
+
+/** Sends the headers, does `dazwischen` once the server waits for the body, then sends the body */
+const angehalten = async (
+  server: Server,
+  anfrage: { methode?: string; pfad: string; kopf: Record<string, string>; inhalt: string },
+  dazwischen: () => Promise<unknown>,
+) => {
+  const gelesen = Promise.withResolvers<void>();
+  const weiter = Promise.withResolvers<void>();
+  const body = new ReadableStream(
+    {
+      pull: async (strom) => {
+        gelesen.resolve();
+        await weiter.promise;
+        if (anfrage.inhalt) strom.enqueue(new TextEncoder().encode(anfrage.inhalt));
+        strom.close();
+      },
+    },
+    { highWaterMark: 0 },
+  );
+  const antwort = server.app.request(`${TEST_URL}${anfrage.pfad}`, {
+    method: anfrage.methode ?? "POST",
+    headers: anfrage.kopf,
+    body,
+    duplex: "half",
+  } as RequestInit);
+  await gelesen.promise;
+  await dazwischen();
+  weiter.resolve();
+  return antwort;
+};
+
+const stempelungen = (server: Server) =>
+  server.sqlite.query("SELECT stempel_id FROM stempelungen").all();
+
+describe("a request whose rights end while its body is on the way", () => {
+  it("stamps when nothing changed", async () => {
+    const { server, jonas } = await weber();
+    const kopf = await sitzungVon(server, jonas.betriebId);
+    const antwort = await angehalten(
+      server,
+      { pfad: STEMPELN, kopf, inhalt: KOMMEN },
+      async () => {},
+    );
+    expect(antwort.status).toBe(201);
+    expect(stempelungen(server)).toHaveLength(1);
+  });
+
+  it("stamps no more once the person has left, with a session", async () => {
+    const { server, jonas, sandra } = await weber();
+    const kopf = await sitzungVon(server, jonas.betriebId);
+    const antwort = await angehalten(server, { pfad: STEMPELN, kopf, inhalt: KOMMEN }, () =>
+      server.ausscheiden(jonas, sandra.nutzerId),
+    );
+    expect(antwort.status).toBe(401);
+    expect(stempelungen(server)).toEqual([]);
+  });
+
+  it("stamps no more once the person has left, with a token", async () => {
+    const { server, jonas, sandra } = await weber();
+    const { token } = await tokenVon(sandra);
+    const kopf = { "content-type": "application/json", authorization: `Bearer ${token}` };
+    const antwort = await angehalten(server, { pfad: STEMPELN, kopf, inhalt: KOMMEN }, () =>
+      server.ausscheiden(jonas, sandra.nutzerId),
+    );
+    expect(antwort.status).toBe(403);
+    expect(stempelungen(server)).toEqual([]);
+  });
+
+  it("changes no role once the sessions have ended, though the membership stays", async () => {
+    const { server, jonas, sandra } = await weber();
+    const max = await server.eingeladen(jonas, "mitarbeiter", "max");
+    const kopf = await sitzungVon(server, jonas.betriebId);
+    const pfad = `/api/v1/mitglieder/${max.nutzerId}/rolle`;
+    const antwort = await angehalten(
+      server,
+      { methode: "PUT", pfad, kopf, inhalt: JSON.stringify({ rolle: "extern" }) },
+      async () => server.sqlite.run("DELETE FROM session WHERE user_id = ?", [sandra.nutzerId]),
+    );
+    expect(antwort.status).toBe(401);
+    expect(
+      server.sqlite
+        .query("SELECT rolle FROM mitgliedschaften WHERE nutzer_id = ?")
+        .get(max.nutzerId),
+    ).toEqual({ rolle: "mitarbeiter" });
+  });
+
+  it("has only the rights of the new role, also to delete with an empty body", async () => {
+    const { server, jonas, sandra } = await weber();
+    await jonas.anfrage("/api/v1/betrieb/module", { method: "PATCH", body: { projektzeit: true } });
+    const kopf = await sitzungVon(server, jonas.betriebId);
+    const anlegen = { pfad: KUNDEN, kopf, inhalt: KUNDE };
+    const angelegt = await angehalten(server, anlegen, async () => {});
+    expect(angelegt.status).toBe(201);
+    const { kundeId } = (await angelegt.json()) as { kundeId: string };
+
+    const mitarbeiter = () => server.rolleAendern(jonas, sandra.nutzerId, "mitarbeiter");
+    const planer = () => server.rolleAendern(jonas, sandra.nutzerId, "planer");
+    expect((await angehalten(server, anlegen, mitarbeiter)).status).toBe(403);
+    expect((await planer()).status).toBe(204);
+    const loeschen = { methode: "DELETE", pfad: `${KUNDEN}/${kundeId}`, kopf, inhalt: "" };
+    expect((await angehalten(server, loeschen, mitarbeiter)).status).toBe(403);
+    expect(server.sqlite.query("SELECT kunde_id FROM kunden").all()).toHaveLength(1);
+  });
+});
+
+describe("the body of a request", () => {
+  it("is refused beyond the largest import, declared or not, and read by nobody signed out", async () => {
+    const { server, sandra } = await weber();
+    const { token } = await tokenVon(sandra);
+    const zuGross = new Uint8Array(8 * 1024 * 1024);
+    const senden = (kopf: Record<string, string>, body: BodyInit) =>
+      server.app.request(`${TEST_URL}${STEMPELN}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", ...kopf },
+        body,
+        duplex: "half",
+      } as RequestInit);
+    const strom = () => new Blob([zuGross]).stream();
+    const mit = { authorization: `Bearer ${token}` };
+    const angekuendigt = await senden(
+      { ...mit, "content-length": String(zuGross.length) },
+      zuGross,
+    );
+    expect([angekuendigt.status, await angekuendigt.json()]).toEqual([413, { fehler: "zu_gross" }]);
+    expect((await senden(mit, strom())).status).toBe(413);
+    expect((await senden({ authorization: "Bearer soll_falsch" }, strom())).status).toBe(401);
+  });
+
+  it("counts a call with a token once against its limit", async () => {
+    const { server, sandra } = await weber();
+    const ruf = mitToken(server, (await tokenVon(sandra)).token);
+    const antworten = await Promise.all(
+      Array.from({ length: AUFRUFE_JE_MINUTE - 1 }, async () => ruf(STEMPELN, { body: {} })),
+    );
+    expect(new Set(antworten.map((a) => a.status))).toEqual(new Set([400]));
+  });
+});

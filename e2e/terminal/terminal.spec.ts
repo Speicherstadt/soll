@@ -141,3 +141,33 @@ for (const theme of ["light", "dark"] as const) {
     await axe(tablet);
   });
 }
+
+test("a printed QR code is replaced or withdrawn only after asking @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  const max = { name: "Max Peters" };
+  const dialog = jonas.getByRole("dialog");
+  const knopf = (name: string) => jonas.getByRole("button", { name: t(name, max) });
+  const bild = dialog.getByRole("img", { name: t("terminal_qr_bild", max) });
+  await knopf("terminal_qr_ausstellen_name").click();
+  await expect(bild).toBeVisible();
+  await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
+
+  await knopf("terminal_qr_neu_name").click();
+  await expect(dialog).toContainText(t("terminal_qr_neu_text"));
+  await expect(bild).toHaveCount(0);
+  await axe(jonas);
+  await dialog.getByRole("button", { name: t("terminal_qr_neu"), exact: true }).click();
+  await expect(bild).toBeVisible();
+  await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
+
+  await knopf("terminal_qr_entziehen_name").click();
+  await expect(dialog).toContainText(t("terminal_qr_entziehen_text"));
+  await dialog.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(knopf("terminal_qr_entziehen_name")).toBeFocused();
+  await knopf("terminal_qr_entziehen_name").click();
+  await dialog.getByRole("button", { name: t("terminal_qr_entziehen"), exact: true }).click();
+  await expect(knopf("terminal_qr_ausstellen_name")).toBeVisible();
+});

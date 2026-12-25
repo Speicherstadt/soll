@@ -97,6 +97,9 @@ test("an NTAG 424 DNA: a forged SUN message is refused, a genuine one stamps, it
   await jonas
     .getByRole("button", { name: t("terminal_karte_entziehen_name", { name: "Max Peters" }) })
     .click();
+  const frage = jonas.getByRole("dialog");
+  await expect(frage).toContainText(t("terminal_karte_entziehen_text"));
+  await frage.getByRole("button", { name: t("terminal_qr_entziehen"), exact: true }).click();
   await expect(jonas.getByText(t("terminal_karten_keine"))).toBeVisible();
 });
 

@@ -5,6 +5,7 @@ import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { zeitpunktText } from "../zeiten/text.ts";
 import { KarteDialog, type Kartenart } from "./karteDialog.tsx";
 
@@ -26,12 +27,14 @@ export const TerminalKarten = () => {
   const personen = () => daten(personenAbfrage.data)?.personen ?? [];
   const [offen, setOffen] = createSignal(false);
   const [fehler, setFehler] = createSignal("");
+  const [gewaehlt, setGewaehlt] = createSignal<Karte | null>(null);
   const entzug = aenderung(
     (karte: Karte) => api(`${PFAD.terminalKarten}/${karte.karteId}`, { method: "DELETE" }),
     () => [alle(PFAD.terminalKarten)],
   );
   const entziehen = async (karte: Karte) => {
     const antwort = await entzug.mutate(karte);
+    setGewaehlt(null);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
   return (
@@ -63,7 +66,7 @@ export const TerminalKarten = () => {
                         variant="ghost"
                         size="sm"
                         aria-label={m.terminal_karte_entziehen_name({ name: karte().name })}
-                        onClick={() => entziehen(karte())}
+                        onClick={() => setGewaehlt(karte())}
                       >
                         {m.terminal_qr_entziehen()}
                       </Button>
@@ -79,6 +82,18 @@ export const TerminalKarten = () => {
         {m.terminal_karte_eintragen()}
       </Button>
       <Fehler text={fehler()} />
+      <Show when={gewaehlt()}>
+        {(karte) => (
+          <Rueckfrage
+            titel={m.terminal_karte_entziehen_name({ name: karte().name })}
+            text={m.terminal_karte_entziehen_text()}
+            knopf={m.terminal_qr_entziehen()}
+            laeuft={entzug.isPending}
+            onJa={() => void entziehen(karte())}
+            onSchliessen={() => setGewaehlt(null)}
+          />
+        )}
+      </Show>
       <KarteDialog offen={offen()} personen={personen()} onSchliessen={() => setOffen(false)} />
     </section>
   );

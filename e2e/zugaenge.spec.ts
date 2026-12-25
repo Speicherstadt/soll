@@ -82,7 +82,15 @@ test("a person creates a token, a program uses it, she revokes it @phone", async
   await expect(page.getByText(t("zugang_neu"))).toHaveCount(0);
   await expect(page.getByRole("row", { name: /Tabelle/ })).not.toContainText(t("zugang_nie"));
 
-  await page.getByRole("button", { name: t("zugang_widerrufen", { name: "Tabelle" }) }).click();
+  const knopf = page.getByRole("button", { name: t("zugang_widerrufen", { name: "Tabelle" }) });
+  const frage = page.getByRole("dialog");
+  await knopf.click();
+  await expect(frage).toContainText(t("zugang_widerrufen_text"));
+  await frage.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(knopf).toBeFocused();
+  expect((await programm.betrieb()).status()).toBe(200);
+  await knopf.click();
+  await frage.getByRole("button", { name: t("einladung_widerrufen"), exact: true }).click();
   await expect(page.getByText(t("zugaenge_leer"))).toBeVisible();
   expect((await programm.betrieb()).status()).toBe(401);
 });
@@ -110,5 +118,9 @@ test("revoking a token the server has already removed takes it off the list", as
   expect(weg.status()).toBe(200);
 
   await zeile.getByRole("button").click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: t("einladung_widerrufen"), exact: true })
+    .click();
   await expect(zeile).toHaveCount(0);
 });

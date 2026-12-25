@@ -8,6 +8,7 @@ import { anfrage, api, route } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { NeuesToken } from "./neuesToken.tsx";
 import { gueltigkeitText, kalendertag, tagVon } from "./text.ts";
 import { GUELTIGKEITEN, type Gueltigkeit, type Zugang } from "./typen.ts";
@@ -132,6 +133,7 @@ export const Zugaenge = () => {
   const liste = () => daten(abgefragt.data)?.zugaenge;
   const [neu, setNeu] = createSignal<{ name: string; token: string } | null>(null);
   const [fehler, setFehler] = createSignal("");
+  const [gewaehlt, setGewaehlt] = createSignal<Zugang | null>(null);
   const widerrufen = aenderung(
     (zugang: Zugang) => api(`${PFAD.zugaenge}/${zugang.zugangId}`, { method: "DELETE" }),
     AENDERT,
@@ -139,6 +141,7 @@ export const Zugaenge = () => {
   );
   const weg = async (zugang: Zugang) => {
     const antwort = await widerrufen.mutate(zugang);
+    setGewaehlt(null);
     // gone already, by the run that deletes expired ones or in another tab: what was asked for
     const erledigt = antwort.ok || antwort.fehler === "unbekannt";
     setFehler(erledigt ? "" : m.fehler_speichern());
@@ -162,9 +165,21 @@ export const Zugaenge = () => {
               when={zugaenge().length > 0}
               fallback={<p class="text-muted-foreground">{m.zugaenge_leer()}</p>}
             >
-              <Liste zugaenge={zugaenge()} widerrufen={weg} />
+              <Liste zugaenge={zugaenge()} widerrufen={setGewaehlt} />
             </Show>
             <Fehler text={fehler()} />
+            <Show when={gewaehlt()}>
+              {(zugang) => (
+                <Rueckfrage
+                  titel={m.zugang_widerrufen({ name: zugang().name })}
+                  text={m.zugang_widerrufen_text()}
+                  knopf={m.einladung_widerrufen()}
+                  laeuft={widerrufen.isPending}
+                  onJa={() => void weg(zugang())}
+                  onSchliessen={() => setGewaehlt(null)}
+                />
+              )}
+            </Show>
           </section>
         )}
       </Show>

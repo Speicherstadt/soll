@@ -6,6 +6,7 @@ import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { codeAnzeige } from "../terminal/eingabe.ts";
 import { uhrzeitText, zeitpunktText } from "../zeiten/text.ts";
 import { TerminalOffline } from "./terminalOffline.tsx";
@@ -33,6 +34,7 @@ export const TerminalGeraete = () => {
   const geraete = () => daten(abgefragt.data)?.terminals ?? [];
   const [code, setCode] = createSignal<Daten<typeof KOPPLUNG> | null>(null);
   const [fehler, setFehler] = createSignal("");
+  const [gewaehlt, setGewaehlt] = createSignal<Geraet | null>(null);
   const AENDERT = () => [alle(PFAD.terminalGeraete)];
   const anlegen = aenderung((name: string) => anfrage(KOPPLUNG, { body: { name } }), AENDERT);
   const aendern = schreiben(AENDERT);
@@ -51,7 +53,10 @@ export const TerminalGeraete = () => {
     const antwort = await aendern.mutate(auftrag);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
-  const entkoppeln = (geraet: Geraet) => nach(() => api(geraetPfad(geraet), { method: "DELETE" }));
+  const entkoppeln = async (geraet: Geraet) => {
+    await nach(() => api(geraetPfad(geraet), { method: "DELETE" }));
+    setGewaehlt(null);
+  };
   const entsperren = (geraet: Geraet) =>
     nach(() => api(`${geraetPfad(geraet)}/entsperren`, { body: {} }));
   return (
@@ -115,7 +120,7 @@ export const TerminalGeraete = () => {
                       variant="outline"
                       size="sm"
                       aria-label={m.terminal_entkoppeln_name({ name: geraet().name })}
-                      onClick={() => entkoppeln(geraet())}
+                      onClick={() => setGewaehlt(geraet())}
                     >
                       {m.terminal_entkoppeln()}
                     </Button>
@@ -127,6 +132,18 @@ export const TerminalGeraete = () => {
         </Show>
       </Loading>
       <Fehler text={fehler()} />
+      <Show when={gewaehlt()}>
+        {(geraet) => (
+          <Rueckfrage
+            titel={m.terminal_entkoppeln_name({ name: geraet().name })}
+            text={m.terminal_entkoppeln_text()}
+            knopf={m.terminal_entkoppeln()}
+            laeuft={aendern.isPending}
+            onJa={() => void entkoppeln(geraet())}
+            onSchliessen={() => setGewaehlt(null)}
+          />
+        )}
+      </Show>
     </section>
   );
 };

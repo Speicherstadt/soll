@@ -28,8 +28,9 @@ behält es im Browser. Soll speichert Code und Token nur als Hash. Mit dem Token
 Personen erkennen und für sie stempeln, sonst nichts: keine Zeiten lesen, keine Mitglieder, keine
 Einstellungen.
 
-Unter Einstellungen steht jedes Terminal mit seinem Stand. **Entkoppeln** sperrt es sofort; das
-Tablet zeigt beim nächsten Aufruf wieder die Kopplung.
+Unter Einstellungen steht jedes Terminal mit seinem Stand. **Entkoppeln** sperrt es sofort,
+nach einer Rückfrage; das Tablet zeigt beim nächsten Aufruf wieder die Kopplung. Hat es Stempelungen
+ohne Netz gespeichert, warte mit dem Entkoppeln, bis sie übertragen sind.
 
 ## PIN und QR-Code
 
@@ -239,7 +240,7 @@ Was dabei auf dem Tablet liegt und wie der Server es prüft:
   Ablehnung und trägt die Stempelung bei Bedarf mit Grund nach.
 - **Nach einem [Austritt](anmeldung.md#austritt)** zählt, wann gestempelt wurde, nicht wann übertragen:
   Einträge bis zum Ende des letzten Tages gelten, spätere lehnt der Server als unbekannt ab.
-- **Entkoppeln** wirkt auch hier: Ein widerrufenes Terminal überträgt nichts mehr.
+- **Entkoppeln** wirkt auch hier: Ein widerrufenes Terminal überträgt nichts mehr, auch nicht, was noch wartet.
 
 Fehlt dem Browser WebCrypto oder IndexedDB (etwa ohne HTTPS), stempelt das Terminal nur mit Netz
 und zeigt ohne Netz „Keine Verbindung“.

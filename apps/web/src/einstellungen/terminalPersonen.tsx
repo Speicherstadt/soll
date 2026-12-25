@@ -6,6 +6,7 @@ import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { AusweisDialog } from "./ausweis.tsx";
 
 type Person = Daten<typeof ressourcen.terminalPersonen>["personen"][number];
@@ -83,6 +84,7 @@ export const TerminalPersonen = () => {
   const [pinFuer, setPinFuer] = createSignal<Person | null>(null);
   const [ausweis, setAusweis] = createSignal<{ name: string; wert: string } | null>(null);
   const [fehler, setFehler] = createSignal("");
+  const [frage, setFrage] = createSignal<{ person: Person; neu: boolean } | null>(null);
   const ausweisPfad = (person: Person) => `/api/v1/terminal/ausweise/${person.nutzerId}` as const;
   const ausstellung = aenderung(
     (person: Person) =>
@@ -97,12 +99,14 @@ export const TerminalPersonen = () => {
   );
   const ausstellen = async (person: Person) => {
     const antwort = await ausstellung.mutate(person);
+    setFrage(null);
     if (!antwort.ok) return setFehler(m.fehler_speichern());
     setFehler("");
     setAusweis({ name: person.name, wert: antwort.daten.wert });
   };
   const entziehen = async (person: Person) => {
     const antwort = await entzug.mutate(person);
+    setFrage(null);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
   return (
@@ -145,7 +149,11 @@ export const TerminalPersonen = () => {
                         aria-label={(person().ausweis
                           ? m.terminal_qr_neu_name
                           : m.terminal_qr_ausstellen_name)({ name: person().name })}
-                        onClick={() => ausstellen(person())}
+                        onClick={() =>
+                          person().ausweis
+                            ? setFrage({ person: person(), neu: true })
+                            : void ausstellen(person())
+                        }
                       >
                         {person().ausweis ? m.terminal_qr_neu() : m.terminal_qr_ausstellen()}
                       </Button>
@@ -154,7 +162,7 @@ export const TerminalPersonen = () => {
                           variant="ghost"
                           size="sm"
                           aria-label={m.terminal_qr_entziehen_name({ name: person().name })}
-                          onClick={() => entziehen(person())}
+                          onClick={() => setFrage({ person: person(), neu: false })}
                         >
                           {m.terminal_qr_entziehen()}
                         </Button>
@@ -173,6 +181,20 @@ export const TerminalPersonen = () => {
         onSchliessen={() => setPinFuer(null)}
         onGesetzt={() => setPinFuer(null)}
       />
+      <Show when={frage()}>
+        {(gestellt) => (
+          <Rueckfrage
+            titel={(gestellt().neu ? m.terminal_qr_neu_name : m.terminal_qr_entziehen_name)({
+              name: gestellt().person.name,
+            })}
+            text={(gestellt().neu ? m.terminal_qr_neu_text : m.terminal_qr_entziehen_text)()}
+            knopf={gestellt().neu ? m.terminal_qr_neu() : m.terminal_qr_entziehen()}
+            laeuft={ausstellung.isPending || entzug.isPending}
+            onJa={() => void (gestellt().neu ? ausstellen : entziehen)(gestellt().person)}
+            onSchliessen={() => setFrage(null)}
+          />
+        )}
+      </Show>
       <AusweisDialog ausweis={ausweis()} onSchliessen={() => setAusweis(null)} />
     </section>
   );

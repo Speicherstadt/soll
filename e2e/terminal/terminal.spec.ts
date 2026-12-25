@@ -173,6 +173,32 @@ test("a printed QR code is replaced or withdrawn only after asking @terminal", a
   await expect(knopf("terminal_qr_ausstellen_name")).toBeVisible();
 });
 
+test("a double click issues one QR code, and one withdrawn elsewhere is no error @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  const max = { name: "Max Peters" };
+  const dialog = jonas.getByRole("dialog");
+  const knopf = (name: string) => jonas.getByRole("button", { name: t(name, max) });
+  const wege: string[] = [];
+  jonas.on("request", (anfrage) => {
+    if (anfrage.method() === "POST" && anfrage.url().includes("/ausweise/"))
+      wege.push(anfrage.url());
+  });
+  await knopf("terminal_qr_ausstellen_name").dblclick();
+  await expect(dialog.getByRole("img", { name: t("terminal_qr_bild", max) })).toBeVisible();
+  await jonas.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  expect(wege).toHaveLength(1);
+
+  await jonas.request.delete(wege[0] ?? "", { headers: { origin: new URL(jonas.url()).origin } });
+  await knopf("terminal_qr_entziehen_name").click();
+  await dialog.getByRole("button", { name: t("terminal_qr_entziehen"), exact: true }).click();
+  await expect(knopf("terminal_qr_ausstellen_name")).toBeVisible();
+  await expect(jonas.getByRole("alert")).toHaveCount(0);
+});
+
 test("two QR codes replaced on a slow network are both shown, none is lost @terminal", async ({
   page: jonas,
   browser,

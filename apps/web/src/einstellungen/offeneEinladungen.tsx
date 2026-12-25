@@ -5,7 +5,7 @@ import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { zeitpunktText } from "../zeiten/text.ts";
 import { fehlerText, rollenText } from "./personenText.ts";
 
@@ -30,8 +30,8 @@ export const OffeneEinladungen = (props: {
     const antwort = await senden.mutate(() =>
       api(`${PFAD.einladungen}/${einladungId}`, { method: "DELETE" }),
     );
-    setFehler(antwort.ok ? "" : fehlerText(antwort.fehler, name));
-    if (antwort.ok) props.onWiderrufen(einladungId);
+    setFehler(antwort.ok || istWeg(antwort) ? "" : fehlerText(antwort.fehler, name));
+    if (istWeg(antwort)) props.onWiderrufen(einladungId);
   };
   return (
     <Loading>

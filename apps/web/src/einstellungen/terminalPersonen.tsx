@@ -6,7 +6,7 @@ import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { type Ausweis, AusweisDialog } from "./ausweis.tsx";
 
 type Person = Daten<typeof ressourcen.terminalPersonen>["personen"][number];
@@ -83,8 +83,13 @@ export const TerminalPersonen = () => {
   const abgefragt = abfrage(ressourcen.terminalPersonen);
   const personen = () => daten(abgefragt.data)?.personen ?? [];
   const [pinFuer, setPinFuer] = createSignal<Person | null>(null);
-  /** Issued and not seen yet, shown one after another: each is shown once and cannot come back */
-  const [ausweise, setAusweise] = createSignal<Ausweis[]>([]);
+  /**
+   * Issued and not seen yet, shown one after another: each is shown once and cannot come back. One a
+   * person at most, as a newer code or its withdrawal ends the one before
+   */
+  const [ausweise, setAusweise] = createSignal<(Ausweis & { nutzerId: string })[]>([]);
+  /** For whom a code is being issued: a second click would end the code the first one brings */
+  const unterwegs = new Set<string>();
   const [fehler, setFehler] = createSignal("");
   const [frage, setFrage] = createSignal<{ person: Person; neu: boolean } | null>(null);
   const ausweisPfad = (person: Person) => `/api/v1/terminal/ausweise/${person.nutzerId}` as const;
@@ -98,17 +103,23 @@ export const TerminalPersonen = () => {
   const entzug = aenderung(
     (person: Person) => api(ausweisPfad(person), { method: "DELETE" }),
     AENDERT,
+    { immer: true },
   );
   const ausstellen = async (person: Person) => {
-    const antwort = await ausstellung.mutate(person);
+    const { nutzerId, name } = person;
+    if (unterwegs.has(nutzerId)) return;
+    unterwegs.add(nutzerId);
+    const antwort = await ausstellung.mutate(person).finally(() => unterwegs.delete(nutzerId));
     if (!antwort.ok) return setFehler(m.fehler_speichern());
     setFehler("");
-    const neu = { name: person.name, wert: antwort.daten.wert };
-    setAusweise((vorher) => [...vorher, neu]);
+    const neu = { nutzerId, name, wert: antwort.daten.wert };
+    setAusweise((vorher) => [...vorher.filter((a) => a.nutzerId !== nutzerId), neu]);
   };
   const entziehen = async (person: Person) => {
     const antwort = await entzug.mutate(person);
-    setFehler(antwort.ok ? "" : m.fehler_speichern());
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
+    if (istWeg(antwort))
+      setAusweise((vorher) => vorher.filter((a) => a.nutzerId !== person.nutzerId));
   };
   return (
     <section class="flex flex-col gap-3">

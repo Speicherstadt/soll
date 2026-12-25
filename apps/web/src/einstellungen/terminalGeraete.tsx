@@ -6,7 +6,7 @@ import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { codeAnzeige } from "../terminal/eingabe.ts";
 import { uhrzeitText, zeitpunktText } from "../zeiten/text.ts";
 import { TerminalOffline } from "./terminalOffline.tsx";
@@ -38,7 +38,7 @@ export const TerminalGeraete = () => {
   const [gewaehlt, setGewaehlt] = createSignal<Geraet | null>(null);
   const AENDERT = () => [alle(PFAD.terminalGeraete)];
   const anlegen = aenderung((name: string) => anfrage(KOPPLUNG, { body: { name } }), AENDERT);
-  const aendern = schreiben(AENDERT);
+  const aendern = schreiben(AENDERT, { immer: true });
   const koppeln = async (event: SubmitEvent) => {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
@@ -54,7 +54,10 @@ export const TerminalGeraete = () => {
     const antwort = await aendern.mutate(auftrag);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
-  const entkoppeln = (geraet: Geraet) => nach(() => api(geraetPfad(geraet), { method: "DELETE" }));
+  const entkoppeln = async (geraet: Geraet) => {
+    const antwort = await aendern.mutate(() => api(geraetPfad(geraet), { method: "DELETE" }));
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
+  };
   const entsperren = (geraet: Geraet) =>
     nach(() => api(`${geraetPfad(geraet)}/entsperren`, { body: {} }));
   return (

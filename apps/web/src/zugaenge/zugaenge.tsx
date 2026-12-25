@@ -8,7 +8,7 @@ import { anfrage, api, route } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { NeuesToken } from "./neuesToken.tsx";
 import { gueltigkeitText, kalendertag, tagVon } from "./text.ts";
 import { GUELTIGKEITEN, type Gueltigkeit, type Zugang } from "./typen.ts";
@@ -142,9 +142,8 @@ export const Zugaenge = () => {
   );
   const weg = async (zugang: Zugang) => {
     const antwort = await widerrufen.mutate(zugang);
-    // gone already, by the run that deletes expired ones or in another tab: what was asked for
-    const erledigt = antwort.ok || antwort.fehler === "unbekannt";
-    setFehler(erledigt ? "" : m.fehler_speichern());
+    // the run that deletes expired ones may have been first
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
   };
   return (
     <Loading>

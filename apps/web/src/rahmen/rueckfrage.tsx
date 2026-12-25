@@ -1,6 +1,11 @@
 import { Button, Dialog } from "@soll/ui";
 import { createSignal } from "solid-js";
+import type { Antwort } from "../api.ts";
 import { m } from "../paraglide/messages.js";
+
+/** Whether something is gone as asked: taken away now, or already, in another tab or by a first tap */
+export const istWeg = (antwort: Antwort<unknown>): boolean =>
+  antwort.ok || antwort.fehler === "unbekannt";
 
 /** To the heading, if the focus is nowhere: on the body, or still in a dialog that has closed */
 const fokusHolen = (ueberschrift: string) => {

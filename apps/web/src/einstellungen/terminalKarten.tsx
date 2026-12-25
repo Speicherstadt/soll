@@ -5,7 +5,7 @@ import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { zeitpunktText } from "../zeiten/text.ts";
 import { KarteDialog, type Kartenart } from "./karteDialog.tsx";
 
@@ -32,10 +32,11 @@ export const TerminalKarten = () => {
   const entzug = aenderung(
     (karte: Karte) => api(`${PFAD.terminalKarten}/${karte.karteId}`, { method: "DELETE" }),
     () => [alle(PFAD.terminalKarten)],
+    { immer: true },
   );
   const entziehen = async (karte: Karte) => {
     const antwort = await entzug.mutate(karte);
-    setFehler(antwort.ok ? "" : m.fehler_speichern());
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
   };
   return (
     <section class="flex flex-col items-start gap-3">

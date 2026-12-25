@@ -1,5 +1,5 @@
 import { istTag } from "@soll/arbeitszeit";
-import { kurzerText, objekt } from "../abzug-gemeinsam.ts";
+import { kurzerText, objekt, personen } from "../abzug-gemeinsam.ts";
 import { type LeseFehler, MAX_DATENSAETZE, MAX_TEXT } from "../modell.ts";
 import { berlinerUhr } from "../uhr.ts";
 import { ABZUG_VERSION, CLOCKIFY_FORMAT, TOGGL_FORMAT } from "./abzug.ts";
@@ -143,8 +143,8 @@ const eintragAufnehmen = (
   }
   const nutzerFeld = anbieter === "toggl" ? "user_id" : "userId";
   const nutzerId = idVon(s[nutzerFeld]);
-  const person = nutzerId === null ? undefined : b.nutzer.get(nutzerId);
-  if (person === undefined) return { grund: "person_fehlt", feld: nutzerFeld };
+  if (nutzerId === null || !b.nutzer.has(nutzerId))
+    return { grund: "person_fehlt", feld: nutzerFeld };
 
   const spanne = spanneLesen(anbieter, s);
   if ("grund" in spanne) return spanne;
@@ -178,7 +178,7 @@ const eintragAufnehmen = (
 
   b.eintraege.push({
     zeile,
-    person,
+    person: nutzerId,
     kunde,
     projekt,
     aufgabe,
@@ -228,5 +228,8 @@ export const abzugLesen = (
     if (fehler) bestand.fehler.push({ zeile: nr, ...fehler });
   });
 
-  return { eintraege: bestand.eintraege, staemme: bestand.staemme, fehler: bestand.fehler };
+  // the name is known once every user is read: two of the same name keep their id with it
+  const name = personen([...bestand.nutzer].map(([id, wort]) => ({ id, name: wort })));
+  const eintraege = bestand.eintraege.map((e) => ({ ...e, person: name(e.person) }));
+  return { eintraege, staemme: bestand.staemme, fehler: bestand.fehler };
 };

@@ -2,11 +2,11 @@ import type { Zuordnung } from "@soll/import";
 import type { Db } from "../../db/oeffnen.ts";
 import { standortVorhanden } from "../dienstplan/index.ts";
 import { buchbar, kundenLesen, projekteLesen, taetigkeitenLesen } from "../projektzeit/index.ts";
-import { erfassteMitglieder } from "./stand.ts";
+import { buchendeMitglieder } from "./stand.ts";
 
 /*
  * Whether a mapping names only what belongs to the business (BAULISTE.md S-701): members who
- * stamp, customers, orders and activities of its own. A person or a customer of another business is refused
+ * stamp or book project time, customers, orders and activities of its own. A person or a customer of another business is refused
  * before anything is planned, so no import ever writes into another business's rows.
  */
 
@@ -48,7 +48,8 @@ export const zuordnungPruefen = (
   betriebId: string,
   zuordnung: Zuordnung,
 ): ZuordnungFehler | null => {
-  const mitglieder = new Set(erfassteMitglieder(db, betriebId).map((m) => m.nutzerId));
+  // whoever stamps books too; the plan refuses the times and absences of whoever only books
+  const mitglieder = new Set(buchendeMitglieder(db, betriebId).map((m) => m.nutzerId));
   const personen = Object.values(zuordnung.personen).filter((id): id is string => id !== null);
   if (personen.some((id) => !mitglieder.has(id))) return "person_unbekannt";
   const kunden = new Set(kundenLesen(db, betriebId).map((k) => k.kundeId));

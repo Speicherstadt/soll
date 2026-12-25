@@ -96,6 +96,24 @@ test("subscribes this device, chooses reminders and sets the business's times @p
   expect((await ansicht(page)).geraete).toBe(0);
 });
 
+test("signing out takes this device off the person's reminders @phone", async ({ page }) => {
+  await pushErsatz(page);
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await page.getByRole("button", { name: t("erinnerungen_einschalten") }).click();
+  await expect(page.getByText(t("erinnerungen_geraet_an"))).toBeVisible();
+  const abgemeldet = page.waitForResponse(
+    (antwort) => antwort.url().endsWith(`${PFAD}/abos`) && antwort.request().method() === "DELETE",
+  );
+  await page.goto("/einstellungen");
+  await page.getByRole("tab", { name: t("einstellungen_tab_konto") }).click();
+  await page.getByRole("button", { name: t("abmelden") }).click();
+  // the server took the device back while the session still lived
+  expect((await abgemeldet).status()).toBe(204);
+  await expect(page).toHaveURL(/\/anmelden$/);
+  expect(await page.evaluate(() => sessionStorage.getItem("push-ersatz"))).toBeNull();
+});
+
 test("refuses times out of their limits @phone", async ({ page }) => {
   await betriebAnlegen(page);
   await page.goto("/einstellungen");

@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull, or } from "drizzle-orm";
 import { account, passkey, session, user } from "../../db/auth-schema.ts";
 import type { Db } from "../../db/oeffnen.ts";
 import {
@@ -25,21 +25,32 @@ const kontoVon = (db: Db, nutzerId: string) => {
         email: zeile.email,
         emailBestaetigt: zeile.emailVerified,
         benutzername: zeile.username,
+        benutzernameAngezeigt: zeile.displayUsername,
+        bild: zeile.image,
         angelegtAm: iso(zeile.createdAt),
         geaendertAm: iso(zeile.updatedAt),
       }
     : null;
 };
 
-/** Sessions in this business: when, until when, from which address and browser */
+/**
+ * Sessions in this business and those with none chosen yet: when, last renewed, until when, from which
+ * address and browser. One in another business is that business's to tell about.
+ */
 const sitzungenVon = (db: Db, betriebId: string, nutzerId: string) =>
   db
     .select()
     .from(session)
-    .where(and(eq(session.userId, nutzerId), eq(session.activeOrganizationId, betriebId)))
+    .where(
+      and(
+        eq(session.userId, nutzerId),
+        or(eq(session.activeOrganizationId, betriebId), isNull(session.activeOrganizationId)),
+      ),
+    )
     .all()
     .map((zeile) => ({
       angelegtAm: iso(zeile.createdAt),
+      zuletztErneuertAm: iso(zeile.updatedAt),
       gueltigBis: iso(zeile.expiresAt),
       ipAdresse: zeile.ipAddress,
       browser: zeile.userAgent,

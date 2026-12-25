@@ -72,7 +72,7 @@ export const aenderbare = (
   return imNachweis(db, kontext.betriebId, buchungId) ? nein("unterschrieben") : ok(zeile);
 };
 
-/** Why a change is refused: the span, what it is on (only when that changes), an overlap */
+/** Why a change is refused: the span, what it is on, an overlap; each only when that changes */
 const aenderungPruefen = (
   db: Db,
   kontext: Kontext,
@@ -82,8 +82,12 @@ const aenderungPruefen = (
   const beginn = aenderung.beginn ?? zeile.beginn;
   if (zeile.ende === null && aenderung.ende !== undefined) return "laeuft";
   const ende = aenderung.ende ?? zeile.ende;
-  const spanne =
-    ende === null
+  // a stopwatch forgotten for more than a day leaves a span nobody may enter by hand: only a new
+  // span is checked, so its note, order or activity still change
+  const spanneNeu = beginn !== zeile.beginn || ende !== zeile.ende;
+  const spanne = !spanneNeu
+    ? null
+    : ende === null
       ? beginn <= kontext.jetzt
         ? null
         : "spanne"
@@ -97,7 +101,8 @@ const aenderungPruefen = (
   return (
     spanne ??
     (bezugNeu ? bezugPruefen(db, kontext.betriebId, bezug) : null) ??
-    (ueberschneidende(db, kontext.betriebId, zeile.nutzerId, { beginn, ende }, zeile.buchungId)
+    (spanneNeu &&
+    ueberschneidende(db, kontext.betriebId, zeile.nutzerId, { beginn, ende }, zeile.buchungId)
       ? "ueberschneidung"
       : null)
   );

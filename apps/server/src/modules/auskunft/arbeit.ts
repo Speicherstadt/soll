@@ -8,7 +8,9 @@ import {
   modellzuordnungen,
   monatsabschluesse,
   schichten,
+  standorte,
   stempelungen,
+  terminals,
 } from "../../db/schema.ts";
 import { iso } from "./zeit.ts";
 
@@ -20,8 +22,35 @@ import { iso } from "./zeit.ts";
 
 type Name = (nutzerId: string) => string;
 
-const stempelVon = (db: Db, betriebId: string, nutzerId: string, name: Name) =>
-  db
+/** The business's sites by id, for where a shift is */
+const standortVon = (db: Db, betriebId: string) => {
+  const namen = new Map(
+    db
+      .select({ id: standorte.standortId, name: standorte.name })
+      .from(standorte)
+      .where(eq(standorte.betriebId, betriebId))
+      .all()
+      .map((ort) => [ort.id, ort.name]),
+  );
+  return (standortId: string) => ({ standortId, name: namen.get(standortId) ?? "" });
+};
+
+/** The tablets by id, with their name only: their hashes and key are the business's secrets */
+const terminalVon = (db: Db, betriebId: string) => {
+  const namen = new Map(
+    db
+      .select({ id: terminals.terminalId, name: terminals.name })
+      .from(terminals)
+      .where(eq(terminals.betriebId, betriebId))
+      .all()
+      .map((tablet) => [tablet.id, tablet.name]),
+  );
+  return (terminalId: string) => ({ terminalId, name: namen.get(terminalId) ?? "" });
+};
+
+const stempelVon = (db: Db, betriebId: string, nutzerId: string, name: Name) => {
+  const terminal = terminalVon(db, betriebId);
+  return db
     .select()
     .from(stempelungen)
     .where(and(eq(stempelungen.betriebId, betriebId), eq(stempelungen.nutzerId, nutzerId)))
@@ -42,11 +71,13 @@ const stempelVon = (db: Db, betriebId: string, nutzerId: string, name: Name) =>
       nummer: z.nummer,
       signiert: z.signatur !== null,
       offline: z.offline,
+      terminal: z.terminalId === null ? null : terminal(z.terminalId),
       // taken over from another tool (S-701): the import, the tool and the id there
       ...(z.externQuelle === null
         ? {}
         : { uebernommen: { importId: z.importId, quelle: z.externQuelle, kennung: z.externId } }),
     }));
+};
 
 const gegeneintraegeVon = (db: Db, betriebId: string, nutzerId: string, name: Name) =>
   db
@@ -122,6 +153,7 @@ const modelleVon = (db: Db, betriebId: string, nutzerId: string) => {
         lohnArt: m.lohnArt,
         lohnCent: m.lohnCent,
         minijob: m.minijob,
+        pausenabzug: m.pausenabzug,
         zuschlagssaetze: JSON.parse(m.zuschlagssaetze) as Record<string, number>,
       },
     };
@@ -129,8 +161,9 @@ const modelleVon = (db: Db, betriebId: string, nutzerId: string) => {
 };
 
 /** The person's shifts in the plan, drafts included: they are data about the person too */
-const schichtenVon = (db: Db, betriebId: string, nutzerId: string) =>
-  db
+const schichtenVon = (db: Db, betriebId: string, nutzerId: string) => {
+  const standort = standortVon(db, betriebId);
+  return db
     .select()
     .from(schichten)
     .where(and(eq(schichten.betriebId, betriebId), eq(schichten.nutzerId, nutzerId)))
@@ -138,6 +171,7 @@ const schichtenVon = (db: Db, betriebId: string, nutzerId: string) =>
     .all()
     .map((z) => ({
       schichtId: z.schichtId,
+      standort: standort(z.standortId),
       tag: z.tag,
       beginn: iso(z.beginn),
       ende: iso(z.ende),
@@ -149,6 +183,7 @@ const schichtenVon = (db: Db, betriebId: string, nutzerId: string) =>
         ? {}
         : { uebernommen: { importId: z.importId, quelle: z.externQuelle, kennung: z.externId } }),
     }));
+};
 
 const geraeteVon = (db: Db, betriebId: string, nutzerId: string) =>
   db

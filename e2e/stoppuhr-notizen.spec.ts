@@ -226,3 +226,34 @@ test("the first arrow after a choice marks what goes on from the note chosen", a
   await expect(vorschlaege(page)).toHaveText(["Lager geräumt"]);
   await expect(vorschlaege(page).first()).toHaveAttribute("aria-selected", "true");
 });
+
+test("a note changes on a booking longer than a day without cutting its time", async ({ page }) => {
+  await mitNotizen(page);
+  // a stopwatch forgotten for 25 hours: nobody can enter one, so the answer of the day stretches it
+  await page.route(
+    (url) => url.pathname === `${PZ}/stoppuhr`,
+    async (route) => {
+      const antwort = await route.fetch();
+      const stand = await antwort.json();
+      const buchungen = stand.buchungen.map((b: { notiz: string; beginn: number }) =>
+        b.notiz === "Lager geräumt" ? { ...b, ende: b.beginn + 25 * 60 * 60_000 } : b,
+      );
+      await route.fulfill({ response: antwort, json: { ...stand, buchungen } });
+    },
+  );
+  const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(
+    Date.now() - 2 * TAG_MS,
+  );
+  await stoppuhr(page).getByLabel(t("stoppuhr_tag"), { exact: true }).fill(tag);
+  const zeile = stoppuhr(page).getByRole("row", { name: /Lager geräumt/ });
+  await zeile
+    .getByRole("button", { name: new RegExp(t("buchung_aendern").split("{name}")[1] ?? "") })
+    .first()
+    .click();
+  const dialog = page.getByRole("dialog", { name: t("buchung_titel_aendern") });
+  await dialog.getByLabel(t("stoppuhr_notiz")).fill("Lager und Hof geräumt");
+  const gesendet = page.waitForRequest((anfrage) => anfrage.method() === "PATCH");
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  const { beginn, ende } = (await gesendet).postDataJSON();
+  expect(ende - beginn).toBe(25 * 60 * 60_000);
+});

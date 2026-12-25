@@ -33,9 +33,8 @@ export type MitgliedErgebnis =
 export type Aufrufer = Kontext & { sitzungId: string | null };
 
 /**
- * The caller as they are inside the transaction that writes. The route checked them before it read
- * the body, and a request held back in between would still carry a role, a membership or a session
- * that ended meanwhile.
+ * The caller as they are inside the transaction that writes. The route checked them once the body was
+ * there (routes/kontext.ts); here nothing can come between the check and the write.
  */
 const aufruferIn = (db: Db, wer: Aufrufer): Mitgliedschaft | undefined => {
   const sitzung = and(eq(session.id, wer.sitzungId ?? ""), eq(session.userId, wer.akteur));

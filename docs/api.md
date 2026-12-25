@@ -24,7 +24,8 @@ Zugänge.
   die Rolle, die seine Person in diesem Moment im Betrieb hat. Wird aus der Mitarbeiterin eine
   Planerin, darf ihr Token beim nächsten Aufruf, was eine Planerin darf; wer den Betrieb verlässt,
   dessen Zugänge gelten nach dem letzten Tag nicht mehr und bei einem Wiedereintritt auch nicht
-  wieder; nur ein zurückgenommener [Austritt](anmeldung.md#austritt) stellt sie her.
+  wieder; nur ein zurückgenommener [Austritt](anmeldung.md#austritt) stellt sie her. Es zählt der
+  Moment, in dem die Anfrage vollständig angekommen ist.
 - **Ein Betrieb**: Ein Token gehört zu dem Betrieb, in dem es angelegt wurde. Wer in zwei Betrieben
   arbeitet, legt in jedem einen eigenen Zugang an.
 - **Widerrufen**: Jeder Zugang lässt sich in der Liste widerrufen; danach antwortet die API mit 401.
@@ -51,6 +52,7 @@ curl -H "Authorization: Bearer soll_…" https://soll.example/api/v1/arbeitszeit
 | 403 `kein_mitglied` | die Person gehört nicht mehr zum Betrieb |
 | 403 `keine_berechtigung` | die Rolle darf das nicht |
 | 403 `modul_aus` | das Modul der Route ist im Betrieb abgeschaltet |
+| 413 `zu_gross` | der Inhalt der Anfrage ist größer als etwa 6,7 MiB (eine Import-Datei darf 5 MiB haben) |
 | 429 `zu_viele_anfragen` | mehr als 120 Aufrufe in der Minute mit diesem Token; `Retry-After` nennt die Sekunden |
 
 Ein falsches Token wird abgelehnt, auch wenn daneben eine Sitzung mitkommt. Was über ein Token

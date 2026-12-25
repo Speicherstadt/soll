@@ -5,6 +5,7 @@ import { darf, type Recht } from "../auth/rollen.ts";
 import type { Db } from "../db/oeffnen.ts";
 import { type Modul, modulAktiv } from "../modules/betrieb/index.ts";
 import { aktivesMitglied } from "../modules/mitglieder/index.ts";
+import { koerperLesen, MAX_KOERPER } from "./koerper.ts";
 import {
   type Abgelehnt,
   type Angemeldet,
@@ -55,13 +56,29 @@ export const abgelehnt = (c: Context, anmeldung: Abgelehnt) => {
   return c.json({ fehler: anmeldung.fehler }, anmeldung.status);
 };
 
+/** Reads the body in full and hands it on; false without one, an answer when it is refused */
+const koerperVorab = async (c: Context<Anfrage>) => {
+  if (!c.req.raw.body) return false;
+  const koerper = await koerperLesen(c.req.raw, MAX_KOERPER).catch(() => null);
+  if (koerper === null) return c.json({ fehler: "ungueltig" }, 400);
+  if (koerper === "zu_gross") return c.json({ fehler: "zu_gross" }, 413);
+  const { url, method, headers, signal } = c.req.raw;
+  c.req.raw = new Request(url, { method, headers, signal, body: koerper });
+  return true;
+};
+
 /**
  * A signed-in member of the business chosen in the session, or the person of a personal access
  * token in the token's business. State-changing cookie requests must pass the origin check
  * (Sec-Fetch-Site: same-origin, or Origin/Referer matching the instance URL) to stop cross-site
  * and sibling-subdomain CSRF. The role comes from Soll's mirror of the membership at every call,
- * so a new role holds at once and whoever left the business has no access after their last day, and a token never carries more than
- * its person's role. A wrong token is refused, never answered from a session beside it.
+ * so a new role holds at once and whoever left the business has no access after their last day, and
+ * a token never carries more than its person's role. A wrong token is refused, never answered from a
+ * session beside it.
+ *
+ * A body may arrive long after its headers, and the person may have left or lost the role by then.
+ * So it is read here, up to `MAX_KOERPER`, and who calls is asked again once it is complete; before
+ * it only so that nobody signed out makes the server keep a body.
  */
 export const angemeldet = (
   auth: Auth,
@@ -76,10 +93,16 @@ export const angemeldet = (
       return c.json({ fehler: "herkunft_verboten" }, 403);
     }
     const intern = (c.env as Record<symbol, unknown> | undefined)?.[MCP_INTERN] === true;
-    const anmeldung =
+    const anmelden = (zaehlen: boolean) =>
       token === null
-        ? await sitzungAnmelden(auth, db, c.req.raw.headers, zugang.jetzt())
-        : tokenAnmelden(db, zugang, token, { zaehlen: !intern });
+        ? sitzungAnmelden(auth, db, c.req.raw.headers, zugang.jetzt())
+        : tokenAnmelden(db, zugang, token, { zaehlen });
+    const vorab = await anmelden(!intern);
+    if (!vorab.ok) return abgelehnt(c, vorab);
+    const gelesen = await koerperVorab(c);
+    if (typeof gelesen !== "boolean") return gelesen;
+    // also after an empty body: it may have been held back just the same
+    const anmeldung = gelesen ? await anmelden(false) : vorab;
     if (!anmeldung.ok) return abgelehnt(c, anmeldung);
     c.set("nutzerId", anmeldung.nutzerId);
     c.set("betriebId", anmeldung.betriebId);

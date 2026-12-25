@@ -187,9 +187,10 @@ ihren **letzten Tag im Betrieb** ein. Der Tag darf in der Zukunft liegen, heute 
 | --- | --- |
 | alles wie bisher: anmelden, stempeln, Kalender | in diesem Betrieb nichts mehr: keine Anmeldung, weder mit Passwort noch mit Passkey, und keine offene Sitzung, kein Terminal (PIN, QR-Code, Karte), kein [Zugang zur API](api.md), kein Kalender-Feed, keine Push-Nachricht und keine Erinnerung, kein offener Link für ein neues Passwort |
 
-Der Server vergleicht den Tag bei jeder Anfrage mit dem Datum in Berlin; es braucht keinen Zeitgeber,
-damit der Zugang endet. Soll er **sofort** enden, trägt der Inhaber gestern ein. Endet die letzte
-Schicht erst nach Mitternacht, ist der letzte Tag der, an dem sie endet, sonst fehlt das „Gehen“.
+Der Server vergleicht den Tag bei jeder Anfrage mit dem Datum in Berlin, und zwar erst, wenn sie
+vollständig angekommen ist; es braucht keinen Zeitgeber, damit der Zugang endet. Soll er **sofort**
+enden, trägt der Inhaber gestern ein. Endet die letzte Schicht erst nach Mitternacht, ist der letzte
+Tag der, an dem sie endet, sonst fehlt das „Gehen“.
 
 **Was bleibt**: Stempelungen, Abwesenheiten, Stundenzettel, Monatsabschlüsse und die Audit-Kette. Der
 Austritt löscht nichts; wie lange was bleibt, steht im [Löschkonzept](loeschkonzept.md). In der

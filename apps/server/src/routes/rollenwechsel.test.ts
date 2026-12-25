@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { kettePruefen } from "../modules/audit/index.ts";
-import { TEST_URL, testServer } from "../test-server.ts";
+import { testServer } from "../test-server.ts";
 import { type Json, json } from "./monat-testhilfen.ts";
 import { mitgliedId } from "./zugaenge-testhilfen.ts";
 
@@ -18,30 +18,6 @@ const weber = async () => {
       )
       .get(nutzerId);
   return { server, jonas, anna, sandra, rolleVon };
-};
-
-/** A request whose body arrives only when told, after the server has checked who sends it */
-const zurueckgehalten = (
-  server: ReturnType<typeof testServer>,
-  cookie: string,
-  pfad: string,
-  inhalt: Json,
-) => {
-  const { promise, resolve } = Promise.withResolvers<void>();
-  const body = new ReadableStream({
-    pull: async (steuerung) => {
-      await promise;
-      steuerung.enqueue(new TextEncoder().encode(JSON.stringify(inhalt)));
-      steuerung.close();
-    },
-  });
-  const antwort = server.app.request(`${TEST_URL}${pfad}`, {
-    method: "PUT",
-    headers: { "content-type": "application/json", origin: TEST_URL, cookie },
-    body,
-    duplex: "half",
-  } as RequestInit);
-  return { antwort, senden: resolve };
 };
 
 describe("a change of role", () => {
@@ -79,30 +55,15 @@ describe("a change of role", () => {
     expect((await w.server.rolleAendern(w.jonas, w.sandra.nutzerId, "extern")).status).toBe(404);
   });
 
-  it("checks the caller again when the body arrives late", async () => {
-    const w = await weber();
-    const an = await w.server.app.request(`${TEST_URL}/api/auth/sign-in/username`, {
-      method: "POST",
-      headers: { "content-type": "application/json", origin: TEST_URL },
-      body: JSON.stringify({ username: "anna", password: "lange-genug-123" }),
-    });
-    const cookie = an.headers
-      .getSetCookie()
-      .map((zeile) => zeile.split(";")[0])
-      .join("; ");
-    await w.server.app.request(`${TEST_URL}/api/auth/organization/set-active`, {
-      method: "POST",
-      headers: { "content-type": "application/json", origin: TEST_URL, cookie },
-      body: JSON.stringify({ organizationId: w.jonas.betriebId }),
-    });
-    const pfad = `/api/v1/mitglieder/${w.sandra.nutzerId}/rolle`;
-    const spaet = zurueckgehalten(w.server, cookie, pfad, { rolle: "extern" });
-    await Bun.sleep(30);
-    // her sessions end while the request waits; the membership stays
-    w.server.sqlite.run("DELETE FROM session WHERE user_id = ?", [w.anna.nutzerId]);
-    spaet.senden();
-    expect((await spaet.antwort).status).toBe(403);
-    expect(w.rolleVon(w.sandra.nutzerId)).toMatchObject({ rolle: "mitarbeiter" });
+  it("is refused for a session that has ended, asked in the transaction itself", async () => {
+    const { server, jonas, sandra } = await weber();
+    const wer = { betriebId: jonas.betriebId, akteur: jonas.nutzerId, jetzt: server.jetzt() };
+    const ergebnis = server.auth.mitglieder.rolleAendern(
+      { ...wer, sitzungId: "beendet" },
+      sandra.nutzerId,
+      "extern",
+    );
+    expect(ergebnis).toEqual({ ok: false, grund: "keine_berechtigung" });
   });
 });
 

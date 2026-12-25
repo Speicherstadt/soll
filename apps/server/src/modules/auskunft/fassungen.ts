@@ -1,5 +1,6 @@
-import { sql } from "drizzle-orm";
+import { and, asc, eq, inArray, like } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
+import { auditGlieder, auditInhalte } from "../../db/schema.ts";
 import type { TabellenName } from "../audit/index.ts";
 import { FELDER, type Felder } from "./fassungsfelder.ts";
 import { iso } from "./zeit.ts";
@@ -27,27 +28,71 @@ type Stand = {
 /** The columns that name whose row it is; schichttausche and einladungen have none called nutzerId */
 const PERSONENFELDER = ["nutzerId", "angenommenVon", "anbieterId", "anNutzerId", "uebernehmerId"];
 
+/** The links of one row in order, to find what followed a content */
+const gliederVon = (db: Db, betriebId: string, tabelle: string, zeile: string) =>
+  db
+    .select({
+      seq: auditGlieder.seq,
+      zeitpunkt: auditGlieder.zeitpunkt,
+      aktion: auditGlieder.aktion,
+    })
+    .from(auditGlieder)
+    .where(
+      and(
+        eq(auditGlieder.betriebId, betriebId),
+        eq(auditGlieder.tabelle, tabelle),
+        eq(auditGlieder.zeile, zeile),
+      ),
+    )
+    .orderBy(asc(auditGlieder.seq))
+    .all();
+
 const staendeVon = (db: Db, betriebId: string, nutzerId: string): Stand[] => {
-  const personen = sql.join(
-    PERSONENFELDER.map((feld) => sql`json_extract(i.inhalt, ${`$.${feld}`})`),
-    sql`, `,
-  );
-  const tabellen = sql.join(
-    Object.keys(FELDER).map((name) => sql`${name}`),
-    sql`, `,
-  );
-  return db.all<Stand>(sql`
-    SELECT g.seq, g.tabelle, g.zeile, g.zeitpunkt, i.inhalt,
-      n.seq AS danachSeq, n.zeitpunkt AS danachZeitpunkt, n.aktion AS danachAktion
-    FROM audit_glieder g
-    JOIN audit_inhalte i ON i.betrieb_id = g.betrieb_id AND i.seq = g.seq
-    LEFT JOIN audit_glieder n ON n.betrieb_id = g.betrieb_id AND n.seq = (
-      SELECT min(x.seq) FROM audit_glieder x
-      WHERE x.betrieb_id = g.betrieb_id AND x.tabelle = g.tabelle AND x.zeile = g.zeile
-        AND x.seq > g.seq)
-    WHERE g.betrieb_id = ${betriebId} AND g.tabelle IN (${tabellen})
-      AND ${nutzerId} IN (${personen})
-    ORDER BY g.seq`);
+  const nennt = (inhalt: string) => {
+    const zeile = JSON.parse(inhalt) as Record<string, unknown>;
+    return PERSONENFELDER.some((feld) => zeile[feld] === nutzerId);
+  };
+  const staende = db
+    .select({
+      seq: auditGlieder.seq,
+      tabelle: auditGlieder.tabelle,
+      zeile: auditGlieder.zeile,
+      zeitpunkt: auditGlieder.zeitpunkt,
+      inhalt: auditInhalte.inhalt,
+    })
+    .from(auditGlieder)
+    .innerJoin(
+      auditInhalte,
+      and(
+        eq(auditInhalte.betriebId, auditGlieder.betriebId),
+        eq(auditInhalte.seq, auditGlieder.seq),
+      ),
+    )
+    .where(
+      and(
+        eq(auditGlieder.betriebId, betriebId),
+        inArray(auditGlieder.tabelle, Object.keys(FELDER)),
+        // only narrows down: whose content it is, `nennt` decides by the column
+        like(auditInhalte.inhalt, `%${nutzerId}%`),
+      ),
+    )
+    .orderBy(asc(auditGlieder.seq))
+    .all()
+    .filter((stand) => nennt(stand.inhalt));
+  const glieder = new Map<string, ReturnType<typeof gliederVon>>();
+  return staende.map((stand) => {
+    const schluessel = `${stand.tabelle} ${stand.zeile}`;
+    const reihe = glieder.get(schluessel) ?? gliederVon(db, betriebId, stand.tabelle, stand.zeile);
+    glieder.set(schluessel, reihe);
+    const danach = reihe.find((glied) => glied.seq > stand.seq);
+    return {
+      ...stand,
+      tabelle: stand.tabelle as Stand["tabelle"],
+      danachSeq: danach?.seq ?? null,
+      danachZeitpunkt: danach?.zeitpunkt ?? null,
+      danachAktion: danach?.aktion ?? null,
+    };
+  });
 };
 
 /** The columns the copy may show, converted; a column the stored version did not have yet is left out */

@@ -35,6 +35,10 @@ import type { NeueAbwesenheit, NeuerSaldo, PlanGrund, Stand } from "./plan-typen
 export const erfassteMitglieder = (db: Db, betriebId: string): MitgliedMitName[] =>
   mitgliederMitNamen(db, betriebId).filter((mitglied) => darf(mitglied.rolle, "stempeln"));
 
+/** The members who book project time (S-602): external staff too, who do not stamp */
+export const buchendeMitglieder = (db: Db, betriebId: string): MitgliedMitName[] =>
+  mitgliederMitNamen(db, betriebId).filter((mitglied) => darf(mitglied.rolle, "projekte:lesen"));
+
 /** Loads once per person */
 const jePerson = <T>(laden: (nutzerId: string) => T) => {
   const geladen = new Map<string, T>();
@@ -136,6 +140,7 @@ export const standLesen = (db: Db, betriebId: string, quelle: string, jetzt: num
       dienstplan: modulAktiv(db, betriebId, "dienstplan"),
     },
     mitglieder: new Set(erfassteMitglieder(db, betriebId).map((m) => m.nutzerId)),
+    bucher: new Set(buchendeMitglieder(db, betriebId).map((m) => m.nutzerId)),
     vorhanden: {
       stempelungen: kennungen.stempelungen,
       abwesenheiten: kennungen.abwesenheiten,

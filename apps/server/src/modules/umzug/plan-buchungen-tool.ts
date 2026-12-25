@@ -37,9 +37,7 @@ const personVon = (
 ): string | ToolBuchungsergebnis => {
   const nutzerId = zuordnung.personen[satz.person] ?? null;
   if (nutzerId === null) return { art: "ausgelassen" };
-  return stand.mitglieder.has(nutzerId)
-    ? nutzerId
-    : { art: "abgelehnt", grund: "person_unbekannt" };
+  return stand.bucher.has(nutzerId) ? nutzerId : { art: "abgelehnt", grund: "person_unbekannt" };
 };
 
 export const toolBuchungPlanen = (

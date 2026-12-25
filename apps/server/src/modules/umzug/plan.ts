@@ -148,7 +148,9 @@ const zeitenPlanen = (
   for (const zeit of daten.zeiten) {
     const nutzerId = personVon(bau, "zeiten", zeit, zuordnung, stand);
     if (nutzerId === null) {
-      verworfen.add(zeit.externalId);
+      // external staff have no recorded times; the booking the tool kept for the time is still theirs
+      const person = zuordnung.personen[zeit.person] ?? "";
+      if (!stand.bucher.has(person) || stand.mitglieder.has(person)) verworfen.add(zeit.externalId);
       continue;
     }
     const fund = zeitWieder(zeit, nutzerId, stand.vorhanden.stempelungen);

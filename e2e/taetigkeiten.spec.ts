@@ -59,3 +59,13 @@ test("a business without employees sees none of them and reads what to do @phone
   await page.getByRole("button", { name: t("taetigkeit_einblenden", fahrt) }).click();
   await expect(await auswahl(page)).toHaveText([fahrt.name]);
 });
+
+test("the overview names the fixed activities instead of showing empty labels @phone", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  await page.goto("/projekte");
+  const karte = page.getByRole("main").locator("dl").first();
+  for (const name of ["fahrt", "werkstatt", "lager", "schulung"])
+    await expect(karte.getByText(t(`taetigkeit_${name}`), { exact: true })).toBeVisible();
+});

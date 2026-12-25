@@ -213,7 +213,8 @@ Arbeitszeit neben dem Stempelknopf, am Handy darunter; ohne (Solo) allein über 
 
 Die Person ändert, trägt nach und löscht ihre eigenen Buchungen, Inhaber und Planer die aller
 Personen. Eine Buchung von Hand ist abgeschlossen: Sie endet nach ihrem Beginn, nicht in der Zukunft
-und höchstens 24 Stunden danach (`422 spanne`). Buchungen derselben Person überschneiden sich nicht
+und höchstens 24 Stunden danach (`422 spanne`). Lief eine Stoppuhr länger, lassen sich Notiz, Auftrag
+und Tätigkeit trotzdem ändern; geprüft wird die Zeit erst, wenn man sie ändert. Buchungen derselben Person überschneiden sich nicht
 (`409 ueberschneidung`); aneinander anschließen dürfen sie. Eine laufende Buchung behält ihr offenes
 Ende; beendet wird sie mit Stoppen (`409 laeuft`).
 
@@ -230,7 +231,7 @@ Beginn das Ende der letzten beendeten Buchung des Tages vor; ohne eine solche bl
 
 **Abgerechnet** markieren Inhaber und Planer, von Hand oder mit der [Übergabe an Haben](#ubergabe-an-haben). Danach ist die
 Buchung gesperrt (`409 abgerechnet`), und sie behält den Satz, mit dem sie abgerechnet wurde: den Satz,
-der an ihrem Arbeitstag gilt, für eine abrechenbare Tätigkeit, sonst keinen. Eine spätere Änderung der
+der an ihrem Arbeitstag gilt, für eine abrechenbare Tätigkeit auf einem Auftrag, sonst keinen. Eine spätere Änderung der
 Sätze ändert keine Rechnung. Abgerechnet werden alle genannten Buchungen oder keine; eine laufende
 nicht.
 
@@ -375,8 +376,9 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
   Stundennachweis) oder **abgerechnet**.
 - **Geld.** Inhaber und Planer sehen je Buchung den Betrag, wie im [Budget](#budgets): eine
   abgerechnete Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an
-  ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“, eine Tätigkeit, die der
-  Betrieb nicht abrechnet, hat keinen Betrag. Dazu kommen die Summe und die Summe **offen**: alles,
+  ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“. Interne Zeit, also eine Buchung
+  ohne Auftrag oder mit einer Tätigkeit, die der Betrieb nicht abrechnet, hat keinen Betrag und zählt
+  nicht als offen. Dazu kommen die Summe und die Summe **offen**: alles,
   was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
   steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
 - **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl,
@@ -394,7 +396,7 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
 
 **CSV** enthält genau die gefilterten Buchungen, eine Zeile je Buchung, ohne Summenzeile, im Format
 der anderen Exporte (Semikolon, UTF-8 mit BOM, CRLF): Datum, Beginn, Ende, Kunde, Kundennummer,
-Auftrag, Auftragsnummer, Tätigkeit, abrechenbar, Person, Dauer in ganzen Minuten, Notiz und Stand,
+Auftrag, Auftragsnummer, Tätigkeit, abrechenbar (ohne Auftrag immer „nein“), Person, Dauer in ganzen Minuten, Notiz und Stand,
 für Inhaber und Planer dazu Satz und Betrag in Euro mit Komma (`85,00`); ohne Betrag bleibt die Zelle
 leer.
 

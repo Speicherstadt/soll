@@ -13,6 +13,12 @@ und die betroffenen Tage. Grenzwerte und Testfälle stehen im
 [Regelwerk](regeln.md#r-06-arbeitszeit-der-nachtarbeitnehmer) unter R-06 bis R-09. Ein Tag vor der
 ersten Regelversion (1.1.2026) wird nicht geprüft, sondern als „nicht hinterlegt“ genannt.
 
+!!! note "Nur im Dienstplan"
+
+    Diese Regeln prüft Soll beim [Einplanen](dienstplan.md#prufung-beim-einplanen); gestempelte Tage
+    zählen dort mit. Ein Betrieb ohne das Modul Dienstplan sieht dazu keinen Befund, auch nicht unter
+    **Zeiten** und im Monat: Dort stehen R-01 bis R-05 und R-24.
+
 ## Nachtarbeit (R-06, §§ 2, 6 ArbZG)
 
 - **Nachtzeit** ist 23 bis 6 Uhr, in Bäckereien und Konditoreien 22 bis 5 Uhr (Einstellung am

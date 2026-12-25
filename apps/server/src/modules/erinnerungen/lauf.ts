@@ -4,9 +4,9 @@ import { betriebeMitModul } from "../betrieb/index.ts";
 import type { Mailer } from "../mail/index.ts";
 import { type Erreichbar, personenDaten } from "./daten.ts";
 import { regelnVon } from "./einstellungen.ts";
-import { type Art, type Faellig, faelligeErinnerungen } from "./faellig.ts";
+import { type Art, type Faellig, faelligeErinnerungen, schluesselVon } from "./faellig.ts";
 import { textVon, zielVon } from "./texte.ts";
-import { erinnertIn, vermerken } from "./vermerk.ts";
+import { erinnertIn, vermerken, vermerkZuruecknehmen } from "./vermerk.ts";
 import type { VapidPaar } from "./webpush.ts";
 import { anGeraete, type Kanal, type Nachricht, type PushSenden, perMail } from "./zustellen.ts";
 
@@ -69,7 +69,49 @@ const zustellen = async (
   return "keiner";
 };
 
-const betriebLauf = async (deps: LaufDeps, betriebId: string, jetzt: number) => {
+/** Reminders that reached nobody: when to try each again, and the wait after a further failure */
+type Wartend = Map<string, { ab: number; danach: number }>;
+
+export type LaufOptionen = {
+  log?: (zeile: string) => void;
+  /** kept from run to run by the loop; without it every run tries again */
+  wartend?: Wartend;
+};
+
+/**
+ * The first wait after a failure and the longest. Each try writes two links to the audit chain, so
+ * the wait doubles: an outage of a minute costs little, one of weeks does not fill the chain.
+ */
+const ERSTE_WARTEZEIT = 10 * 60_000;
+const LAENGSTE_WARTEZEIT = 6 * 60 * 60_000;
+
+const fehlerZeile = (fehler: unknown): string =>
+  JSON.stringify({ msg: "erinnerungen fehlgeschlagen", fehler: String(fehler) });
+
+/** Notes and sends one reminder; null when another run has it. The note stays only if it arrived. */
+const erinnern = async (
+  deps: LaufDeps,
+  kontext: Kontext,
+  p: Erreichbar,
+  e: Faellig,
+  log: (zeile: string) => void,
+): Promise<Kanal | null> => {
+  const vermerk = vermerken(deps.schreibDb, kontext, e);
+  if (vermerk === null) return null;
+  const kanal = await zustellen(deps, kontext, p, e).catch((fehler): Kanal => {
+    log(fehlerZeile(fehler));
+    return "keiner";
+  });
+  if (kanal === "keiner") vermerkZuruecknehmen(deps.schreibDb, kontext, vermerk);
+  return kanal;
+};
+
+const betriebLauf = async (
+  deps: LaufDeps,
+  betriebId: string,
+  jetzt: number,
+  { log = console.log, wartend = new Map() }: LaufOptionen,
+) => {
   const personen = personenDaten(
     deps.db,
     deps.geheimerSchluessel,
@@ -87,25 +129,41 @@ const betriebLauf = async (deps: LaufDeps, betriebId: string, jetzt: number) => 
   const gesendet: Gesendet[] = [];
   for (const e of faellig) {
     const p = personen.find((person) => person.nutzerId === e.nutzerId);
-    if (!p || !vermerken(deps.schreibDb, kontext, e)) continue;
-    gesendet.push({
-      betriebId,
-      nutzerId: e.nutzerId,
-      art: e.art,
-      kanal: await zustellen(deps, kontext, p, e),
-    });
+    const schluessel = `${betriebId} ${schluesselVon(e)}`;
+    const bisher = wartend.get(schluessel);
+    if (!p || (bisher && jetzt < bisher.ab)) continue;
+    const kanal = await erinnern(deps, kontext, p, e, log);
+    if (kanal === null) continue;
+    gesendet.push({ betriebId, nutzerId: e.nutzerId, art: e.art, kanal });
+    const warten = bisher?.danach ?? ERSTE_WARTEZEIT;
+    if (kanal === "keiner")
+      wartend.set(schluessel, {
+        ab: jetzt + warten,
+        danach: Math.min(2 * warten, LAENGSTE_WARTEZEIT),
+      });
+    else wartend.delete(schluessel);
   }
   return gesendet;
 };
 
 /**
  * One run over every business that uses working time: what is due is noted, then sent. It reads
- * stamps and never writes one (CLAUDE.md: never stamp out automatically).
+ * stamps and never writes one (CLAUDE.md: never stamp out automatically). A business whose run fails
+ * is logged and does not keep the others from theirs.
  */
-export const erinnerungsLauf = async (deps: LaufDeps, jetzt: number): Promise<Gesendet[]> => {
+export const erinnerungsLauf = async (
+  deps: LaufDeps,
+  jetzt: number,
+  optionen: LaufOptionen = {},
+): Promise<Gesendet[]> => {
+  const { log = console.log } = optionen;
   const alle: Gesendet[] = [];
   for (const betriebId of betriebeMitModul(deps.db, "arbeitszeit")) {
-    alle.push(...(await betriebLauf(deps, betriebId, jetzt)));
+    try {
+      alle.push(...(await betriebLauf(deps, betriebId, jetzt, optionen)));
+    } catch (fehler) {
+      log(fehlerZeile(fehler));
+    }
   }
   return alle;
 };
@@ -120,11 +178,12 @@ export const erinnerungsSchleife = (
   log: (zeile: string) => void,
   intervallMs = 60_000,
 ): (() => void) => {
+  const wartend: Wartend = new Map();
   let laeuft = false;
   const takt = setInterval(() => {
     if (laeuft) return;
     laeuft = true;
-    erinnerungsLauf(deps, jetzt())
+    erinnerungsLauf(deps, jetzt(), { log, wartend })
       .then((gesendet) => {
         // who and what stay out of the log; only how many went out by which way
         for (const kanal of ["push", "mail", "keiner"] as const) {
@@ -132,9 +191,7 @@ export const erinnerungsSchleife = (
           if (anzahl > 0) log(JSON.stringify({ msg: "erinnerungen", kanal, anzahl }));
         }
       })
-      .catch((fehler) =>
-        log(JSON.stringify({ msg: "erinnerungen fehlgeschlagen", fehler: String(fehler) })),
-      )
+      .catch((fehler) => log(fehlerZeile(fehler)))
       .finally(() => {
         laeuft = false;
       });

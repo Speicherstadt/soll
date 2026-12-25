@@ -1,11 +1,12 @@
 import { Button, Input } from "@soll/ui";
-import { createSignal, For, Loading, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import type { terminalRouten } from "../../../server/src/routes/terminals.ts";
 import { abfrage, aenderung, daten, schreiben } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { codeAnzeige } from "../terminal/eingabe.ts";
 import { uhrzeitText, zeitpunktText } from "../zeiten/text.ts";
 import { TerminalOffline } from "./terminalOffline.tsx";
@@ -29,13 +30,15 @@ const statusText = (geraet: Geraet): string => {
  * to be unlocked; gaps and refusals of a tablet's offline queue below it (S-803)
  */
 export const TerminalGeraete = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.terminalGeraete);
   const geraete = () => daten(abgefragt.data)?.terminals ?? [];
   const [code, setCode] = createSignal<Daten<typeof KOPPLUNG> | null>(null);
   const [fehler, setFehler] = createSignal("");
+  const [gewaehlt, setGewaehlt] = createSignal<Geraet | null>(null);
   const AENDERT = () => [alle(PFAD.terminalGeraete)];
   const anlegen = aenderung((name: string) => anfrage(KOPPLUNG, { body: { name } }), AENDERT);
-  const aendern = schreiben(AENDERT);
+  const aendern = schreiben(AENDERT, { immer: true });
   const koppeln = async (event: SubmitEvent) => {
     event.preventDefault();
     const form = event.currentTarget as HTMLFormElement;
@@ -51,12 +54,17 @@ export const TerminalGeraete = () => {
     const antwort = await aendern.mutate(auftrag);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
-  const entkoppeln = (geraet: Geraet) => nach(() => api(geraetPfad(geraet), { method: "DELETE" }));
+  const entkoppeln = async (geraet: Geraet) => {
+    const antwort = await aendern.mutate(() => api(geraetPfad(geraet), { method: "DELETE" }));
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
+  };
   const entsperren = (geraet: Geraet) =>
     nach(() => api(`${geraetPfad(geraet)}/entsperren`, { body: {} }));
   return (
     <section class="flex flex-col gap-3">
-      <h2 class="font-semibold">{m.terminal_titel()}</h2>
+      <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+        {m.terminal_titel()}
+      </h2>
       <p class="text-muted-foreground">{m.terminal_text()}</p>
       <form class="flex flex-wrap items-end gap-2" onSubmit={koppeln}>
         <Input
@@ -115,7 +123,7 @@ export const TerminalGeraete = () => {
                       variant="outline"
                       size="sm"
                       aria-label={m.terminal_entkoppeln_name({ name: geraet().name })}
-                      onClick={() => entkoppeln(geraet())}
+                      onClick={() => setGewaehlt(geraet())}
                     >
                       {m.terminal_entkoppeln()}
                     </Button>
@@ -127,6 +135,19 @@ export const TerminalGeraete = () => {
         </Show>
       </Loading>
       <Fehler text={fehler()} />
+      <Show when={gewaehlt()}>
+        {(geraet) => (
+          <Rueckfrage
+            titel={m.terminal_entkoppeln_name({ name: geraet().name })}
+            text={m.terminal_entkoppeln_text()}
+            knopf={m.terminal_entkoppeln()}
+            ueberschrift={titel}
+            laeuft={aendern.isPending}
+            onJa={() => entkoppeln(geraet())}
+            onSchliessen={() => setGewaehlt(null)}
+          />
+        )}
+      </Show>
     </section>
   );
 };

@@ -57,6 +57,7 @@ curl -H "Authorization: Bearer soll_…" https://soll.example/api/v1/arbeitszeit
 | 403 `modul_aus` | das Modul der Route ist im Betrieb abgeschaltet |
 | 413 `zu_gross` | der Inhalt der Anfrage ist größer als etwa 6,7 MiB (eine Import-Datei darf 5 MiB haben) |
 | 429 `zu_viele_anfragen` | mehr als 120 Aufrufe in der Minute mit diesem Token; `Retry-After` nennt die Sekunden |
+| 500 `server_fehler` | unerwarteter Fehler; die Stelle steht im Log des Servers, nicht in der Antwort |
 
 Ein falsches Token wird abgelehnt, auch wenn daneben eine Sitzung mitkommt. Was über ein Token
 gestempelt wird, trägt die Quelle `api` statt `app`. Zustandsändernde Aufrufe auf geschützte

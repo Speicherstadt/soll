@@ -8,6 +8,7 @@ import { anfrage, api, route } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { istWeg, Rueckfrage } from "../rahmen/rueckfrage.tsx";
 import { NeuesToken } from "./neuesToken.tsx";
 import { gueltigkeitText, kalendertag, tagVon } from "./text.ts";
 import { GUELTIGKEITEN, type Gueltigkeit, type Zugang } from "./typen.ts";
@@ -128,10 +129,12 @@ const Liste = (props: { zugaenge: Zugang[]; widerrufen: (zugang: Zugang) => void
  * rights of one's role. The server refuses the terminal's device with 403, and the section stays away.
  */
 export const Zugaenge = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.zugaenge);
   const liste = () => daten(abgefragt.data)?.zugaenge;
   const [neu, setNeu] = createSignal<{ name: string; token: string } | null>(null);
   const [fehler, setFehler] = createSignal("");
+  const [gewaehlt, setGewaehlt] = createSignal<Zugang | null>(null);
   const widerrufen = aenderung(
     (zugang: Zugang) => api(`${PFAD.zugaenge}/${zugang.zugangId}`, { method: "DELETE" }),
     AENDERT,
@@ -139,16 +142,17 @@ export const Zugaenge = () => {
   );
   const weg = async (zugang: Zugang) => {
     const antwort = await widerrufen.mutate(zugang);
-    // gone already, by the run that deletes expired ones or in another tab: what was asked for
-    const erledigt = antwort.ok || antwort.fehler === "unbekannt";
-    setFehler(erledigt ? "" : m.fehler_speichern());
+    // the run that deletes expired ones may have been first
+    setFehler(istWeg(antwort) ? "" : m.fehler_speichern());
   };
   return (
     <Loading>
       <Show when={liste()}>
         {(zugaenge) => (
           <section class="flex flex-col gap-3">
-            <h2 class="font-semibold">{m.zugaenge_titel()}</h2>
+            <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+              {m.zugaenge_titel()}
+            </h2>
             <p class="text-muted-foreground">{m.zugaenge_text()}</p>
             <p class="text-muted-foreground">
               {m.zugaenge_adressen()}{" "}
@@ -162,9 +166,22 @@ export const Zugaenge = () => {
               when={zugaenge().length > 0}
               fallback={<p class="text-muted-foreground">{m.zugaenge_leer()}</p>}
             >
-              <Liste zugaenge={zugaenge()} widerrufen={weg} />
+              <Liste zugaenge={zugaenge()} widerrufen={setGewaehlt} />
             </Show>
             <Fehler text={fehler()} />
+            <Show when={gewaehlt()}>
+              {(zugang) => (
+                <Rueckfrage
+                  titel={m.zugang_widerrufen({ name: zugang().name })}
+                  text={m.zugang_widerrufen_text()}
+                  knopf={m.zugang_widerrufen_knopf()}
+                  ueberschrift={titel}
+                  laeuft={widerrufen.isPending}
+                  onJa={() => weg(zugang())}
+                  onSchliessen={() => setGewaehlt(null)}
+                />
+              )}
+            </Show>
           </section>
         )}
       </Show>

@@ -15,12 +15,32 @@ const PAARE: readonly [sichtbar: string, name: string][] = [
   ["terminal_entkoppeln", "terminal_entkoppeln_name"],
 ];
 
+/** The buttons that answer a question with yes (rahmen/rueckfrage.tsx) */
+const JA = [
+  "terminal_entkoppeln",
+  "terminal_qr_neu",
+  "terminal_qr_entziehen",
+  "einladung_widerrufen",
+  "zugang_widerrufen_knopf",
+];
+
+const texteVon = (sprache: string) =>
+  JSON.parse(
+    readFileSync(new URL(`../../../../messages/${sprache}.json`, import.meta.url), "utf8"),
+  ) as Record<string, string>;
+
+describe("the buttons of a question", () => {
+  it.each(["de", "en", "tr", "pl", "uk", "ar"])("read differently from Cancel in %s", (sprache) => {
+    const texte = texteVon(sprache);
+    for (const knopf of JA) expect(texte[knopf], knopf).toBeTruthy();
+    for (const knopf of JA) expect(texte[knopf], knopf).not.toBe(texte.abbrechen);
+  });
+});
+
 describe("the names of the terminal's buttons", () => {
   for (const sprache of ["de", "en", "tr", "pl", "uk", "ar"]) {
     it(`hold the visible text in ${sprache}`, () => {
-      const texte = JSON.parse(
-        readFileSync(new URL(`../../../../messages/${sprache}.json`, import.meta.url), "utf8"),
-      ) as Record<string, string>;
+      const texte = texteVon(sprache);
       for (const [sichtbar, name] of PAARE)
         expect(texte[name]?.toLowerCase(), name).toContain(texte[sichtbar]?.toLowerCase());
     });

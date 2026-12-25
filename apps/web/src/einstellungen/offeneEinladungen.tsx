@@ -78,6 +78,7 @@ export const OffeneEinladungen = (props: {
             text={m.einladung_widerrufen_text({ name: einladung().name })}
             knopf={m.einladung_widerrufen()}
             ueberschrift={props.ueberschrift}
+            laeuft={senden.isPending}
             onJa={() => widerrufen(einladung())}
             onSchliessen={() => setGewaehlt(null)}
           />

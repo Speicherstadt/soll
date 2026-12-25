@@ -147,3 +147,32 @@ test("a refused revocation says so and gives the focus back to its button", asyn
   await expect(page.getByRole("alert")).toHaveText(t("fehler_speichern"));
   await expect(knopf).toBeFocused();
 });
+
+test("closing the question while it is sent neither sends twice nor loses the focus", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await page.getByRole("tab", { name: t("einstellungen_tab_konto") }).click();
+  await page.getByLabel(t("zugang_name"), { exact: true }).fill("Tabelle");
+  await page.getByRole("button", { name: t("zugang_anlegen") }).click();
+  const antworten = Promise.withResolvers<void>();
+  await page.route("**/api/v1/zugaenge/**", async (route) => {
+    await antworten.promise;
+    await route.continue();
+  });
+  const knopf = page.getByRole("button", { name: t("zugang_widerrufen", { name: "Tabelle" }) });
+  const ja = page
+    .getByRole("dialog")
+    .getByRole("button", { name: t("zugang_widerrufen_knopf"), exact: true });
+  await knopf.click();
+  await ja.click();
+  await page.keyboard.press("Escape");
+  await knopf.click();
+  await expect(ja).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(knopf).toBeFocused();
+  antworten.resolve();
+  await expect(page.getByText(t("zugaenge_leer"))).toBeVisible();
+  await expect(page.getByRole("heading", { name: t("zugaenge_titel") })).toBeFocused();
+});

@@ -177,6 +177,7 @@ export const Zugaenge = () => {
                   text={m.zugang_widerrufen_text()}
                   knopf={m.zugang_widerrufen_knopf()}
                   ueberschrift={titel}
+                  laeuft={widerrufen.isPending}
                   onJa={() => weg(zugang())}
                   onSchliessen={() => setGewaehlt(null)}
                 />

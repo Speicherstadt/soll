@@ -172,3 +172,37 @@ test("a printed QR code is replaced or withdrawn only after asking @terminal", a
   await dialog.getByRole("button", { name: t("terminal_qr_entziehen"), exact: true }).click();
   await expect(knopf("terminal_qr_ausstellen_name")).toBeVisible();
 });
+
+test("two QR codes replaced on a slow network are both shown, none is lost @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  const dialog = jonas.getByRole("dialog");
+  const knopf = (name: string, person: string) =>
+    jonas.getByRole("button", { name: t(name, { name: person }) });
+  const bild = (person: string) =>
+    dialog.getByRole("img", { name: t("terminal_qr_bild", { name: person }) });
+  const ja = dialog.getByRole("button", { name: t("terminal_qr_neu"), exact: true });
+  for (const person of ["Max Peters", "Sandra Kühn"]) {
+    await knopf("terminal_qr_ausstellen_name", person).click();
+    await expect(bild(person)).toBeVisible();
+    await jonas.keyboard.press("Escape");
+  }
+  await jonas.route("**/api/v1/terminal/ausweise/**", async (route) => {
+    await new Promise((weiter) => setTimeout(weiter, 1_000));
+    await route.continue();
+  });
+  await knopf("terminal_qr_neu_name", "Max Peters").click();
+  await ja.click();
+  await jonas.keyboard.press("Escape");
+  await knopf("terminal_qr_neu_name", "Sandra Kühn").click();
+  // one at a time: the button waits for the answer about Max
+  await expect(ja).toBeDisabled();
+  await ja.click();
+  await expect(bild("Max Peters")).toBeVisible();
+  await jonas.keyboard.press("Escape");
+  await expect(bild("Sandra Kühn")).toBeVisible();
+  await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
+  await expect(dialog).toHaveCount(0);
+});

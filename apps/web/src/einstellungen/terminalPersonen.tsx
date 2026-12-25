@@ -7,7 +7,7 @@ import { anfrage, api, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Rueckfrage } from "../rahmen/rueckfrage.tsx";
-import { AusweisDialog } from "./ausweis.tsx";
+import { type Ausweis, AusweisDialog } from "./ausweis.tsx";
 
 type Person = Daten<typeof ressourcen.terminalPersonen>["personen"][number];
 
@@ -83,7 +83,8 @@ export const TerminalPersonen = () => {
   const abgefragt = abfrage(ressourcen.terminalPersonen);
   const personen = () => daten(abgefragt.data)?.personen ?? [];
   const [pinFuer, setPinFuer] = createSignal<Person | null>(null);
-  const [ausweis, setAusweis] = createSignal<{ name: string; wert: string } | null>(null);
+  /** Issued and not seen yet, shown one after another: each is shown once and cannot come back */
+  const [ausweise, setAusweise] = createSignal<Ausweis[]>([]);
   const [fehler, setFehler] = createSignal("");
   const [frage, setFrage] = createSignal<{ person: Person; neu: boolean } | null>(null);
   const ausweisPfad = (person: Person) => `/api/v1/terminal/ausweise/${person.nutzerId}` as const;
@@ -102,7 +103,8 @@ export const TerminalPersonen = () => {
     const antwort = await ausstellung.mutate(person);
     if (!antwort.ok) return setFehler(m.fehler_speichern());
     setFehler("");
-    setAusweis({ name: person.name, wert: antwort.daten.wert });
+    const neu = { name: person.name, wert: antwort.daten.wert };
+    setAusweise((vorher) => [...vorher, neu]);
   };
   const entziehen = async (person: Person) => {
     const antwort = await entzug.mutate(person);
@@ -191,13 +193,21 @@ export const TerminalPersonen = () => {
             text={(gestellt().neu ? m.terminal_qr_neu_text : m.terminal_qr_entziehen_text)()}
             knopf={gestellt().neu ? m.terminal_qr_neu() : m.terminal_qr_entziehen()}
             ueberschrift={titel}
+            laeuft={ausstellung.isPending || entzug.isPending}
             onJa={() => (gestellt().neu ? ausstellen : entziehen)(gestellt().person)}
             onSchliessen={() => setFrage(null)}
           />
         )}
       </Show>
       {/* after the question has closed, or its focus could not go back to the button */}
-      <AusweisDialog ausweis={frage() ? null : ausweis()} onSchliessen={() => setAusweis(null)} />
+      <Show when={frage() ? null : ausweise()[0]} keyed>
+        {(ausweis) => (
+          <AusweisDialog
+            ausweis={ausweis}
+            onSchliessen={() => setAusweise((vorher) => vorher.filter((a) => a !== ausweis))}
+          />
+        )}
+      </Show>
     </section>
   );
 };

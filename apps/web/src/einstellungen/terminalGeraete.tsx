@@ -139,6 +139,7 @@ export const TerminalGeraete = () => {
             text={m.terminal_entkoppeln_text()}
             knopf={m.terminal_entkoppeln()}
             ueberschrift={titel}
+            laeuft={aendern.isPending}
             onJa={() => entkoppeln(geraet())}
             onSchliessen={() => setGewaehlt(null)}
           />

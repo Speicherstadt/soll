@@ -2,10 +2,12 @@ import { Button, Dialog } from "@soll/ui";
 import { createSignal } from "solid-js";
 import { m } from "../paraglide/messages.js";
 
-/** Whether the focus is nowhere on the page: on the body, or still in the dialog that just closed */
-const fokusVerloren = () =>
-  document.activeElement === document.body ||
-  document.activeElement?.closest("dialog:not([open])") != null;
+/** To the heading, if the focus is nowhere: on the body, or still in a dialog that has closed */
+const fokusHolen = (ueberschrift: string) => {
+  const aktiv = document.activeElement;
+  if (aktiv === document.body || aktiv?.closest("dialog:not([open])"))
+    document.getElementById(ueberschrift)?.focus();
+};
 
 /**
  * Asks before something that cannot be taken back: what happens then, and the button that does it.
@@ -17,22 +19,24 @@ export const Rueckfrage = (props: {
   text: string;
   knopf: string;
   ueberschrift: string;
+  /** a write of the page is on its way, also one whose question was closed meanwhile */
+  laeuft: boolean;
   onJa: () => Promise<unknown>;
   onSchliessen: () => void;
 }) => {
   const [offen, setOffen] = createSignal(true);
-  const [laeuft, setLaeuft] = createSignal(false);
-  // let: the signal is written later than the second click of a double click comes
+  // let: a signal is written later than the second click of a double click comes
   let gesendet = false;
   const ja = async () => {
     if (gesendet) return;
     gesendet = true;
-    setLaeuft(true);
+    const { ueberschrift } = props;
     try {
       await props.onJa();
     } finally {
-      setLaeuft(false);
       setOffen(false);
+      // closed with Esc meanwhile, so the row went only now, and its button with it
+      fokusHolen(ueberschrift);
     }
   };
   return (
@@ -42,14 +46,14 @@ export const Rueckfrage = (props: {
       onSchliessen={() => {
         const { ueberschrift } = props;
         props.onSchliessen();
-        if (fokusVerloren()) document.getElementById(ueberschrift)?.focus();
+        fokusHolen(ueberschrift);
       }}
       aktionen={
         <>
           <Button variant="outline" onClick={() => setOffen(false)}>
             {m.abbrechen()}
           </Button>
-          <Button disabled={laeuft()} onClick={() => void ja()}>
+          <Button disabled={props.laeuft} onClick={() => void ja()}>
             {props.knopf}
           </Button>
         </>

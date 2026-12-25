@@ -91,6 +91,7 @@ export const TerminalKarten = () => {
             text={m.terminal_karte_entziehen_text()}
             knopf={m.terminal_qr_entziehen()}
             ueberschrift={titel}
+            laeuft={entzug.isPending}
             onJa={() => entziehen(karte())}
             onSchliessen={() => setGewaehlt(null)}
           />

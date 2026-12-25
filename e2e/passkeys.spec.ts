@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { type CDPSession, expect, type Page, test } from "@playwright/test";
-import { betriebAnlegen, PASSWORT } from "./betrieb.ts";
+import { betriebAnlegen, einladungAnnehmen, PASSWORT, zweiterBrowser } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
@@ -144,6 +144,29 @@ test("whoever cancels reads no error, and a device adds only one @phone", async 
   await expect(page.getByRole("status")).toHaveText(t("anmelden_passkey_abgebrochen"));
   await expect(page.getByRole("alert")).toHaveCount(0);
   await axe(page);
+});
+
+test("whoever left the business reads why the passkey opens nothing @phone", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page);
+  const sandra = await zweiterBrowser(browser, info);
+  const id = await einladungAnnehmen(page, sandra, "Sandra");
+  await geraet(sandra);
+  await konto(sandra);
+  await expect(await anlegen(sandra, "Handy", "lange-genug-123")).toBeHidden();
+  const austritt = await page.request.put(`/api/v1/mitglieder/${id}/austritt`, {
+    data: { letzterTag: "2026-01-31" },
+    headers: { origin: new URL(sandra.url()).origin },
+  });
+  expect(austritt.status()).toBe(204);
+
+  await anmeldeseite(sandra);
+  await sandra.getByRole("button", { name: t("anmelden_passkey") }).click();
+  await expect(sandra.getByRole("alert")).toHaveText(t("anmelden_ausgeschieden"));
+  await expect(sandra).toHaveURL("/anmelden");
+  await axe(sandra);
 });
 
 test("a browser without passkeys shows no dead button @phone", async ({ page }) => {

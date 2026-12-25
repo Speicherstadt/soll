@@ -10,6 +10,7 @@ const FEHLER: Record<string, () => string> = {
   zu_viele: m.fehler_zu_viele,
   adresse: m.passkey_adresse,
   PASSKEY_NOT_FOUND: m.anmelden_passkey_unbekannt,
+  AUSGESCHIEDEN: m.anmelden_ausgeschieden,
 };
 
 /** Signs in with a passkey; null when it worked, else why not */

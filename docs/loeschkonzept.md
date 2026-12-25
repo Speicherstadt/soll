@@ -94,7 +94,7 @@ Aussonderung und beim Entziehen einer Karte (siehe [Offene Punkte](#offene-punkt
 | `push_abos` | Z | Abo für Web Push, verschlüsselt, mit Sprache | löscht beim Abmelden des Geräts und wenn der Push-Dienst es nicht mehr kennt (404, 410) |
 | `api_zugaenge` | Z | Name, SHA-256 und Anfang des Tokens, Ablauf, Tag der letzten Nutzung | löscht beim Widerruf und beim Zurücksetzen des Passworts; ein abgelaufener bleibt (offener Punkt) |
 | `kalender_abos` | Z | SHA-256 des Tokens des Kalender-Feeds, Sprache | löscht beim Widerruf, ersetzt beim neuen Ausstellen |
-| `passkey` | Z | öffentlicher Schlüssel eines Passkeys mit dem Namen, den die Person ihm gab, Bauart des Geräts und Tag; nie Fingerabdruck, Gesicht oder PIN | löscht, wenn die Person ihn unter **Einstellungen › Konto** entfernt, und beim Zurücksetzen des Passworts; nach dem Austritt bleibt er mit dem Konto (offener Punkt) |
+| `passkey` | Z | öffentlicher Schlüssel eines Passkeys mit dem Namen, den die Person ihm gab, Bauart des Geräts und Tag; nie Fingerabdruck, Gesicht oder PIN | löscht, wenn die Person ihn unter **Einstellungen › Konto** entfernt, und beim Zurücksetzen des Passworts; nach dem Austritt öffnet er nichts und bleibt mit dem Konto (offener Punkt) |
 | `user` | P | Konto mit Name, E-Mail-Adresse oder Benutzername | bleibt; ein Konto kann mehreren Betrieben angehören, Soll löscht keine Konten (offener Punkt) |
 | `account` | P | Anmeldeweg mit Passwort als Hash | bleibt mit dem Konto |
 | `member` | P | Mitgliedschaft und Rolle in Better Auth | löscht Soll nach dem letzten Tag beim nächsten Aufruf der Anmeldung oder mit einer Sitzung; bis dahin gewährt die Zeile keinen Zugang |

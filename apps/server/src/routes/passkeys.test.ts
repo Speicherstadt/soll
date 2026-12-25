@@ -1,3 +1,4 @@
+import { tagInBerlin } from "@soll/arbeitszeit";
 import { describe, expect, it } from "vitest";
 import { kettePruefen } from "../modules/audit/index.ts";
 import { TEST_URL } from "../test-server.ts";
@@ -217,5 +218,73 @@ describe("Angriff: passkeys (#211)", () => {
     expect((await passkeyGeraet().eintragen(w.sandra, { createSession: true })).status).toBe(500);
     expect(gespeichert(w)).toEqual([]);
     expect(sitzungen()).toEqual(vorher);
+  });
+});
+
+describe("a passkey after leaving the business (#180, #211)", () => {
+  const sitzungen = (w: Weber) =>
+    w.server.sqlite.query("SELECT id FROM session WHERE user_id = ?").all(w.sandra.nutzerId);
+  const mitPasskeyAnmelden = async (w: Awaited<ReturnType<typeof mitPasskey>>) => {
+    const browser = w.server.browser();
+    const antwort = await w.geraet.anmelden(browser);
+    return { ...browser, status: antwort.status, inhalt: await json(antwort) };
+  };
+
+  it("opens nothing, says why as the password does, and leaves no session", async () => {
+    const w = await mitPasskey();
+    const begonnen = await optionen(w.sandra);
+    expect((await w.server.ausscheiden(w.jonas, w.sandra.nutzerId)).status).toBe(204);
+    const { status, inhalt, anfrage } = await mitPasskeyAnmelden(w);
+    expect([status, inhalt.code]).toEqual([403, "AUSGESCHIEDEN"]);
+    expect(await json(await anfrage("/api/auth/get-session"))).toBeNull();
+    // nor does one begun while the person was still there bring them back in
+    const neu = passkeyGeraet();
+    for (const createSession of [false, true]) {
+      const antwort = await neu.eintragen(w.sandra, { optionen: begonnen.clone(), createSession });
+      expect(antwort.status).toBeGreaterThanOrEqual(400);
+    }
+    expect((await w.sandra.anfrage(PFAD)).status).toBe(401);
+    expect(sitzungen(w)).toEqual([]);
+    expect(gespeichert(w)).toEqual([{ id: w.passkey.passkeyId, name: "Handy" }]);
+  });
+
+  it("works up to the end of the last day, and again once the leaving is taken back", async () => {
+    const w = await mitPasskey();
+    const heute = tagInBerlin(w.server.jetzt());
+    await w.server.ausscheiden(w.jonas, w.sandra.nutzerId, heute);
+    expect((await mitPasskeyAnmelden(w)).status).toBe(200);
+    w.server.stelleUhr(w.server.jetzt() + 86_400_000);
+    expect((await mitPasskeyAnmelden(w)).status).toBe(403);
+    expect(sitzungen(w)).toEqual([]);
+
+    const zurueck = await w.jonas.anfrage(`/api/v1/mitglieder/${w.sandra.nutzerId}/austritt`, {
+      method: "DELETE",
+    });
+    expect(zurueck.status).toBe(204);
+    const wieder = await mitPasskeyAnmelden(w);
+    expect(wieder.status).toBe(200);
+    await wieder.anfrage("/api/auth/organization/set-active", {
+      body: { organizationId: w.jonas.betriebId },
+    });
+    expect(await liste(wieder)).toEqual([w.passkey]);
+  });
+
+  it("still opens the other business of an account of two, and only that one", async () => {
+    const w = await mitPasskey();
+    const mia = await w.server.inhaberMitBetrieb("Café Elbblick", "elbblick");
+    w.server.aufnehmen(w.sandra.nutzerId, mia.betriebId, "mitarbeiter");
+    await w.server.ausscheiden(w.jonas, w.sandra.nutzerId);
+    const sandra = await mitPasskeyAnmelden(w);
+    expect(sandra.status).toBe(200);
+    const wechseln = (organizationId: string) =>
+      sandra.anfrage("/api/auth/organization/set-active", { body: { organizationId } });
+    expect((await wechseln(w.jonas.betriebId)).ok).toBe(false);
+    expect((await wechseln(mia.betriebId)).status).toBe(200);
+    expect(await json(await sandra.anfrage("/api/v1/betrieb"))).toMatchObject({
+      name: "Café Elbblick",
+    });
+    await w.server.ausscheiden(mia, w.sandra.nutzerId);
+    expect((await mitPasskeyAnmelden(w)).inhalt.code).toBe("AUSGESCHIEDEN");
+    expect(sitzungen(w)).toEqual([]);
   });
 });

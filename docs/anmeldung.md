@@ -117,8 +117,7 @@ jemand den Link hatte. Im Log steht der Link nicht.
 Mit einem Passkey meldet sich eine Person ohne Benutzername und Passwort an: mit Fingerabdruck, Gesicht
 oder PIN ihres Handys, Rechners oder Sicherheitsschlüssels. Das prüft nur ihr Gerät; Soll bekommt davon
 nichts und speichert nur den öffentlichen Schlüssel, den Namen des Passkeys, den Tag und die Bauart des
-Geräts. Passkeys sind freiwillig, das Passwort gilt immer
-weiter. Am [Terminal](terminal.md) gibt es keine.
+Geräts. Passkeys sind freiwillig, das Passwort gilt immer weiter. Am [Terminal](terminal.md) gibt es keine.
 
 - **Anlegen**: unter **Einstellungen › Konto** mit einem Namen und dem eigenen Passwort. Auf der
   Anmeldeseite steht dann „Mit Passkey anmelden“.
@@ -127,6 +126,9 @@ weiter. Am [Terminal](terminal.md) gibt es keine.
   deshalb auch ihr Passwort, das beendet alle anderen Sitzungen.
 - **Passwort vergessen**: Ein neuer Passkey geht ohne Passwort nicht, und das
   [Zurücksetzen](#passwort-andern-und-zurucksetzen) entfernt alle Passkeys der Person.
+- **Nach dem Austritt**: Ein Passkey öffnet dann so wenig wie das Passwort, mit demselben Hinweis; gehört
+  das Konto noch zu einem anderen Betrieb, meldet er dort weiter an. Er bleibt gespeichert und gilt
+  wieder, wenn der Inhaber den [Austritt](#austritt) zurücknimmt.
 
 Zum Anlegen verlangt der Server das Passwort, eine offene Sitzung reicht nicht: Sonst könnte jemand an
 einem unbeaufsichtigten Gerät still einen bleibenden Zugang schaffen. Für das Passwort gelten dieselben
@@ -181,7 +183,7 @@ ihren **letzten Tag im Betrieb** ein. Der Tag darf in der Zukunft liegen, heute 
 
 | Bis zum Ende dieses Tages | Danach |
 | --- | --- |
-| alles wie bisher: anmelden, stempeln, Kalender | in diesem Betrieb nichts mehr: keine Anmeldung und keine offene Sitzung, kein Terminal (PIN, QR-Code, Karte), kein [Zugang zur API](api.md), kein Kalender-Feed, keine Push-Nachricht und keine Erinnerung, kein offener Link für ein neues Passwort |
+| alles wie bisher: anmelden, stempeln, Kalender | in diesem Betrieb nichts mehr: keine Anmeldung, weder mit Passwort noch mit Passkey, und keine offene Sitzung, kein Terminal (PIN, QR-Code, Karte), kein [Zugang zur API](api.md), kein Kalender-Feed, keine Push-Nachricht und keine Erinnerung, kein offener Link für ein neues Passwort |
 
 Der Server vergleicht den Tag bei jeder Anfrage mit dem Datum in Berlin; es braucht keinen Zeitgeber,
 damit der Zugang endet. Soll er **sofort** enden, trägt der Inhaber gestern ein. Endet die letzte
@@ -204,9 +206,9 @@ zum Ende des letzten Tages gestempelt wurde, zählt auch später noch; was danac
 ab, und das Terminal zeigt es dem Betrieb.
 
 **Falsches Datum**: Der Inhaber ändert den Tag oder nimmt den Austritt zurück, auch nachdem er vorbei
-ist (Liste „Ausgeschieden“). Danach gelten Konto, Passwort, PIN, Karte und Zugänge zur API wie zuvor;
-offene Sitzungen sind beendet, die Person meldet sich neu an. Eintragen, Ändern und Zurücknehmen stehen
-mit Person und Zeit in der [Audit-Kette](audit-kette.md).
+ist (Liste „Ausgeschieden“). Danach gelten Konto, Passwort, Passkeys, PIN, Karte und Zugänge zur API
+wie zuvor; offene Sitzungen sind beendet, die Person meldet sich neu an. Eintragen, Ändern und
+Zurücknehmen stehen mit Person und Zeit in der [Audit-Kette](audit-kette.md).
 
 **Wiedereintritt**: Kommt jemand später wieder, lädt der Inhaber neu ein; es entsteht ein neues Konto mit
 neuem Benutzernamen. Zurücknehmen ist nur für den Irrtum gedacht: Es täte so, als wäre die Person nie weg

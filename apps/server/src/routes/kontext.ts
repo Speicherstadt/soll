@@ -27,6 +27,11 @@ export type Anfrage = {
     rolle: string;
     zugangId: string | null;
     sitzungId: string | null;
+    /**
+     * Whether the caller still has this right in this business, for a route that waited on another
+     * server: that one may take as long as it likes
+     */
+    darfNoch: (benoetigt: Recht) => Promise<boolean>;
   };
 };
 
@@ -57,7 +62,7 @@ export const abgelehnt = (c: Context, anmeldung: Abgelehnt) => {
 };
 
 /** Reads the body in full and hands it on; false without one, an answer when it is refused */
-const koerperVorab = async (c: Context<Anfrage>) => {
+export const koerperVorab = async (c: Context) => {
   if (!c.req.raw.body) return false;
   const koerper = await koerperLesen(c.req.raw, MAX_KOERPER).catch(() => null);
   if (koerper === null) return c.json({ fehler: "ungueltig" }, 400);
@@ -109,6 +114,13 @@ export const angemeldet = (
     c.set("rolle", anmeldung.rolle);
     c.set("zugangId", anmeldung.zugangId);
     c.set("sitzungId", anmeldung.sitzungId);
+    c.set("darfNoch", async (benoetigt) => {
+      if (!(await anmelden(false)).ok) return false;
+      // the business of this call: the session may have chosen another one since
+      const { betriebId, nutzerId } = anmeldung;
+      const mitglied = aktivesMitglied(db, betriebId, nutzerId, zugang.jetzt());
+      return mitglied !== undefined && darf(mitglied.rolle, benoetigt);
+    });
     await next();
   };
 };

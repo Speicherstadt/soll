@@ -2,6 +2,7 @@ import { istTag, type Tag, tageZwischen } from "@soll/arbeitszeit";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
+import { modulAktiv } from "../modules/betrieb/index.ts";
 import {
   adresseNormalisieren,
   type HabenDeps,
@@ -58,8 +59,12 @@ const fehlerAntwort = (
     return c.json({ fehler: f.grund }, 409);
   if (f.grund === "kunde_ohne_haben" || f.grund === "kontakt_unbekannt" || f.grund === "zu_lang")
     return c.json({ fehler: f.grund }, 422);
+  if (f.grund === "keine_berechtigung") return c.json({ fehler: f.grund }, 403);
   return abgelehnt(c, f.grund as "unbekannt");
 };
+
+/** What linking customers and handing over takes, at the start and after every wait for Haben */
+const VERWALTEN = "projekte:verwalten";
 
 /**
  * The link to Haben below /api/v1/projektzeit/haben (S-606): the owner keeps address and token;
@@ -72,8 +77,10 @@ export const habenRouten = (
   haben: { schluessel: Uint8Array; holen: typeof fetch },
 ) => {
   const deps: HabenDeps = { db, schreibDb, schluessel: haben.schluessel, holen: haben.holen };
+  const darfNoch = (c: Context<Anfrage>) => async () =>
+    (await c.get("darfNoch")(VERWALTEN)) && modulAktiv(db, c.get("betriebId"), "projektzeit");
   return new Hono<Anfrage>()
-    .use(recht("projekte:verwalten"))
+    .use(recht(VERWALTEN))
     .get("/zugang", (c) => c.json({ zugang: zugangLesen(db, c.get("betriebId")) }))
     .put("/zugang", recht("betrieb:einrichten"), async (c) => {
       const eingabe = zugangSchema.safeParse(await koerper(c));
@@ -86,7 +93,7 @@ export const habenRouten = (
       return gesetzt.ok ? c.json({ zugang: gesetzt.wert }) : c.json({ fehler: gesetzt.grund }, 422);
     })
     .get("/kontakte", async (c) => {
-      const gelesen = await habenKontakte(deps, c.get("betriebId"));
+      const gelesen = await habenKontakte(deps, c.get("betriebId"), darfNoch(c));
       return gelesen.ok ? c.json({ kontakte: gelesen.wert }) : fehlerAntwort(c, gelesen);
     })
     .post("/kontakte/:kontaktId", async (c) => {
@@ -98,6 +105,7 @@ export const habenRouten = (
         kontext,
         c.req.param("kontaktId"),
         eingabe.data.kundeId,
+        darfNoch(c),
       );
       return ergebnis.ok
         ? c.json(ergebnis.wert, eingabe.data.kundeId === undefined ? 201 : 200)
@@ -112,7 +120,12 @@ export const habenRouten = (
     .post("/uebergabe", async (c) => {
       const eingabe = uebergabeSchema.safeParse(await koerper(c));
       if (!eingabe.success) return ungueltig(c);
-      const ergebnis = await uebergeben(deps, kontextVon(c, jetzt), eingabe.data.buchungIds);
+      const ergebnis = await uebergeben(
+        deps,
+        kontextVon(c, jetzt),
+        eingabe.data.buchungIds,
+        darfNoch(c),
+      );
       return ergebnis.ok ? c.json({ buchungen: ergebnis.wert }) : fehlerAntwort(c, ergebnis);
     })
     .delete("/zugang", recht("betrieb:einrichten"), (c) =>

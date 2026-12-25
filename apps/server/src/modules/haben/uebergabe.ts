@@ -22,11 +22,18 @@ export type HabenDeps = {
   holen: typeof fetch;
 };
 
+/**
+ * Whether the caller may still do it, asked after every answer of Haben: that server is the
+ * business's own choice and may keep an answer back until the caller's rights have ended
+ */
+export type DarfNoch = () => Promise<boolean>;
+
 /** The source a linked customer names at its contact in Haben (`kunden.extern_quelle`) */
 export const HABEN = "haben";
 
 export type UebergabeGrund =
   | Grund
+  | "keine_berechtigung"
   | "haben_fehlt"
   | "schluessel_falsch"
   | "kunde_ohne_haben"
@@ -151,12 +158,14 @@ const senden = async (
  * not confirmed yet is sent, with the booking's id as `externalId`, so a repeat (a lost answer, a
  * second click, a retry after a failure) updates the same entry instead of adding one. Sending stops
  * at the first failure that concerns all calls (no answer, token refused, too many calls, a fault
- * of Haben); those bookings stay `wartet` and go with the next transfer.
+ * of Haben), and when the caller's rights end; those bookings stay `wartet` and go with the next
+ * transfer. What Haben answered is noted either way, since it has the entry.
  */
 export const uebergeben = async (
   deps: HabenDeps,
   kontext: Kontext,
   ids: readonly string[],
+  darfNoch: DarfNoch,
 ): Promise<Antwort<UebergabeStand[]>> => {
   const anschluss = anschlussVon(deps.db, deps.schluessel, kontext.betriebId, deps.holen);
   if (!anschluss.ok) return anschluss;
@@ -178,7 +187,9 @@ export const uebergeben = async (
   );
   for (const b of offen) {
     const inhalt = notizen.get(b.zeile.buchungId)?.inhalt ?? "";
-    if (!(await senden(deps, kontext, anschluss.wert, b, inhalt))) break;
+    const weiter = await senden(deps, kontext, anschluss.wert, b, inhalt);
+    if (!(await darfNoch())) return { ok: false, grund: "keine_berechtigung" };
+    if (!weiter) break;
   }
   return { ok: true, wert: staendeVon(deps.db, kontext.betriebId, frisch.wert) };
 };

@@ -2,19 +2,20 @@ import { CSV_ROLLEN, type CsvRolle } from "@soll/import";
 import { Button, Input } from "@soll/ui";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import type { einladungRouten } from "../../../server/src/routes/einladungen.ts";
+import { aenderung } from "../abfragen/abfrage.ts";
+import { alle, PFAD } from "../abfragen/schluessel.ts";
 import { anfrage, route } from "../api.ts";
 import { type Einladung, LinkZeile } from "../einrichtung/einladungenSchritt.tsx";
 import { ROLLEN_NAMEN } from "../einrichtung/namen.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { OffeneEinladungen } from "./offeneEinladungen.tsx";
+import { PLANER_ROLLEN } from "./personDialog.tsx";
 import { PersonenListe } from "./personenListe.tsx";
 
 /** One invitation link; shown once, as in the setup's last step */
 const EINLADUNG = route<typeof einladungRouten, "/", "$post">("/api/v1/einladungen");
-
-/** Roles a planner may invite (routes/einladungen.ts, PLANER_DARF); the owner invites every role */
-const PLANER_ROLLEN: readonly CsvRolle[] = ["mitarbeiter", "extern"];
 
 /**
  * The business's people and inviting someone after the setup (#152): a name and a role give a link
@@ -26,6 +27,10 @@ export const Personen = (props: { inhaber: boolean }) => {
   const [einladungen, setEinladungen] = createSignal<Einladung[]>([]);
   const [fehler, setFehler] = createSignal("");
   const [arbeitet, setArbeitet] = createSignal(false);
+  const einladen = aenderung(
+    (body: { name: string; rolle: CsvRolle }) => anfrage(EINLADUNG, { body }),
+    () => [alle(PFAD.einladungen)],
+  );
   const absenden = async (event: SubmitEvent) => {
     event.preventDefault();
     // a second click while the first is on its way would invite the person twice
@@ -36,9 +41,7 @@ export const Personen = (props: { inhaber: boolean }) => {
     const rolle = String(eingabe.get("rolle")) as CsvRolle;
     if (!name) return;
     setArbeitet(true);
-    const antwort = await anfrage(EINLADUNG, {
-      body: { name, rolle },
-    });
+    const antwort = await einladen.mutate({ name, rolle });
     setArbeitet(false);
     if (!antwort.ok)
       return setFehler(antwort.status === 0 ? m.fehler_netz() : m.fehler_speichern());
@@ -86,6 +89,11 @@ export const Personen = (props: { inhaber: boolean }) => {
           <For each={einladungen()}>{(einladung) => <LinkZeile einladung={einladung} />}</For>
         </ul>
       </Show>
+      <OffeneEinladungen
+        onWiderrufen={(id) =>
+          setEinladungen(einladungen().filter(({ einladungId }) => einladungId !== id))
+        }
+      />
     </section>
   );
 };

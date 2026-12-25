@@ -1,7 +1,7 @@
 import { darf } from "../../auth/rollen.ts";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { schreiben } from "../audit/index.ts";
-import { mitgliedschaftVon } from "../mitglieder/index.ts";
+import { aktivesMitglied } from "../mitglieder/index.ts";
 import { personVonPin } from "../pin/index.ts";
 import { personVonAusweis } from "./ausweise.ts";
 import { belegPruefen } from "./beleg.ts";
@@ -38,10 +38,18 @@ const sperrstand = (t: Terminal): Sperrstand => ({
   fehlerTag: t.fehlerTag,
 });
 
-/** A member who stamps (S-304): someone who left, external staff and devices are nobody here */
-const stempelt = (db: Db, betriebId: string, nutzerId: string | undefined): nutzerId is string => {
+/**
+ * A member who stamps (S-304): someone who left, external staff and devices are nobody here. `um` is
+ * when they stood at the terminal, so what the tablet kept offline up to the last day still counts
+ */
+const stempelt = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string | undefined,
+  um: number,
+): nutzerId is string => {
   if (nutzerId === undefined) return false;
-  const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
+  const mitglied = aktivesMitglied(db, betriebId, nutzerId, um);
   return mitglied !== undefined && darf(mitglied.rolle, "stempeln");
 };
 
@@ -127,7 +135,7 @@ export const erkennen = (
   if (gesperrt(sperrstand(terminal), jetzt, ausweis, offline))
     return { ok: false, grund: "gesperrt", gesperrtBis: terminal.gesperrtBis ?? jetzt };
   const treffer = trefferVon(db, terminal, ausweis, schluessel, jetzt);
-  const erkannt = stempelt(db, terminal.betriebId, treffer.nutzerId);
+  const erkannt = stempelt(db, terminal.betriebId, treffer.nutzerId, offline ?? jetzt);
   const kontext = {
     betriebId: terminal.betriebId,
     akteur: terminalAkteur(terminal.terminalId),

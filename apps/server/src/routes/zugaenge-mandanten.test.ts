@@ -41,11 +41,7 @@ describe("tokens and businesses", () => {
 
   it("keeps a person in two businesses in the token's business, whatever her session chose", async () => {
     const { server, jonas, sandra, mia } = await zweiBetriebe();
-    await server.auth.mitgliedHinzufuegen({
-      nutzerId: sandra.nutzerId,
-      betriebId: mia.betriebId,
-      rolle: "mitarbeiter",
-    });
+    server.aufnehmen(sandra.nutzerId, mia.betriebId, "mitarbeiter");
     const { token } = await tokenVon(sandra);
     const wechsel = await sandra.anfrage("/api/auth/organization/set-active", {
       body: { organizationId: mia.betriebId },

@@ -143,5 +143,9 @@ export const migrationen: readonly { tag: string; sql: string }[] = [
   {
     "tag": "0035_passwort",
     "sql": "CREATE TABLE `passwort_vorgaenge` (\n\t`betrieb_id` text NOT NULL,\n\t`vorgang_id` text NOT NULL,\n\t`nutzer_id` text NOT NULL,\n\t`art` text NOT NULL,\n\t`erstellt_von` text NOT NULL,\n\t`erstellt_am` integer NOT NULL,\n\t`gueltig_bis` integer,\n\t`gesetzt_am` integer,\n\tPRIMARY KEY(`betrieb_id`, `vorgang_id`)\n);\n--> statement-breakpoint\nCREATE INDEX `passwort_vorgaenge_person` ON `passwort_vorgaenge` (`betrieb_id`,`nutzer_id`);"
+  },
+  {
+    "tag": "0036_austritte",
+    "sql": "CREATE TABLE `austritte` (\n\t`betrieb_id` text NOT NULL,\n\t`nutzer_id` text NOT NULL,\n\t`letzter_tag` text NOT NULL,\n\t`eingetragen_von` text NOT NULL,\n\t`eingetragen_am` integer NOT NULL,\n\tPRIMARY KEY(`betrieb_id`, `nutzer_id`)\n);\n"
   }
 ];

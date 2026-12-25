@@ -1,4 +1,4 @@
-import type { PlanBefund } from "@soll/arbeitszeit";
+import { type PlanBefund, tagInBerlin } from "@soll/arbeitszeit";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 import type { Meldung } from "./meldungen.ts";
@@ -63,7 +63,7 @@ export const tauschAnbieten = (
   if (offeneTauscheDer(db, betriebId, schicht.schichtId).length > 0)
     return fehler("schon_angeboten");
   const an = angaben.anNutzerId;
-  if (an !== null && (an === akteur || !kannUebernehmen(db, betriebId, an)))
+  if (an !== null && (an === akteur || !kannUebernehmen(db, betriebId, an, schicht.tag)))
     return fehler("person_unbekannt");
   const tausch = schreiben(schreibDb, kontext, (s) =>
     s.einfuegen("schichttausche", {
@@ -76,7 +76,8 @@ export const tauschAnbieten = (
       angebotenAm: jetzt,
     }),
   );
-  const gemeint = an === null ? uebernehmende(db, betriebId).map(({ nutzerId }) => nutzerId) : [an];
+  const gemeint =
+    an === null ? uebernehmende(db, betriebId, schicht.tag).map(({ nutzerId }) => nutzerId) : [an];
   return {
     ok: true,
     tausch,
@@ -157,12 +158,13 @@ export const tauschUebernehmen = (
   const fremd =
     gelesen?.anNutzerId != null && gelesen.anNutzerId !== akteur && gelesen.anbieterId !== akteur;
   if (!gelesen || fremd) return fehler("unbekannt");
-  if (gelesen.anbieterId === akteur || !kannUebernehmen(db, betriebId, akteur))
+  if (gelesen.anbieterId === akteur || !kannUebernehmen(db, betriebId, akteur, tagInBerlin(jetzt)))
     return fehler("nicht_fuer_dich");
   const offen = offenerTausch(db, kontext, tauschId);
   if (!offen.ok) return offen;
   const { tausch, schicht } = offen;
   if (tausch.status !== "offen") return fehler("nicht_offen");
+  if (!kannUebernehmen(db, betriebId, akteur, schicht.tag)) return fehler("nicht_fuer_dich");
   if (belegt(db, kontext, akteur, schicht)) return fehler("ueberschneidung");
   // a draft at the same time would make approval refuse: such a takeover waits for whoever plans,
   // who sees the draft, and the taker learns nothing of it (review of S-504)
@@ -207,7 +209,7 @@ export const tauschFreigeben = (
   if (tausch.status !== "uebernommen" || tausch.uebernehmerId === null)
     return fehler("nicht_offen");
   // whoever took it may have left the business since
-  if (!kannUebernehmen(db, kontext.betriebId, tausch.uebernehmerId))
+  if (!kannUebernehmen(db, kontext.betriebId, tausch.uebernehmerId, schicht.tag))
     return fehler("person_unbekannt");
   if (belegt(db, kontext, tausch.uebernehmerId, schicht, true)) return fehler("ueberschneidung");
   const getauscht = umschreiben(schreibDb, kontext, tausch, tausch.uebernehmerId, kontext.akteur);

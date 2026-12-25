@@ -2,6 +2,7 @@ import * as auskunft from "../routes/auskunft.ts";
 import * as betrieb from "../routes/betrieb.ts";
 import * as einladungen from "../routes/einladungen.ts";
 import * as einrichtung from "../routes/einrichtung.ts";
+import * as mitglieder from "../routes/mitglieder.ts";
 import * as passwort from "../routes/passwort.ts";
 import * as personen from "../routes/personen.ts";
 import * as pruefen from "../routes/pruefen.ts";
@@ -184,6 +185,18 @@ export const ALLGEMEIN: readonly Operation[] = [
   },
   {
     methode: "get",
+    pfad: `${V1}/einladungen`,
+    zusammenfassung: "Die offenen Einladungen: wer, Rolle, bis wann und von wem, ohne ihren Link",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "delete",
+    pfad: `${V1}/einladungen/:einladungId`,
+    zusammenfassung: "Eine offene Einladung widerrufen; ihr Link gilt sofort nicht mehr",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "get",
     pfad: `${V1}/mitglieder`,
     zusammenfassung: "Die Personen des Betriebs mit Name und Rolle, ohne E-Mail-Adresse",
     bereich: "Einrichtung",
@@ -193,6 +206,28 @@ export const ALLGEMEIN: readonly Operation[] = [
     pfad: `${V1}/mitglieder/:nutzerId/passwortlink`,
     zusammenfassung:
       "Einen Link erzeugen, mit dem eine Person ihr Passwort zurücksetzt (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "put",
+    pfad: `${V1}/mitglieder/:nutzerId/rolle`,
+    zusammenfassung:
+      "Die Rolle einer Person ändern: Inhaber jede, Planer nur zwischen Mitarbeiter und Extern (nur mit Sitzung)",
+    bereich: "Einrichtung",
+    koerper: mitglieder.rolleSchema,
+  },
+  {
+    methode: "put",
+    pfad: `${V1}/mitglieder/:nutzerId/austritt`,
+    zusammenfassung:
+      "Den letzten Tag einer Person im Betrieb eintragen oder ändern (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+    koerper: mitglieder.austrittSchema,
+  },
+  {
+    methode: "delete",
+    pfad: `${V1}/mitglieder/:nutzerId/austritt`,
+    zusammenfassung: "Den Austritt einer Person zurücknehmen (Inhaber, nur mit Sitzung)",
     bereich: "Einrichtung",
   },
   {

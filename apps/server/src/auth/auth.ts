@@ -9,15 +9,13 @@ import { organization, username } from "better-auth/plugins";
 import { defaultAc } from "better-auth/plugins/organization/access";
 import * as authSchema from "../db/auth-schema.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { arbeitszeitPflichtWahren, betriebAnlegen } from "../modules/betrieb/index.ts";
-import {
-  mitgliedschaftEntfernen,
-  mitgliedschaftSpiegeln,
-  mitgliedschaftVon,
-} from "../modules/mitglieder/index.ts";
+import { betriebAnlegen } from "../modules/betrieb/index.ts";
+import { aktivesMitglied, mitgliedschaftSpiegeln } from "../modules/mitglieder/index.ts";
+import { ausgeschieden } from "./betriebe.ts";
 import { CLIENT_IP_HEADER } from "./client-ip.ts";
+import { type MitgliederDienst, mitgliederDienst } from "./mitglieder.ts";
 import { type PasswortDienst, passwortDienst } from "./passwort.ts";
-import { darf, istRolle, ROLLEN, rollenVon } from "./rollen.ts";
+import { darf, ROLLEN } from "./rollen.ts";
 import { type AuthAnfrage, anfragen, mitGemerktemHash, ueberholt } from "./ueberholt.ts";
 
 export type AuthDeps = {
@@ -42,9 +40,9 @@ export type AuthDeps = {
 };
 
 /**
- * What a role may do through Better Auth's own routes: the owner changes and removes members, nobody
- * renames or deletes the business there or sends Better Auth's e-mail invitations (Soll invites by
- * link, and the business row follows the organization only through Soll's routes)
+ * What a role may do through Better Auth's own routes: nothing. Soll invites by link, changes roles
+ * and lets people leave itself (mitglieder.ts), and the business row follows the organization only
+ * through Soll's routes.
  */
 const KEINE_RECHTE = {
   organization: [],
@@ -53,17 +51,24 @@ const KEINE_RECHTE = {
   team: [],
   ac: ["read"],
 } as const;
-const RECHTE_IN_BETTER_AUTH: Partial<
-  Record<string, typeof KEINE_RECHTE | { [key: string]: readonly string[] }>
-> = {
-  inhaber: {
-    organization: [],
-    member: ["update", "delete"],
-    invitation: [],
-    team: [],
-    ac: ["read"],
-  },
-};
+
+/**
+ * Better Auth's routes that stay off. For passwords: the first would write no link of the audit
+ * chain and leave the other sessions open, the second lets an open session guess faster
+ * (passwort.ts). For members and invitations: they know neither the last owner nor a last day
+ * (mitglieder.ts), and `leave` asks for no right at all.
+ */
+const AUS = [
+  "/change-password",
+  "/verify-password",
+  "/organization/update-member-role",
+  "/organization/remove-member",
+  "/organization/leave",
+  "/organization/invite-member",
+  "/organization/cancel-invitation",
+  "/organization/accept-invitation",
+  "/organization/reject-invitation",
+];
 
 /**
  * Better Auth's routes that show other members (names, e-mail addresses, roles): it asks only for
@@ -115,9 +120,27 @@ const nurEinErstesKonto = (db: Db, offen: boolean, vorgemerkt: Set<AuthAnfrage>)
   },
 });
 
+/**
+ * Whoever left every business they were in signs in no more, by password or passkey (#180); told
+ * only after the right password, and with their own reason, so they do not search for a typo
+ */
+const keineSitzungNachAustritt = (db: Db, jetzt: () => number) => ({
+  session: {
+    create: {
+      before: async ({ userId }: { userId: string }) => {
+        if (ausgeschieden(db, userId, jetzt()))
+          throw new APIError("FORBIDDEN", {
+            code: "AUSGESCHIEDEN",
+            message: "this person has left the business",
+          });
+      },
+    },
+  },
+});
+
 type KontextFn = (betriebId: string) => { betriebId: string; akteur: string; jetzt: number };
 
-const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn, offen: boolean) => ({
+const authHooks = (db: Db, schreibDb: SchreibDb, jetzt: () => number, offen: boolean) => ({
   before: createAuthMiddleware(async (ctx) => {
     if (ctx.path === "/sign-up/email" && !eingeladen.getStore() && !registrierbar(db, offen))
       throw registrierungZu();
@@ -140,13 +163,10 @@ const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn, offen: bool
         )?.id
       : organizationId ||
         (sitzung.session as { activeOrganizationId?: string | null }).activeOrganizationId;
-    const mitglied = betriebId && mitgliedschaftVon(db, betriebId, sitzung.user.id);
+    const mitglied = betriebId && aktivesMitglied(db, betriebId, sitzung.user.id, jetzt());
     if (mitglied && !darf(mitglied.rolle, "mitglieder:lesen"))
       throw new APIError("FORBIDDEN", { message: "not allowed to read the members" });
   }),
-  // Leaving a business has no organization hook in Better Auth (1.7.26, routes/crud-members
-  // leaveOrganization), so the mirror follows it here; otherwise the member's other sessions
-  // would keep the business
   after: createAuthMiddleware(async (ctx) => {
     const { newSession, returned, internalAdapter, adapter } = ctx.context;
     const erfolg = returned !== undefined && !(returned instanceof Error);
@@ -161,43 +181,21 @@ const authHooks = (db: Db, schreibDb: SchreibDb, kontext: KontextFn, offen: bool
         });
       throw new APIError("UNAUTHORIZED", { message: "the password changed in the meantime" });
     }
-    if (ctx.path !== "/organization/leave") return;
-    const member = ctx.context.returned as { organizationId?: string; userId?: string } | null;
-    if (!member?.organizationId || !member.userId || member instanceof Error) return;
-    mitgliedschaftEntfernen(db, schreibDb, kontext(member.organizationId), member.userId);
   }),
 });
 
-const organisationPlugin = (
-  db: Db,
-  schreibDb: SchreibDb,
-  kontext: KontextFn,
-  spiegeln: (member: { organizationId: string; userId: string; role: string }) => void,
-) =>
+const organisationPlugin = (db: Db, schreibDb: SchreibDb, kontext: KontextFn) =>
   organization({
     creatorRole: "inhaber",
     // Better Auth's access types are invariant in the statements; the roles are built from them
     ac: defaultAc as never,
     roles: Object.fromEntries(
-      ROLLEN.map((rolle) => [
-        rolle,
-        defaultAc.newRole((RECHTE_IN_BETTER_AUTH[rolle] ?? KEINE_RECHTE) as never),
-      ]),
+      ROLLEN.map((rolle) => [rolle, defaultAc.newRole(KEINE_RECHTE as never)]),
     ) as never,
     organizationHooks: {
       afterCreateOrganization: async ({ organization: org, member }) => {
         betriebAnlegen(schreibDb, kontext(org.id), org.name);
         mitgliedschaftSpiegeln(db, schreibDb, kontext(org.id), member.userId, member.role);
-      },
-      afterAddMember: async ({ member }) => spiegeln(member),
-      // Better Auth also accepts its own default roles (owner, admin, member); Soll knows only its own
-      beforeUpdateMemberRole: async ({ newRole }) => {
-        if (!rollenVon(newRole).every(istRolle))
-          throw new APIError("BAD_REQUEST", { message: "unknown role" });
-      },
-      afterUpdateMemberRole: async ({ member }) => spiegeln(member),
-      afterRemoveMember: async ({ member }) => {
-        mitgliedschaftEntfernen(db, schreibDb, kontext(member.organizationId), member.userId);
       },
     },
   });
@@ -225,16 +223,6 @@ const betterAuthFuer = (
     akteur: akteure.getStore() ?? AKTEUR,
     jetzt: jetzt(),
   });
-  const spiegeln = (member: { organizationId: string; userId: string; role: string }) => {
-    mitgliedschaftSpiegeln(
-      db,
-      schreibDb,
-      kontext(member.organizationId),
-      member.userId,
-      member.role,
-    );
-    arbeitszeitPflichtWahren(db, schreibDb, kontext(member.organizationId));
-  };
   return betterAuth({
     ...withBaseline(
       {
@@ -251,19 +239,20 @@ const betterAuthFuer = (
           enabled: true,
           password: { hash: kennwort.hash, verify: mitGemerktemHash(kennwort.verify) },
         },
-        // Soll changes passwords itself, with a link in the audit chain (passwort.ts): the first would
-        // write none and leave the other sessions open, the second lets an open session guess faster
-        disabledPaths: ["/change-password", "/verify-password"],
+        disabledPaths: AUS,
         telemetry: { enabled: false },
-        hooks: authHooks(db, schreibDb, kontext, registrierungOffen),
-        databaseHooks: nurEinErstesKonto(db, registrierungOffen, vorgemerkt),
+        hooks: authHooks(db, schreibDb, jetzt, registrierungOffen),
+        databaseHooks: {
+          ...nurEinErstesKonto(db, registrierungOffen, vorgemerkt),
+          ...keineSitzungNachAustritt(db, jetzt),
+        },
       },
       { clientIpHeader: CLIENT_IP_HEADER, rateLimit: ratenGrenze },
     ),
     plugins: [
       username(),
       passkey({ rpID: new URL(url).hostname, rpName: "Soll", origin: url }),
-      organisationPlugin(db, schreibDb, kontext, spiegeln),
+      organisationPlugin(db, schreibDb, kontext),
     ],
   });
 };
@@ -278,6 +267,8 @@ export type Auth = {
   ) => Promise<{ nutzerId: string; sitzungId: string; betriebId: string | null } | null>;
   /** Changing a password and resetting it by link (#208) */
   passwort: PasswortDienst;
+  /** Role changes, leaving and accepting an invitation (#180) */
+  mitglieder: Omit<MitgliederDienst, "vollziehen">;
   /** Whether someone without an invitation may create an account now */
   registrierbar: () => boolean;
   /** An account with username and password, for a person without e-mail (invitation by link) */
@@ -289,17 +280,12 @@ export type Auth = {
   }) => Promise<
     { ok: true; nutzerId: string } | { ok: false; grund: "benutzername_vergeben" | "ungueltig" }
   >;
-  /** Adds a user to a business with a role (server side, for an accepted invitation) */
-  mitgliedHinzufuegen: (angaben: {
-    nutzerId: string;
-    betriebId: string;
-    rolle: string;
-  }) => Promise<void>;
 };
 
 export const createAuth = (deps: AuthDeps): Auth => {
   const vorgemerkt = new Set<AuthAnfrage>();
   const auth = betterAuthFuer(deps, vorgemerkt);
+  const mitglieder = mitgliederDienst(deps.db, deps.schreibDb, deps.jetzt);
   const beantworten = async (request: Request, sitzungId: string | null) => {
     const anfrage: AuthAnfrage = { sitzungId };
     try {
@@ -310,6 +296,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
   };
   return {
     handler: async (request) => {
+      mitglieder.vollziehen();
       // without refreshing, so the session cookie is renewed only by the request itself
       const angemeldet = await auth.api.getSession({
         headers: request.headers,
@@ -320,6 +307,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
         : beantworten(request, null);
     },
     sitzung: async (headers) => {
+      mitglieder.vollziehen();
       const ergebnis = await auth.api.getSession({ headers });
       if (!ergebnis) return null;
       const aktiv = (ergebnis.session as { activeOrganizationId?: string | null })
@@ -331,6 +319,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
       };
     },
     registrierbar: () => registrierbar(deps.db, deps.registrierungOffen ?? true),
+    mitglieder,
     passwort: passwortDienst(
       deps.db,
       deps.schreibDb,
@@ -359,14 +348,6 @@ export const createAuth = (deps: AuthDeps): Auth => {
           grund: /USERNAME|ALREADY|EXIST/i.test(text) ? "benutzername_vergeben" : "ungueltig",
         };
       }
-    },
-    mitgliedHinzufuegen: async ({ nutzerId, betriebId, rolle }) => {
-      // the invited person accepts, so she is the actor of her membership
-      await akteure.run(nutzerId, () =>
-        auth.api.addMember({
-          body: { userId: nutzerId, organizationId: betriebId, role: rolle as never },
-        }),
-      );
     },
   };
 };

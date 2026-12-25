@@ -1,9 +1,9 @@
-import { istTag } from "@soll/arbeitszeit";
+import { istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { Hono } from "hono";
 import { z } from "zod";
 import { darf } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { mitgliederMitNamen } from "../modules/mitglieder/index.ts";
+import { mitgliederAm } from "../modules/mitglieder/index.ts";
 import { saetzeLesen, satzAnlegen, satzEntfernen, satzFuer } from "../modules/projektzeit/index.ts";
 import { type Anfrage, recht } from "./kontext.ts";
 import { antwort, koerper, kontextVon, ungueltig } from "./projektzeit-gemeinsam.ts";
@@ -39,7 +39,7 @@ export const satzRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
     // the people a rate can name: whoever books project time (S-602), not a device
     .get("/personen", (c) =>
       c.json({
-        personen: mitgliederMitNamen(db, c.get("betriebId"))
+        personen: mitgliederAm(db, c.get("betriebId"), tagInBerlin(jetzt()))
           .filter(({ rolle }) => darf(rolle, "projekte:lesen"))
           .map(({ nutzerId, name }) => ({ nutzerId, name })),
       }),

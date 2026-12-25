@@ -3,6 +3,7 @@ import {
   apiZugaenge,
   arbeitszeitmodelle,
   aussonderungen,
+  austritte,
   ausweise,
   bedarfe,
   betriebe,
@@ -55,6 +56,7 @@ import {
 export const kettenTabellen = {
   betriebe: { tabelle: betriebe, schluessel: ["betriebId"] },
   mitgliedschaften: { tabelle: mitgliedschaften, schluessel: ["nutzerId"] },
+  austritte: { tabelle: austritte, schluessel: ["nutzerId"] },
   einladungen: { tabelle: einladungen, schluessel: ["einladungId"] },
   pins: { tabelle: pins, schluessel: ["nutzerId"] },
   standorte: { tabelle: standorte, schluessel: ["standortId"] },

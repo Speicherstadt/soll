@@ -1,8 +1,9 @@
+import { tagInBerlin } from "@soll/arbeitszeit";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
 import { monatStatus, stempelungenIn } from "../arbeitszeit/index.ts";
 import { zustellbar } from "../mail/index.ts";
-import { adresseVon, mitgliederMitNamen } from "../mitglieder/index.ts";
+import { adresseVon, mitgliederAm } from "../mitglieder/index.ts";
 import { abosVon, type GespeichertesAbo } from "./abos.ts";
 import { wuenscheVon } from "./einstellungen.ts";
 import { type PersonDaten, type Vormonat, vormonatVon } from "./faellig.ts";
@@ -39,7 +40,7 @@ export const personenDaten = (
   jetzt: number,
   mitMail: boolean,
 ): Erreichbar[] =>
-  mitgliederMitNamen(db, betriebId)
+  mitgliederAm(db, betriebId, tagInBerlin(jetzt))
     .filter((mitglied) => darf(mitglied.rolle, "stempeln"))
     .flatMap(({ nutzerId }) => {
       const wuensche = wuenscheVon(db, betriebId, nutzerId);

@@ -332,7 +332,10 @@ Array.from; ein leeres `{} as …`, das später `Object.assign` oder Zuweisungen
 - Jede Tabelle von Soll trägt `betrieb_id`, jede Abfrage filtert danach; ein Test je Endpunkt
   zeigt, dass kein Betrieb die Daten eines anderen sieht. Die Tabellen von Better Auth (Nutzer,
   Sitzungen, Konten, Organisationen, Mitglieder) gehören Better Auth und sind ausgenommen;
-  Änderungen an Mitgliedschaft und Rolle schreiben die Hooks von Better Auth in die Audit-Kette.
+  Rolle, Austritt und das Annehmen einer Einladung schreibt `apps/server/src/auth/mitglieder.ts` in
+  einer Transaktion dort und in die Audit-Kette. Ob jemand dabei ist, entscheidet nur
+  `aktivesMitglied` (`modules/mitglieder`) mit dem letzten Tag aus `austritte`; die Routen von Better
+  Auth dafür sind aus.
 - Schreiben in die Tabellen von Soll geht durch eine Funktion, die in derselben Transaktion an die
   Audit-Kette anhängt (Akteur, Tabelle, Zeile, Hash des Inhalts, Hash des vorigen Glieds); einen
   anderen Weg zu schreiben gibt es nicht. Ein abgeschlossener Monat sperrt seine Zeilen. Die Kette

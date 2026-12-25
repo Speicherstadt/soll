@@ -23,7 +23,8 @@ Zugänge.
 - **Die Rechte der eigenen Rolle, nie mehr**: Ein Token trägt keine Rechte. Bei jedem Aufruf gilt
   die Rolle, die seine Person in diesem Moment im Betrieb hat. Wird aus der Mitarbeiterin eine
   Planerin, darf ihr Token beim nächsten Aufruf, was eine Planerin darf; wer den Betrieb verlässt,
-  dessen Zugänge enden sofort und leben auch nach einem Wiedereintritt nicht auf.
+  dessen Zugänge gelten nach dem letzten Tag nicht mehr und bei einem Wiedereintritt auch nicht
+  wieder; nur ein zurückgenommener [Austritt](anmeldung.md#austritt) stellt sie her.
 - **Ein Betrieb**: Ein Token gehört zu dem Betrieb, in dem es angelegt wurde. Wer in zwei Betrieben
   arbeitet, legt in jedem einen eigenen Zugang an.
 - **Widerrufen**: Jeder Zugang lässt sich in der Liste widerrufen; danach antwortet die API mit 401.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Doku, text, weber } from "./verfahrensdoku-testhilfen.ts";
-import { mitgliedId, tokenVon } from "./zugaenge-testhilfen.ts";
+import { tokenVon } from "./zugaenge-testhilfen.ts";
 
 /** Review of S-902: the document counts only API tokens that would work (zugang-anmeldung.ts) */
 
@@ -17,15 +17,10 @@ describe("API tokens in the Verfahrensdokumentation", () => {
   });
 
   it("does not count the token of a person who left as valid", async () => {
-    const { jonas, sandra } = await weber();
+    const { server, jonas, sandra } = await weber();
     await tokenVon(sandra);
-    const weg = await jonas.anfrage("/api/auth/organization/remove-member", {
-      body: {
-        memberIdOrEmail: await mitgliedId(jonas, sandra.nutzerId),
-        organizationId: jonas.betriebId,
-      },
-    });
-    expect(weg.status).toBe(200);
+    const weg = await server.ausscheiden(jonas, sandra.nutzerId);
+    expect(weg.status).toBe(204);
     expect(await zugaenge(jonas)).toContain("Gültige API-Zugänge für Programme gibt es nicht.");
   });
 

@@ -226,7 +226,7 @@ export const createApp = (deps: AppDeps) => {
   app.get("/health", (c) => c.json({ status: "ok", version }));
   app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
   app.route("/api/v1/anmeldung", anmeldungRouten(auth, deps.mail !== null));
-  app.route("/api/v1/einladung", oeffentlicheEinladungRouten(db, schreibDb, auth, now));
+  app.route("/api/v1/einladung", oeffentlicheEinladungRouten(db, auth, now));
   app.route("/api/v1/passwort", passwortLinkRouten(auth, now));
   app.route(
     "/api/v1/passwort-vergessen",
@@ -252,7 +252,7 @@ export const createApp = (deps: AppDeps) => {
     .route("/auskunft", auskunftRouten(db, now))
     .route("/einrichtung", einrichtungRouten(db, schreibDb, now))
     .route("/standorte", standortRouten(db, schreibDb, now))
-    .route("/einladungen", einladungRouten(schreibDb, url, now))
+    .route("/einladungen", einladungRouten(db, schreibDb, url, now))
     .route("/mitglieder", mitgliederRouten(db, auth, url, now))
     .route("/konto", kontoRouten(auth, now))
     .route("/personen", personenRouten(db, schreibDb, now))

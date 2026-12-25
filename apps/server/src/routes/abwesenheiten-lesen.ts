@@ -23,7 +23,7 @@ import {
   urlaubsstand,
   urlaubstageVon,
 } from "../modules/arbeitszeit/index.ts";
-import { mitgliederMitNamen, namenVon } from "../modules/mitglieder/index.ts";
+import { mitgliederAm, namenVon } from "../modules/mitglieder/index.ts";
 import { feiertageAm, standorteLesen } from "../modules/standorte/index.ts";
 import { sicht, siehtGesundheit } from "./abwesenheit-sicht.ts";
 import type { Anfrage } from "./kontext.ts";
@@ -92,7 +92,7 @@ const teamkalender = (
   const siehtKrank = darf(c.get("rolle"), "abwesenheiten:gesundheit");
   const ich = c.get("nutzerId");
   const betriebId = c.get("betriebId");
-  const mitglieder = new Map(mitgliederMitNamen(db, betriebId).map((m) => [m.nutzerId, m]));
+  const mitglieder = new Map(mitgliederAm(db, betriebId, von).map((m) => [m.nutzerId, m]));
   // an open end reaches no further than today, in every window: shown to the end of a window from
   // today but gone from one from tomorrow, it would tell itself apart from long leave, and only a
   // sickness has one (review S-401)

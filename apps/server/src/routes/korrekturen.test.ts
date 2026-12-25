@@ -381,28 +381,11 @@ describe("the history of a person who no longer stamps (review of PR #14)", () =
     return welt;
   };
 
-  const mitgliedId = async (welt: Awaited<ReturnType<typeof weber>>) => {
-    const organisation = await json(
-      await welt.jonas.anfrage(
-        `/api/auth/organization/get-full-organization?organizationId=${welt.jonas.betriebId}`,
-      ),
-    );
-    return (organisation.members as { id: string; userId: string }[]).find(
-      (m) => m.userId === welt.sandra.nutzerId,
-    )?.id;
-  };
-
   // § 16 Abs. 2 ArbZG: the records are kept two years, whatever the person's role is now
   it("still shows the owner the days of a member who became external staff", async () => {
     const { jonas, sandra } = await mitVergangenemTag(async (welt) => {
-      const wechsel = await welt.jonas.anfrage("/api/auth/organization/update-member-role", {
-        body: {
-          memberId: await mitgliedId(welt),
-          role: "extern",
-          organizationId: welt.jonas.betriebId,
-        },
-      });
-      expect(wechsel.status).toBe(200);
+      const wechsel = await welt.server.rolleAendern(welt.jonas, welt.sandra.nutzerId, "extern");
+      expect(wechsel.status).toBe(204);
     });
     const antwort = await jonas.anfrage(
       `/api/v1/arbeitszeit/tag?datum=2026-11-19&nutzerId=${sandra.nutzerId}`,
@@ -413,10 +396,8 @@ describe("the history of a person who no longer stamps (review of PR #14)", () =
 
   it("still shows the owner the days of a member who has left", async () => {
     const { jonas, sandra } = await mitVergangenemTag(async (welt) => {
-      const weg = await welt.jonas.anfrage("/api/auth/organization/remove-member", {
-        body: { memberIdOrEmail: await mitgliedId(welt), organizationId: welt.jonas.betriebId },
-      });
-      expect(weg.status).toBe(200);
+      const weg = await welt.server.ausscheiden(welt.jonas, welt.sandra.nutzerId);
+      expect(weg.status).toBe(204);
     });
     const antwort = await jonas.anfrage(
       `/api/v1/arbeitszeit/tag?datum=2026-11-19&nutzerId=${sandra.nutzerId}`,
@@ -429,14 +410,8 @@ describe("the history of a person who no longer stamps (review of PR #14)", () =
   // their own recorded times, read-only, after the role no longer stamps
   it("still shows a member who became external staff their own past days, read-only", async () => {
     const { sandra, server, jonas } = await mitVergangenemTag(async (welt) => {
-      const wechsel = await welt.jonas.anfrage("/api/auth/organization/update-member-role", {
-        body: {
-          memberId: await mitgliedId(welt),
-          role: "extern",
-          organizationId: welt.jonas.betriebId,
-        },
-      });
-      expect(wechsel.status).toBe(200);
+      const wechsel = await welt.server.rolleAendern(welt.jonas, welt.sandra.nutzerId, "extern");
+      expect(wechsel.status).toBe(204);
     });
     const antwort = await sandra.anfrage("/api/v1/arbeitszeit/tag?datum=2026-11-19");
     expect(antwort.status).toBe(200);

@@ -5,12 +5,14 @@ import {
   MODULE,
   type Modul,
   moduleAusFragen,
+  tagInBerlin,
 } from "@soll/arbeitszeit";
 import { eq } from "drizzle-orm";
 import { istBeschaeftigt } from "../../auth/rollen.ts";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
-import { betriebe, mitgliedschaften, taetigkeiten } from "../../db/schema.ts";
+import { betriebe, taetigkeiten } from "../../db/schema.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
+import { istDabei, mitgliedschaftenIn } from "../mitglieder/index.ts";
 
 export { MODULE, type Modul };
 
@@ -52,14 +54,11 @@ export const betriebeMitModul = (db: Db, modul: Modul): string[] =>
     .all()
     .map(({ betriebId }) => betriebId);
 
-/** How many people who work for the business are members (owner, external staff and devices not) */
-export const beschaeftigte = (db: Db, betriebId: string): number =>
-  db
-    .select({ rolle: mitgliedschaften.rolle })
-    .from(mitgliedschaften)
-    .where(eq(mitgliedschaften.betriebId, betriebId))
-    .all()
-    .filter(({ rolle }) => istBeschaeftigt(rolle)).length;
+/** How many people work for the business now (owner, external staff and devices not) */
+export const beschaeftigte = (db: Db, betriebId: string, jetzt: number): number =>
+  mitgliedschaftenIn(db, betriebId).filter(
+    (m) => istBeschaeftigt(m.rolle) && istDabei(m, tagInBerlin(jetzt)),
+  ).length;
 
 /**
  * What a write that switches working time on carries along: an evaluation per person from before is
@@ -79,7 +78,12 @@ const mitArbeitszeit = (
  */
 export const arbeitszeitPflichtWahren = (db: Db, schreibDb: SchreibDb, kontext: Kontext): void => {
   const betrieb = betriebLesen(db, kontext.betriebId);
-  if (!betrieb || betrieb.modulArbeitszeit || beschaeftigte(db, kontext.betriebId) === 0) return;
+  if (
+    !betrieb ||
+    betrieb.modulArbeitszeit ||
+    beschaeftigte(db, kontext.betriebId, kontext.jetzt) === 0
+  )
+    return;
   schreiben(schreibDb, kontext, (s) =>
     s.aendern(
       "betriebe",
@@ -125,7 +129,7 @@ export const moduleSetzen = (
 ): ModulErgebnis => {
   const betrieb = betriebLesen(db, kontext.betriebId);
   if (!betrieb) return { ok: false, grund: "kein_betrieb" };
-  if (aenderung.arbeitszeit === false && beschaeftigte(db, kontext.betriebId) > 0) {
+  if (aenderung.arbeitszeit === false && beschaeftigte(db, kontext.betriebId, kontext.jetzt) > 0) {
     return { ok: false, grund: "arbeitszeit_pflicht" };
   }
   const werte = Object.fromEntries(
@@ -164,7 +168,7 @@ export const betriebEinrichten = (
   const bisher = betriebLesen(db, kontext.betriebId);
   if (!bisher) return { ok: false, grund: "kein_betrieb" };
   const module = moduleAusFragen(angaben.fragen);
-  if (!module.arbeitszeit && beschaeftigte(db, kontext.betriebId) > 0)
+  if (!module.arbeitszeit && beschaeftigte(db, kontext.betriebId, kontext.jetzt) > 0)
     return { ok: false, grund: "arbeitszeit_pflicht" };
   const spalten = Object.fromEntries(MODULE.map((modul) => [SPALTE[modul], module[modul]]));
   const betrieb = schreiben(schreibDb, kontext, (s) =>

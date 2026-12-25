@@ -7,6 +7,7 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
   // Soll's tables (db/schema.ts)
   betriebe: "verantwortlicher",
   mitgliedschaften: "mitgliedschaft",
+  austritte: "mitgliedschaft (letzter Tag im Betrieb)",
   einladungen: "einladungen",
   pins: "pin",
   stempelungen: "stempelungen",
@@ -96,6 +97,7 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
   // Soll's tables (db/schema.ts)
   betriebe: frei("der eigene Betrieb als Verantwortlicher"),
   mitgliedschaften: frei("Rolle und Beginn, wie die Mitgliederliste sie zeigt"),
+  austritte: frei("letzter Tag, den der Inhaber selbst einträgt"),
   einladungen: frei("Name und Rolle, auf die der Betrieb selbst eingeladen hat"),
   pins: aus("der Inhaber setzt die PIN, Fehlversuche und Sperre sieht er sonst nirgends"),
   stempelungen: frei(

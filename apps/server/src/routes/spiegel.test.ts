@@ -32,30 +32,15 @@ const einladen = async (server: Server, inhaber: Person, rolle: string, benutzer
   return String((await json(angenommen)).nutzerId);
 };
 
-const mitgliedId = async (inhaber: Person, nutzerId: string) => {
-  const organisation = await json(
-    await inhaber.anfrage(
-      `/api/auth/organization/get-full-organization?organizationId=${inhaber.betriebId}`,
-    ),
-  );
-  return (organisation.members as { id: string; userId: string }[]).find(
-    (m) => m.userId === nutzerId,
-  )?.id;
-};
-
 describe("the mirror of the memberships", () => {
-  it("drops a member who leaves through Better Auth, also for their other sessions", async () => {
+  it("drops a person who left, for all their sessions", async () => {
     const server = testServer();
     const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
-    await einladen(server, weber, "mitarbeiter", "anna");
-    const telefon = await anmelden(server, weber, "anna");
+    const anna = await einladen(server, weber, "mitarbeiter", "anna");
     const rechner = await anmelden(server, weber, "anna");
     expect((await rechner.anfrage("/api/v1/betrieb")).status).toBe(200);
-    const austritt = await telefon.anfrage("/api/auth/organization/leave", {
-      body: { organizationId: weber.betriebId },
-    });
-    expect(austritt.status).toBe(200);
-    expect((await rechner.anfrage("/api/v1/betrieb")).status).toBe(403);
+    expect((await server.ausscheiden(weber, anna)).status).toBe(204);
+    expect((await rechner.anfrage("/api/v1/betrieb")).status).toBe(401);
     // and she no longer counts as an employee
     expect(
       (
@@ -90,14 +75,8 @@ describe("the duty to record working time", () => {
       method: "PATCH",
       body: { arbeitszeit: false },
     });
-    const wechsel = await weber.anfrage("/api/auth/organization/update-member-role", {
-      body: {
-        memberId: await mitgliedId(weber, max),
-        role: "mitarbeiter",
-        organizationId: weber.betriebId,
-      },
-    });
-    expect(wechsel.status).toBe(200);
+    const wechsel = await server.rolleAendern(weber, max, "mitarbeiter");
+    expect(wechsel.status).toBe(204);
     expect((await json(await weber.anfrage("/api/v1/betrieb"))).module).toMatchObject({
       arbeitszeit: true,
     });
@@ -107,13 +86,7 @@ describe("the duty to record working time", () => {
     const server = testServer();
     const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
     const max = await einladen(server, weber, "extern", "max");
-    await weber.anfrage("/api/auth/organization/update-member-role", {
-      body: {
-        memberId: await mitgliedId(weber, max),
-        role: ["extern", "mitarbeiter"],
-        organizationId: weber.betriebId,
-      },
-    });
+    server.aufnehmen(max, weber.betriebId, "extern,mitarbeiter");
     const aus = await weber.anfrage("/api/v1/betrieb/module", {
       method: "PATCH",
       body: { arbeitszeit: false },
@@ -134,27 +107,18 @@ describe("the terminal", () => {
     const pruefen = () =>
       terminal.anfrage(`/api/v1/terminal/pins/${max}/pruefen`, { body: { pin: "471100" } });
     expect((await pruefen()).status).toBe(200);
-    const entfernt = await weber.anfrage("/api/auth/organization/remove-member", {
-      body: { memberIdOrEmail: await mitgliedId(weber, max), organizationId: weber.betriebId },
-    });
-    expect(entfernt.status).toBe(200);
+    const entfernt = await server.ausscheiden(weber, max);
+    expect(entfernt.status).toBe(204);
     expect((await pruefen()).status).toBe(404);
   });
 });
 
-describe("roles set through Better Auth", () => {
+describe("roles", () => {
   it("give a member with several roles the rights of each", async () => {
     const server = testServer();
     const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
     const anna = await einladen(server, weber, "mitarbeiter", "anna");
-    const wechsel = await weber.anfrage("/api/auth/organization/update-member-role", {
-      body: {
-        memberId: await mitgliedId(weber, anna),
-        role: ["mitarbeiter", "planer"],
-        organizationId: weber.betriebId,
-      },
-    });
-    expect(wechsel.status).toBe(200);
+    server.aufnehmen(anna, weber.betriebId, "mitarbeiter,planer");
     const b = await anmelden(server, weber, "anna");
     expect((await b.anfrage("/api/v1/betrieb")).status).toBe(200);
   });
@@ -163,11 +127,8 @@ describe("roles set through Better Auth", () => {
     const server = testServer();
     const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
     const anna = await einladen(server, weber, "mitarbeiter", "anna");
-    for (const role of ["member", "admin", "owner", ["mitarbeiter", "member"]]) {
-      const wechsel = await weber.anfrage("/api/auth/organization/update-member-role", {
-        body: { memberId: await mitgliedId(weber, anna), role, organizationId: weber.betriebId },
-      });
-      expect(wechsel.status, JSON.stringify(role)).toBe(400);
+    for (const rolle of ["member", "admin", "owner", "mitarbeiter,member", "geraet"]) {
+      expect((await server.rolleAendern(weber, anna, rolle)).status, rolle).toBe(400);
     }
     // she still counts as an employee
     const aus = await weber.anfrage("/api/v1/betrieb/module", {
@@ -186,25 +147,16 @@ describe("the actor of a membership change in the audit chain", () => {
       )
       .all(betriebId) as { akteur: string; aktion: string }[];
 
-  it("is the owner who changed the role, the person who joined or left", async () => {
+  it("is the owner who changed the role, the person who joined", async () => {
     const server = testServer();
     const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
     const anna = await einladen(server, weber, "mitarbeiter", "anna");
-    const wechsel = await weber.anfrage("/api/auth/organization/update-member-role", {
-      body: {
-        memberId: await mitgliedId(weber, anna),
-        role: "planer",
-        organizationId: weber.betriebId,
-      },
-    });
-    expect(wechsel.status).toBe(200);
-    const b = await anmelden(server, weber, "anna");
-    await b.anfrage("/api/auth/organization/leave", { body: { organizationId: weber.betriebId } });
+    const wechsel = await server.rolleAendern(weber, anna, "planer");
+    expect(wechsel.status).toBe(204);
     expect(akteure(server, weber.betriebId)).toEqual([
       { akteur: weber.nutzerId, aktion: "einfuegen" },
       { akteur: anna, aktion: "einfuegen" },
       { akteur: weber.nutzerId, aktion: "aendern" },
-      { akteur: anna, aktion: "loeschen" },
     ]);
   });
 });

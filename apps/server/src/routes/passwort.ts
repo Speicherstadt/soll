@@ -1,5 +1,5 @@
 import { PASSWORD_MAX, PASSWORD_MIN } from "@speicherstadt/auth-baseline";
-import { Hono, type MiddlewareHandler } from "hono";
+import { type Context, Hono, type MiddlewareHandler } from "hono";
 import { z } from "zod";
 import type { Auth } from "../auth/auth.ts";
 import { CLIENT_IP_HEADER } from "../auth/client-ip.ts";
@@ -10,16 +10,16 @@ import { type Anfrage, nurSitzung } from "./kontext.ts";
 import { koerper } from "./stempel-antwort.ts";
 
 const neuesPasswort = z.string().min(PASSWORD_MIN).max(PASSWORD_MAX);
+const bisherigesPasswort = z.string().min(1).max(PASSWORD_MAX);
 
-export const aendernSchema = z
-  .object({ bisher: z.string().min(1).max(PASSWORD_MAX), neu: neuesPasswort })
-  .strict();
+export const aendernSchema = z.object({ bisher: bisherigesPasswort, neu: neuesPasswort }).strict();
+export const passkeySchema = z.object({ passwort: bisherigesPasswort }).strict();
 export const setzenSchema = z.object({ passwort: neuesPasswort }).strict();
 export const vergessenSchema = z.object({ email: z.email().max(254) }).strict();
 
 const MINUTE = 60_000;
 /** Wrong guesses at the current password from a session left open */
-const AENDERN_JE_MINUTE = 5;
+const VERSUCHE_JE_MINUTE = 5;
 /** As many calls as the baseline of the sign-in routes allows an address */
 const AUFRUFE_JE_MINUTE = 20;
 /** Mails for one mailbox in an hour: beyond it the answer is the same and nothing is sent */
@@ -38,23 +38,34 @@ const jeAdresse = (jetzt: () => number): MiddlewareHandler => {
   };
 };
 
+/**
+ * The person of a request that carries the current password: at most five a minute, one count for
+ * everything that asks for it, or each route would give another five guesses
+ */
+export const passwortVersuche = (auth: Auth, jetzt: () => number) => {
+  const grenze = ratenGrenze(VERSUCHE_JE_MINUTE, MINUTE);
+  return async (c: Context) => {
+    const sitzung = await auth.sitzung(c.req.raw.headers);
+    if (!sitzung)
+      return { ok: false, antwort: c.json({ fehler: "nicht_angemeldet" }, 401) } as const;
+    const frei = grenze(sitzung.nutzerId, jetzt());
+    if (frei.ok) return { ok: true, sitzung } as const;
+    c.header("retry-after", String(frei.wartenSekunden));
+    return { ok: false, antwort: c.json({ fehler: "zu_viele" }, 429) } as const;
+  };
+};
+export type PasswortVersuche = ReturnType<typeof passwortVersuche>;
+
 /** POST /api/v1/konto/passwort: one's own password, with the current one; never with an API token */
-export const kontoRouten = (auth: Auth, jetzt: () => number) => {
-  const grenze = ratenGrenze(AENDERN_JE_MINUTE, MINUTE);
-  return new Hono<Anfrage>().post("/passwort", nurSitzung, async (c) => {
+export const kontoRouten = (auth: Auth, versuche: PasswortVersuche) =>
+  new Hono<Anfrage>().post("/passwort", nurSitzung, async (c) => {
     const eingabe = await koerper(c, aendernSchema);
     if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
-    const sitzung = await auth.sitzung(c.req.raw.headers);
-    if (!sitzung) return c.json({ fehler: "nicht_angemeldet" }, 401);
-    const frei = grenze(sitzung.nutzerId, jetzt());
-    if (!frei.ok) {
-      c.header("retry-after", String(frei.wartenSekunden));
-      return c.json({ fehler: "zu_viele" }, 429);
-    }
-    const geaendert = await auth.passwort.aendern(sitzung, eingabe.data);
+    const versuch = await versuche(c);
+    if (!versuch.ok) return versuch.antwort;
+    const geaendert = await auth.passwort.aendern(versuch.sitzung, eingabe.data);
     return geaendert ? c.json({ ok: true }) : c.json({ fehler: "passwort_falsch" }, 403);
   });
-};
 
 /** The public page of a link: whose sign-in it is for, and the new password. The token is the key. */
 export const passwortLinkRouten = (auth: Auth, jetzt: () => number) =>

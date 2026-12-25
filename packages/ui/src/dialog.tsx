@@ -50,7 +50,7 @@ export const Dialog = (props: DialogProps) => {
         </h2>
         <div>{props.children}</div>
         <Show when={props.aktionen}>
-          <div class="flex justify-end gap-2">{props.aktionen}</div>
+          <div class="flex flex-wrap justify-end gap-2">{props.aktionen}</div>
         </Show>
       </div>
     </dialog>

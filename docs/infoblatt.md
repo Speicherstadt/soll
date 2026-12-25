@@ -48,7 +48,7 @@ Datenschutzbeauftragten benennen (§ 38 BDSG); Ihre Ansprechperson für den Date
 | [falls zutreffend] Geburtsdatum bei Jugendlichen, Zeiten des Mutterschutzes, die Sie uns mitgeteilt haben | Prüfung nach Jugendarbeitsschutzgesetz und Mutterschutzgesetz |
 | [falls Dienstplan] Ihre Schichten im Dienstplan | Planung, Information an Sie |
 | [falls Projektzeit] Zeit, die Sie auf Aufträge buchen, mit Notiz | Abrechnung beim Kunden |
-| Name, E-Mail-Adresse oder Benutzername, Passwort (nur als Hash), Passkeys, Sitzungen mit IP-Adresse und Browser | Anmeldung und Sicherheit |
+| Name, E-Mail-Adresse oder Benutzername, Passwort (nur als Hash), Passkeys (Name, Tag, Bauart des Geräts und öffentlicher Schlüssel), Sitzungen mit IP-Adresse und Browser | Anmeldung und Sicherheit |
 | [falls Terminal] PIN (nur als Hash), QR-Code, NFC-Karte oder Transponder (nur als Hash) | Stempeln am Terminal |
 | [falls genutzt] Abo für Benachrichtigungen, Erinnerungen, die an Sie gingen | Erinnerung an vergessenes Ausstempeln, fällige Pause, Bestätigung des Monats |
 | Protokoll: wer wann welche Zeile geschrieben hat | Unveränderbarkeit der Aufzeichnungen (GoBD) und Ihr Prüfwert |
@@ -56,7 +56,8 @@ Datenschutzbeauftragten benennen (§ 38 BDSG); Ihre Ansprechperson für den Date
 ### 3. Was Soll nie tut
 
 - Soll erfasst **keinen Standort**, weder beim Stempeln noch danach.
-- Soll macht **keine Fotos** und nimmt **keine Fingerabdrücke** oder andere biometrische Merkmale.
+- Soll macht **keine Fotos** und nimmt **keine Fingerabdrücke** oder andere biometrische Merkmale. Melden Sie
+  sich mit einem Passkey an, prüft nur Ihr eigenes Gerät Fingerabdruck, Gesicht oder PIN.
 - Soll speichert **keine Diagnose** und keine hochgeladene Krankmeldung.
 - Soll **stempelt Sie nie selbst aus**; eine Erinnerung ist nur ein Hinweis.
 - Soll rundet Ihre Arbeitszeit nicht zu Ihrem Nachteil.

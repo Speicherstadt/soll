@@ -38,19 +38,21 @@ Wer einen Betrieb einrichtet, legt ein Konto mit E-Mail-Adresse und einem Passwo
 12 Zeichen an und wird Inhaber des Betriebs, den er in der [Einrichtung](einrichtung.md) anlegt.
 Neue Konten ohne Einladung lassen sich mit `SOLL_REGISTRIERUNG=zu` abschalten
 ([Einstellungen](installation.md#einstellungen)); eingeladene Personen bekommen weiter eins.
-Angemeldet wird mit E-Mail-Adresse oder Benutzernamen. Gehört ein Konto zu einem Betrieb, wählt
+Angemeldet wird mit E-Mail-Adresse oder Benutzernamen und Passwort oder mit einem
+[Passkey](#passkeys). Gehört ein Konto zu einem Betrieb, wählt
 die App ihn bei der Anmeldung; ohne Betrieb führt sie in die Einrichtung. Aufrufe unter `/api/auth/*`
 (Anmeldung, Registrierung) begrenzt der Server je Client-IP (`SOLL_TRUSTED_PROXIES`, siehe
 [Einstellungen](installation.md#einstellungen)); die direkten Better-Auth-Routen zum Ändern von
 Benutzerdaten (`/update-user`, `/change-email`) und des Passworts (`/change-password`,
 `/verify-password`) sind gesperrt, ebenso die für Einladungen, Rollen und das Entfernen oder Verlassen
-eines Betriebs: Dafür gibt es nur die Wege unten.
+eines Betriebs und die zum Verwalten von Passkeys: Dafür gibt es nur die Wege unten.
 
 ## Passwort ändern und zurücksetzen
 
 **Ändern**: Unter **Einstellungen › Konto** setzt jede Person mit ihrem bisherigen Passwort ein neues.
 Alle anderen Sitzungen enden, die eigene bleibt; offene Links zum Zurücksetzen gelten nicht mehr.
-Zugänge zur API und Passkeys bleiben. Nach fünf Versuchen in einer Minute muss man warten.
+Zugänge zur API und Passkeys bleiben. Nach fünf Versuchen in einer Minute muss man warten;
+Versuche beim Anlegen eines Passkeys zählen mit.
 
 **Zurücksetzen** geht nur über einen einmaligen Link, mit dem ein neues Passwort gesetzt wird. Er ist nur
 für die Person bestimmt: Wer ihn öffnet, bestimmt das Passwort. Erzeugen und Einlösen stehen in der
@@ -110,6 +112,37 @@ oder ein Passwort. Eine Anfrage per Mail steht erst darin, wenn der Link benutzt
 Fremde die Kette füllen. Akteur beim Einlösen ist `anmeldung`, nicht die Person: Bewiesen ist nur, dass
 jemand den Link hatte. Im Log steht der Link nicht.
 
+## Passkeys
+
+Mit einem Passkey meldet sich eine Person ohne Benutzername und Passwort an: mit Fingerabdruck, Gesicht
+oder PIN ihres Handys, Rechners oder Sicherheitsschlüssels. Das prüft nur ihr Gerät; Soll bekommt davon
+nichts und speichert nur den öffentlichen Schlüssel, den Namen des Passkeys, den Tag und die Bauart des
+Geräts. Passkeys sind freiwillig, das Passwort gilt immer weiter. Am [Terminal](terminal.md) gibt es keine.
+
+- **Anlegen**: unter **Einstellungen › Konto** mit einem Namen und dem eigenen Passwort. Auf der
+  Anmeldeseite steht dann „Mit Passkey anmelden“.
+- **Umbenennen und entfernen**: an derselben Stelle, nur die eigenen; auch ein Inhaber sieht und entfernt
+  keine fremden. Wo die Person schon angemeldet ist, bleibt sie es. Ist ein Gerät verloren, ändert sie
+  deshalb auch ihr Passwort, das beendet alle anderen Sitzungen.
+- **Passwort vergessen**: Ein neuer Passkey geht ohne Passwort nicht, und das
+  [Zurücksetzen](#passwort-andern-und-zurucksetzen) entfernt alle Passkeys der Person.
+- **Nach dem Austritt**: Ein Passkey öffnet dann so wenig wie das Passwort, mit demselben Hinweis; gehört
+  das Konto noch zu einem anderen Betrieb, meldet er dort weiter an. Er bleibt gespeichert und gilt
+  wieder, wenn der Inhaber den [Austritt](#austritt) zurücknimmt.
+
+Zum Anlegen verlangt der Server das Passwort, eine offene Sitzung reicht nicht: Sonst könnte jemand an
+einem unbeaufsichtigten Gerät still einen bleibenden Zugang schaffen. Für das Passwort gelten dieselben
+fünf Versuche in der Minute wie beim Ändern. Danach bleiben fünf Minuten, und nur dieselbe Sitzung kann
+abschließen. Das Gerät muss die Person jedes Mal prüfen; ein Sicherheitsschlüssel ohne PIN genügt nicht,
+weil der Passkey allein das Konto öffnet. Entfernen geht ohne Passwort, denn es öffnet nichts.
+
+Anlegen und Entfernen stehen in der [Audit-Kette](audit-kette.md) jedes Betriebs des Kontos, ohne den
+Namen des Passkeys. Umbenennen steht nicht darin.
+
+Passkeys brauchen einen aktuellen Browser und eine Adresse mit HTTPS und einem Namen, nicht einer
+IP-Adresse; fehlt etwas davon, bietet Soll sie nicht an. Sie gelten nur unter dem Namen aus `SOLL_URL`:
+Ändert er sich, meldet sich jede Person mit dem Passwort an und legt neue an.
+
 ## Einladung ohne E-Mail
 
 Der Inhaber (oder für Mitarbeiter und Externe ein Planer) legt eine Einladung mit Name und Rolle an,
@@ -117,7 +150,7 @@ unter **Einstellungen › Personen**, in der Einrichtung auch für eine ganze Li
 bekommt einen Link, den er weitergibt. Wer ihn öffnet, wählt einen
 Benutzernamen und ein Passwort (mindestens 12 Zeichen) und meldet sich danach damit an; eine
 E-Mail-Adresse braucht es nicht. Ein Link gilt sieben Tage und nur einmal. Gespeichert wird nur der
-Hash des Links, nicht der Link selbst. Passkeys lassen sich danach zum Konto hinzufügen. Unter
+Hash des Links, nicht der Link selbst. [Passkeys](#passkeys) lassen sich danach zum Konto hinzufügen. Unter
 **Einstellungen › Personen** steht auch, wer zum Betrieb gehört, mit Name und Rolle; der Inhaber sieht
 unter „Bearbeiten“ auch den Benutzernamen, falls ihn jemand vergessen hat.
 
@@ -150,7 +183,7 @@ ihren **letzten Tag im Betrieb** ein. Der Tag darf in der Zukunft liegen, heute 
 
 | Bis zum Ende dieses Tages | Danach |
 | --- | --- |
-| alles wie bisher: anmelden, stempeln, Kalender | in diesem Betrieb nichts mehr: keine Anmeldung und keine offene Sitzung, kein Terminal (PIN, QR-Code, Karte), kein [Zugang zur API](api.md), kein Kalender-Feed, keine Push-Nachricht und keine Erinnerung, kein offener Link für ein neues Passwort |
+| alles wie bisher: anmelden, stempeln, Kalender | in diesem Betrieb nichts mehr: keine Anmeldung, weder mit Passwort noch mit Passkey, und keine offene Sitzung, kein Terminal (PIN, QR-Code, Karte), kein [Zugang zur API](api.md), kein Kalender-Feed, keine Push-Nachricht und keine Erinnerung, kein offener Link für ein neues Passwort |
 
 Der Server vergleicht den Tag bei jeder Anfrage mit dem Datum in Berlin; es braucht keinen Zeitgeber,
 damit der Zugang endet. Soll er **sofort** enden, trägt der Inhaber gestern ein. Endet die letzte
@@ -173,9 +206,9 @@ zum Ende des letzten Tages gestempelt wurde, zählt auch später noch; was danac
 ab, und das Terminal zeigt es dem Betrieb.
 
 **Falsches Datum**: Der Inhaber ändert den Tag oder nimmt den Austritt zurück, auch nachdem er vorbei
-ist (Liste „Ausgeschieden“). Danach gelten Konto, Passwort, PIN, Karte und Zugänge zur API wie zuvor;
-offene Sitzungen sind beendet, die Person meldet sich neu an. Eintragen, Ändern und Zurücknehmen stehen
-mit Person und Zeit in der [Audit-Kette](audit-kette.md).
+ist (Liste „Ausgeschieden“). Danach gelten Konto, Passwort, Passkeys, PIN, Karte und Zugänge zur API
+wie zuvor; offene Sitzungen sind beendet, die Person meldet sich neu an. Eintragen, Ändern und
+Zurücknehmen stehen mit Person und Zeit in der [Audit-Kette](audit-kette.md).
 
 **Wiedereintritt**: Kommt jemand später wieder, lädt der Inhaber neu ein; es entsteht ein neues Konto mit
 neuem Benutzernamen. Zurücknehmen ist nur für den Irrtum gedacht: Es täte so, als wäre die Person nie weg

@@ -96,7 +96,31 @@ describe("Angriff: what is under way while the password changes (#208)", () => {
       await angreifer.anfrage("/api/auth/sign-in/username", {
         body: { username: "sandra", password: ALT },
       });
+      await angreifer.anfrage("/api/auth/organization/set-active", {
+        body: { organizationId: w.jonas.betriebId },
+      });
       const halt = aufhalten("webauthn.create");
+      const eintrag = passkeyGeraet().eintragen(angreifer);
+      await halt.erreicht;
+      expect(await aendern(w, weg, token)).toBe(200);
+      halt.weiter();
+      expect((await eintrag).status).toBe(401);
+      expect(w.server.sqlite.query("SELECT id FROM passkey").all()).toEqual([]);
+    });
+  }
+
+  for (const weg of ["reset", "own change"] as const) {
+    it(`a passkey allowed with the old password does not begin after a ${weg}`, async () => {
+      const w = await weber();
+      const { token } = await w.link(w.jonas, w.sandra.nutzerId);
+      const angreifer = w.server.browser();
+      await angreifer.anfrage("/api/auth/sign-in/username", {
+        body: { username: "sandra", password: ALT },
+      });
+      await angreifer.anfrage("/api/auth/organization/set-active", {
+        body: { organizationId: w.jonas.betriebId },
+      });
+      const halt = aufhalten();
       const eintrag = passkeyGeraet().eintragen(angreifer);
       await halt.erreicht;
       expect(await aendern(w, weg, token)).toBe(200);

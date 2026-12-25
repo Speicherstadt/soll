@@ -21,7 +21,7 @@ test("offers a new account only where the instance takes one @phone", async ({ p
   const gefragt = page.waitForResponse("**/api/v1/anmeldung");
   await page.reload();
   await gefragt;
-  await expect(page.getByRole("button", { name: t("anmelden_knopf") })).toBeVisible();
+  await expect(page.getByRole("button", { name: t("anmelden_knopf"), exact: true })).toBeVisible();
   await expect(neu).toBeHidden();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 

@@ -3,6 +3,7 @@ import * as betrieb from "../routes/betrieb.ts";
 import * as einladungen from "../routes/einladungen.ts";
 import * as einrichtung from "../routes/einrichtung.ts";
 import * as mitglieder from "../routes/mitglieder.ts";
+import * as passkeys from "../routes/passkeys.ts";
 import * as passwort from "../routes/passwort.ts";
 import * as personen from "../routes/personen.ts";
 import * as pruefen from "../routes/pruefen.ts";
@@ -236,6 +237,33 @@ export const ALLGEMEIN: readonly Operation[] = [
     zusammenfassung: "Das eigene Passwort ändern; andere Sitzungen enden (nur mit Sitzung)",
     bereich: "Betrieb",
     koerper: passwort.aendernSchema,
+  },
+  {
+    methode: "get",
+    pfad: `${V1}/konto/passkeys`,
+    zusammenfassung: "Die eigenen Passkeys mit Name und Tag (nur mit Sitzung)",
+    bereich: "Betrieb",
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/konto/passkeys/optionen`,
+    zusammenfassung:
+      "Einen Passkey anlegen: mit dem eigenen Passwort die Angaben für den Browser holen (nur mit Sitzung)",
+    bereich: "Betrieb",
+    koerper: passwort.passkeySchema,
+  },
+  {
+    methode: "patch",
+    pfad: `${V1}/konto/passkeys/:passkeyId`,
+    zusammenfassung: "Einen eigenen Passkey umbenennen (nur mit Sitzung)",
+    bereich: "Betrieb",
+    koerper: passkeys.nameSchema,
+  },
+  {
+    methode: "delete",
+    pfad: `${V1}/konto/passkeys/:passkeyId`,
+    zusammenfassung: "Einen eigenen Passkey entfernen (nur mit Sitzung)",
+    bereich: "Betrieb",
   },
   {
     methode: "get",

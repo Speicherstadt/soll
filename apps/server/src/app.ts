@@ -50,7 +50,13 @@ import { modellRouten } from "./routes/modelle.ts";
 import { modulRouten } from "./routes/module.ts";
 import { monatRouten } from "./routes/monat.ts";
 import { openapiRouten } from "./routes/openapi.ts";
-import { kontoRouten, passwortLinkRouten, passwortVergessenRouten } from "./routes/passwort.ts";
+import { passkeyRouten } from "./routes/passkeys.ts";
+import {
+  kontoRouten,
+  passwortLinkRouten,
+  passwortVergessenRouten,
+  passwortVersuche,
+} from "./routes/passwort.ts";
 import { personenRouten } from "./routes/personen.ts";
 import { pinRouten } from "./routes/pins.ts";
 import { projektRouten } from "./routes/projekte.ts";
@@ -246,6 +252,8 @@ export const createApp = (deps: AppDeps) => {
   // the tablet with its device token, not a session (S-801)
   app.route("/api/v1/kiosk", kioskRouten(db, schreibDb, now, terminalSchluessel));
 
+  // one count of tries for everything that asks for the current password (#208, #211)
+  const versuche = passwortVersuche(auth, now);
   const v1 = new Hono<Anfrage>()
     .use(angemeldet(auth, db, zugang, url))
     .route("/betrieb", betriebRouten(db, schreibDb, now))
@@ -254,7 +262,8 @@ export const createApp = (deps: AppDeps) => {
     .route("/standorte", standortRouten(db, schreibDb, now))
     .route("/einladungen", einladungRouten(db, schreibDb, url, now))
     .route("/mitglieder", mitgliederRouten(db, auth, url, now))
-    .route("/konto", kontoRouten(auth, now))
+    .route("/konto", kontoRouten(auth, versuche))
+    .route("/konto/passkeys", passkeyRouten(auth, versuche))
     .route("/personen", personenRouten(db, schreibDb, now))
     .route("/zugaenge", zugangRouten(auth, db, schreibDb, now))
     .route("/verfahrensdoku", verfahrensdokuRouten(db, schreibDb, now, version))

@@ -82,7 +82,7 @@ Aussonderung und beim Entziehen einer Karte (siehe [Offene Punkte](#offene-punkt
 | `audit_glieder` | A | Akteur, Zeit, Tabelle, Zeile, Aktion, Hash des Inhalts und des Vorgängers | bleibt |
 | `audit_inhalte` | A | der Inhalt jedes Glieds als JSON | entfernt bei der Aussonderung und beim Entziehen einer NFC-Karte; sonst bleibt er (offener Punkt) |
 | `audit_koepfe` | A | letztes Glied der Kette je Betrieb | bleibt |
-| `passwort_vorgaenge` | A | wer wann ein neues Passwort gesetzt oder einen Link dafür erzeugt hat und wie lange der gilt; weder Link noch Hash noch Passwort | bleibt als Nachweis |
+| `passwort_vorgaenge` | A | wer wann ein neues Passwort gesetzt oder einen Link dafür erzeugt hat und wie lange der gilt, und wer wann einen Passkey angelegt oder entfernt hat; weder Link noch Hash noch Passwort noch Name oder Schlüssel des Passkeys | bleibt als Nachweis |
 | `einladungen` | K | Name und Rolle, Hash des Links, gültig bis, wer angenommen hat | löscht beim Widerruf; bleibt nach Ablauf und Annahme (offener Punkt) |
 | `session` | K | Sitzung mit Ablauf, Token, IP-Adresse und Browser | löscht Better Auth beim Abmelden und wenn eine abgelaufene vorgezeigt wird, Soll beim Ändern (die anderen) und Zurücksetzen (alle) des Passworts, beim Austritt alle, wenn das Konto in keinem Betrieb mehr ist; eine nie wieder vorgezeigte bleibt (offener Punkt) |
 | `verification` | K | Bestätigungswerte von Better Auth mit Ablauf, etwa die Challenge beim Anlegen eines Passkeys; dazu der SHA-256 eines offenen Links zum Zurücksetzen eines Passworts | löscht, wenn der Wert gebraucht wird, den Hash eines Links auch bei einem neuen Link oder Passwort; ein nie gebrauchter bleibt nach Ablauf (offener Punkt) |
@@ -94,7 +94,7 @@ Aussonderung und beim Entziehen einer Karte (siehe [Offene Punkte](#offene-punkt
 | `push_abos` | Z | Abo für Web Push, verschlüsselt, mit Sprache | löscht beim Abmelden des Geräts und wenn der Push-Dienst es nicht mehr kennt (404, 410) |
 | `api_zugaenge` | Z | Name, SHA-256 und Anfang des Tokens, Ablauf, Tag der letzten Nutzung | löscht beim Widerruf und beim Zurücksetzen des Passworts; ein abgelaufener bleibt (offener Punkt) |
 | `kalender_abos` | Z | SHA-256 des Tokens des Kalender-Feeds, Sprache | löscht beim Widerruf, ersetzt beim neuen Ausstellen |
-| `passkey` | Z | öffentlicher Schlüssel eines Passkeys mit Gerätename | löscht beim Zurücksetzen des Passworts; einen anderen Weg zum Entfernen in der App gibt es nicht (offener Punkt) |
+| `passkey` | Z | öffentlicher Schlüssel eines Passkeys mit dem Namen, den die Person ihm gab, Bauart des Geräts und Tag; nie Fingerabdruck, Gesicht oder PIN | löscht, wenn die Person ihn unter **Einstellungen › Konto** entfernt, und beim Zurücksetzen des Passworts; nach dem Austritt öffnet er nichts und bleibt mit dem Konto (offener Punkt) |
 | `user` | P | Konto mit Name, E-Mail-Adresse oder Benutzername | bleibt; ein Konto kann mehreren Betrieben angehören, Soll löscht keine Konten (offener Punkt) |
 | `account` | P | Anmeldeweg mit Passwort als Hash | bleibt mit dem Konto |
 | `member` | P | Mitgliedschaft und Rolle in Better Auth | löscht Soll nach dem letzten Tag beim nächsten Aufruf der Anmeldung oder mit einer Sitzung; bis dahin gewährt die Zeile keinen Zugang |
@@ -157,8 +157,8 @@ Eine Person kann verlangen, dass ihre Daten gelöscht werden (Art. 17 Abs. 1 DSG
 gesetzliche Pflicht aufzubewahren verlangt (Klasse M, L nach der Abrechnung), bleibt bis zum Ende der
 Frist (Art. 17 Abs. 3 lit. b DSGVO). Anderes löscht der Inhaber von Hand, wo Soll einen Weg hat:
 QR-Code, NFC-Karte (der Schlüssel), Zugänge zur API, Kalender-Abo, Push-Abos, Personalnummer,
-offene Einladungen, Schichten, nicht abgerechnete Buchungen. Keinen Weg zum Löschen gibt es für die PIN (der Inhaber
-kann sie nur durch eine neue ersetzen), die Geräte der Warteschlange, Passkeys, das Konto und die
+offene Einladungen, Schichten, nicht abgerechnete Buchungen; Passkeys entfernt die Person
+selbst, solange sie im Betrieb ist. Keinen Weg zum Löschen gibt es für die PIN (der Inhaber kann sie nur durch eine neue ersetzen), die Geräte der Warteschlange, das Konto und die
 Angaben für die Prüfung; das sind offene Punkte unten, bis dahin bleibt nur der Betreiber mit
 Zugriff auf die Datenbank. Was über eine Person gespeichert ist, zeigt die
 [Auskunft](pruefexport.md#auskunft-nach-art-15-dsgvo).
@@ -168,7 +168,7 @@ Zugriff auf die Datenbank. Was über eine Person gespeichert ist, zeigt die
 Was Soll heute nicht von selbst löscht und ein Betrieb bis dahin anders regeln muss:
 
 - **Daten nach dem Austritt** (Klasse P): Mitgliedschaft mit dem letzten Tag, Angaben für die
-  Prüfung (mit dem Mutterschutz), Zuordnung der Modelle, Konten, Hinweise, Einstellungen der Erinnerungen, PIN, Geräte und das Konto selbst
+  Prüfung (mit dem Mutterschutz), Zuordnung der Modelle, Konten, Hinweise, Einstellungen der Erinnerungen, PIN, Geräte, Passkeys und das Konto selbst
   bleiben, bis die Datenbank gelöscht wird. Gebraucht werden sie, bis der letzte Monat der Person
   ausgesondert ist.
 - **Planung und Hinweise** (Klasse V): Schichten und gesendete Erinnerungen haben keine Frist.

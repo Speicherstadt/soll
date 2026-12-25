@@ -7,7 +7,7 @@ import {
   tagesstand,
   wochenbeginn,
 } from "@soll/arbeitszeit";
-import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
+import { type Daten, PFAD, type ressourcen } from "../abfragen/schluessel.ts";
 import type { Antwort } from "../api.ts";
 import { demoAuswertung, demoGebucht } from "./demoAuswertung.ts";
 import { demoBereichGet } from "./demoBereiche.ts";
@@ -22,6 +22,7 @@ import {
 } from "./demoDaten.ts";
 import { demoDienstplanGet, demoDienstplanWrite } from "./demoDienstplan.ts";
 import { demoAbschliessen, demoUebersicht } from "./demoMonat.ts";
+import { demoPasskeys, demoPasskeyWrite } from "./demoPasskeys.ts";
 import { demoStoppuhr } from "./demoStoppuhr.ts";
 
 const zustand = demoStartzustand();
@@ -218,6 +219,7 @@ const getBereichAntwort = (pfad: string, query: URLSearchParams): unknown => {
   if (projektzeit !== undefined) return projektzeit;
   const bereich = demoBereichGet(pfad, query);
   if (bereich !== undefined) return bereich;
+  if (pfad === PFAD.passkeys) return demoPasskeys();
   if (pfad === "/api/v1/betrieb/pruefung") return zustand.pruefung satisfies Daten<R["pruefung"]>;
   return {};
 };
@@ -331,6 +333,7 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
   }
   const dienstplan = demoDienstplanWrite(pfad, body, methode);
   if (dienstplan !== undefined) return dienstplan;
+  demoPasskeyWrite(pfad, body, methode);
   return { ok: true };
 };
 

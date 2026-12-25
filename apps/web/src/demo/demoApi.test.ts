@@ -314,4 +314,19 @@ describe("demoApi", () => {
     const anna = (await lesen()).find((person) => person.nutzerId === "anna");
     expect(anna).toMatchObject({ abgeschlossenAm: expect.any(Number), gesammelt: false });
   });
+
+  test("passkeys can be added, renamed and removed without asking the device (#211)", async () => {
+    const namen = async () => {
+      const antwort = await anfrage(ressourcen.passkeys());
+      return antwort.ok ? antwort.daten.passkeys.map((p) => p.name) : [];
+    };
+    expect(await namen()).toEqual(["iPhone"]);
+    await demoAntwort("/api/auth/passkey/verify-registration", { body: { name: "Laptop" } });
+    expect(await namen()).toEqual(["iPhone", "Laptop"]);
+    const body = { name: "Tablet" };
+    await demoAntwort(`${PFAD.passkeys}/pk1`, { method: "PATCH", body });
+    expect(await namen()).toEqual(["Tablet", "Laptop"]);
+    await demoAntwort(`${PFAD.passkeys}/pk1`, { method: "DELETE" });
+    expect(await namen()).toEqual(["Laptop"]);
+  });
 });

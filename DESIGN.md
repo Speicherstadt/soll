@@ -74,6 +74,8 @@ rückt Projekte nach. Höchstens fünf Einträge.
 Berührungsziele mindestens 44 px. In der Liste der Buchungen steht gestempelte Zeit ohne Buchung als
 Zeile in `--muted-foreground` mit dem umrandeten Knopf „Buchen“: ein Angebot, kein Befund, also ohne
 Farbe und Icon.
+Die Reiter einer Seite stehen in einer Zeile und scrollen waagrecht; an jeder Seite der Zeile, auf
+der Reiter verborgen sind, liegt ein Pfeil, der weiterblättert.
 
 Mit dem Modul Projektzeit steht am Handy unter den Stempelknöpfen die Stoppuhr als umrandete Zeile:
 was läuft mit Zeit, „Stoppen“ und „Wechseln“ (öffnet Auftrag und Tätigkeit als Dialog), sonst „Zuletzt

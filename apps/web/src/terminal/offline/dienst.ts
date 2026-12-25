@@ -5,7 +5,7 @@ import {
   type Stempelart,
   terminalNachricht,
 } from "@soll/arbeitszeit";
-import type { Antwort } from "../../api.ts";
+import { type Antwort, vonSoll } from "../../api.ts";
 import { mitFrist } from "../frist.ts";
 import type { KioskAblage, KioskGeraet, Schluessel } from "./ablage.ts";
 import {
@@ -84,6 +84,8 @@ const anmelden = async (
       headers: mitToken(token),
     }),
   );
+  // a proxy's answer says nothing about the key: asked again before the next send
+  if (!vonSoll(antwort)) return "nein";
   const angemeldet = antwort.ok ? "ja" : antwort.status === 409 ? "vergeben" : "nein";
   if (angemeldet !== "nein")
     await geraetAendern(abh, geraet.terminalId, (g) => ({ ...g, angemeldet }));
@@ -173,7 +175,7 @@ export const kioskSchlange = (abh: KioskAbhaengigkeiten) => {
           headers: mitToken(token),
         }),
       );
-      const was = folge(antwort.status, antwort.ok ? "" : antwort.fehler);
+      const was = folge(antwort);
       if (was === "spaeter" || was === "entkoppelt")
         return { erledigt, wartend: offen.length - index, entkoppelt: was === "entkoppelt" };
       await abh.sperre(() => abh.ablage.eintragEntfernen(eintrag));

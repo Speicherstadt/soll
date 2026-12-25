@@ -33,12 +33,23 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+// The app itself, asked of the server first so a new build shows at once. A proxy's error while the
+// server starts again, a network that hangs or none at all opens the cached app instead
+const FRIST_MS = 3000;
+const seite = async (request) => {
+  const netz = fetch(request).catch(() => null);
+  const frist = new Promise((fertig) => setTimeout(() => fertig(null), FRIST_MS));
+  const antwort = await Promise.race([netz, frist]);
+  if (antwort && antwort.status !== 404 && antwort.status < 500) return antwort;
+  return (await caches.match("/")) ?? antwort ?? (await netz) ?? Response.error();
+};
+
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
   if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/") || url.pathname === "/health") return;
   if (event.request.mode === "navigate") {
-    event.respondWith(fetch(event.request).catch(() => caches.match("/")));
+    event.respondWith(seite(event.request));
     return;
   }
   // ignoreVary: a module script asks with an Origin header that the precache request lacked, so a

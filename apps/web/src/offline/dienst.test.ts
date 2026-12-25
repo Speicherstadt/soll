@@ -57,7 +57,14 @@ const aufbau = (antworten: (aufruf: Aufruf) => Antwortcode = () => 200, sitzung 
       return (
         status >= 200 && status < 300
           ? { ok: true, status, daten: {} }
-          : { ok: false, status, fehler: fehler ?? (status === 0 ? "netz" : "doppelt") }
+          : status === 0
+            ? { ok: false, status, fehler: "netz" }
+            : {
+                ok: false,
+                status,
+                fehler: fehler ?? "doppelt",
+                koerper: { fehler: fehler ?? "doppelt" },
+              }
       ) as Antwort<unknown>;
     },
   };

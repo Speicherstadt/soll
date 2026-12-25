@@ -178,7 +178,8 @@ gesperrtes Terminal fragt alle 15 Sekunden beim Server nach, ob es entsperrt ode
 ## Ohne Netz
 
 Fällt das Netz aus oder antwortet der Server nicht, stempelt das Terminal weiter; eine Antwort, die
-nach 15 Sekunden nicht da ist, gilt als „ohne Netz“. Links unter dem
+nach 15 Sekunden nicht da ist, gilt als „ohne Netz“, ebenso die Fehlerseite eines Reverse Proxys,
+solange Soll neu startet. Links unter dem
 Namen steht immer der Stand: **Verbunden** oder **Ohne Netz**, wie viele Stempelungen auf die
 Übertragung warten und wann zuletzt eine übertragen wurde.
 

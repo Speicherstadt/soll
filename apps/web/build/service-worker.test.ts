@@ -2,7 +2,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
 import { spawnSync } from "bun";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { serviceWorkerSource } from "./service-worker.ts";
 
 const precacheOf = (source: string): string[] =>
@@ -118,6 +118,59 @@ describe("notifications of the service worker (S-307)", () => {
     const fremd = worker();
     await fremd.senden("notificationclick", klick("https://fremd.example.test/"));
     expect(fremd.geoeffnet).toEqual([]);
+  });
+});
+
+describe("opening the app through the service worker", () => {
+  afterEach(() => vi.useRealTimers());
+
+  /** Opens a page of the app; `netz` answers in place of the network */
+  const oeffnen = (netz: () => Promise<Response>, imCache = true) => {
+    const handler = new Map<string, Handler>();
+    const self = {
+      location: { origin: "https://soll.example.test" },
+      addEventListener: (name: string, h: Handler) => handler.set(name, h),
+    };
+    const caches = { match: async () => (imCache ? new Response("aus dem Cache") : undefined) };
+    new Function("self", "caches", "fetch", serviceWorkerSource([]))(self, caches, netz);
+    const antwort = Promise.withResolvers<Response>();
+    handler.get("fetch")?.({
+      request: { url: "https://soll.example.test/terminal", method: "GET", mode: "navigate" },
+      respondWith: (a: Promise<Response>) => antwort.resolve(a),
+    });
+    return antwort.promise;
+  };
+
+  it("shows what the server sends", async () => {
+    const antwort = await oeffnen(async () => new Response("neu vom Server"));
+    expect(await antwort.text()).toBe("neu vom Server");
+  });
+
+  it.each([404, 502, 503, 504])("shows the cached app when a proxy answers %i", async (status) => {
+    const antwort = await oeffnen(async () => new Response("Bad Gateway", { status }));
+    expect(await antwort.text()).toBe("aus dem Cache");
+  });
+
+  it("shows the cached app without a network", async () => {
+    const antwort = await oeffnen(() => Promise.reject(new TypeError("offline")));
+    expect(await antwort.text()).toBe("aus dem Cache");
+  });
+
+  it("shows the cached app when the network hangs", async () => {
+    vi.useFakeTimers();
+    const antwort = oeffnen(() => new Promise(() => undefined));
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(await (await antwort).text()).toBe("aus dem Cache");
+  });
+
+  it("waits for a slow server when nothing is cached", async () => {
+    vi.useFakeTimers();
+    const antwort = oeffnen(
+      () => new Promise((fertig) => setTimeout(() => fertig(new Response("spät")), 5000)),
+      false,
+    );
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await (await antwort).text()).toBe("spät");
   });
 });
 

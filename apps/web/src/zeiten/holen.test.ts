@@ -60,6 +60,22 @@ describe("tagHolen", () => {
     });
   });
 
+  it("brings back the day kept on the device when a proxy answers while the server starts", async () => {
+    const gemerkt = { ansicht: tag(2, "gemerkt"), abstand: 7 };
+    for (const [text, status] of [
+      ["404 page not found", 404],
+      ["Bad Gateway", 502],
+      ["", 200],
+    ] as const) {
+      vi.stubGlobal("fetch", async () => new Response(text, { status }));
+      expect(await tagHolen(ressourcen.tag({}), offline(gemerkt), undefined)).toMatchObject({
+        ansicht: gemerkt.ansicht,
+        fehler: "",
+        ohneNetz: true,
+      });
+    }
+  });
+
   it("names a refusal and keeps what was shown", async () => {
     antwortet(403, { fehler: "keine_berechtigung" });
     const vorher: Geladen = { ansicht: tag(1), abstand: 5, fehler: "", ohneNetz: false };

@@ -1,4 +1,4 @@
-import { anfrage, type Route } from "../api.ts";
+import { anfrage, type Route, vonSoll } from "../api.ts";
 import type { GemerkterTag } from "../offline/ablage.ts";
 import type { Stempel, TagAnsicht } from "./typen.ts";
 
@@ -36,7 +36,8 @@ export const tagHolen = async (
     void offline?.merken({ ansicht: antwort.daten, abstand }).catch(() => undefined);
     return { ansicht: antwort.daten, abstand, fehler: "", ohneNetz: false };
   }
-  const ohneNetz = antwort.status === 0;
+  // a proxy answering while the server starts again is no network either: the day kept shows
+  const ohneNetz = !vonSoll(antwort);
   if (ohneNetz && vorher?.ansicht) return { ...vorher, fehler: "", ohneNetz };
   const gemerkt = ohneNetz ? await offline?.gemerkt().catch(() => undefined) : undefined;
   if (gemerkt) return { ansicht: gemerkt.ansicht, abstand: gemerkt.abstand, fehler: "", ohneNetz };

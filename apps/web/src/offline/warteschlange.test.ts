@@ -19,6 +19,9 @@ const eintrag = (nummer: number, abgelehnt: string | null = null): Eintrag => ({
   abgelehnt,
 });
 
+const nein = (status: number, fehler = "ungueltig") =>
+  folge({ ok: false, status, fehler, koerper: { fehler } });
+
 describe("the queue as data (S-305)", () => {
   it("names the queue of a person in a business", () => {
     expect(kontoSchluessel({ betriebId: "elbblick", nutzerId: "tom" })).toBe("elbblick/tom");
@@ -51,15 +54,16 @@ describe("the queue as data (S-305)", () => {
   });
 
   it("tries again later without a network or session and when the server fails, else gives up", () => {
-    const nurStatus = (status: number) => folge(status);
-    expect([200, 201].map(nurStatus)).toEqual(["uebertragen", "uebertragen"]);
-    expect([0, 401, 403, 408, 429, 500, 503].map(nurStatus)).toEqual(Array(7).fill("spaeter"));
-    expect([400, 404, 409, 422].map(nurStatus)).toEqual(Array(4).fill("abgelehnt"));
+    const ja = (status: number) => folge({ ok: true, status, daten: {} });
+    expect([200, 201].map(ja)).toEqual(["uebertragen", "uebertragen"]);
+    expect(folge({ ok: false, status: 0, fehler: "netz" })).toBe("spaeter");
+    expect([401, 403, 408, 429, 500, 503].map((s) => nein(s))).toEqual(Array(6).fill("spaeter"));
+    expect([400, 404, 409, 422].map((s) => nein(s))).toEqual(Array(4).fill("abgelehnt"));
   });
 
   it("keeps an entry whose device the session does not know: another person or business signed in meanwhile", () => {
-    expect(folge(404, "geraet_unbekannt")).toBe("spaeter");
-    expect(folge(404, "unbekannt")).toBe("abgelehnt");
+    expect(nein(404, "geraet_unbekannt")).toBe("spaeter");
+    expect(nein(404, "unbekannt")).toBe("abgelehnt");
   });
 
   it("shows a waiting entry on Heute at the device's time moved to the server's clock", () => {

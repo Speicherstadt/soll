@@ -164,7 +164,7 @@ export const warteschlange = (abh: Abhaengigkeiten) => {
         let antwort = await senden(eintrag);
         if (!antwort.ok && antwort.fehler === "geraet_unbekannt" && (await neuAnmelden(abh, konto)))
           antwort = await senden(eintrag);
-        const was = folge(antwort.status, antwort.ok ? "" : antwort.fehler);
+        const was = folge(antwort);
         if (was === "spaeter") return { uebertragen, wartend: offen.length - index };
         if (was === "uebertragen") await abh.ablage.eintragEntfernen(eintrag);
         else

@@ -1,6 +1,6 @@
 # Soll mit Podman Quadlet (https://soll.work/installation.html), als Benutzer:
-#   ~/.config/containers/systemd/soll.container (dazu soll.volume, soll-backup.*)
-#   ~/.config/soll/soll.env mit SOLL_URL (und SMTP), ohne den Schlüssel
+#   ~/.config/containers/systemd/soll.container (dazu soll.volume)
+#   ~/.config/soll/soll.env wie deploy/soll.env.example, ohne den Schlüssel
 #   openssl rand -base64 32 | podman secret create soll-secret-key -
 #   systemctl --user daemon-reload && systemctl --user start soll
 [Unit]

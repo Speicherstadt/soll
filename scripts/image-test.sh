@@ -7,6 +7,8 @@ set -euo pipefail
 IMAGE="${1:?usage: scripts/image-test.sh <image>}"
 PORT="${SOLL_IMAGE_TEST_PORT:-28290}"
 LAUF="soll-image-test-$$"
+# As deploy/compose.yaml runs it: nothing writable but /data
+HART=(--read-only --cap-drop ALL --security-opt no-new-privileges:true)
 KEY="$(openssl rand -base64 32)"
 FEHLER="$(mktemp)"
 
@@ -40,7 +42,7 @@ grep -q SOLL_SECRET_KEY "$FEHLER"
 
 echo "== starts with an empty data directory and answers /health"
 docker volume create "$LAUF" >/dev/null
-docker run -d --name "$LAUF" -e SOLL_SECRET_KEY="$KEY" -p "127.0.0.1:$PORT:8200" \
+docker run -d "${HART[@]}" --name "$LAUF" -e SOLL_SECRET_KEY="$KEY" -p "127.0.0.1:$PORT:8200" \
   -v "$LAUF:/data" "$IMAGE" >/dev/null
 warten "$LAUF"
 curl -fsS "http://127.0.0.1:$PORT/health" | grep -q '"status":"ok"'
@@ -63,9 +65,9 @@ docker exec "$LAUF" soll backup /data/backups/ci.db | grep -q '"backup written"'
 echo "== restore into a fresh volume; the server starts on it with the same key"
 docker stop "$LAUF" >/dev/null
 docker volume create "$LAUF-neu" >/dev/null
-docker run --rm -v "$LAUF:/alt:ro" -v "$LAUF-neu:/data" "$IMAGE" restore /alt/backups/ci.db \
+docker run --rm "${HART[@]}" -v "$LAUF:/alt:ro" -v "$LAUF-neu:/data" "$IMAGE" restore /alt/backups/ci.db \
   | grep -q '"restored"'
-docker run -d --name "$LAUF-neu" -e SOLL_SECRET_KEY="$KEY" -p "127.0.0.1:$PORT:8200" \
+docker run -d "${HART[@]}" --name "$LAUF-neu" -e SOLL_SECRET_KEY="$KEY" -p "127.0.0.1:$PORT:8200" \
   -v "$LAUF-neu:/data" "$IMAGE" >/dev/null
 warten "$LAUF-neu"
 

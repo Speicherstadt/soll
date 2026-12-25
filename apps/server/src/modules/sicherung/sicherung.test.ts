@@ -210,6 +210,20 @@ describe("wiederherstellen", () => {
     });
   });
 
+  it("does not call a good backup damaged: of a newer version, or into a place it cannot write", () => {
+    const kopie = gesichert().sicherung;
+    // /proc takes no new file, also for root
+    expect(wiederherstellen(kopie, "/proc", 1)).toEqual({ ok: false, grund: "nicht_schreibbar" });
+    expect(wiederherstellen(kopie, "/proc/neu", 1)).toEqual({
+      ok: false,
+      grund: "nicht_schreibbar",
+    });
+    const neuer = new Database(kopie);
+    neuer.run("INSERT INTO soll_migrationen VALUES ('9999_spaeter', 'x', 1)");
+    neuer.close();
+    expect(wiederherstellen(kopie, ordner(), 1)).toEqual({ ok: false, grund: "neuere_version" });
+  });
+
   it("leaves no half-written database behind when it refuses", () => {
     const fremd = ordner();
     const andere = join(fremd, "andere.db");

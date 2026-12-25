@@ -123,6 +123,61 @@ describe("today in the business (#138)", () => {
     expect(await stand(w, w.sandra)).toMatchObject({ stand: "arbeitet" });
   });
 
+  it("reads a night shift that ended this morning as gone, not as never there", async () => {
+    const w = await weberMitAbwesenheiten();
+    await stempel(w.max, "kommen", "2026-11-19T22:00:00+01:00");
+    await stempel(w.max, "gehen", "2026-11-20T06:00:00+01:00");
+    expect(await stand(w, w.max)).toMatchObject({
+      stand: "gegangen",
+      zeit: um("2026-11-20T06:00:00+01:00"),
+    });
+  });
+
+  it("keeps a night shift planned yesterday as expected while it runs", async () => {
+    const w = await weberMitAbwesenheiten();
+    await w.jonas.anfrage("/api/v1/betrieb/module", {
+      method: "PATCH",
+      body: { dienstplan: true },
+    });
+    const standorte = await json(await w.jonas.anfrage("/api/v1/standorte"));
+    const standortId = (standorte.standorte as Json[])[0]?.standortId;
+    const schicht = { standortId, nutzerId: w.max.nutzerId, tag: "2026-11-19" };
+    await w.jonas.anfrage("/api/v1/dienstplan/schichten", {
+      body: {
+        ...schicht,
+        beginnMinute: 22 * 60,
+        endeMinute: 6 * 60,
+        pauseMinuten: 30,
+        rolle: "Montage",
+      },
+    });
+    await w.jonas.anfrage("/api/v1/dienstplan/veroeffentlichen", {
+      body: { standortId, tag: "2026-11-19" },
+    });
+    w.server.stelleUhr(um("2026-11-20T01:00:00+01:00"));
+    expect(await stand(w, w.max)).toMatchObject({ stand: "erwartet" });
+    // once it is over, it is nobody's "not here yet" any more
+    w.server.stelleUhr(um("2026-11-20T07:00:00+01:00"));
+    expect(await stand(w, w.max)).toMatchObject({ stand: "nicht_da" });
+  });
+
+  it("keeps what one who has left still leaves to do: open stamp and unconfirmed month", async () => {
+    const w = await weberMitAbwesenheiten();
+    await stempel(w.max, "kommen", "2026-11-17T08:00:00+01:00");
+    const austritt = async (wer: Person, letzterTag: string) =>
+      w.jonas.anfrage(`/api/v1/mitglieder/${wer.nutzerId}/austritt`, {
+        method: "PUT",
+        body: { letzterTag },
+      });
+    await austritt(w.max, "2026-11-18");
+    await austritt(w.sandra, "2026-11-01");
+    const heute = await lesen(w.jonas);
+    expect(heute.offen).toContainEqual(expect.objectContaining({ tag: "2026-11-17" }));
+    expect(heute.unbestaetigt).toEqual({ monat: "2026-10", anzahl: 1 });
+    // they are not there today
+    expect((heute.personen as Json[]).map((p) => p.nutzerId)).not.toContain(w.max.nutzerId);
+  });
+
   it("answers owner and planner, nobody else, and only about their own business", async () => {
     const w = await weberMitAbwesenheiten();
     expect((await w.anna.anfrage(PFAD)).status).toBe(200);

@@ -1,5 +1,5 @@
 import type { Tagesstand } from "@soll/arbeitszeit";
-import { useQuery, useQueryClient } from "@tanstack/solid-query";
+import { type QueryClient, useQuery, useQueryClient } from "@tanstack/solid-query";
 import { createMemo, createSignal, onSettled } from "solid-js";
 import { alle, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { mitWartenden } from "../offline/heute.ts";
@@ -12,6 +12,11 @@ const TAKT_MS = 15_000;
 
 /** What a change to stamps changes: every day shown and its month */
 export const TAG_AENDERT = [alle(PFAD.tag), alle(PFAD.monat), alle(PFAD.stoppuhr)];
+
+/** Loads "Heute im Betrieb" again without holding up the write that changed a stamp (#138) */
+export const betriebVeraltet = (client: QueryClient): void => {
+  void client.invalidateQueries({ queryKey: ressourcen.betriebHeute().schluessel });
+};
 
 export type Anfrage = { datum?: string | undefined; nutzerId?: string | undefined };
 

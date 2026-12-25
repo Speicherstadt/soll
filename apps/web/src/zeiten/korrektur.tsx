@@ -15,7 +15,7 @@ import { m } from "../paraglide/messages.js";
 import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { minuteAus } from "./aktionen.ts";
-import { TAG_AENDERT } from "./quelle.ts";
+import { betriebVeraltet, TAG_AENDERT } from "./quelle.ts";
 import { ART_NAMEN } from "./text.ts";
 import type { Stempel } from "./typen.ts";
 
@@ -65,7 +65,7 @@ const senden = ({ korrektur, art, zeitpunkt, grund }: Eingabe) => {
 export const KorrekturDialog = (props: { korrektur: Korrektur; onSchliessen: () => void }) => {
   const [offen, setOffen] = createSignal(true);
   const [fehler, setFehler] = createSignal("");
-  const speichern = aenderung(senden, () => TAG_AENDERT);
+  const speichern = aenderung(senden, () => TAG_AENDERT, { eintragen: betriebVeraltet });
   const id = createUniqueId();
   const stempel = () => (props.korrektur.modus === "nachtragen" ? null : props.korrektur.stempel);
   const anfangTag = () => {

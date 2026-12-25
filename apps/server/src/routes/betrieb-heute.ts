@@ -17,6 +17,7 @@ import {
   hatAufzeichnungen,
   type MonatStatus,
   monatStatus,
+  personenDesMonats,
   stempelungenIn,
 } from "../modules/arbeitszeit/index.ts";
 import { schichtquelle } from "../modules/dienstplan/index.ts";
@@ -52,12 +53,16 @@ const standVon = (db: Db, betriebId: string, { nutzerId }: Person, lage: Lage) =
       zeit: wert.seit,
       laufend: wert.tag,
     };
-  if (wert?.tag === heute && wert.ende !== null)
-    return { stand: "gegangen" as const, zeit: wert.ende, laufend: null };
+  // left today, also at the end of a night shift that counts for yesterday
+  const ende = [heute, plusTage(heute, -1)]
+    .map((t) => tagesstand(stempel, jetzt, t))
+    .map((stand) => (stand.ok ? stand.wert.ende : null))
+    .find((ende) => ende !== null && tagInBerlin(ende) === heute);
+  if (ende != null) return { stand: "gegangen" as const, zeit: ende, laufend: null };
   if (lage.abwesend.has(nutzerId)) return { stand: "abwesend" as const, zeit: null, laufend: null };
   // only a published shift that has begun: a draft is not yet anyone's plan (S-503)
-  const schicht = schichtquelle(db)(betriebId, nutzerId, heute, heute, false).find(
-    ({ beginn }) => beginn <= jetzt,
+  const schicht = schichtquelle(db)(betriebId, nutzerId, plusTage(heute, -1), heute, false).find(
+    ({ tag, beginn, ende }) => beginn <= jetzt && (tag === heute || jetzt < ende),
   );
   return schicht
     ? { stand: "erwartet" as const, zeit: schicht.beginn, laufend: null }
@@ -88,23 +93,20 @@ const unbestaetigtIst = (stand: MonatStatus) =>
   !stand.ausgesondert &&
   !stand.bestaetigung?.gueltig;
 
-/** What one person adds: where they stand, their open days, findings and last month */
-const personHeute = (
+/** What one person leaves to do: their open days, findings and last month */
+const zuTun = (
   db: Db,
   c: Context<Anfrage>,
   person: Person,
-  lage: Lage & { vormonat: Monat },
+  lage: Lage & { vormonat: Monat; laufend: Tag | null },
 ) => {
-  const betriebId = c.get("betriebId");
-  const { laufend, ...stand } = standVon(db, betriebId, person, lage);
   const monate = [lage.vormonat, monatVon(lage.heute)].map((monat) =>
-    monatStatus(db, betriebId, person.nutzerId, monat, lage.jetzt),
+    monatStatus(db, c.get("betriebId"), person.nutzerId, monat, lage.jetzt),
   );
   const offen = monate
     .flatMap((monat) => monat.offeneTage)
-    .filter((tag) => tag < lage.heute && tag !== laufend);
+    .filter((tag) => tag < lage.heute && tag !== lage.laufend);
   return {
-    stand: { ...person, ...stand },
     offen: offen.map((tag) => ({ ...person, tag })),
     // an open day is named once, above the findings it brings with it
     befunde: befundTage(c, person.nutzerId, monate, lage.heute)
@@ -135,18 +137,33 @@ export const betriebHeute = async (db: Db, c: Context<Anfrage>, jetzt: number) =
       ),
     ),
   };
-  const personen = mitgliederAm(db, betriebId, heute)
+  // who stands somewhere today
+  const da = mitgliederAm(db, betriebId, heute)
     .filter(({ rolle }) => darf(rolle, "stempeln"))
-    .map(({ nutzerId, name }) => ({ nutzerId, name }))
-    .sort((a, b) => a.name.localeCompare(b.name, "de") || a.nutzerId.localeCompare(b.nutzerId));
-  const zeilen: ReturnType<typeof personHeute>[] = [];
-  for (const person of personen) {
+    .map(({ nutzerId, name }) => ({ nutzerId, name }));
+  // whoever left still has stamps to complete and a month to close, as in /monat/uebersicht
+  const offene = new Map(
+    [lage.vormonat, monatVon(heute)]
+      .flatMap((monat) => personenDesMonats(db, betriebId, monat))
+      .map(({ nutzerId, name }) => [nutzerId, { nutzerId, name }]),
+  );
+  const heuteDa = new Set(da.map(({ nutzerId }) => nutzerId));
+  const alle = [...new Map([...offene, ...da.map((p) => [p.nutzerId, p] as const)]).values()].sort(
+    (a, b) => a.name.localeCompare(b.name, "de") || a.nutzerId.localeCompare(b.nutzerId),
+  );
+  const staende: (Person & ReturnType<typeof standVon>)[] = [];
+  const zeilen: ReturnType<typeof zuTun>[] = [];
+  // shortcut: two month statuses per person on every load, seconds with months of data for 50
+  // people; cache or compute only what is shown once a business feels it
+  for (const person of alle) {
     await durchlassen();
-    zeilen.push(personHeute(db, c, person, lage));
+    const stand = heuteDa.has(person.nutzerId) ? standVon(db, betriebId, person, lage) : null;
+    if (stand) staende.push({ ...person, ...stand });
+    zeilen.push(zuTun(db, c, person, { ...lage, laufend: stand?.laufend ?? null }));
   }
   const neueste = (a: { tag: Tag }, b: { tag: Tag }) => b.tag.localeCompare(a.tag);
   return {
-    personen: zeilen.map((zeile) => zeile.stand),
+    personen: staende.map(({ laufend: _, ...stand }) => stand),
     offen: zeilen.flatMap((zeile) => zeile.offen).sort(neueste),
     befunde: zeilen.flatMap((zeile) => zeile.befunde).sort(neueste),
     antraege: abwesenheitenIn(db, betriebId, {

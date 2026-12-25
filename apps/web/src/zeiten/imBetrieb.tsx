@@ -1,3 +1,4 @@
+import { tagInBerlin } from "@soll/arbeitszeit";
 import { Link } from "@tanstack/solid-router";
 import { createUniqueId, For, Show } from "solid-js";
 import { abfrage, daten } from "../abfragen/abfrage.ts";
@@ -5,10 +6,14 @@ import { type Daten, ressourcen } from "../abfragen/schluessel.ts";
 import { kurzerTag, monatText } from "../monat/text.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { uhrzeitText } from "./text.ts";
+import { uhrzeitText, zeitpunktText } from "./text.ts";
 
 type Heute = Daten<typeof ressourcen.betriebHeute>;
 type Person = Heute["personen"][number];
+
+/** With the date for a shift that began before today */
+const seitText = (ms: number) =>
+  tagInBerlin(ms) === tagInBerlin(Date.now()) ? uhrzeitText(ms) : zeitpunktText(ms);
 
 const KARTE = "flex flex-col gap-3 rounded-xl border border-border p-4";
 const SPRUNG = "inline-flex min-h-11 items-center text-primary underline md:min-h-8";
@@ -105,7 +110,7 @@ const Stand = (props: { personen: Person[] }) => {
                 {person.name}
               </Link>
               <span class="text-muted-foreground">
-                {STAND[person.stand](uhrzeitText(person.zeit ?? 0))}
+                {STAND[person.stand](seitText(person.zeit ?? 0))}
               </span>
             </li>
           )}
@@ -120,7 +125,8 @@ const Stand = (props: { personen: Person[] }) => {
  * everyone stands, by name. No history, no figures per person (§ 87 Abs. 1 Nr. 6 BetrVG).
  */
 export const ImBetrieb = () => {
-  const liste = abfrage(ressourcen.betriebHeute);
+  // stamped at the terminal or asked for elsewhere while the app was out of sight
+  const liste = abfrage(ressourcen.betriebHeute, { refetchOnWindowFocus: true });
   return (
     <>
       <Fehler text={liste.data.ok ? "" : m.laden_fehler()} />

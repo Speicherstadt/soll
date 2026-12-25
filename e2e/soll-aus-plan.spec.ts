@@ -19,6 +19,10 @@ const vormonat = () => {
   return monat === 1 ? `${jahr - 1}-12` : `${jahr}-${String(monat - 1).padStart(2, "0")}`;
 };
 
+/** A day as the app writes it, "01.11.2026" */
+const tagText = (tag: string) =>
+  new Intl.DateTimeFormat("de", { dateStyle: "medium", timeZone: "UTC" }).format(Date.parse(tag));
+
 const axeGruen = async (page: Page) => {
   for (const farben of ["light", "dark"] as const) {
     await thema(page, farben);
@@ -68,6 +72,13 @@ test("Soll aus dem Plan: Einstellung setzen und Soll gegen Ist im Monat prüfen 
   }
 
   // Owner switches daily target source to published plan from the 1st of that month in Settings
+  // refused once, as after the month was closed: the first day possible is named
+  await page.route("**/sollquellen", async (route) => {
+    if (route.request().method() === "PUT")
+      return route.fulfill({ status: 409, json: { fehler: "monat_gesperrt" } });
+    const stand = await (await route.fetch()).json();
+    return route.fulfill({ json: { ...stand, fruehestens: `${monat}-01` } });
+  });
   await page.goto("/einstellungen");
   const abschnitt = page
     .locator("section")
@@ -78,9 +89,14 @@ test("Soll aus dem Plan: Einstellung setzen und Soll gegen Ist im Monat prüfen 
   await abFeld.fill(`${monat}-01`);
   await abFeld.blur();
   await abschnitt.getByRole("button", { name: t("plan_speichern") }).click();
+  await expect(abschnitt.getByRole("alert")).toHaveText(
+    t("target_source_earliest").replace("{date}", tagText(`${monat}-01`)),
+  );
+  await page.unroute("**/sollquellen");
+  await abschnitt.getByRole("button", { name: t("plan_speichern") }).click();
   await expect(
     abschnitt.getByRole("status").filter({
-      hasText: `${t("target_source_plan")} ab ${monat}-01`,
+      hasText: `${t("target_source_plan")} ab ${tagText(`${monat}-01`)}`,
     }),
   ).toBeVisible();
   await axeGruen(page);

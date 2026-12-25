@@ -6,12 +6,14 @@ import { type Antwort, api } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { Feld, TextFeld, ZahlFeld, ZeitFeld } from "./felder.tsx";
+import { Feld, TextFeld, ZahlFeld, type Zeiten, ZeitFeld, zeitenGueltig } from "./felder.tsx";
 import { PLAN_AENDERT } from "./quelle.ts";
 import { minutenSpanne, wochentagName } from "./text.ts";
 import type { BedarfZeile } from "./typen.ts";
 
-type Entwurf = Omit<BedarfZeile, "bedarfId" | "standortId">;
+type Bedarf = Omit<BedarfZeile, "bedarfId" | "standortId">;
+/** A need as typed into the form */
+type Entwurf = Omit<Bedarf, keyof Zeiten> & Zeiten;
 
 const LEER: Entwurf = {
   rolle: "",
@@ -22,7 +24,7 @@ const LEER: Entwurf = {
 };
 const WOCHENTAGE = [1, 2, 3, 4, 5, 6, 7];
 
-export const bedarfText = (bedarf: Entwurf): string =>
+export const bedarfText = (bedarf: Bedarf): string =>
   `${wochentagName(bedarf.wochentag)} ${minutenSpanne(bedarf.beginnMinute, bedarf.endeMinute)} · ${bedarf.rolle} · ${bedarf.anzahl}`;
 
 /** The fields of a need: weekday, role, times and how many people */
@@ -95,6 +97,7 @@ export const BedarfDialog = (props: {
     event.preventDefault();
     const neu = { ...entwurf(), rolle: entwurf().rolle.trim(), standortId };
     if (neu.rolle === "") return setFehler(m.plan_fehler_rolle());
+    if (!zeitenGueltig(neu)) return setFehler(m.plan_fehler_eingabe());
     await fertig(() => api("/api/v1/dienstplan/bedarf", { body: neu }), m.plan_fehler_eingabe());
   };
   const entfernen = async (bedarf: BedarfZeile) =>
@@ -106,9 +109,14 @@ export const BedarfDialog = (props: {
     <Dialog offen={offen()} titel={m.plan_bedarf_titel()} onSchliessen={props.onSchliessen}>
       <div class="flex flex-col gap-4">
         <Loading>
+          <Fehler text={bedarfe.data.ok ? "" : m.laden_fehler()} />
           <Show
             when={(daten(bedarfe.data)?.bedarfe ?? []).length > 0}
-            fallback={<p class="text-muted-foreground">{m.plan_bedarf_leer()}</p>}
+            fallback={
+              <Show when={bedarfe.data.ok}>
+                <p class="text-muted-foreground">{m.plan_bedarf_leer()}</p>
+              </Show>
+            }
           >
             <ul class="m-0 flex list-none flex-col gap-1 p-0">
               <For each={daten(bedarfe.data)?.bedarfe ?? []}>
@@ -142,7 +150,9 @@ export const BedarfDialog = (props: {
             <Button variant="outline" onClick={() => setOffen(false)}>
               {m.plan_schliessen()}
             </Button>
-            <Button type="submit">{m.plan_bedarf_neu()}</Button>
+            <Button type="submit" disabled={aendern.isPending}>
+              {m.plan_bedarf_neu()}
+            </Button>
           </div>
         </form>
       </div>

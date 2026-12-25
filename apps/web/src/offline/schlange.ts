@@ -55,6 +55,9 @@ const imBrowserGeteilt = () => {
   return geteilt;
 };
 
+/** When the server gave the day last kept of each person: answers may overtake each other */
+const gemerktVon = new Map<string, number>();
+
 /**
  * The offline queue of Heute for the person signed in (S-305): what waits and what the server
  * refused, taking a stamp in and sending; it tries again when the browser goes online and every
@@ -110,8 +113,11 @@ export const offlineSchlange = (konto: () => Konto | null, abstand: () => number
     merken: async (tag) => {
       const k = konto();
       // a day of someone else (the session changed while it loaded) is not kept as this person's
-      if (ablage && k && tag.ansicht.nutzerId === k.nutzerId)
-        await ablage.tagSetzen(kontoSchluessel(k), tag);
+      if (!ablage || !k || tag.ansicht.nutzerId !== k.nutzerId) return;
+      const schluesselK = kontoSchluessel(k);
+      if (tag.ansicht.jetzt < (gemerktVon.get(schluesselK) ?? 0)) return;
+      gemerktVon.set(schluesselK, tag.ansicht.jetzt);
+      await ablage.tagSetzen(schluesselK, tag);
     },
     gemerkt: async () => {
       const k = konto();
@@ -126,6 +132,11 @@ export const offlineSchlange = (konto: () => Konto | null, abstand: () => number
     auffrischen,
     aufnehmen,
     senden,
+    /** takes an entry the server refused off this device, once the person has seen it */
+    entfernen: async (eintrag: Eintrag) => {
+      await ablage?.eintragEntfernen(eintrag).catch(() => undefined);
+      await auffrischen();
+    },
     /** whether the browser says it has no network (the queue keeps the stamps meanwhile) */
     ohneNetz,
     /** starts trying again on `online` and on a timer; `danach` as in `senden` */

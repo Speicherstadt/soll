@@ -92,7 +92,7 @@ einer Karte (siehe [Offene Punkte](#offene-punkte)).
 | `ausweise` | Z | Hash des QR-Codes, wer ihn wann ausgestellt hat | löscht beim Widerruf, ersetzt beim neuen Ausstellen |
 | `karten` | Z | NFC-Karte mit Art, Kennung, Schlüssel einer NTAG 424 DNA, Zähler | Entziehen löscht den Schlüssel aus der Zeile und aus allen Inhalten ihrer Glieder; die Zeile bleibt mit dem Zähler gegen Wiederholung |
 | `geraete` | Z | öffentlicher Schlüssel je Gerät für die Warteschlange ohne Netz | bleibt (offener Punkt) |
-| `push_abos` | Z | Abo für Web Push, verschlüsselt, mit Sprache | löscht beim Abmelden des Geräts und wenn der Push-Dienst es nicht mehr kennt (404, 410) |
+| `push_abos` | Z | Abo für Web Push, verschlüsselt, mit Sprache | löscht beim Abmelden des Geräts oder der Person in Soll und wenn der Push-Dienst es nicht mehr kennt (404, 410) |
 | `api_zugaenge` | Z | Name, SHA-256 und Anfang des Tokens, Ablauf, Tag der letzten Nutzung | löscht beim Widerruf, beim Zurücksetzen des Passworts und nach dem Ablauf; einer ohne Ablauf bleibt bis zum Widerruf, auch nach dem Austritt (offener Punkt) |
 | `kalender_abos` | Z | SHA-256 des Tokens des Kalender-Feeds, Sprache | löscht beim Widerruf, ersetzt beim neuen Ausstellen |
 | `passkey` | Z | öffentlicher Schlüssel eines Passkeys mit dem Namen, den die Person ihm gab, Bauart des Geräts und Tag; nie Fingerabdruck, Gesicht oder PIN | löscht, wenn die Person ihn unter **Einstellungen › Konto** entfernt, und beim Zurücksetzen des Passworts; nach dem Austritt öffnet er nichts und bleibt mit dem Konto (offener Punkt) |
@@ -109,7 +109,7 @@ einer Karte (siehe [Offene Punkte](#offene-punkte)).
 | `erinnerungseinstellungen` | P | abgeschaltete Erinnerungen, Mail der Person | bleibt nach dem Austritt (offener Punkt) |
 | `schichten` | V | Schicht mit Person, Zeit, Rolle, Standort, veröffentlicht oder Entwurf; bei einer aus Planday oder Crewmeister übernommenen Import, Werkzeug und Kennung im alten Tool | Planer und Inhaber löschen von Hand; von selbst nichts (offener Punkt) |
 | `schichttausche` | V | Tausch einer Schicht: wer anbietet, an wen, wer übernimmt, Status, Grund einer Ablehnung | sondert zwei Jahre nach Ablauf des Kalenderjahrs der Schicht aus |
-| `erinnerungen` | V | welche Erinnerung wann an wen ging | bleibt (offener Punkt) |
+| `erinnerungen` | V | welche Erinnerung wann an wen ging | bleibt (offener Punkt); erreicht sie niemanden, löscht Soll die Zeile wieder |
 | `projektzeiten` | L | Buchungen mit Person, Auftrag, Tätigkeit, Zeit, Notiz, abgerechnet am; bei einer aus einer Tabelle oder aus Kimai übernommenen Buchung Import, Werkzeug und Kennung im alten Tool | die Person oder Inhaber und Planer löschen von Hand, bis sie abgerechnet ist; danach bleibt sie (offener Punkt) |
 | `stundensaetze` | L | Stundensätze in Cent, auch je Person | Inhaber löscht von Hand |
 | `stundennachweise` | L | unterschriebener Nachweis mit Name und Unterschrift des Kunden | unveränderlich; bleibt (offener Punkt) |
@@ -162,7 +162,7 @@ wieder versucht. Das Log nennt nur Anzahlen und die Art eines Fehlers.
 | Sicherungen (`soll backup`) | eine Kopie der ganzen Datenbank, auch was danach ausgesondert wurde | der Betreiber räumt sie weg ([Installation](installation.md#sicherung)); von den täglichen des Servers bleibt nur die Zahl aus `SOLL_BACKUP_KEEP`, und nach dem Abschalten löscht der Betreiber die übrigen `soll-auto-…` selbst; eine Sicherung sollte nicht länger liegen als die längste Frist der Daten in ihr, höchstens 8 Jahre und ein Kalenderjahr; wer aus einer alten Sicherung wiederherstellt, lässt danach die Aussonderung laufen, sie holt Fälliges von selbst nach |
 | Dateispeicher `/data/dateien/` (`SOLL_DATA_DIR/dateien/`) | jede Originaldatei eines Imports unverändert unter ihrem SHA-256 (CSV oder Excel-Mappe `.xlsx`, auch mit weiteren Blättern, die Soll nicht liest; bei einem Abruf die Datei, die der Abruf wurde, ohne Token, Beschreibungen und Sätze), mit Namen, Zeiten und Salden aller Personen darin; die Tabelle `importe` nennt Name und Hash | Regelfrist wie Klasse M: sobald alle zugehörigen `importe`-Zeilen ausgesondert sind und kein anderer Import denselben SHA-256 nutzt, löscht Soll die Datei automatisch; sie liegt nicht in `soll backup`, sondern im Backup des Datenverzeichnisses |
 | Log des Servers | je Anfrage Zeit, Methode, Pfad ohne Query, Status und Dauer; keine Header, keine Inhalte; ein Pfad kann die Kennung einer Person enthalten | der Betreiber legt sie im Log-System fest (Vorschlag: 14 Tage) |
-| Gerät der Person | die Warteschlange ohne Netz und der zuletzt geladene Tag (IndexedDB) | bis die Warteschlange gesendet ist; der Tag bis zum nächsten Laden |
+| Gerät der Person | die Warteschlange ohne Netz, darin die Stempelungen, die der Server nicht angenommen hat, und der zuletzt geladene Tag (IndexedDB) | bis die Warteschlange gesendet ist; nicht angenommene Stempelungen, bis die Person sie von diesem Gerät entfernt; der Tag bis zum nächsten Laden |
 | Tablet am Eingang | die Warteschlange des Terminals ohne Netz, der Ausweis darin nur verschlüsselt für den Server | bis sie gesendet ist |
 | Lohnbüro, DATEV, Haben, Kunden | was der Betrieb exportiert oder überträgt | nach den Regeln des Empfängers; Soll löscht dort nichts |
 

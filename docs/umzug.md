@@ -48,6 +48,10 @@ Personen legt der Import nicht an: Sie werden vorher eingeladen ([Einrichtung](e
 in der Zuordnung gewählt. Eine Person, die auf „nicht übernehmen“ steht, und eine Abwesenheitsart
 ohne Gegenstück bleiben draußen und werden als „ausgelassen“ gezählt.
 
+**Externe** buchen in Soll Projektzeit, stempeln aber nicht. In der Zuordnung stehen sie nur bei
+Kimai, Toggl Track und Clockify, wenn der Import Buchungen enthält. Arbeitszeiten und Abwesenheiten,
+die man ihnen zuordnet, lehnt Soll mit Zeile ab.
+
 Zeiten und Abwesenheiten übernimmt Soll nur, solange das Modul Arbeitszeit an ist, Kunden und
 Aufträge nur mit dem Modul Projektzeit; sonst lehnt der Probelauf sie mit „Modul ist
 ausgeschaltet“ ab.
@@ -63,7 +67,8 @@ ausgeschaltet“ ab.
 - Jede übernommene Stempelung, Abwesenheit, jeder Kunde und Auftrag trägt den Import, das Werkzeug
   und seine **Kennung im alten Tool** (`extern_quelle`, `extern_id`). Bei der Person steht in der
   Liste der Stempelungen „übernommen aus Soll-CSV“; die Auskunft nach Art. 15 DSGVO nennt Import,
-  Werkzeug und Kennung jeder übernommenen Stempelung.
+  Werkzeug und Kennung jeder übernommenen Stempelung. Ein Kunde, den man später mit einem Kontakt in
+  Haben verbindet, bleibt für den nächsten Import derselbe.
 - Alles geht über die [Audit-Kette](audit-kette.md) wie jede andere Änderung.
 - Im [Prüfexport](pruefexport.md) ist „erfasst“ bei übernommenen Stempelungen der Zeitpunkt der
   Übernahme; wann sie im alten Tool erfasst wurden, steht in der Originaldatei.
@@ -334,7 +339,7 @@ Minute abgerundet, Ende aufgerundet, die Pause abgerundet, nie zum Nachteil der 
 mit Zeile werden eine laufende Zeitbuchung, eine Zeit ab 24 Stunden und eine in der doppelten Stunde
 der Zeitumstellung im Oktober. Eine Zeit, die nicht übernommen wird (abgelehnt beim Einlesen oder
 im Probelauf, etwa in einem abgeschlossenen Monat), bringt auch keine Buchungen der Projektzeit
-mit. Sätze und Beträge aus Kimai übernimmt Soll nicht; Stundensätze legst
+mit. Ausnahme: Bei Externen lehnt Soll die Zeit ab, übernimmt aber die Buchung. Sätze und Beträge aus Kimai übernimmt Soll nicht; Stundensätze legst
 du in der [Projektzeit](projektzeit.md) an. Die Beschreibung einer Zeitbuchung kommt nicht mit.
 
 **Wiederholbar**: Kennungen sind Kimais ids (eine Zeit trägt die ihrer ersten Zeitbuchung, eine
@@ -542,8 +547,9 @@ in `Europe/Berlin` (24-Stunden- oder 12-Stunden-Format mit AM/PM, mit oder ohne 
   die letzten **89 Tage**; ältere Zeiten lädst du als CSV-Export.
 - **Clockify**: API-Schlüssel aus den Profileinstellungen sowie die Region des Arbeitsbereichs
   (Global `api.clockify.me`, EU `euc1`, USA `use2`, UK `euw2`, AU `apse2`). Im Free-Plan erlaubt
-  Clockify 30 Anfragen je Stunde; Soll ruft Seiten nacheinander ab und nur so weit, wie
-  `Last-Page` angibt.
+  Clockify 30 Anfragen je Stunde. Soll ruft Seiten nacheinander ab und nur so weit, wie `Last-Page`
+  angibt, und fragt Aufgaben nur für die Projekte ab, deren Zeiten im Zeitraum eine nennen. Reicht das
+  Kontingent trotzdem nicht, hilft ein kürzerer Zeitraum oder der CSV-Export.
 
 **Was daraus wird**:
 - **Zeiten werden Projektzeit**, keine Stempelungen der Arbeitszeit. Wer Arbeitszeit samt Kommen
@@ -552,6 +558,9 @@ in `Europe/Berlin` (24-Stunden- oder 12-Stunden-Format mit AM/PM, mit oder ohne 
   keinen Kunden, legt Soll es nicht neu an (`kunde_fehlt`); du ordnest es einem bestehenden Auftrag
   zu oder lässt es aus.
 - **Buchung ohne Projekt** wird eine interne Buchung.
+- **Gleiche Namen**: Der CSV-Export unterscheidet Personen nur nach dem Namen; zwei Personen mit
+  gleichem Namen sind in der Zuordnung eine. Der Abruf über die API bringt nur die Zeiten der Person,
+  der der Schlüssel gehört.
 - **Buchung ohne Aufgabe**: Wähle in der Zuordnung eine Tätigkeit für „ohne Tätigkeit“; ohne sie
   wird der Eintrag ausgelassen.
 - **Abgelehnt mit Zeile**: laufende Einträge, Einträge unter einer Minute oder ab 24 Stunden,

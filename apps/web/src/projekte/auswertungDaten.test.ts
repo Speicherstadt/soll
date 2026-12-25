@@ -104,6 +104,8 @@ describe("gruppieren", () => {
     expect(gruppen.map((g) => g.ohneSatz)).toEqual([false, true, false]);
     expect(gruppen[1]?.auftraege.map((a) => a.ohneSatz)).toEqual([false, true]);
     expect(ohneSatz([buchung({ cent: null })])).toBe(true);
+    // internal time has no customer to bill, so no rate is missing
+    expect(ohneSatz([buchung({ kunde: null, auftrag: null, cent: null })])).toBe(false);
     // without money (anyone but owner and planner) nothing is marked
     expect(ohneSatz([buchung({})])).toBe(false);
   });

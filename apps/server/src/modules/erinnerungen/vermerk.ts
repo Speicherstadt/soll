@@ -31,28 +31,38 @@ const doppelt = (fehler: unknown): boolean =>
   );
 
 /**
- * Notes a reminder before it is sent; false when it was noted already (also by a second loop at
- * the same time: the unique index decides), so it goes out at most once
+ * Notes a reminder before it is sent and gives the note's id; null when it was noted already (also
+ * by a second loop at the same time: the unique index decides), so it goes out at most once
  */
 export const vermerken = (
   schreibDb: SchreibDb,
   kontext: Kontext,
   e: { nutzerId: string; art: Art; bezug: string },
-): boolean => {
+): string | null => {
+  const erinnerungId = randomUUID();
   try {
     schreiben(schreibDb, kontext, (s) =>
       s.einfuegen("erinnerungen", {
         betriebId: kontext.betriebId,
-        erinnerungId: randomUUID(),
+        erinnerungId,
         nutzerId: e.nutzerId,
         art: e.art,
         bezug: e.bezug,
         erstelltAm: kontext.jetzt,
       }),
     );
-    return true;
+    return erinnerungId;
   } catch (fehler) {
-    if (doppelt(fehler)) return false;
+    if (doppelt(fehler)) return null;
     throw fehler;
   }
+};
+
+/** Takes the note back of a reminder that reached nobody, so a later run sends it */
+export const vermerkZuruecknehmen = (
+  schreibDb: SchreibDb,
+  kontext: Kontext,
+  erinnerungId: string,
+): void => {
+  schreiben(schreibDb, kontext, (s) => s.loeschen("erinnerungen", { erinnerungId }));
 };

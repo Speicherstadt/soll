@@ -6,7 +6,13 @@ import { dauerText, euroText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
 import { uhrzeitText } from "../zeiten/text.ts";
-import type { AuftragGruppe, AuswertungBuchung, KundeGruppe, Stand } from "./auswertungDaten.ts";
+import {
+  type AuftragGruppe,
+  type AuswertungBuchung,
+  abrechenbar,
+  type KundeGruppe,
+  type Stand,
+} from "./auswertungDaten.ts";
 import { STAND_TEXT } from "./auswertungFilter.tsx";
 import { datumText, taetigkeitName } from "./werte.ts";
 
@@ -21,10 +27,10 @@ const euro = (cent: number) => euroText(cent, getLocale());
 const mitNummer = (teil: { name: string; nummer: string }) =>
   [teil.name, teil.nummer].filter(Boolean).join(" · ");
 
-/** The amount of a booking: none for an activity not billed, "nicht hinterlegt" without a rate */
+/** The amount of a booking: none for internal time and an activity not billed, "nicht hinterlegt" without a rate */
 const betragText = (b: AuswertungBuchung) => {
   if (b.cent !== null && b.cent !== undefined) return euro(b.cent);
-  return b.taetigkeit.abrechenbar ? m.auswertung_nicht_hinterlegt() : "";
+  return abrechenbar(b) ? m.auswertung_nicht_hinterlegt() : "";
 };
 
 /** Hours and, with money, the amount of a group, at the end of its line; numbers never mirror */

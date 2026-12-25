@@ -14,7 +14,7 @@ import { PlanInhalt } from "./inhalt.tsx";
 import { PlanKopf } from "./kopf.tsx";
 import { ausVorlage, bleibt, PLAN_AENDERT, verschieben } from "./quelle.ts";
 import { TauschBereich } from "./tauschBereich.tsx";
-import type { Standort, Ziel } from "./typen.ts";
+import type { Standort, Vorlage, Ziel } from "./typen.ts";
 import { veroeffentlichung } from "./veroeffentlichung.ts";
 import type { Abgelegt } from "./ziehen.ts";
 
@@ -29,6 +29,11 @@ const istInhaberHier = () => {
   const betrieb = aktuellerBetrieb();
   return betrieb !== null && istInhaber(betrieb);
 };
+
+/** The roles the templates name, each once */
+const rollenVon = (vorlagen: readonly Vorlage[]) => [
+  ...new Set(vorlagen.map((v) => v.rolle).filter(Boolean)),
+];
 
 type Ablage = { was: Abgelegt; ziel: Ziel; standortId: string };
 
@@ -108,13 +113,7 @@ export const Plan = (props: { standorte: Standort[]; tag?: string | undefined })
   const geladen = () => daten(woche.data);
   const vorlagenAbfrage = abfrage(() => (istPlaner() ? ressourcen.vorlagen() : null));
   const vorlagen = () => (istPlaner() ? (daten(vorlagenAbfrage.data)?.vorlagen ?? []) : []);
-  const rollen = createMemo(() => [
-    ...new Set(
-      vorlagen()
-        .map((v) => v.rolle)
-        .filter(Boolean),
-    ),
-  ]);
+  const rollen = createMemo(() => rollenVon(vorlagen()));
   const ablage = aenderung(
     ({ was, ziel, standortId: ort }: Ablage) =>
       "schicht" in was ? verschieben(was.schicht, ziel) : ausVorlage(was.vorlage, ort, ziel),
@@ -196,6 +195,7 @@ export const Plan = (props: { standorte: Standort[]; tag?: string | undefined })
         standortId={standortId()}
         personen={geladen()?.personen ?? []}
         vorlagen={vorlagen()}
+        vorlagenGeladen={!istPlaner() || vorlagenAbfrage.data.ok}
         rollen={rollen()}
         onSchliessen={() => setOffen(null)}
       />

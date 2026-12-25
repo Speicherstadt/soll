@@ -71,14 +71,14 @@ const auswerten = (db: Db, c: Context<Anfrage>) => {
   return { ok: true as const, auswertung, filter: wahl.filter, mitGeld: wahl.mitGeld };
 };
 
-/** A row for the files: names only, without the ids */
+/** A row for the files: names only, without the ids; time without an order is internal, never billed */
 const fuerDatei = (zeile: AuswertungZeile): ProjektzeitZeile => ({
   ...zeile,
   person: zeile.person.name,
   kunde: zeile.kunde && { name: zeile.kunde.name, nummer: zeile.kunde.nummer },
   auftrag: zeile.auftrag && { name: zeile.auftrag.name, nummer: zeile.auftrag.nummer },
   taetigkeit: zeile.taetigkeit.name,
-  abrechenbar: zeile.taetigkeit.abrechenbar,
+  abrechenbar: zeile.auftrag !== null && zeile.taetigkeit.abrechenbar,
 });
 
 const dateiName = (art: string, a: Auswertung, endung: string) =>

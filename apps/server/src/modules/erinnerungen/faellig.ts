@@ -5,6 +5,7 @@ import {
   LAENGSTE_SCHICHT,
   type Monat,
   monatVon,
+  naechstePause,
   plusMonate,
   plusTage,
   type Stempelung,
@@ -103,21 +104,22 @@ const ausstempeln = (p: PersonDaten, regeln: Regeln, jetzt: number): Faellig[] =
 };
 
 /**
- * The break `tagesstand` names next while working; the key holds the shift, the breaks taken and
+ * The next break owed while working (`naechstePause`); the key holds the shift, the breaks taken and
  * the minutes owed, so each step of § 4 ArbZG comes once and a new step after a break again
  */
 const pause = (p: PersonDaten, regeln: Regeln, jetzt: number): Faellig[] => {
   const stand = tagesstand(p.stempelungen, jetzt, aktuellerTag(p.stempelungen, jetzt));
   if (!stand.ok || stand.wert.zustand !== "arbeit") return [];
-  const { ausblick, seit, pausenMinuten } = stand.wert;
-  if (ausblick?.art !== "pause" || ausblick.inMinuten > regeln.pauseVorlauf) return [];
+  const { seit, pausenMinuten } = stand.wert;
+  const naechste = naechstePause(p.stempelungen, jetzt);
+  if (naechste === null || naechste.inMinuten > regeln.pauseVorlauf) return [];
   return [
     {
       nutzerId: p.nutzerId,
       art: "pause",
-      bezug: `${seit}:${pausenMinuten}:${ausblick.minuten}`,
-      um: ausblick.um,
-      minuten: ausblick.minuten,
+      bezug: `${seit}:${pausenMinuten}:${naechste.minuten}`,
+      um: naechste.um,
+      minuten: naechste.minuten,
     },
   ];
 };

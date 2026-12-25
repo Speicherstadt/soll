@@ -59,6 +59,11 @@ export const abwesenheitWieder = (
   // another person or another kind than the row in Soll: the mapping differs from the first run
   if (alt.nutzerId !== angaben.nutzerId || alt.art !== angaben.art)
     return { grund: "zuordnung_abweichend" };
-  if (alt.von !== satz.von || alt.bis !== satz.bis) return { grund: "geaendert_im_alten_tool" };
+  const gleich =
+    alt.von === satz.von &&
+    alt.bis === satz.bis &&
+    alt.ersterHalb === (satz.ersterHalb === true) &&
+    alt.letzterHalb === (satz.letzterHalb === true);
+  if (!gleich) return { grund: "geaendert_im_alten_tool" };
   return { monate: monateZwischen(alt.von, satz.bis) };
 };

@@ -10,7 +10,7 @@ import {
 } from "../pruefung/hoechstarbeitszeit.ts";
 import { type RuhepausenBefund, ruhepausen, tagesPausenabzug } from "../pruefung/ruhepausen.ts";
 import { type RuhezeitBefund, ruhezeit } from "../pruefung/ruhezeit.ts";
-import { type Ausblick, ausblickBeiArbeit, ruheAusblick } from "./ausblick.ts";
+import { type Ausblick, ausblickBeiArbeit, pauseBeiArbeit, ruheAusblick } from "./ausblick.ts";
 
 /** Where a person stands: out, working, or on a break */
 export type Stempelzustand = "aus" | "arbeit" | "pause";
@@ -101,6 +101,19 @@ export const gezaehlterTag = (
   const weiter = zaehltWeiter(laufendeSchicht(ergebnis.wert, jetzt), tag, jetzt);
   const tage = weiter ? alsObGehen(stempelungen, jetzt) : ergebnis.wert;
   return tage.find((eintrag) => eintrag.tag === tag);
+};
+
+/**
+ * The next break owed on the running shift (§ 4 ArbZG), or null while nothing counts up. `tagesstand`
+ * names only the soonest finding, which may be the 8 hours; a reminder needs the break itself.
+ */
+export const naechstePause = (stempelungen: readonly Stempelung[], jetzt: number) => {
+  const ergebnis = arbeitstage(stempelungen, jetzt);
+  const laufend = ergebnis.ok ? laufendeSchicht(ergebnis.wert, jetzt) : null;
+  const grenzen = laufend && arbzgGrenzenAm(laufend.tag);
+  if (!laufend || !grenzen || !zaehltWeiter(laufend, laufend.tag, jetzt)) return null;
+  const schicht = gezaehlterTag(stempelungen, jetzt, laufend.tag)?.schichten.at(-1);
+  return schicht ? pauseBeiArbeit(schicht, grenzen, jetzt) : null;
 };
 
 const nurAm = <B extends { tage: readonly (Tag | null)[] }>(befunde: readonly B[], tag: Tag): B[] =>

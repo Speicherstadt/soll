@@ -102,8 +102,9 @@ dem Gerät und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
   vorgeht, verschiebt also keine Arbeitszeit. Der Server speichert daneben die Zeit des Geräts und
   wann die Stempelung bei ihm ankam.
 - Lehnt der Server eine Stempelung ab (etwa weil der Monat schon abgeschlossen ist), bleibt sie unter
-  **Nicht angenommen** sichtbar; sie wird nicht noch einmal gesendet und lässt sich mit Grund
-  nachtragen.
+  **Nicht angenommen** mit Tag, Uhrzeit und Grund sichtbar; sie wird nicht noch einmal gesendet und
+  lässt sich mit Grund nachtragen. **Von diesem Gerät entfernen** nimmt sie nach einer
+  Rückfrage aus der Liste; das lässt sich nicht zurücknehmen.
 - Nach dem [letzten Tag im Betrieb](anmeldung.md#austritt) nimmt der Server nichts mehr an, auch keine
   älteren Stempelungen. Was noch wartet, bleibt auf dem Gerät; der Betrieb trägt die Zeiten mit Grund
   nach.

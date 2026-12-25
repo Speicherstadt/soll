@@ -1,7 +1,6 @@
 import type { dienstplanRouten } from "../../../server/src/routes/dienstplan.ts";
-import { alle, type Daten, PFAD, type ressourcen } from "../abfragen/schluessel.ts";
+import { type Daten, PFAD, type ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
-import { PLAN_AENDERT } from "./quelle.ts";
 
 /*
  * The shift swap in the app (S-504): what GET /api/v1/dienstplan/tausch returns, the calls of each
@@ -15,9 +14,6 @@ export type TauschAnsicht = Tauschbuch["tausche"][number];
 export type TauschStatus = TauschAnsicht["status"];
 
 export type Schichtkopf = Tauschbuch["anbietbar"][number];
-
-/** A swap changes the swaps and, once approved, the weeks of the plan */
-export const TAUSCH_AENDERT = [alle(PFAD.tausch), ...PLAN_AENDERT];
 
 const PFAD_TAUSCH = PFAD.tausch;
 

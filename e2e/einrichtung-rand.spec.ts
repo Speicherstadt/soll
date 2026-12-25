@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { ALLE_MODULE, betriebAnlegen } from "./betrieb.ts";
+import { ALLE_MODULE, betriebAnlegen, senden } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
 // Edge cases of the setup assistant's own logic (BAULISTE.md S-303): going back and forth, double
@@ -212,4 +212,27 @@ test("finishing while the links are made does not leave before they are shown", 
     page.getByRole("list", { name: t("einladungen_liste") }).getByRole("textbox"),
   ).toHaveCount(1);
   await expect(page).toHaveURL("/einrichtung");
+});
+
+test("a site or model that could not be removed stays, and the step says so", async ({ page }) => {
+  await betriebAnlegen(page, ALLE_MODULE, false);
+  await senden(page, "POST", "/api/v1/standorte", { name: "Elbe", land: "HH" });
+  await senden(page, "POST", "/api/v1/arbeitszeit/modelle", {
+    name: "Aushilfe",
+    sollMinuten: [0, 0, 0, 0, 0, 0, 0],
+    lohnArt: "stunde",
+    lohnCent: null,
+    minijob: false,
+  });
+  await page.route(/\/(standorte|modelle)\/[^/]+$/, (route) =>
+    route.fulfill({ status: 409, json: { fehler: "in_benutzung" } }),
+  );
+  await page.goto("/einrichtung");
+  await weiter(page);
+  await page.getByRole("button", { name: t("standort_entfernen", { name: "Elbe" }) }).click();
+  await expect(page.getByRole("alert")).toHaveText(t("fehler_entfernen", { name: "Elbe" }));
+  await expect(page.getByRole("list", { name: t("standorte_liste") })).toContainText("Elbe");
+  await weiter(page);
+  await page.getByRole("button", { name: t("modell_entfernen", { name: "Aushilfe" }) }).click();
+  await expect(page.getByRole("alert")).toHaveText(t("fehler_entfernen", { name: "Aushilfe" }));
 });

@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { betriebAnlegen, senden } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
-import { betriebMitPlan, planen } from "./plan.ts";
+import { ab, betriebMitPlan, planen } from "./plan.ts";
 
 test.use({ locale: "de", viewport: { width: 1440, height: 1000 } });
 const de = messagesOf("de");
@@ -112,4 +112,20 @@ test("the bar of a shift from 08:00 starts below the label 08:00 from right to l
   const balken = await page.getByRole("button", { name: /08:00–14:00/ }).boundingBox();
   const rechts = (k: typeof kopf) => (k ? k.x + k.width : 0);
   expect(Math.abs(rechts(kopf) - rechts(balken))).toBeLessThan(20);
+});
+
+test("the month names a week that did not load", async ({ page }) => {
+  await betriebMitPlan(page);
+  // the week shown loads, the one after it does not
+  await page.route(
+    (url) => url.pathname === "/api/v1/dienstplan/woche" && url.searchParams.get("tag") === ab(7),
+    (route) => route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  await page.goto(`/dienstplan?tag=${ab(3)}`);
+  await page.getByRole("button", { name: t("plan_ansicht_monat"), exact: true }).click();
+  await expect(page.getByLabel(t("plan_filter_person"))).toBeVisible();
+  // the month of that Thursday may end before the week after it; the next month then has it
+  if (ab(3).slice(0, 7) !== ab(7).slice(0, 7))
+    await page.getByRole("button", { name: t("plan_naechster_monat") }).click();
+  await expect(page.getByRole("alert")).toHaveText(t("laden_fehler"));
 });

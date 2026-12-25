@@ -27,17 +27,17 @@ export const satzGrundlage = (db: Db, betriebId: string): SatzGrundlage => ({
 
 /**
  * The rate a booking counts with: a billed one the rate it was billed with, the others the rate in
- * force on their working day if the activity is billable; null for none (not billable, or nicht
- * hinterlegt: Soll guesses no amount)
+ * force on their working day if they are on an order with a billable activity; null for none
+ * (internal time, which has no customer to bill, not billable, or nicht hinterlegt: Soll guesses no
+ * amount)
  */
 export const satzDerBuchung = (
   grundlage: SatzGrundlage,
   zeile: typeof projektzeiten.$inferSelect,
 ): number | null => {
   if (zeile.abgerechnetAm !== null) return zeile.centProStunde;
-  if (!grundlage.abrechenbar.has(zeile.taetigkeitId)) return null;
-  const kundeId =
-    zeile.projektId === null ? null : (grundlage.kundeVon.get(zeile.projektId) ?? null);
+  if (zeile.projektId === null || !grundlage.abrechenbar.has(zeile.taetigkeitId)) return null;
+  const kundeId = grundlage.kundeVon.get(zeile.projektId) ?? null;
   const satz = stundensatz(grundlage.saetze, { ...zeile, kundeId });
   return satz.art === "satz" ? satz.centProStunde : null;
 };

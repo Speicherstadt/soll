@@ -1,5 +1,5 @@
 import { Button, Checkbox, Dialog } from "@soll/ui";
-import { createSignal, For, Loading, untrack } from "solid-js";
+import { createSignal, For, Loading, Show, untrack } from "solid-js";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
@@ -46,6 +46,8 @@ export const AngabenDialog = (props: {
   const [angaben, setAngaben] = createSignal<Angaben>(() =>
     nutzerId() ? (daten(geladen.data) ?? LEER) : LEER,
   );
+  // without the stored data the form would look empty, and saving it would delete them
+  const gelesen = () => nutzerId() !== "" && geladen.data.ok;
   const [fehler, setFehler] = createSignal("");
   const [status, setStatus] = createSignal("");
   // the data of a person changes the findings in the plan
@@ -93,34 +95,36 @@ export const AngabenDialog = (props: {
           )}
         />
         <Loading>
-          <DatumFeld
-            label={m.plan_angaben_geburtsdatum()}
-            wert={angaben().geburtsdatum ?? ""}
-            onWert={(wert) => setze({ geburtsdatum: wert || null })}
-          />
-          <Haken
-            label={m.plan_angaben_wechselschicht()}
-            wert={angaben().wechselschicht}
-            onWert={(wechselschicht) => setze({ wechselschicht })}
-          />
-          <Haken
-            label={m.plan_angaben_abruf()}
-            wert={angaben().abruf}
-            onWert={(abruf) => setze({ abruf })}
-          />
-          <fieldset class="m-0 grid grid-cols-2 gap-3 border-0 p-0">
-            <legend class="mb-1.5 font-medium">{m.plan_angaben_mutterschutz()}</legend>
+          <Show when={gelesen()} fallback={<Fehler text={m.laden_fehler()} />}>
             <DatumFeld
-              label={m.plan_angaben_von()}
-              wert={spanne().von}
-              onWert={(von) => setzeSpanne(von, spanne().bis)}
+              label={m.plan_angaben_geburtsdatum()}
+              wert={angaben().geburtsdatum ?? ""}
+              onWert={(wert) => setze({ geburtsdatum: wert || null })}
             />
-            <DatumFeld
-              label={m.plan_angaben_bis()}
-              wert={spanne().bis ?? ""}
-              onWert={(bis) => setzeSpanne(spanne().von, bis)}
+            <Haken
+              label={m.plan_angaben_wechselschicht()}
+              wert={angaben().wechselschicht}
+              onWert={(wechselschicht) => setze({ wechselschicht })}
             />
-          </fieldset>
+            <Haken
+              label={m.plan_angaben_abruf()}
+              wert={angaben().abruf}
+              onWert={(abruf) => setze({ abruf })}
+            />
+            <fieldset class="m-0 grid grid-cols-2 gap-3 border-0 p-0">
+              <legend class="mb-1.5 font-medium">{m.plan_angaben_mutterschutz()}</legend>
+              <DatumFeld
+                label={m.plan_angaben_von()}
+                wert={spanne().von}
+                onWert={(von) => setzeSpanne(von, spanne().bis)}
+              />
+              <DatumFeld
+                label={m.plan_angaben_bis()}
+                wert={spanne().bis ?? ""}
+                onWert={(bis) => setzeSpanne(spanne().von, bis)}
+              />
+            </fieldset>
+          </Show>
         </Loading>
         <Fehler text={fehler()} />
         <p class="text-success" aria-live="polite">
@@ -130,7 +134,7 @@ export const AngabenDialog = (props: {
           <Button variant="outline" onClick={() => setOffen(false)}>
             {m.plan_schliessen()}
           </Button>
-          <Button type="submit" disabled={sichern.isPending || geladen.isFetching}>
+          <Button type="submit" disabled={sichern.isPending || geladen.isFetching || !gelesen()}>
             {m.plan_speichern()}
           </Button>
         </div>

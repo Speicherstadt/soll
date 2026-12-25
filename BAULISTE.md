@@ -299,10 +299,11 @@ nennt Norm, Schwere und die betroffenen Tage. Alle Punkte: nach S-104.
   Schleife im Server ruft sie jede Minute und schreibt selbst nie eine Stempelung (Test: nach jedem
   Lauf dieselben Stempelungen). „Ausstempeln vergessen“ kommt, wenn eine Schicht eine im Betrieb
   einstellbare Zeit offen ist (Vorgabe 10 Stunden), „Pause fällig“ eine einstellbare Zeit vor der
-  nächsten Pause nach § 4 ArbZG aus `tagesstand()` (nach 6 Stunden am Stück, 30 Minuten ab 6 und
+  nächsten Pause nach § 4 ArbZG aus `naechstePause()` (nach 6 Stunden am Stück, 30 Minuten ab 6 und
   45 Minuten ab 9 Stunden), „Monat bestätigen“ ab einem einstellbaren Tag des Folgemonats, solange
   die Person den vergangenen Monat mit Aufzeichnungen nicht gültig bestätigt hat und er nicht
-  abgeschlossen ist. Jede Erinnerung geht höchstens einmal hinaus: sie wird mit Person, Art und
+  abgeschlossen ist. Jede Erinnerung geht höchstens einmal hinaus, außer sie
+  hat niemanden erreicht; dann nimmt Soll den Vermerk zurück und versucht es später wieder: sie wird mit Person, Art und
   Bezug in einer neuen Tabelle mit `betrieb_id` in der Audit-Kette vermerkt, eindeutig, bevor sie
   gesendet wird. Web Push nach RFC 8030 mit VAPID (RFC 8292) und verschlüsseltem Inhalt
   (`aes128gcm`, RFC 8291, Test mit den Werten aus Anhang A); das Schlüsselpaar erzeugt die Instanz

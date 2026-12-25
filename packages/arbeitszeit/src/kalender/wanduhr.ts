@@ -28,11 +28,15 @@ export const minuteInBerlin = (ms: number): number => {
  * The instant a Berlin clock shows `minute` on `tag`. A time the clocks skip in spring has none
  * (null); of the hour that comes twice in October the first, in summer time, counts: whoever means
  * the second one corrects it afterwards, with a reason. The candidates are midnight plus the minutes
- * shifted by up to three hours either way, which covers every offset Berlin ever kept.
+ * shifted by up to three hours either way, which covers every offset Berlin ever kept. `vorher` is
+ * the instant a form was filled from: while day and minute still show it, it stays as it was, with
+ * its seconds and its hour in October.
  */
-export const eingabeInBerlin = (tag: Tag, minute: number): number | null => {
+export const eingabeInBerlin = (tag: Tag, minute: number, vorher?: number): number | null => {
   if (!istTag(tag) || !Number.isInteger(minute) || minute < 0 || minute >= MINUTEN_PRO_TAG)
     return null;
+  if (vorher !== undefined && tagInBerlin(vorher) === tag && minuteInBerlin(vorher) === minute)
+    return vorher;
   const mitternacht = beginnInBerlin(tag);
   const treffer = [-3, -2, -1, 0, 1, 2, 3]
     .map((stunden) => mitternacht + minute * MINUTE + stunden * STUNDE)

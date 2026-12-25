@@ -32,14 +32,17 @@ export type Nachricht = {
 /** A message a push service accepted (RFC 8030, Section 5: 201 Created) */
 const angenommen = (status: number) => status >= 200 && status < 300;
 
-/** Push to every device given; true when one accepted. A device that is gone is removed. */
+/**
+ * Push to every device given; true when one accepted. A device that is gone is removed. What fails
+ * for one device counts for that one only: the others may have taken the message already.
+ */
 export const anGeraete = async (
   deps: { schreibDb: SchreibDb; push: Push },
   kontext: Kontext,
   abos: readonly GespeichertesAbo[],
   nachricht: Nachricht,
 ): Promise<boolean> => {
-  const ergebnisse = await Promise.all(
+  const ergebnisse = await Promise.allSettled(
     abos.map(async ({ aboId, abo, sprache }) => {
       const inhalt = JSON.stringify({
         ...nachricht.text(spracheVon(sprache)),
@@ -59,7 +62,12 @@ export const anGeraete = async (
       return angenommen(status);
     }),
   );
-  return ergebnisse.includes(true);
+  for (const e of ergebnisse)
+    if (e.status === "rejected")
+      console.log(
+        JSON.stringify({ msg: "push an ein gerät fehlgeschlagen", fehler: String(e.reason) }),
+      );
+  return ergebnisse.some((e) => e.status === "fulfilled" && e.value);
 };
 
 /** The German mail of a message with the link into the app; false without mail or address */

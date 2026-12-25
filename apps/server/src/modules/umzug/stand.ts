@@ -1,6 +1,8 @@
 import { monatVon, type Tag, tagInBerlin } from "@soll/arbeitszeit";
+import { and, asc, eq } from "drizzle-orm";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
+import { auditGlieder, auditInhalte } from "../../db/schema.ts";
 import {
   AKTIV,
   abgeschlosseneMonate,
@@ -13,11 +15,13 @@ import {
   uebernommeneKennungen,
   uebernommeneSalden,
 } from "../arbeitszeit/index.ts";
+import { zeilenId } from "../audit/index.ts";
 import { modulAktiv } from "../betrieb/index.ts";
 import { schichtenDerPerson, uebernommeneSchichten } from "../dienstplan/index.ts";
 import { type MitgliedMitName, mitgliederMitNamen } from "../mitglieder/index.ts";
 import {
   buchungUeberschneidet,
+  type Kunde,
   kundenLesen,
   projekteLesen,
   taetigkeitenLesen,
@@ -34,6 +38,10 @@ import type { NeueAbwesenheit, NeuerSaldo, PlanGrund, Stand } from "./plan-typen
 /** The members whose times Soll records: who stamps (not a device) */
 export const erfassteMitglieder = (db: Db, betriebId: string): MitgliedMitName[] =>
   mitgliederMitNamen(db, betriebId).filter((mitglied) => darf(mitglied.rolle, "stempeln"));
+
+/** The members who book project time (S-602): external staff too, who do not stamp */
+export const buchendeMitglieder = (db: Db, betriebId: string): MitgliedMitName[] =>
+  mitgliederMitNamen(db, betriebId).filter((mitglied) => darf(mitglied.rolle, "projekte:lesen"));
 
 /** Loads once per person */
 const jePerson = <T>(laden: (nutzerId: string) => T) => {
@@ -64,9 +72,40 @@ const alsGenehmigt = (neu: NeueAbwesenheit) => ({
   kind: null,
 });
 
+/**
+ * The customer with the id it had when an import created it: connecting it with Haben replaces the
+ * pair of source and id, and a second import would take it for a new one
+ */
+const mitHerkunft = (db: Db, kunde: Kunde, quelle: string): Kunde => {
+  if (kunde.importId === null || kunde.externQuelle === quelle) return kunde;
+  const erster = db
+    .select({ inhalt: auditInhalte.inhalt })
+    .from(auditGlieder)
+    .innerJoin(
+      auditInhalte,
+      and(
+        eq(auditInhalte.betriebId, auditGlieder.betriebId),
+        eq(auditInhalte.seq, auditGlieder.seq),
+      ),
+    )
+    .where(
+      and(
+        eq(auditGlieder.betriebId, kunde.betriebId),
+        eq(auditGlieder.tabelle, "kunden"),
+        eq(auditGlieder.zeile, zeilenId("kunden", kunde)),
+      ),
+    )
+    .orderBy(asc(auditGlieder.seq))
+    .limit(1)
+    .get();
+  const angelegt = erster && (JSON.parse(erster.inhalt) as Kunde);
+  if (angelegt?.externQuelle !== quelle) return kunde;
+  return { ...kunde, externQuelle: quelle, externId: angelegt.externId };
+};
+
 /** Customers, orders and activities of the business, and those of the tool by their id there */
 const projektzeitVon = (db: Db, betriebId: string, quelle: string) => {
-  const kunden = kundenLesen(db, betriebId);
+  const kunden = kundenLesen(db, betriebId).map((k) => mitHerkunft(db, k, quelle));
   const projekte = projekteLesen(db, betriebId);
   const taetigkeiten = taetigkeitenLesen(db, betriebId);
   const vonQuelle = <T extends { externQuelle: string | null; externId: string | null }>(
@@ -136,6 +175,7 @@ export const standLesen = (db: Db, betriebId: string, quelle: string, jetzt: num
       dienstplan: modulAktiv(db, betriebId, "dienstplan"),
     },
     mitglieder: new Set(erfassteMitglieder(db, betriebId).map((m) => m.nutzerId)),
+    bucher: new Set(buchendeMitglieder(db, betriebId).map((m) => m.nutzerId)),
     vorhanden: {
       stempelungen: kennungen.stempelungen,
       abwesenheiten: kennungen.abwesenheiten,

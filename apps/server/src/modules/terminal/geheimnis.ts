@@ -57,11 +57,15 @@ export const terminalSchluesselAus = (geheimerSchluessel: Uint8Array): TerminalS
 
 /**
  * A card's UID as typed or as Web NFC gives it (`serialNumber`, "04:de:5f:…"): hex in upper case
- * without separators, 4, 7 or 10 bytes (ISO/IEC 14443-3), or null
+ * without separators, 4, 7 or 10 bytes (ISO/IEC 14443-3), or null. Also the number of an EM4100 tag
+ * as a USB reader types it (#171): its 40 data bits (priority1design.com.au/em4100_protocol.html) are
+ * 5 bytes in hex or at most 13 decimal digits (2^40 − 1); readers type the lower 4 or 3 bytes too,
+ * with or without leading zeros. It is kept as typed, never converted: which bytes a reader leaves
+ * out cannot be told from the number.
  */
 export const uidNormalisieren = (eingabe: string): string | null => {
   const uid = eingabe.replace(/[\s:-]/g, "").toUpperCase();
-  return /^(?:[0-9A-F]{8}|[0-9A-F]{14}|[0-9A-F]{20})$/.test(uid) ? uid : null;
+  return /^(?:[0-9A-F]{8}|[0-9A-F]{10}|[0-9A-F]{14}|[0-9A-F]{20}|\d{6,13})$/.test(uid) ? uid : null;
 };
 
 /** The keyed hash by which the terminal finds a card (as `pinKennung`): business and UID */

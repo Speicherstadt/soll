@@ -3,6 +3,7 @@ import { m } from "../paraglide/messages.js";
 import { kioskAblauf, type Nfc } from "./ablauf.ts";
 import { Bereit } from "./bereit.tsx";
 import { Koppeln } from "./koppeln.tsx";
+import { kioskTastatur } from "./leser.ts";
 import { neuladenBeiFehler } from "./neuladen.ts";
 import { type NdefLeserKlasse, type NfcKarte, nfcLesen, nfcLeser } from "./nfc.ts";
 import { GespeichertAnsicht, OhneNetzAnsicht } from "./offline/ansichten.tsx";
@@ -57,7 +58,8 @@ const nfcBereit = (
 /**
  * The terminal in kiosk mode on a tablet in landscape, 1280 × 800 (S-801, DESIGN.md "Terminal"):
  * the clock on the left, on the right the number pad, the camera for a QR code, the person
- * recognised or the stamp confirmed; NFC cards where the browser reads them (S-802); without a
+ * recognised or the stamp confirmed; NFC cards where the browser reads them (S-802) and tags from a
+ * USB reader that types their number (#171), which count as a plain card; without a
  * network the choice without the person's state and the stamp kept on the tablet (S-803). No
  * navigation and no other data.
  */
@@ -68,6 +70,8 @@ export const Kiosk = () => {
   const Detector = qrDetector();
   const Leser = nfcLeser();
   const nfcErlauben = Leser ? nfcBereit(Leser, kiosk.karteGelesen, kiosk.setNfc) : () => undefined;
+  const tastatur = kioskTastatur((uid) => kiosk.karteGelesen({ uid, sun: null }));
+  onSettled(tastatur.starten);
   const erkannt = () => {
     const a = kiosk.ansicht();
     return a.art === "erkannt" ? a : null;
@@ -158,6 +162,7 @@ export const Kiosk = () => {
                 beschaeftigt={kiosk.beschaeftigt()}
                 karte={kiosk.karte() !== null}
                 nfc={kiosk.nfc()}
+                tastatur={tastatur.hoeren}
                 onPin={kiosk.pin}
                 onScannen={kiosk.scannen}
                 onNfc={nfcErlauben}

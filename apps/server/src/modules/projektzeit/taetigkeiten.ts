@@ -51,16 +51,16 @@ const zeilenLesen = (db: Db, betriebId: string): Zeile[] =>
     .orderBy(taetigkeiten.name, taetigkeiten.angelegtAm)
     .all();
 
-/** The four fixed activities first, always, then the business's own */
+/** The business's own first, then the four fixed ones, always (#147); a hidden one is archived */
 export const taetigkeitenLesen = (db: Db, betriebId: string): Taetigkeit[] => {
   const zeilen = zeilenLesen(db, betriebId);
   const gespeichert = new Map(zeilen.map((zeile) => [zeile.taetigkeitId, zeile]));
   return [
+    ...zeilen.filter((zeile) => !istFesteTaetigkeit(zeile.taetigkeitId)).map(alsTaetigkeit),
     ...FESTE_TAETIGKEITEN.map((id) => {
       const zeile = gespeichert.get(id);
       return zeile ? alsTaetigkeit(zeile) : festeVorgabe(id);
     }),
-    ...zeilen.filter((zeile) => !istFesteTaetigkeit(zeile.taetigkeitId)).map(alsTaetigkeit),
   ];
 };
 
@@ -94,29 +94,29 @@ export const taetigkeitAnlegen = (schreibDb: SchreibDb, kontext: Kontext, neu: N
     ),
   );
 
-/** Billing a fixed activity: its row is written the first time the business changes it */
+/** Billing or hiding a fixed activity: its row is written the first time the business changes it */
 const festeAendern = (
   db: Db,
   schreibDb: SchreibDb,
   kontext: Kontext,
   taetigkeitId: string,
-  abrechenbar: boolean,
+  werte: { abrechenbar: boolean; archiviertAm?: number | null },
 ): Taetigkeit =>
   alsTaetigkeit(
     schreiben(schreibDb, kontext, (s) =>
       zeilenLesen(db, kontext.betriebId).some((zeile) => zeile.taetigkeitId === taetigkeitId)
-        ? s.aendern("taetigkeiten", { taetigkeitId }, { abrechenbar })
+        ? s.aendern("taetigkeiten", { taetigkeitId }, werte)
         : s.einfuegen("taetigkeiten", {
             betriebId: kontext.betriebId,
             taetigkeitId,
             name: "",
-            abrechenbar,
+            ...werte,
             angelegtAm: kontext.jetzt,
           }),
     ),
   );
 
-/** A fixed activity takes only `abrechenbar`; a name or the archive is refused (`fest`) */
+/** A fixed activity takes `abrechenbar` and the archive (hiding it); a name is refused (`fest`) */
 export const taetigkeitAendern = (
   db: Db,
   schreibDb: SchreibDb,
@@ -128,9 +128,12 @@ export const taetigkeitAendern = (
   if (!vorhanden) return nein("unbekannt");
   const { archiviert, ...felder } = aenderung;
   if (vorhanden.fest) {
-    if (felder.name !== undefined || archiviert !== undefined) return nein("fest");
-    const abrechenbar = felder.abrechenbar ?? vorhanden.abrechenbar;
-    return ok(festeAendern(db, schreibDb, kontext, taetigkeitId, abrechenbar));
+    if (felder.name !== undefined) return nein("fest");
+    const werte = {
+      abrechenbar: felder.abrechenbar ?? vorhanden.abrechenbar,
+      ...archivWert(archiviert, kontext.jetzt),
+    };
+    return ok(festeAendern(db, schreibDb, kontext, taetigkeitId, werte));
   }
   return ok(
     alsTaetigkeit(

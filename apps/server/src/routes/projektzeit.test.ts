@@ -225,16 +225,16 @@ describe("/api/v1/projektzeit/taetigkeiten", () => {
     );
   });
 
-  it("adds own activities, billed by default, and lists them after the fixed ones", async () => {
+  it("adds own activities, billed by default, and lists them before the fixed ones", async () => {
     const { weber } = await weberMitAuftrag();
     const montage = await anlegen(weber, "/taetigkeiten", { name: "Montage" });
     expect(montage).toMatchObject({ name: "Montage", fest: false, abrechenbar: true });
     const liste = (await json(await weber.anfrage(`${PZ}/taetigkeiten`))).taetigkeiten as unknown[];
     expect(liste).toHaveLength(5);
-    expect(liste[4]).toMatchObject({ taetigkeitId: montage.taetigkeitId });
+    expect(liste[0]).toMatchObject({ taetigkeitId: montage.taetigkeitId });
   });
 
-  it("lets the business bill a fixed one, but never rename, archive or remove it", async () => {
+  it("lets the business bill a fixed one, but never rename or remove it", async () => {
     const { server, weber } = await weberMitAuftrag();
     const fahrt = await weber.anfrage(`${PZ}/taetigkeiten/fahrt`, {
       method: "PATCH",
@@ -251,11 +251,12 @@ describe("/api/v1/projektzeit/taetigkeiten", () => {
       body: { abrechenbar: false },
     });
     expect((await json(wieder)).abrechenbar).toBe(false);
-    for (const body of [{ name: "Anfahrt" }, { archiviert: true }]) {
-      const antwort = await weber.anfrage(`${PZ}/taetigkeiten/fahrt`, { method: "PATCH", body });
-      expect(antwort.status).toBe(409);
-      expect(await json(antwort)).toEqual({ fehler: "fest" });
-    }
+    const name = await weber.anfrage(`${PZ}/taetigkeiten/fahrt`, {
+      method: "PATCH",
+      body: { name: "Anfahrt" },
+    });
+    expect(name.status).toBe(409);
+    expect(await json(name)).toEqual({ fehler: "fest" });
     const weg = await weber.anfrage(`${PZ}/taetigkeiten/lager`, { method: "DELETE" });
     expect(weg.status).toBe(409);
     expect(await json(weg)).toEqual({ fehler: "fest" });

@@ -1,4 +1,5 @@
 import {
+  FESTE_TAETIGKEITEN,
   type Fragen,
   type Land,
   MODULE,
@@ -9,7 +10,7 @@ import {
 import { eq } from "drizzle-orm";
 import { istBeschaeftigt } from "../../auth/rollen.ts";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
-import { betriebe } from "../../db/schema.ts";
+import { betriebe, taetigkeiten } from "../../db/schema.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 import { istDabei, mitgliedschaftenIn } from "../mitglieder/index.ts";
 
@@ -185,7 +186,10 @@ export const betriebEinrichten = (
   return { ok: true, betrieb };
 };
 
-/** Marks the setup as done, once: the first time stays */
+/**
+ * Marks the setup as done, once: the first time stays. A business that finishes it without
+ * employees starts with the fixed activities hidden (#147), which fit a trade
+ */
 export const einrichtungAbschliessen = (
   db: Db,
   schreibDb: SchreibDb,
@@ -194,9 +198,36 @@ export const einrichtungAbschliessen = (
   const betrieb = betriebLesen(db, kontext.betriebId);
   if (!betrieb) return false;
   if (betrieb.eingerichtetAm !== null) return true;
-  schreiben(schreibDb, kontext, (s) =>
-    s.aendern("betriebe", { betriebId: kontext.betriebId }, { eingerichtetAm: kontext.jetzt }),
+  const vorhanden = new Set(
+    db
+      .select({ id: taetigkeiten.taetigkeitId })
+      .from(taetigkeiten)
+      .where(eq(taetigkeiten.betriebId, kontext.betriebId))
+      .all()
+      .map(({ id }) => id),
   );
+  schreiben(schreibDb, kontext, (s) => {
+    if (!betrieb.modulArbeitszeit) {
+      for (const taetigkeitId of FESTE_TAETIGKEITEN) {
+        if (vorhanden.has(taetigkeitId))
+          s.aendern("taetigkeiten", { taetigkeitId }, { archiviertAm: kontext.jetzt });
+        else
+          s.einfuegen("taetigkeiten", {
+            betriebId: kontext.betriebId,
+            taetigkeitId,
+            name: "",
+            abrechenbar: false,
+            archiviertAm: kontext.jetzt,
+            angelegtAm: kontext.jetzt,
+          });
+      }
+    }
+    return s.aendern(
+      "betriebe",
+      { betriebId: kontext.betriebId },
+      { eingerichtetAm: kontext.jetzt },
+    );
+  });
   return true;
 };
 

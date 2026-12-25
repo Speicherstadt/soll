@@ -1,9 +1,9 @@
+import { formatPruefwert, parsePruefwert } from "@speicherstadt/gobd-kern/pruefwert";
 import { asc, eq } from "drizzle-orm";
 import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Db } from "../../db/oeffnen.ts";
 import { auditGlieder, auditInhalte, auditKoepfe } from "../../db/schema.ts";
 import { GENESIS, gliedHash, kanonisch, sha256 } from "./hash.ts";
-import { formatPruefwert, parsePruefwert } from "./pruefwert.ts";
 import { kettenTabellen, type TabellenName, zeilenId } from "./tabellen.ts";
 
 /** What the check found; an empty list means the chain and the rows agree */

@@ -140,6 +140,8 @@ und keine Erinnerungen; als Inhaber bist du kein Arbeitnehmer, für dich gilt da
 (§ 2 Abs. 2 ArbZG). Unter Heute buchst du deine Stunden mit der Stoppuhr und siehst darunter, was du in
 der laufenden Woche je Tag gebucht hast ([Projektzeit](projektzeit.md#solo-woche)). Die Adressen der
 anderen Bereiche führen zu Heute, der Server lehnt ihre Aufrufe ab.
+Die vier [festen Tätigkeiten](projektzeit.md#tatigkeiten) sind ausgeblendet: Vor der ersten Buchung
+legst du unter **Projekte → Tätigkeiten** eine eigene an oder blendest eine ein.
 
 Lädst du später die erste beschäftigte Person ein (Mitarbeiter, Planer, Lohnbüro oder
 Betriebsrat), schaltet Soll die Arbeitszeit ein, sobald sie die Einladung annimmt; ebenso, wenn eine

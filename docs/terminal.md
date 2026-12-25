@@ -1,15 +1,15 @@
 ---
 title: Terminal
 description: >-
-  Ein Tablet am Eingang wird zum Terminal: koppeln mit einem Code, stempeln mit PIN, QR-Code oder
-  NFC-Karte, auch ohne Netz, Sperre nach falschen Versuchen, Wake Lock und Neuladen von selbst.
+  Ein Tablet oder PC am Eingang wird zum Terminal: koppeln mit einem Code, stempeln mit PIN, QR-Code,
+  NFC-Karte oder USB-Leser, auch ohne Netz, Sperre nach falschen Versuchen, Neuladen von selbst.
 ---
 
 # Terminal
 
 Ein Tablet im Querformat (1280 × 800) am Eingang wird zum Terminal. Wer dort stempelt, braucht kein
 eigenes Handy und keine Anmeldung: Die PIN, ein QR-Code oder eine NFC-Karte erkennt die Person, ein
-Tipp stempelt.
+Tipp stempelt. An einem PC liest ein [USB-Leser](#usb-leser) auch Transponder ohne NFC.
 Das Terminal ist ein Modul; der Inhaber schaltet es unter Einstellungen ein. Ist es aus, lehnt der
 Server jeden Aufruf des Terminals ab.
 
@@ -104,8 +104,49 @@ allen Fällen dasselbe, damit niemand am Tablet erfährt, was an seiner Karte ni
 Das Terminal liest Karten mit Web NFC (`NDEFReader`). Das kann heute nur Chrome auf Android, über
 HTTPS und solange die Seite sichtbar ist. Beim ersten Mal fragt Chrome nach der Erlaubnis und will
 dafür einen Tipp: Dann zeigt das Terminal **Karten lesen einschalten**. Ein Browser ohne Web NFC
-bleibt bei PIN und QR-Code. Liest das Tablet Karten, steht links „Karte auflegen oder PIN
-eingeben“.
+bleibt bei PIN, QR-Code und [USB-Leser](#usb-leser). Liest das Tablet Karten, steht links „Karte
+auflegen oder PIN eingeben“.
+
+## USB-Leser { #usb-leser }
+
+An einem PC mit Chrome, Edge oder Firefox liest das Terminal auch Transponder, die kein NFC sprechen,
+etwa [EM4100](https://www.priority1design.com.au/em4100_protocol.html) mit 125 kHz am Schlüsselbund.
+Dafür genügt ein USB-Leser, der die Nummer wie eine Tastatur tippt. Ein Treiber oder eine Einstellung
+im Browser ist nicht nötig, Leser mit serieller Schnittstelle gehen nicht.
+
+**PIN ist Pflicht.** Für Soll ist der Transponder eine [einfache Karte](#nfc-karten): Seine Nummer
+lässt sich kopieren und sogar von Hand tippen. Er erkennt die Person deshalb nur zusammen mit ihrer
+PIN: Transponder auflegen, dann die PIN eingeben. [Sperre](#sperre), Audit-Kette und Stempeln
+[ohne Netz](#ohne-netz) sind dieselben.
+
+**Eintragen**: unter **Einstellungen → NFC-Karten → Karte eintragen** den Transponder auf den Leser
+legen, die Person prüfen und speichern. Das Enter des Lesers speichert noch nicht.
+
+**Formate**: Soll rechnet die Nummer nicht um. Tippt ein anderer Leser denselben Transponder anders,
+erkennt Soll ihn dort nicht; alle Leser im Betrieb brauchen dasselbe Format. Ein EM4100 trägt 40 Bit,
+also 10 Hex-Zeichen oder höchstens 13 Ziffern; die kürzeren Formate lassen die vorderen Bytes weg.
+
+| Format | Beispiel für denselben Transponder |
+| --- | --- |
+| dezimal, 10 Ziffern | `0040856714` |
+| dezimal ohne führende Nullen, 6 bis 13 Ziffern | `40856714` |
+| dezimal, 8 Ziffern | `07302282` |
+| hexadezimal, 10 Zeichen | `01026f6c8a` |
+| hexadezimal, 8 Zeichen | `026f6c8a` |
+
+Auch Nummern mit 14 oder 20 Hex-Zeichen gehen, etwa von einem USB-Leser für NFC-Karten. Groß- und
+Kleinschreibung, Leerzeichen, Striche und Doppelpunkte zählen nicht.
+
+**Leser oder Mensch**: Das Terminal unterscheidet beide am Tempo. Mindestens sechs Zeichen mit
+höchstens 50 Millisekunden Abstand kommen vom Leser; das Enter danach ist üblich, aber nicht nötig.
+Menschen tippen im Schnitt
+[nicht schneller als etwa 60 Millisekunden](https://www.pokristensson.com/pubs/DhakalEtAlCHI2018.pdf).
+Was langsamer oder kürzer ist, gilt als von Hand getippt und geht an die PIN. Deshalb den Leser so
+einstellen:
+
+- **Abstand** zwischen zwei Tasten („Key Interval“ oder ähnlich), auch vor dem Enter, deutlich unter
+  50 Millisekunden, etwa 10 bis 30;
+- **führende Nullen** mitsenden, sonst kann eine Nummer weniger als sechs Zeichen haben.
 
 ## Stempeln
 
@@ -208,7 +249,7 @@ und zeigt ohne Netz „Keine Verbindung“.
 | `POST`, `DELETE /api/v1/terminal/ausweise/:nutzerId` | Inhaber | QR-Code ausstellen oder entziehen |
 | `PUT /api/v1/terminal/pins/:nutzerId` | Inhaber | PIN setzen (409 `pin_vergeben`) |
 | `GET /api/v1/terminal/karten` | Inhaber | Karten mit Person, Art und Datum, ohne UID und Schlüssel |
-| `POST /api/v1/terminal/karten` | Inhaber | Karte eintragen: `{ nutzerId, art: "uid", uid }` oder `{ nutzerId, art: "ntag424", uid, meta, datei }` (409 `karte_vergeben`) |
+| `POST /api/v1/terminal/karten` | Inhaber | Karte eintragen: `{ nutzerId, art: "uid", uid }` (auch die Nummer aus einem USB-Leser) oder `{ nutzerId, art: "ntag424", uid, meta, datei }` (409 `karte_vergeben`) |
 | `DELETE /api/v1/terminal/karten/:karteId` | Inhaber | Karte entziehen |
 | `POST /api/v1/kiosk/koppeln` | Tablet | Code gegen Geräte-Token (`{ code }`) |
 | `GET /api/v1/kiosk` | Tablet mit Token | Name, Betrieb, Sperre, Schlüssel des Servers für Ausweise ohne Netz (`ausweisSchluessel`) |

@@ -54,11 +54,16 @@ Ziffern, `.`, `-` und `_`.
 
 Jeder Betrieb hat vier **feste interne Tätigkeiten**: Fahrt, Werkstatt, Lager und Schulung. Sie
 gehören zu Soll, nicht zum Betrieb: Sie heißen in jeder Sprache passend, lassen sich weder umbenennen
-noch archivieren oder löschen und sind von Anfang an nicht abrechenbar. Ob der Betrieb eine von ihnen
-doch abrechnet, etwa die Fahrt zum Kunden, stellt er an der Tätigkeit ein.
+noch löschen und sind von Anfang an nicht abrechenbar. Ob der Betrieb eine von ihnen doch abrechnet,
+etwa die Fahrt zum Kunden, stellt er an der Tätigkeit ein.
+
+Wer eine feste Tätigkeit nicht braucht, **blendet sie aus** (Inhaber und Planer, unter **Projekte →
+Tätigkeiten**) und später wieder ein. Ausgeblendet fehlt sie in Stoppuhr, Nachtrag und bei neuen
+Sätzen und nimmt keine neue Buchung an; alte Buchungen, Stundennachweise und Übergaben zeigen sie weiter. Ein
+Betrieb, der die Einrichtung ohne Beschäftigte abschließt, startet mit allen vier ausgeblendet.
 
 Eigene Tätigkeiten (etwa „Montage“ oder „Wartung“) legt der Betrieb an; sie sind von Anfang an
-abrechenbar.
+abrechenbar. In den Auswahllisten stehen sie vor den festen.
 
 ## Stundensätze
 

@@ -19,7 +19,12 @@ export const ALLE_MODULE: Fragen = {
 const ORIGIN = "http://localhost:5178";
 export const PASSWORT = "geheim-geheim-123";
 
-export const senden = async (page: Page, method: "POST" | "PUT", pfad: string, data: unknown) => {
+export const senden = async (
+  page: Page,
+  method: "POST" | "PUT" | "PATCH",
+  pfad: string,
+  data: unknown,
+) => {
   const antwort = await page.request.fetch(pfad, { method, data, headers: { origin: ORIGIN } });
   expect(antwort.ok(), `${method} ${pfad}: ${antwort.status()} ${await antwort.text()}`).toBe(true);
   return antwort.json();

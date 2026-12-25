@@ -1,7 +1,7 @@
+import { formatPruefwert, parsePruefwert } from "@speicherstadt/gobd-kern/pruefwert";
 import { describe, expect, it } from "vitest";
-import { formatPruefwert, parsePruefwert } from "./pruefwert.ts";
 
-// Cases from firsttris/haben, packages/gobd-kern/src/pruefwert.test.ts
+// The format stands on time sheets people already hold: a new version of the package must keep it
 const hash = "ab".repeat(32);
 
 describe("Prüfwert", () => {

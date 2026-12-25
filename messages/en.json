@@ -946,6 +946,7 @@
   "budget_verbraucht": "{verbraucht} of {budget} used",
   "budget_stufe_warnung": "Warning",
   "budget_stufe_aufgebraucht": "used up",
+  "budget_warnungen": "Warnings: {anzahl}",
   "projekte_tab_nachweise": "Reports",
   "nachweis_neu": "New time report",
   "nachweis_kein_auftrag": "A time report needs an order.",

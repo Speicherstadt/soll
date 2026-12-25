@@ -153,6 +153,17 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
   Seitenleiste, am Handy über der Tab-Leiste, mit Farbe und Name des Auftrags, laufender Zeit und
   „Stoppen“. Nach dem Stoppen steht dort kurz, was gebucht ist. Ein Tipp auf den Namen führt zu Heute, wo man startet und wechselt. Am Terminal fehlt die
   Anzeige.
+- **Am Handy unter den Stempelknöpfen.**{ #am-handy } Unter **Heute** steht dort die Stoppuhr als kurze Zeile,
+  ohne Scrollen erreichbar: Läuft eine Buchung, mit Zeit, „Stoppen“ und „Wechseln“; ist man eingestempelt
+  und läuft nichts, mit der zuletzt gebuchten Kombination aus Auftrag und Tätigkeit. Morgens startet also
+  nach „Kommen“ ein zweiter Tipp die Arbeit von gestern. Ohne den Tipp bucht Soll nichts.
+    - Ist der Auftrag, sein Kunde oder die Tätigkeit inzwischen archiviert, steht nur „Auftrag wählen“
+      da. Eine ältere Buchung schlägt Soll dort nicht vor, sie wäre nicht die letzte.
+    - In der Pause bietet die Zeile nichts an, sonst wäre die Pause gebucht. Was läuft, bleibt auch in
+      der Pause und nach „Gehen“ zu sehen: Soll stoppt die Stoppuhr nicht von selbst.
+    - Nach jedem Tipp ruhen die Knöpfe zwei Sekunden, wie beim
+      [Stempeln](stempeln.md#der-knopf). Ohne Netz bucht die Stoppuhr nicht, anders als das Stempeln:
+      Die Zeile meldet „Keine Verbindung zum Server“, und man tippt später noch einmal.
 - **Verweis auf die Stempelung.** Jede Buchung gehört zu einem Arbeitstag: dem Tag der Schicht, in die
   ihr Beginn fällt (eine Buchung nach Mitternacht in einer Nachtschicht zum Tag, an dem die Schicht
   beginnt), außerhalb jeder Schicht zum Kalendertag ihres Beginns. Der Arbeitstag wird beim Schreiben

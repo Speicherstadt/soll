@@ -1,9 +1,10 @@
 import { existsSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { befehlAusfuehren, befehlLesen } from "./cli.ts";
 import { oeffneDatenbank } from "./db/oeffnen.ts";
 import { schreiben } from "./modules/audit/index.ts";
+import { NEU, weber } from "./routes/passwort-testhilfen.ts";
 import { temporaerOrdner } from "./test-ordner.ts";
 
 const ordner = () => temporaerOrdner("soll-cli-");
@@ -15,12 +16,13 @@ const laufen = async (
   args: string[],
   env: Record<string, string | undefined>,
   holen: (url: string) => Promise<Response> = () => Promise.reject(new Error("kein Netz")),
+  jetzt: () => number = () => JETZT,
 ) => {
   const ausgabe: string[] = [];
   const fehler: string[] = [];
   const code = await befehlAusfuehren(befehlLesen(args), {
     env,
-    jetzt: () => JETZT,
+    jetzt,
     holen,
     ausgabe: (zeile) => ausgabe.push(zeile),
     fehler: (zeile) => fehler.push(zeile),
@@ -50,6 +52,8 @@ describe("befehlLesen", () => {
     expect(befehlLesen(["restore"]).art).toBe("unbekannt");
     expect(befehlLesen(["backup", "a.db", "b.db"]).art).toBe("unbekannt");
     expect(befehlLesen(["sichern"]).art).toBe("unbekannt");
+    expect(befehlLesen(["password-link"]).art).toBe("unbekannt");
+    expect(befehlLesen(["password-link", " "]).art).toBe("unbekannt");
   });
 });
 
@@ -143,5 +147,70 @@ describe("befehlAusfuehren", () => {
     const lauf = await laufen(["sichern"], {});
     expect(lauf.code).toBe(2);
     expect(lauf.fehler.join("\n")).toContain("soll backup [ziel]");
+  });
+});
+
+describe("soll password-link (#208)", () => {
+  it("prints a link for a locked-out owner beside the running server, which takes it for an hour", async () => {
+    const w = await weber();
+    // an account of two businesses: whoever runs the server may help it, and both chains say so
+    await w.jonas.anfrage("/api/auth/organization/create", {
+      body: { name: "Weber Zwei", slug: "zwei" },
+    });
+    const env = { SOLL_DATA_DIR: dirname(w.server.pfad), SOLL_URL: "https://soll.test/" };
+    const alt = await laufen(
+      ["password-link", "weber@betrieb.test"],
+      env,
+      undefined,
+      w.server.jetzt,
+    );
+    const neu = await laufen(
+      ["password-link", "Weber@Betrieb.test"],
+      env,
+      undefined,
+      w.server.jetzt,
+    );
+    expect(neu.code).toBe(0);
+    const { link } = JSON.parse(neu.ausgabe[0] ?? "") as { link: string };
+    expect(link).toMatch(/^https:\/\/soll\.test\/passwort\/[\w-]{43}$/);
+    expect(await w.setzen(alt.ausgabe[0]?.match(/passwort\/([\w-]+)/)?.[1] ?? "")).toBe(404);
+    expect(await w.setzen(link.split("/passwort/")[1] ?? "")).toBe(200);
+    const glieder = w.server.sqlite
+      .query(
+        "SELECT DISTINCT betrieb_id FROM audit_glieder WHERE tabelle = 'passwortVorgaenge' AND akteur = 'betreiber'",
+      )
+      .all();
+    expect(glieder).toHaveLength(2);
+    expect((await w.jonas.anfrage("/api/v1/betrieb")).status).toBe(401);
+    const an = await w.server.browser().anfrage("/api/auth/sign-in/email", {
+      body: { email: "weber@betrieb.test", password: NEU },
+    });
+    expect(an.status).toBe(200);
+  });
+
+  it("works for an account that has no business yet", async () => {
+    const w = await weber();
+    await w.server.browser().anfrage("/api/auth/sign-up/email", {
+      body: { email: "neu@betrieb.test", password: "geheim-geheim-123", name: "Neu" },
+    });
+    const { ausgabe } = await laufen(
+      ["password-link", "neu@betrieb.test"],
+      { SOLL_DATA_DIR: dirname(w.server.pfad) },
+      undefined,
+      w.server.jetzt,
+    );
+    expect(await w.setzen(ausgabe[0]?.match(/passwort\/([\w-]+)/)?.[1] ?? "")).toBe(200);
+  });
+
+  it("fails for an unknown name and without a database, and creates none", async () => {
+    const w = await weber();
+    const niemand = await laufen(["password-link", "niemand"], {
+      SOLL_DATA_DIR: dirname(w.server.pfad),
+    });
+    expect(niemand.code).toBe(1);
+    expect(niemand.ausgabe).toEqual([]);
+    const leer = ordner();
+    expect((await laufen(["password-link", "sandra"], { SOLL_DATA_DIR: leer })).code).toBe(1);
+    expect(existsSync(join(leer, "soll.db"))).toBe(false);
   });
 });

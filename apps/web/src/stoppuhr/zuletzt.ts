@@ -1,3 +1,5 @@
+import type { Kunde, Projekt, Taetigkeit } from "../projekte/typen.ts";
+import { buchbar } from "./buchbar.ts";
 import type { Wahl } from "./typen.ts";
 
 /**
@@ -14,4 +16,18 @@ export const zuletztAuftraege = (
     if (!auftraege.some((a) => a.projektId === wahl.projektId)) auftraege.push({ ...wahl });
   }
   return auftraege;
+};
+
+/**
+ * The choice booked last, offered to start with one tap. Nothing when it can no longer be booked (the
+ * order, its customer or the activity archived or gone): an older one would not be "booked last".
+ */
+export const angebotAus = (
+  zuletzt: readonly Wahl[],
+  projekte: readonly Projekt[],
+  kunden: readonly Kunde[],
+  taetigkeiten: readonly Taetigkeit[],
+): Wahl | null => {
+  const wahl = zuletzt[0];
+  return wahl && buchbar(projekte, kunden, taetigkeiten, wahl) ? wahl : null;
 };

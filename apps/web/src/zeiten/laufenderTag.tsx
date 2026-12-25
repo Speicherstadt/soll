@@ -33,6 +33,8 @@ export const LaufenderTag = (props: {
   /** the minutes an absence credits to the day's Ist (R-33) */
   gutschriftMinuten?: number;
   aktionen?: JSX.Element;
+  /** right under the actions, over the figures */
+  darunter?: JSX.Element;
   eingebettet?: boolean;
 }) => {
   const gutschrift = () => props.gutschriftMinuten ?? 0;
@@ -89,6 +91,7 @@ export const LaufenderTag = (props: {
           )}
         </Show>
       </div>
+      {props.darunter}
       <Show when={anteil() !== null}>
         <div aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div

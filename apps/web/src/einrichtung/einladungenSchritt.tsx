@@ -1,6 +1,5 @@
 import { MAX_PERSONEN } from "@soll/import";
-import { Button, Icon } from "@soll/ui";
-import { Copy } from "lucide";
+import { Button } from "@soll/ui";
 import { createSignal, For, Show } from "solid-js";
 import type { einladungRouten } from "../../../server/src/routes/einladungen.ts";
 import type { Daten } from "../abfragen/schluessel.ts";
@@ -8,6 +7,7 @@ import { anfrage, route } from "../api.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Fuss, SchrittKopf } from "./geruest.tsx";
+import { LinkFeld } from "./linkFeld.tsx";
 import type { Person } from "./mitarbeiterSchritt.tsx";
 import { ROLLEN_NAMEN } from "./namen.ts";
 
@@ -16,47 +16,16 @@ const EINLADUNGEN = route<typeof einladungRouten, "/liste", "$post">("/api/v1/ei
 
 export type Einladung = Daten<typeof EINLADUNGEN>["einladungen"][number];
 
-/** A link to pass on; selecting the field or the button copies it */
-export const LinkZeile = (props: { einladung: Einladung }) => {
-  const [kopiert, setKopiert] = createSignal(false);
-  const kopieren = async () => {
-    try {
-      await navigator.clipboard.writeText(props.einladung.link);
-      setKopiert(true);
-    } catch {
-      // no clipboard (an insecure origin): the link stays selectable in its field
-    }
-  };
-  return (
-    <li class="flex flex-col gap-1.5 px-3 py-2">
-      <span>
-        {props.einladung.name}{" "}
-        <span class="text-muted-foreground">· {ROLLEN_NAMEN[props.einladung.rolle]()}</span>
-      </span>
-      <div class="flex items-center gap-2">
-        <input
-          readonly
-          aria-label={m.einladung_link({ name: props.einladung.name })}
-          value={props.einladung.link}
-          class="h-9 min-w-0 flex-1 rounded-md border border-border bg-muted px-2 font-mono text-[12px]"
-          onFocus={(event) => event.currentTarget.select()}
-        />
-        <Button
-          variant="icon"
-          aria-label={m.einladung_kopieren({ name: props.einladung.name })}
-          onClick={kopieren}
-        >
-          <Icon icon={Copy} />
-        </Button>
-      </div>
-      <Show when={kopiert()}>
-        <span role="status" class="text-[12px] text-success">
-          {m.einladung_kopiert()}
-        </span>
-      </Show>
-    </li>
-  );
-};
+/** An invited person with their role and the link to pass on */
+export const LinkZeile = (props: { einladung: Einladung }) => (
+  <li class="flex flex-col gap-1.5 px-3 py-2">
+    <span>
+      {props.einladung.name}{" "}
+      <span class="text-muted-foreground">· {ROLLEN_NAMEN[props.einladung.rolle]()}</span>
+    </span>
+    <LinkFeld name={props.einladung.name} link={props.einladung.link} />
+  </li>
+);
 
 /** Step 5: one invitation link per person of the list, without e-mail (S-106) */
 export const EinladungenSchritt = (props: {

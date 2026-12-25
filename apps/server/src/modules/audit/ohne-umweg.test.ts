@@ -16,6 +16,9 @@ const ERLAUBT = new Set([
   // Better Auth writes its own tables (users, sessions, organizations, members), which stay outside
   // the chain by design (CLAUDE.md); its hooks write Soll's mirror of them through `schreiben`
   "auth/auth.ts",
+  // a new password, the end of its sessions and the hash of a reset link lie in Better Auth's tables
+  // too, in one transaction with their link of the chain (#208)
+  "auth/passwort.ts",
 ]);
 
 const TABELLEN = Object.keys(schema).join("|");

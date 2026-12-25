@@ -29,6 +29,12 @@ const OHNE_MODUL: readonly string[] = [
   "POST /api/v1/einladungen/liste",
   // who belongs to the business, for inviting after the setup (#152)
   "GET /api/v1/mitglieder",
+  // passwords belong to the account, whatever the business switched on (#208)
+  "POST /api/v1/mitglieder/:nutzerId/passwortlink",
+  "POST /api/v1/konto/passwort",
+  "GET /api/v1/passwort/:token",
+  "POST /api/v1/passwort/:token",
+  "POST /api/v1/passwort-vergessen",
   // a person's own tokens for the API serve every module (S-607)
   "GET /api/v1/zugaenge",
   "POST /api/v1/zugaenge",

@@ -24,6 +24,7 @@ export const RECHTE_TEXTE: Record<string, string> = {
   "mitglieder:lesen": "die Mitglieder lesen",
   "mitglieder:einladen": "Personen einladen",
   "mitglieder:rolle": "Rollen ändern und Mitglieder entfernen",
+  "mitglieder:passwort": "Links zum Zurücksetzen eines Passworts erzeugen",
   "pin:setzen": "PINs für das Terminal setzen",
   "pin:pruefen": "PINs am Terminal prüfen",
   stempeln: "selbst stempeln und die eigenen Zeiten sehen",

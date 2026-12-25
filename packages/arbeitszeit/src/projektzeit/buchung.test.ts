@@ -87,6 +87,16 @@ describe("buchungZuordnen", () => {
     expect(buchungZuordnen(stempelungen, um("09:00"), um("09:00")).kommen).toBe(stempelungen[0]);
   });
 
+  it("finds the Kommen of a shift stamped within a minute", () => {
+    // shifts and bookings begin on the minute, the Kommen keeps its seconds
+    const stempelungen = [stempel("kommen", um("07:00") + 20_000, "k1")];
+    expect(buchungZuordnen(stempelungen, um("07:00") + 25_000, um("07:00")).kommen).toBe(
+      stempelungen[0],
+    );
+    expect(buchungZuordnen(stempelungen, um("08:00"), um("07:30")).kommen).toBe(stempelungen[0]);
+    expect(buchungZuordnen(stempelungen, um("08:00"), um("06:59")).kommen).toBeNull();
+  });
+
   it("names no Kommen outside every shift: the Berlin day of its start", () => {
     const stempelungen = [
       stempel("kommen", um("07:00"), "k1"),

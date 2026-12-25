@@ -86,6 +86,7 @@ lit. b und c DSGVO).
 | `hinweise` | Zwecke, Rechtsgrundlage, Empfänger, Speicherdauer, Rechte, Herkunft, keine automatisierte Entscheidung (Art. 15 Abs. 1 lit. a bis h) |
 | `konto`, `anmeldung`, `sitzungen` | Name, E-Mail, Benutzername; Anmeldewege und Passkeys; Sitzungen in diesem Betrieb mit Adresse und Browser |
 | `mitgliedschaft`, `einladungen`, `pin` | Rolle und seit wann; die angenommene Einladung; ob eine PIN gesetzt und gesperrt ist |
+| `passwortVorgaenge` | wann ein neues Passwort gesetzt oder ein Link dafür erzeugt wurde, auf welchem Weg und von wem, ohne Link und Hash; nur in der eigenen Auskunft |
 | `stempelungen` | jede Fassung jeder Stempelung mit Grund, wer und wann; nichts wird überschrieben |
 | `gegeneintraege`, `monatsabschluesse` | Korrekturen; Bestätigungen und Abschlüsse mit dem Inhalt des Monats und dem Prüfwert |
 | `aussonderungen` | die Monate, deren Inhalt nach Ablauf der Aufbewahrungsfrist entfernt wurde (S-901): Monat, Frist, abgeschlossen und entfernt am, ohne Inhalt |
@@ -98,8 +99,8 @@ lit. b und c DSGVO).
 | `projektzeiten` | die Buchungen der Stoppuhr und von Hand mit Auftrag, Tätigkeit, Beginn, Ende, Arbeitstag und Notiz, abgerechnete mit dem Satz der Abrechnung (S-602) |
 | `auditKette` | die Glieder der Kette zu den eigenen Zeilen (wer, wann, Hash; bei einem Schichttausch steht für jeden, der nicht die Person selbst ist, „eine andere Person“, auch an dem Glied der Schicht, mit dem der Tausch ihre Person wechselte) und die Glieder, die die Person selbst geschrieben hat, nur mit Tabelle, Aktion und Zeitpunkt |
 
-Zeitpunkte stehen als ISO 8601 in UTC. Nicht enthalten sind Kennwort, Tokens, der Hash der PIN und
-der Einladung (sie schützen das Konto) und Daten anderer Personen: Von den Gliedern, die die Person
+Zeitpunkte stehen als ISO 8601 in UTC. Nicht enthalten sind Kennwort, Tokens, der Hash der PIN,
+der Einladung und eines Links zum Zurücksetzen (sie schützen das Konto) und Daten anderer Personen: Von den Gliedern, die die Person
 für andere geschrieben hat, nennt die Auskunft weder Zeile noch Inhalt (Art. 15 Abs. 4 DSGVO).
 Stundennachweise (S-605) stehen nicht darin: Die Buchungen der Person darin stehen unter
 `projektzeiten`, Name und Unterschrift des Kunden sind Daten eines Dritten.

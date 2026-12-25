@@ -78,6 +78,7 @@ export const BuchungDialog = (props: {
         />
         <Auswahl
           projekte={props.quelle.projekte()}
+          kunden={props.quelle.kunden()}
           taetigkeiten={props.quelle.taetigkeiten()}
           projektId={buchung()?.projektId ?? null}
           taetigkeitId={buchung()?.taetigkeitId}

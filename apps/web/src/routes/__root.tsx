@@ -4,15 +4,22 @@ import { m } from "../paraglide/messages.js";
 import { Seitenleiste } from "../rahmen/seitenleiste.tsx";
 import { TabLeiste } from "../rahmen/tabLeiste.tsx";
 import { sitzungLaden } from "../sitzung/sitzung.ts";
-import { EINRICHTUNG, OFFEN, PRUEFSEITE, TERMINAL, zielFuer } from "../sitzung/ziel.ts";
+import {
+  EINRICHTUNG,
+  istLinkSeite,
+  OFFEN,
+  PRUEFSEITE,
+  TERMINAL,
+  zielFuer,
+} from "../sitzung/ziel.ts";
 
-/** Pages without the app's frame: signing in, the setup, an invitation, the check page, the terminal */
+/** Pages without the app's frame: signing in, the setup, the page of a link, the check page, the terminal */
 const ohneRahmen = (pfad: string) =>
   OFFEN.includes(pfad) ||
   pfad === EINRICHTUNG ||
   pfad === PRUEFSEITE ||
   pfad === TERMINAL ||
-  pfad.startsWith("/einladung/");
+  istLinkSeite(pfad);
 
 const Rahmen = () => {
   const ort = useLocation();

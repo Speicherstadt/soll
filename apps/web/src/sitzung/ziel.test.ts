@@ -21,6 +21,9 @@ describe("where the app leads", () => {
     expect(zielFuer(z, "/anmelden")).toBeNull();
     expect(zielFuer(z, "/registrieren")).toBeNull();
     expect(zielFuer(z, "/einladung/abc")).toBeNull();
+    // a forgotten password (#208)
+    expect(zielFuer(z, "/passwort-vergessen")).toBeNull();
+    expect(zielFuer(z, "/passwort/abc")).toBeNull();
   });
 
   it("an account without a business to the setup", () => {

@@ -6,6 +6,7 @@ import { createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { Auswahl } from "../monat/auswahl.tsx";
 import { m } from "../paraglide/messages.js";
+import { breit } from "../rahmen/breite.ts";
 import { DatePicker } from "../rahmen/datePicker.tsx";
 import {
   type AuswertungSuche,
@@ -66,9 +67,6 @@ export const AuswertungMonat = (props: {
     onMonat={(monat) => props.setze(monatsSpanne(monat))}
   />
 );
-
-// shortcut: open or folded is decided once when the tab opens, not again on a resize
-const breit = () => window.matchMedia("(min-width: 768px)").matches;
 
 /**
  * What the evaluation shows (#140): any days, customer, order, activity, state and, only while the

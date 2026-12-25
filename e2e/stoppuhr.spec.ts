@@ -43,6 +43,9 @@ test("books by hand, sees the hint, starts, switches in one tap and stops @phone
   await page.goto("/");
   const bereich = stoppuhr(page);
   await expect(bereich.getByText(t("stoppuhr_steht"))).toBeVisible();
+  // nothing runs, so there is nothing to stop, not even greyed out (#142)
+  const stoppen = bereich.getByRole("button", { name: t("stoppuhr_stoppen") });
+  await expect(stoppen).toHaveCount(0);
 
   // a booking by hand on yesterday, which has no stamp: more project time than working time
   await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
@@ -99,8 +102,13 @@ test("books by hand, sees the hint, starts, switches in one tap and stops @phone
   await neu.getByRole("button", { name: t("stoppuhr_wechseln") }).click();
   await expect(bereich.getByText(montage, { exact: true }).first()).toBeVisible();
 
-  await bereich.getByRole("button", { name: t("stoppuhr_stoppen") }).click();
+  // the button goes with its own press and hands the focus to the next start
+  await expect(stoppen).not.toHaveAttribute("aria-disabled", "true");
+  await stoppen.focus();
+  await page.keyboard.press("Enter");
   await expect(bereich.getByText(t("stoppuhr_steht"))).toBeVisible();
+  await expect(stoppen).toHaveCount(0);
+  await expect(neu.getByRole("button", { name: t("stoppuhr_starten") })).toBeFocused();
 
   for (const theme of ["light", "dark"] as const) {
     await thema(page, theme);
@@ -148,6 +156,13 @@ test("starts and switches with a note, a tap without one stays a tap @phone", as
   });
   const karte = bereich.getByTestId("stoppuhr-karte");
   const hoeheRuhe = (await karte.boundingBox())?.height;
+  // where the time stands in the card, whatever is scrolled
+  const zeitStelle = async () => {
+    const zeit = await bereich.getByTestId("stoppuhr-zeit").boundingBox();
+    const rahmen = await karte.boundingBox();
+    return [(zeit?.x ?? 0) - (rahmen?.x ?? 0), (zeit?.y ?? 0) - (rahmen?.y ?? 0)];
+  };
+  const stelleRuhe = await zeitStelle();
   const notizLaufend = bereich.getByLabel(t("stoppuhr_notiz_laufend"));
   const notizStart = neu.getByLabel(t("stoppuhr_notiz"), { exact: true });
 
@@ -160,6 +175,7 @@ test("starts and switches with a note, a tap without one stays a tap @phone", as
   ]);
   // the card keeps its height from idle to running
   expect((await karte.boundingBox())?.height).toBe(hoeheRuhe);
+  expect(await zeitStelle()).toEqual(stelleRuhe);
 
   // a switch with a note puts it on the new booking and empties the field of the form
   await neu.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: t("stoppuhr_ohne_auftrag") });

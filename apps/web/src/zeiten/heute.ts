@@ -63,6 +63,14 @@ export const heuteStempeln = () => {
     },
   }));
 
+  const ohneNetz = () => tag.ohneNetz() || schlange.ohneNetz();
+  /**
+   * What stands above the buttons: whether the card of the queue shows and with which text, and the
+   * one of the gaps. As it changes the buttons move under the finger, not with every reload.
+   */
+  const darueber = () =>
+    [schlange.wartende().length > 0, ohneNetz(), (tag.ansicht()?.luecken.length ?? 0) > 0].join();
+
   /** The buttons rest until the new state shows (the old one would offer the same step) and a moment on */
   const arbeitet = () => vorgang.isPending || ruht();
   const stempeln = async (art: Stempelart) => {
@@ -70,5 +78,5 @@ export const heuteStempeln = () => {
     setFehler(await vorgang.mutate(art));
   };
 
-  return { quelle: tag, schlange, fehler, arbeitet, stempeln };
+  return { quelle: tag, schlange, fehler, arbeitet, ruhen, stempeln, ohneNetz, darueber };
 };

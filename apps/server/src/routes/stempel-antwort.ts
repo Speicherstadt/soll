@@ -24,8 +24,10 @@ export const antwort = (c: Context<Anfrage>, ergebnis: StempelErgebnis) =>
     ? c.json(ergebnis.stempel, ergebnis.vorhanden ? 200 : 201)
     : c.json({ fehler: ergebnis.grund }, STATUS[ergebnis.grund]);
 
-export const koerper = async <T>(c: Context<Anfrage>, schema: z.ZodType<T>) =>
-  schema.safeParse(await c.req.json().catch(() => null));
+export const koerper = async <T>(
+  c: { req: { json: () => Promise<unknown> } },
+  schema: z.ZodType<T>,
+) => schema.safeParse(await c.req.json().catch(() => null));
 
 export const kontextVon = (c: Context<Anfrage>, jetzt: () => number) => ({
   betriebId: c.get("betriebId"),

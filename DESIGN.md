@@ -75,6 +75,11 @@ Berührungsziele mindestens 44 px. In der Liste der Buchungen steht gestempelte 
 Zeile in `--muted-foreground` mit dem umrandeten Knopf „Buchen“: ein Angebot, kein Befund, also ohne
 Farbe und Icon.
 
+Mit dem Modul Projektzeit steht am Handy unter den Stempelknöpfen die Stoppuhr als umrandete Zeile:
+was läuft mit Zeit, „Stoppen“ und „Wechseln“ (öffnet Auftrag und Tätigkeit als Dialog), sonst „Zuletzt
+gebucht“ mit „Starten“ und „Auftrag wählen“, alle Knöpfe umrandet. Die Stempelungen sind dann
+eingeklappt (`details` mit Anzahl), Befunde und Änderungen nie.
+
 **Laufende Stoppuhr** auf jeder Seite außer Heute, nur solange eine Buchung läuft: am Desktop als
 Karte unten in der Seitenleiste, am Handy als eine Zeile über der Tab-Leiste, die den Inhalt nicht
 verdeckt. Punkt und Name des Auftrags (Link zu Heute), die Zeit in Mono ohne Ansage für Screenreader,

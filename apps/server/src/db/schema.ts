@@ -20,6 +20,7 @@ export * from "./schema/erinnerungen.ts";
 export * from "./schema/haben.ts";
 export * from "./schema/importe.ts";
 export * from "./schema/konten.ts";
+export * from "./schema/passwort.ts";
 export * from "./schema/personenangaben.ts";
 export * from "./schema/projektzeit.ts";
 export * from "./schema/schichttausch.ts";

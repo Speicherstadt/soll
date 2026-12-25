@@ -19,30 +19,22 @@ export const gestopptText = (name: string, beendet: Buchung | null): string =>
         name,
       });
 
+/** The activity of a booking by its name */
+export const taetigkeitText = (
+  taetigkeiten: readonly Taetigkeit[],
+  taetigkeitId: string,
+): string => {
+  const taetigkeit = taetigkeiten.find((t) => t.taetigkeitId === taetigkeitId);
+  return taetigkeit ? taetigkeitName(taetigkeit) : "";
+};
+
 /** What a booking is on, as one line: order · activity */
 export const wahlText = (
   projekte: readonly Projekt[],
   taetigkeiten: readonly Taetigkeit[],
   wahl: Wahl,
-): string => {
-  const taetigkeit = taetigkeiten.find((t) => t.taetigkeitId === wahl.taetigkeitId);
-  return `${projektText(projekte, wahl.projektId)} · ${taetigkeit ? taetigkeitName(taetigkeit) : ""}`;
-};
-
-/** Whether a choice can still be booked: its order and activity are there and not archived */
-export const buchbar = (
-  projekte: readonly Projekt[],
-  taetigkeiten: readonly Taetigkeit[],
-  wahl: Wahl,
-): boolean => {
-  const projektOk =
-    wahl.projektId === null ||
-    projekte.some((p) => p.projektId === wahl.projektId && p.archiviertAm === null);
-  return (
-    projektOk &&
-    taetigkeiten.some((t) => t.taetigkeitId === wahl.taetigkeitId && t.archiviertAm === null)
-  );
-};
+): string =>
+  `${projektText(projekte, wahl.projektId)} · ${taetigkeitText(taetigkeiten, wahl.taetigkeitId)}`;
 
 const FEHLER: Record<string, () => string> = {
   ueberschneidung: m.buchung_fehler_ueberschneidung,

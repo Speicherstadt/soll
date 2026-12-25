@@ -43,7 +43,9 @@ seinen Hash (Art. 5 Abs. 1 lit. e und Art. 17 DSGVO, GoBD Rz. 107 ff.). Die Auss
 eigenen Glied und entfernt den gespeicherten Inhalt jedes Glieds, das sie geschrieben hat; die
 Glieder bleiben, und die Prüfung findet danach nichts. Ebenso entfernt das Entziehen einer
 [NFC-Karte](terminal.md) die Inhalte ihrer Glieder, weil jeder die verschlüsselten Schlüssel der
-Karte enthält; die Zeile der Karte bleibt.
+Karte enthält; die Zeile der Karte bleibt. Auch
+[abgelaufene Einladungen und Zugänge zur API](loeschkonzept.md#abgelaufene-zugangsmittel) löscht Soll
+samt ihren Inhalten; wer sie wann angelegt hat, steht weiter in den Gliedern.
 
 ## Was die Prüfung findet
 

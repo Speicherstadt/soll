@@ -302,7 +302,8 @@ export const aussondern = (
 
 /**
  * Runs the removal now and then every `intervallMs` (6 h); the log counts months, never names a
- * person. Returns the function that stops it.
+ * person. `danach` runs after each removal, also a failed one, for what else is due; it must not
+ * throw. Returns the function that stops it.
  */
 export const aussonderungsSchleife = (
   db: Db,
@@ -310,7 +311,7 @@ export const aussonderungsSchleife = (
   jetzt: () => number,
   log: (zeile: string) => void,
   intervallMs = 6 * 60 * 60_000,
-  optionen: AussonderOptionen = {},
+  optionen: AussonderOptionen & { danach?: () => void } = {},
 ): (() => void) => {
   const lauf = () => {
     try {
@@ -326,6 +327,7 @@ export const aussonderungsSchleife = (
     } catch (fehler) {
       log(JSON.stringify({ msg: "aussonderung fehlgeschlagen", fehler: String(fehler) }));
     }
+    optionen.danach?.();
   };
   const start = setTimeout(lauf, 0);
   const takt = setInterval(lauf, intervallMs);

@@ -1,13 +1,13 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, inArray, like, lte, ne, or } from "drizzle-orm";
+import { and, eq, inArray, like, lt, lte, ne, or } from "drizzle-orm";
 import { account, passkey, session, user, verification } from "../db/auth-schema.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import { apiZugaenge, passwortVorgaenge } from "../db/schema.ts";
 import { type Kontext, type Schreiber, schreiben, sha256 } from "../modules/audit/index.ts";
 import { zustellbar } from "../modules/mail/index.ts";
 import { aktivesMitglied } from "../modules/mitglieder/index.ts";
-import { alleBetriebeVon, ausgeschieden, betriebeVon } from "./betriebe.ts";
-import { darf } from "./rollen.ts";
+import { ausgeschieden, betriebeVon } from "./betriebe.ts";
+import { ANFANG, kennung, linkFinden, nurIn, type OffenerLink, WEGE } from "./passwortLink.ts";
 
 /*
  * Changing and resetting a password (#208). The password, the sessions and the hash of an open link
@@ -26,26 +26,11 @@ const BETREIBER = "betreiber";
 /** The actor of using a link: whoever holds it, which need not be the person it was made for */
 const EINLOESER = "anmeldung";
 
-/**
- * How a link reached the person; with the account it is the identifier in `verification`. Anyone who
- * knows an address can ask for a mail, so a link by mail never replaces one that was handed over.
- */
-const WEGE = ["inhaber", "betreiber", "mail"] as const;
-type Weg = (typeof WEGE)[number];
-const ANFANG = "passwort-";
-const kennung = (weg: Weg, nutzerId: string) => `${ANFANG}${weg}:${nutzerId}`;
-
-type OffenerLink = { vorgangId: string; weg: Weg; nutzerId: string };
-
 export type PasswortLink = { token: string; gueltigBis: number };
 
 /** One transaction for several businesses and Better Auth's tables; `schreiben` nests as savepoints */
 export const inEinem = <T>(schreibDb: SchreibDb, arbeit: (db: Db) => T): T =>
   schreibDb.verbindung.transaction(() => arbeit(schreibDb.verbindung), { behavior: "immediate" });
-
-/** Whether the account opens no other business, now or once a last day there is taken back */
-const nurIn = (db: Db, betriebId: string, nutzerId: string): boolean =>
-  alleBetriebeVon(db, nutzerId).every((id) => id === betriebId);
 
 export const inJedemBetrieb = (
   schreibDb: SchreibDb,
@@ -92,41 +77,6 @@ const linkAblegen = (
   return { token, gueltigBis: link.gueltigBis };
 };
 
-/** Whether a link made by an owner still holds: nothing it rested on may have changed since */
-const inhaberLinkGilt = (db: Db, link: OffenerLink, jetzt: number): boolean => {
-  const vorgang = db
-    .select()
-    .from(passwortVorgaenge)
-    .where(eq(passwortVorgaenge.vorgangId, link.vorgangId))
-    .get();
-  if (!vorgang) return false;
-  const person = aktivesMitglied(db, vorgang.betriebId, link.nutzerId, jetzt);
-  const ersteller = aktivesMitglied(db, vorgang.betriebId, vorgang.erstelltVon, jetzt);
-  return (
-    person !== undefined &&
-    person.seit <= vorgang.erstelltAm &&
-    ersteller !== undefined &&
-    darf(ersteller.rolle, "mitglieder:passwort") &&
-    nurIn(db, vorgang.betriebId, link.nutzerId)
-  );
-};
-
-/** The open link a token names, or undefined; never why, as the page is public */
-const linkFinden = (db: Db, token: string, jetzt: number): OffenerLink | undefined => {
-  const zeile = db
-    .select()
-    .from(verification)
-    .where(eq(verification.value, sha256(token)))
-    .get();
-  if (!zeile || zeile.expiresAt.getTime() <= jetzt) return undefined;
-  const weg = WEGE.find((w) => zeile.identifier.startsWith(kennung(w, "")));
-  if (!weg) return undefined;
-  const nutzerId = zeile.identifier.slice(kennung(weg, "").length);
-  const link = { vorgangId: zeile.id, weg, nutzerId };
-  if (ausgeschieden(db, nutzerId, jetzt)) return undefined;
-  return weg !== "inhaber" || inhaberLinkGilt(db, link, jetzt) ? link : undefined;
-};
-
 /** Ends every open link of the account and its sessions, except the one that changes the password */
 const offenesBeenden = (db: Db, nutzerId: string, ausser: string | null): void => {
   db.delete(verification)
@@ -150,6 +100,25 @@ const erstellteBeenden = (db: Db, nutzerId: string): void => {
     .where(eq(passwortVorgaenge.erstelltVon, nutzerId));
   db.delete(verification).where(inArray(verification.id, erstellt)).run();
 };
+
+/**
+ * Deletes the sessions and verification values of all accounts that have expired, the hashes of
+ * links nobody used among them (#217). Better Auth takes a row up to and including `expires_at`, so
+ * it goes only after that instant. Who made a link stays in `passwort_vorgaenge`.
+ */
+export const abgelaufeneAnmeldedatenLoeschen = (
+  schreibDb: SchreibDb,
+  jetzt: number,
+): { sitzungen: number; bestaetigungen: number } =>
+  inEinem(schreibDb, (db) => {
+    const weg = (tabelle: typeof session | typeof verification): number =>
+      db
+        .delete(tabelle)
+        .where(lt(tabelle.expiresAt, new Date(jetzt)))
+        .returning({ id: tabelle.id })
+        .all().length;
+    return { sitzungen: weg(session), bestaetigungen: weg(verification) };
+  });
 
 const zugangsdaten = (nutzerId: string) =>
   and(eq(account.userId, nutzerId), eq(account.providerId, "credential"));

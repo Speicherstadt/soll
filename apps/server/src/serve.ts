@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createApp } from "./app.ts";
+import { abgelaufenesLoeschen } from "./auth/abgelaufen.ts";
 import { createAuth } from "./auth/auth.ts";
 import { clientIpErmittler, mitClientIp } from "./auth/client-ip.ts";
 import { oeffneDatenbank } from "./db/oeffnen.ts";
@@ -129,9 +130,12 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     (zeile) => console.log(zeile),
   );
 
-  // Removal after the retention period, at the start and every 6 hours (S-901)
-  aussonderungsSchleife(db, schreibDb, Date.now, (zeile) => console.log(zeile), undefined, {
+  // Removal after the retention period, at the start and every 6 hours (S-901), then of whatever
+  // let someone in and has expired (#217)
+  const log = (zeile: string) => console.log(zeile);
+  aussonderungsSchleife(db, schreibDb, Date.now, log, undefined, {
     dateiLoeschen: (sha) => void dateien.entfernen(sha),
+    danach: () => void abgelaufenesLoeschen(db, schreibDb, Date.now(), log),
   });
 
   // A checked backup a day, only when the operator asks for it (#218)

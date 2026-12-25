@@ -11,7 +11,7 @@ Eine neue Regel kommt im selben Pull Request hierher wie die Änderung, die sie 
 - **Ein Tipp zum Stempeln**: Kommen, Pause und Gehen sind der größte Knopf der Ansicht, am Handy
   und am Terminal mit dem Daumen erreichbar.
 - **Befund mit Norm**: Ein Hinweis nennt, was fehlt, und die Norm dazu („Pause fehlt noch 15 min ·
-  § 4 ArbZG“). Grün heißt geprüft und in Ordnung, sonst nichts.
+  § 4 ArbZG“). Grün heißt geprüft und in Ordnung, sonst nichts: Ein Tag ohne Stempelung ist nicht geprüft und bleibt grau.
 - **Kontrolle sichtbar machen**: Was der Betrieb sieht, sieht auch die Person selbst: Änderungen an
   ihren Zeiten mit Grund, eine eingeschaltete Auswertung, der Stand des Monatsabschlusses.
 - **Ruhig und dicht**: viel Information auf wenig Platz; keine Verläufe, keine Schatten außer bei
@@ -63,7 +63,8 @@ Kein Rot/Grün als einziges Merkmal: dazu immer Text oder Icon. Text auf `--warn
 **Desktop (ab `md`)**: Seitenleiste mit Betrieb und Standort, Bereichen (Heute, Zeiten, Abwesenheiten,
 Dienstplan, Projekte, Auswertungen, Einstellungen) · Inhalt mit Kopf (Titel, Zeitraum, Hauptaktion).
 
-Seitenleiste und Tab-Leiste zeigen nur die Bereiche der Module des Betriebs; das Terminal hat keinen
+Seitenleiste und Tab-Leiste zeigen nur die Bereiche der Module des Betriebs, Auswertungen nur, wem es
+dort etwas zeigt; das Terminal hat keinen
 Bereich.
 
 **Handy (unter `md`)**: ein Screen zur Zeit; Tab-Leiste mit Heute, Zeiten, Plan,
@@ -147,6 +148,10 @@ Nachweis neutral, abgerechnet `success`) und Notiz, Dauer, Betrag. Gibt es nur e
 aufgeklappt. Zeiten, Dauern und Beträge stehen in `dir="ltr"`. Der Name eines Auftrags unter
 Aufträge ist ein Link dorthin, dezent unterstrichen.
 
+Der Ring über den Reitern zeigt den Anteil aller Stundenbudgets, über
+100 % voll und mit der echten Zahl, in `--warning`, solange ein Auftrag warnt, und in `--danger`, wenn die
+Stunden zusammen aufgebraucht sind.
+
 **Auswertungen** (kein Screen im Mockup): oben die Auslastung, darunter der DATEV-Export. Die
 Auslastung zeigt den Monat (zurück und vor wie im Monatsabschluss, zuerst der Vormonat), groß die
 anwesende Zeit und den Anteil abrechenbar, darunter einen Balken aus abrechenbar (`--primary`),
@@ -175,6 +180,7 @@ Eigene Komponenten in `packages/ui`, ohne Bibliothek, auf nativen Elementen, wie
 | Button | `<button>` | Varianten `primary`, `outline`, `ghost`, `icon`; Icon-Knöpfe immer mit `aria-label` |
 | Stempelknopf | `<button>` | groß, zeigt den nächsten Schritt („Kommen“, „Pause beenden“), Zustand per `aria-pressed` |
 | Eingabe | `<input>` mit `<label>` | Uhrzeit und Dauer mit eigener Eingabe (`7:30`, `90 min`) |
+| Datumsfeld | `<input>` + Popover | Platzhalter und Tippen in der Form der Sprache (`TT.MM.JJJJ`), auch ohne Trennzeichen; `24.12.2026` und `2026-12-24` gehen in jeder Sprache; der Wert ist `JJJJ-MM-TT`; die Meldung des Browsers nennt die Form oder den ersten und letzten erlaubten Tag (Texte über `rahmen/datePicker.tsx`) |
 | Dialog | `<dialog>` mit `showModal()` | Fokusfalle und Esc vom Browser |
 | Menü, Popover, Tooltip | Popover-API, CSS Anchor Positioning | Tastatur selbst: Pfeile, Home/End, Esc |
 | Combobox | `<input>` + Popover | Rolle `combobox`, `aria-activedescendant`; für freien Text mit Vorschlägen `ComboboxEingabe`: ohne Treffer bleibt die Liste zu |

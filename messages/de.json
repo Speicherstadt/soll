@@ -1457,5 +1457,18 @@
   "auswertung_leer": "Keine beendeten Buchungen in diesem Zeitraum.",
   "auswertung_buchungen_von": "Buchungen: {name}",
   "auswertung_spalte_betrag": "Betrag",
-  "auftrag_buchungen": "Buchungen von {name} ansehen"
+  "auftrag_buchungen": "Buchungen von {name} ansehen",
+  "befunde_nichts": "Nichts gestempelt, es gab nichts zu prüfen",
+  "befunde_noch_nichts": "Noch nichts gestempelt, noch nichts zu prüfen",
+  "auswertungen_leer_person": "Für dich gibt es hier noch nichts zu sehen. Deine eigene Auslastung steht hier, sobald der Inhaber die Auswertung je Person einschaltet.",
+  "auswertungen_leer_lohn": "Für dich gibt es hier nichts zu sehen. Den DATEV-Lohnexport sehen nur Inhaber und Lohnbüro.",
+  "konten_urlaub_fehlt_modell": "Es fehlt ein Arbeitszeitmodell ab {beginn}.",
+  "konten_urlaub_fehlt_modell_ab": "Das Arbeitszeitmodell gilt erst ab {ab}, gebraucht wird es ab {beginn}.",
+  "konten_urlaub_fehlt_arbeitstage": "Das Arbeitszeitmodell hat keine Arbeitstage.",
+  "konten_urlaub_wer_inhaber": "Das passende Modell trägt der Inhaber ein.",
+  "konten_urlaub_wer_du": "Unter Zeiten wählst du ein Modell aus, das ab heute gilt; rückwirkend geht es nur über die API.",
+  "datum_ungueltig": "Das ist kein gültiger Tag. Gib ihn so ein: {form}",
+  "datum_fruehestens": "Frühestens {tag}",
+  "datum_spaetestens": "Spätestens {tag}",
+  "plan_fehler_tag": "Prüfe den Tag."
 }

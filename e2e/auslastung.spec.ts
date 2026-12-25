@@ -75,7 +75,7 @@ test("shows the team, switches the view per person on, and the employee sees it 
 
   // off: Sandra sees no utilisation and no notice
   await sandra.goto("/auswertungen");
-  await expect(sandra.getByText(t("seite_leer"))).toBeVisible();
+  await expect(sandra.getByText(t("auswertungen_leer_person"))).toBeVisible();
   await expect(sandra.getByRole("region", { name: t("auslastung_titel") })).toHaveCount(0);
 
   // the team of last month: three people, no names

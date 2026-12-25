@@ -1,4 +1,4 @@
-import { ersterTag, letzterTag, plusTage, type Tag } from "@soll/arbeitszeit";
+import { ersterTag, istTag, letzterTag, plusTage, type Tag } from "@soll/arbeitszeit";
 import { vormonat } from "../monat/zeilen.ts";
 
 /** Two years, as long as the records are kept; the server refuses a longer period the same way */
@@ -15,7 +15,7 @@ export const startZeitraum = (jetzt: number): { anfang: Tag; ende: Tag } => {
 
 /** From the first day to the last, at most two years */
 export const zeitraumGueltig = (anfang: Tag, ende: Tag): boolean =>
-  anfang !== "" && ende !== "" && anfang <= ende && ende < plusTage(anfang, LAENGSTENS_TAGE);
+  istTag(anfang) && istTag(ende) && anfang <= ende && ende < plusTage(anfang, LAENGSTENS_TAGE);
 
 /**
  * The address of a download of the Prüfexport: oneself without a person, everyone in the list for

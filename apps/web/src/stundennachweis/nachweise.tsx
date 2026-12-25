@@ -1,4 +1,4 @@
-import { tagInBerlin } from "@soll/arbeitszeit";
+import { istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { createMemo, createSignal, createUniqueId, Loading, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import type { ProjektQuelle } from "../projekte/quelle.ts";
@@ -31,7 +31,7 @@ export const Stundennachweise = (props: { projekte: ProjektQuelle }) => {
   }));
   const wahl = createMemo((): NachweisWahl | null => {
     const { projektId, von, bis, nutzerId } = werte();
-    if (!projektId || !von || !bis) return null;
+    if (!projektId || !istTag(von) || !istTag(bis)) return null;
     return nutzerId ? { projektId, von, bis, nutzerId } : { projektId, von, bis };
   });
   const quelle = nachweisQuelle(wahl);

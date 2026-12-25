@@ -6,12 +6,13 @@ import {
   type Tag,
   tagInBerlin,
 } from "@soll/arbeitszeit";
-import { Button, DatePicker, Dialog, TimePicker } from "@soll/ui";
+import { Button, Dialog, TimePicker } from "@soll/ui";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { aenderung } from "../abfragen/abfrage.ts";
 import { api } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { minuteAus } from "./aktionen.ts";
 import { TAG_AENDERT } from "./quelle.ts";

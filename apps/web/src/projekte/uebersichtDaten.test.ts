@@ -1,3 +1,4 @@
+import type { BudgetZeile } from "@soll/arbeitszeit";
 import { describe, expect, it } from "vitest";
 import type { Kunde, Projekt, Taetigkeit } from "./typen.ts";
 import { budgetProzent, projekteUebersichtDaten } from "./uebersichtDaten.ts";
@@ -85,6 +86,7 @@ describe("projekteUebersichtDaten", () => {
       budgetVerbrauchtMinuten: 500,
       budgetGesamtMinuten: 600,
       budgetAnteilProzent: 83,
+      budgetStufe: "warnung",
       aktiveKunden: 1,
       topKunden: [{ kundeId: "k1", name: "K1", auftraege: 1 }],
       aktiveTaetigkeiten: 2,
@@ -92,6 +94,37 @@ describe("projekteUebersichtDaten", () => {
       abrechenbarProzent: 50,
       taetigkeitNamen: ["Montage", "Intern"],
     });
+  });
+});
+
+describe("the budget ring", () => {
+  const stand = (
+    ...budgets: [verbraucht: number, budget: number, stufe: BudgetZeile["stufe"]][]
+  ) => {
+    const daten = projekteUebersichtDaten({
+      projekte: budgets.map(([verbraucht, budget, stufe], i) =>
+        projekt({
+          projektId: `p${i}`,
+          name: "Elbhof",
+          archiviertAm: null,
+          budget: [{ art: "minuten", verbraucht, budget, rest: budget - verbraucht, stufe }],
+        }),
+      ),
+      kunden: [],
+      taetigkeiten: [],
+    });
+    return [daten.budgetAnteilProzent, daten.budgetStufe];
+  };
+
+  it("tells the share above 100 % as it is, used up (#216)", () => {
+    expect(stand([789 * 60, 500 * 60, "aufgebraucht"])).toEqual([158, "aufgebraucht"]);
+    expect(stand([600, 600, "aufgebraucht"])).toEqual([100, "aufgebraucht"]);
+  });
+
+  it("is a warning while one order warns or is used up and hours are left in total", () => {
+    expect(stand([700, 600, "aufgebraucht"], [0, 600, "ok"])).toEqual([58, "warnung"]);
+    expect(stand([500, 600, "warnung"])).toEqual([83, "warnung"]);
+    expect(stand([60, 600, "ok"])).toEqual([10, "ok"]);
   });
 });
 

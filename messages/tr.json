@@ -1457,5 +1457,18 @@
   "auswertung_leer": "Bu dönemde tamamlanmış kayıt yok.",
   "auswertung_buchungen_von": "Kayıtlar: {name}",
   "auswertung_spalte_betrag": "Tutar",
-  "auftrag_buchungen": "{name} kayıtlarını göster"
+  "auftrag_buchungen": "{name} kayıtlarını göster",
+  "befunde_nichts": "Kayıt yok, kontrol edilecek bir şey yoktu",
+  "befunde_noch_nichts": "Henüz kayıt yok, henüz kontrol edilecek bir şey yok",
+  "auswertungen_leer_person": "Burada senin için henüz bir şey yok. İşletme sahibi kişi başına değerlendirmeyi açtığında kendi doluluk oranını burada görürsün.",
+  "auswertungen_leer_lohn": "Burada senin için bir şey yok. DATEV bordro aktarımını yalnızca işletme sahibi ve bordro bürosu görür.",
+  "konten_urlaub_fehlt_modell": "{beginn} tarihinden itibaren geçerli bir çalışma süresi modeli eksik.",
+  "konten_urlaub_fehlt_modell_ab": "Çalışma süresi modeli ancak {ab} tarihinden itibaren geçerli, {beginn} tarihinden itibaren gerekli.",
+  "konten_urlaub_fehlt_arbeitstage": "Çalışma süresi modelinde iş günü yok.",
+  "konten_urlaub_wer_inhaber": "Uygun modeli işletme sahibi girer.",
+  "konten_urlaub_wer_du": "Süreler altında bugünden itibaren geçerli bir model seçersin, geçmiş için yalnızca API ile olur.",
+  "datum_ungueltig": "Bu geçerli bir gün değil. Şöyle gir: {form}",
+  "datum_fruehestens": "En erken {tag}",
+  "datum_spaetestens": "En geç {tag}",
+  "plan_fehler_tag": "Günü kontrol et."
 }

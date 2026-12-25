@@ -148,6 +148,8 @@ einen **Grund**, ohne Grund speichert Soll nichts.
 - Jede Person ändert ihre eigenen Zeiten.
 - **Inhaber** und **Planer** ändern die Zeiten aller unter **Zeiten**: Person wählen, Tag wählen,
   ändern. Das **Lohnbüro** sieht die Zeiten aller, ändert sie aber nicht.
+- Ein Tag ohne Stempelung heißt unter **Zeiten** nicht „Geprüft, keine Befunde“, sondern „Nichts
+  gestempelt“, heute und an künftigen Tagen „Noch nichts gestempelt“: Es gab nichts zu prüfen.
 - **Zeiten** zeigt einen **Tag** oder die **Woche**. Die Woche des gewählten Tages hat sieben Zeilen
   von Montag bis Sonntag mit Beginn, Ende, Pause, Ist, Soll und Hinweisen (Feiertag, Abwesenheit,
   Befund). Darunter stehen Soll, Ist und Saldo der Woche, gerechnet wie im Monat

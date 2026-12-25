@@ -54,7 +54,7 @@ test("fields with their own height keep it, buttons and icons sit right @phone",
   const zugang = page.getByRole("button", { name: t("zugang_anlegen") });
   expect((await zugang.boundingBox())?.height).toBe(44);
   await page.goto("/zeiten");
-  const datum = page.locator("main input[placeholder='YYYY-MM-DD']").first();
+  const datum = page.getByRole("textbox", { name: t("zeiten_datum"), exact: true });
   const feld = await datum.boundingBox();
   const knopf = await datum.locator("~ button").boundingBox();
   expect((knopf?.y ?? 0) + (knopf?.height ?? 0) / 2).toBe((feld?.y ?? 0) + (feld?.height ?? 0) / 2);

@@ -187,6 +187,40 @@ test("switching a module keeps the scroll position @phone", async ({ page }) => 
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(vorher);
 });
 
+// a row that ends exactly between two tabs looks complete: an arrow says there is more (#244)
+test("an arrow shows that tabs are hidden and brings them into view @phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/projekte");
+  const tabs = page.getByRole("tablist").getByRole("tab");
+  const links = page.getByTestId("reiter-links");
+  const rechts = page.getByTestId("reiter-rechts");
+  await expect(rechts).toBeVisible();
+  await expect(links).toBeHidden();
+  const box = await rechts.boundingBox();
+  expect(Math.min(box?.width ?? 0, box?.height ?? 0)).toBeGreaterThanOrEqual(44);
+  await rechts.click();
+  await expect(links).toBeVisible();
+  await rechts.click();
+  await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+  await expect(rechts).toBeHidden();
+});
+
+test("the chosen tab is not under an arrow @phone", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/projekte?reiter=auswertung");
+  await expect(page.getByTestId("reiter-rechts")).toBeVisible();
+  const gewaehlt = page.getByRole("tab", { selected: true });
+  await expect
+    .poll(async () => {
+      const tab = await gewaehlt.boundingBox();
+      const vor = await page.getByTestId("reiter-links").boundingBox();
+      const nach = await page.getByTestId("reiter-rechts").boundingBox();
+      if (!tab || !vor || !nach) return false;
+      return tab.x >= vor.x + vor.width && tab.x + tab.width <= nach.x;
+    })
+    .toBe(true);
+});
+
 test.describe("in Arabic", () => {
   test.use({ locale: "ar" });
 
@@ -194,6 +228,13 @@ test.describe("in Arabic", () => {
     await page.goto("/projekte?reiter=haben");
     const tabs = page.getByRole("tablist").getByRole("tab");
     await expect(tabs.last()).toBeInViewport({ ratio: 0.99 });
+  });
+
+  test("the arrow points to the side the tabs are hidden on @phone", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/projekte");
+    await expect(page.getByTestId("reiter-links")).toBeVisible();
+    await expect(page.getByTestId("reiter-rechts")).toBeHidden();
   });
 
   test("the layout mirrors: the sidebar sits on the right", async ({ page }) => {

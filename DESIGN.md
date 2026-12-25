@@ -158,6 +158,8 @@ Tabelle der Buchungen: Tag mit Zeit und Person, Tätigkeit mit Stand als Badge (
 Nachweis neutral, abgerechnet `success`) und Notiz, Dauer, Betrag. Gibt es nur einen Auftrag, ist er
 aufgeklappt. Zeiten, Dauern und Beträge stehen in `dir="ltr"`. Der Name eines Auftrags unter
 Aufträge ist ein Link dorthin, dezent unterstrichen.
+Am Handy stehen die Reiter in einer Zeile und scrollen waagrecht; an jeder Seite, auf der Reiter
+verborgen sind, liegt ein Pfeil, der weiterblättert.
 
 Der Ring über den Reitern zeigt den Anteil aller Stundenbudgets, über
 100 % voll und mit der echten Zahl, in `--warning`, solange ein Auftrag warnt, und in `--danger`, wenn die

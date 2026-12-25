@@ -43,7 +43,7 @@ const CsvEinlesen = (props: { gelesen: (personen: Person[]) => void }) => {
           id={dateiId}
           type="file"
           accept=".csv,text/csv,text/plain"
-          class="text-muted-foreground file:me-3 file:h-11 md:file:h-9 file:rounded-sm file:border file:border-border file:bg-background file:px-3 file:text-foreground"
+          class="text-muted-foreground file:me-3 file:h-9 max-md:file:h-11 file:rounded-sm file:border file:border-border file:bg-background file:px-3 file:text-foreground"
           onChange={async (event) => {
             const datei = event.currentTarget.files?.[0];
             if (datei) lesen(await datei.text());

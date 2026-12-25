@@ -10,7 +10,7 @@ import type { Abruf } from "./typen.ts";
  * (docs/plan.md, "API-Zugang eines Werkzeugs").
  */
 
-const FELD = "h-11 md:h-9 rounded-md border border-border bg-background px-2";
+const FELD = "h-9 max-md:min-h-11 rounded-md border border-border bg-background px-2";
 
 /** A field of a fetch form, with an optional hint under it (also Kimai's, S-705) */
 export const Feld = (props: {

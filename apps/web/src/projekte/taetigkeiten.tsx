@@ -104,7 +104,7 @@ export const Taetigkeiten = (props: { quelle: ProjektQuelle }) => {
             name="abrechenbar"
             value="ja"
             defaultChecked
-            class="flex h-11 md:h-9 items-center rounded-md border border-border px-3 sm:col-span-2"
+            class="flex h-9 max-md:min-h-11 items-center rounded-md border border-border px-3 sm:col-span-2"
           >
             {m.taetigkeit_abrechenbar()}
           </Checkbox>

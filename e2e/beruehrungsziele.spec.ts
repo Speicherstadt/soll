@@ -37,3 +37,25 @@ test("fields and buttons are 44 px on a phone and 36 px on a desktop @phone", as
     expect((await feld.boundingBox())?.height).toBe(hoehe);
   }
 });
+
+// review of PR #229: the taller fields must not squeeze what sets its own height
+test("fields with their own height keep it, buttons and icons sit right @phone", async ({
+  page,
+  isMobile,
+}) => {
+  await betriebAnlegen(page);
+  await page.goto("/verfahrensdoku");
+  const mehrzeilig = page.locator("main textarea[rows='3']").first();
+  await expect(mehrzeilig).toBeVisible();
+  expect((await mehrzeilig.boundingBox())?.height).toBeGreaterThan(50);
+  if (!isMobile) return;
+  await page.goto("/einstellungen");
+  await page.getByRole("tab", { name: t("einstellungen_tab_konto") }).click();
+  const zugang = page.getByRole("button", { name: t("zugang_anlegen") });
+  expect((await zugang.boundingBox())?.height).toBe(44);
+  await page.goto("/zeiten");
+  const datum = page.locator("main input[placeholder='YYYY-MM-DD']").first();
+  const feld = await datum.boundingBox();
+  const knopf = await datum.locator("~ button").boundingBox();
+  expect((knopf?.y ?? 0) + (knopf?.height ?? 0) / 2).toBe((feld?.y ?? 0) + (feld?.height ?? 0) / 2);
+});

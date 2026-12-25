@@ -49,7 +49,7 @@ const Dateiwahl = (props: {
         id={id}
         type="file"
         accept={(WERKZEUGE.find((w) => w.id === props.quelle)?.endungen ?? [".csv"]).join(",")}
-        class="text-muted-foreground file:me-3 file:h-11 md:file:h-9 file:rounded-sm file:border file:border-border file:bg-background file:px-3 file:text-foreground"
+        class="text-muted-foreground file:me-3 file:h-9 max-md:file:h-11 file:rounded-sm file:border file:border-border file:bg-background file:px-3 file:text-foreground"
         onChange={(event) => void waehlen(event.currentTarget.files?.[0])}
       />
     </div>

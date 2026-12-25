@@ -38,7 +38,7 @@ Zugänge.
   dort; ein Token kann keinen weiteren Zugang anlegen (403 `nur_sitzung`). Dasselbe gilt für alles
   andere, womit jemand hineinkommt: Einladungen, Rollen, Links zum Zurücksetzen des Passworts,
   Terminals, PINs, QR-Codes und NFC-Karten, dazu für Geräte, die Erinnerungen bekommen, und den
-  Zugang zu Haben. Lesen darf ein Token, was es dazu zu lesen gibt.
+  Zugang zu Haben. Deren Listen darf ein Token weiter lesen, die der Zugänge selbst nicht.
 
 ## REST-API
 

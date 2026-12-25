@@ -1,7 +1,7 @@
 import type { Stueck } from "../arbeitstag/schichten.ts";
 import type { Befund } from "../befund.ts";
 import { type ArbzgGrenzen, arbzgGrenzenAm } from "./grenzen.ts";
-import { bloeckeVon, gedauert, ruhepausenVon } from "./pausen.ts";
+import { arbeitOhnePausen, bloeckeVon, gedauert, ruhepausenVon } from "./pausen.ts";
 import {
   geschlossen,
   mitGrenzen,
@@ -44,7 +44,7 @@ const gedauerteMinuten = (schicht: PruefSchicht): number =>
 
 const zuWenigPause = (schicht: PruefSchicht, grenzen: ArbzgGrenzen): PauseFehltBefund[] => {
   const pausenMinuten = gedauerteMinuten(schicht);
-  const fehlt = pauseNoetig(schicht.arbeitsMinuten, grenzen) - pausenMinuten;
+  const fehlt = pauseNoetig(arbeitOhnePausen(schicht), grenzen) - pausenMinuten;
   if (fehlt <= 0) return [];
   return [
     {

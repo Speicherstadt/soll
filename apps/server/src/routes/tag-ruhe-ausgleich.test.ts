@@ -26,8 +26,7 @@ const inDerApp = (tag: Json, jetzt: number) => {
     branche: tag.branche as never,
   });
   if (!neu.ok) throw new Error(neu.grund);
-  const letzter = Math.max(...(tag.umfeld as { zeitpunkt: number }[]).map((s) => s.zeitpunkt));
-  return mitRuheBefunden(neu.wert, (tag.stand as { befunde: never[] }).befunde, letzter).befunde;
+  return mitRuheBefunden(neu.wert, (tag.stand as { befunde: never[] }).befunde).befunde;
 };
 
 const sandraInDerGastronomie = async () => {

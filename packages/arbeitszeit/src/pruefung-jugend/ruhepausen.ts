@@ -1,6 +1,6 @@
 import type { Stueck } from "../arbeitstag/schichten.ts";
 import type { Befund } from "../befund.ts";
-import { bloeckeVon, gedauert, ruhepausenVon } from "../pruefung/pausen.ts";
+import { arbeitOhnePausen, bloeckeVon, gedauert, ruhepausenVon } from "../pruefung/pausen.ts";
 import type { JugendGrenzen } from "./grenzen.ts";
 import {
   fuerJugendliche,
@@ -84,7 +84,7 @@ const lage = (schicht: PruefSchicht, grenzen: JugendGrenzen): JugendPausenBefund
   });
 
 const pruefeSchicht = (schicht: PruefSchicht, grenzen: JugendGrenzen): JugendPausenBefund[] => {
-  const noetig = pauseNoetig(schicht.arbeitsMinuten, grenzen);
+  const noetig = pauseNoetig(arbeitOhnePausen(schicht), grenzen);
   return [
     ...zuWenig(schicht, noetig),
     ...zuLang(schicht, grenzen),

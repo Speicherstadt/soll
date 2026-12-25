@@ -27,3 +27,12 @@ export const bloeckeVon = (schicht: PruefSchicht): Stueck[] => {
     });
   });
 };
+
+/**
+ * The work that decides how much break is owed: without the breaks the rounding turned into working
+ * time, or a break taken would raise the very break it is measured against
+ */
+export const arbeitOhnePausen = (schicht: PruefSchicht): number =>
+  ruhepausenVon(schicht)
+    .filter((pause) => !pause.ruhepause)
+    .reduce((minuten, pause) => minuten - pause.minuten, schicht.arbeitsMinuten);

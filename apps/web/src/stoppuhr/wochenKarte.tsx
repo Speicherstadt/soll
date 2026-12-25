@@ -85,4 +85,4 @@ export const WochenKarte = (props: {
 };
 
 /** Keeps the room of the week while it loads, so the day below does not jump */
-export const WochenPlatz = () => <div aria-hidden="true" class="h-52 sm:h-34" />;
+export const WochenPlatz = () => <div aria-hidden="true" class="h-55.5 sm:h-34" />;

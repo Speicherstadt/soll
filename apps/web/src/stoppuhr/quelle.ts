@@ -79,6 +79,8 @@ export const stoppuhrQuelle = (tag: () => string | undefined) => {
     const heute = daten(jetzig.data.antwort) ?? null;
     const gewaehlt = ansicht();
     if (!heute || !gewaehlt || gewaehlt.jetzt <= heute.jetzt) return heute;
+    // nothing switched: a new answer would set the half filled form back to what was booked last
+    if (gewaehlt.laufend?.buchungId === heute.laufend?.buchungId) return heute;
     const { jetzt, laufend, zuletzt } = gewaehlt;
     return { ...heute, jetzt, laufend, zuletzt };
   });

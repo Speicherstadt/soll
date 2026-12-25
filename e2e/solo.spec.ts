@@ -339,6 +339,44 @@ test("a device's clock a week ahead does not move the week @phone", async ({ pag
   );
 });
 
+test("a chosen day keeps the half filled form @phone", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  await senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId: null, taetigkeitId: "fahrt" });
+  await senden(page, "POST", `${PZ}/stoppuhr/stopp`, {});
+  await page.goto("/");
+  const form = page.getByRole("form", { name: t("stoppuhr_neu") });
+  const datum = page.getByLabel(t("stoppuhr_tag"), { exact: true });
+  const art = form.getByLabel(t("stoppuhr_taetigkeit"));
+  await art.selectOption({ label: t("taetigkeit_lager") });
+  await form.getByLabel(t("stoppuhr_notiz")).fill("Regal");
+  await datum.fill(plusTage(tagInBerlin(Date.now()), -1));
+  // yesterday has answered: nothing booked there
+  await expect(page.getByText(t("stoppuhr_leer"))).toBeVisible();
+  await expect(form.getByLabel(t("stoppuhr_notiz"))).toHaveValue("Regal");
+  await expect(art.locator("option:checked")).toHaveText(t("taetigkeit_lager"));
+});
+
+test("the day below does not jump as the week comes @phone", async ({ page }) => {
+  await betriebAnlegen(page, FREELANCER);
+  const tor: { auf?: () => void } = {};
+  const warten = new Promise<void>((auf) => {
+    tor.auf = auf;
+  });
+  await page.route(`**${PZ}/auswertung?*`, async (route) => {
+    await warten;
+    await route.continue();
+  });
+  await page.goto("/");
+  const datum = page.getByLabel(t("stoppuhr_tag"), { exact: true });
+  const woche = page.getByRole("region", { name: t("heute_woche") });
+  await expect(datum).toBeVisible();
+  const vorher = (await datum.boundingBox())?.y ?? 0;
+  tor.auf?.();
+  await expect(woche.getByRole("button")).toHaveCount(7);
+  const nachher = (await datum.boundingBox())?.y ?? 0;
+  expect(Math.abs(nachher - vorher)).toBeLessThanOrEqual(8);
+});
+
 test("the first employee switches working time on and the owner reads why @phone", async ({
   page,
   browser,

@@ -122,13 +122,15 @@ describe("demoApi", () => {
   });
 
   test("GET /api/v1/projektzeit/auslastung/gebucht sums Jonas's own bookings of the month (#146)", async () => {
-    // his booking of yesterday, 7:00 to 11:30 on an order with a billable activity
-    const gestern = plusTage(tagInBerlin(Date.now()) as Tag, -1);
-    const antwort = await anfrage(ressourcen.auslastungGebucht(gestern.slice(0, 7)));
+    // yesterday 7:00 to 11:30 and today 7:15 to 9:45, both on an order with a billable activity
+    const heute = tagInBerlin(Date.now()) as Tag;
+    const monat = plusTage(heute, -1).slice(0, 7);
+    const minuten = 270 + (heute.startsWith(monat) ? 150 : 0);
+    const antwort = await anfrage(ressourcen.auslastungGebucht(monat));
     if (!antwort.ok) throw new Error("demo");
     expect(antwort.daten.eigene).toEqual({
-      gebuchtMinuten: 270,
-      abrechenbarMinuten: 270,
+      gebuchtMinuten: minuten,
+      abrechenbarMinuten: minuten,
       internMinuten: 0,
       abrechenbarProzent: 100,
     });

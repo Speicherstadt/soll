@@ -1,20 +1,30 @@
 import {
   beginnInBerlin,
+  ersterTag,
   jahrVon,
   letzterTag,
   type Monat,
   type PlanBefund,
   type PlanPruefung,
   planBefunde,
+  plusTage,
   type Standort,
   type Tag,
   tagAus,
   tagInBerlin,
 } from "@soll/arbeitszeit";
+import type { Lohnmodell } from "@soll/export";
 import { and, eq, gte } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import { schichten } from "../../db/schema.ts";
-import { istTage, modellAm, sollAm } from "../arbeitszeit/index.ts";
+import {
+  abwesenheitstage,
+  istTage,
+  lohnmodelle,
+  modellAm,
+  neutraleTage,
+  sollAm,
+} from "../arbeitszeit/index.ts";
 import { betriebLesen, planBetriebAus, pruefeinstellungenVon } from "../betrieb/index.ts";
 import { angabenLesen, planPersonAus } from "../personen/index.ts";
 import { standorteLesen } from "../standorte/index.ts";
@@ -22,6 +32,9 @@ import type { Schicht } from "./schichten.ts";
 
 /** A finding of the plan for one person (S-502): what the week shows on a block and in its list */
 export type WochenBefund = PlanBefund & { nutzerId: string };
+
+/** Days after the last shift that its Ausgleichszeitraum may still reach: six months (§ 3 ArbZG) */
+const AUSGLEICH_TAGE = 184;
 
 /** A person's shifts from a day on, at every site of the business: all of them are working time */
 const schichtenAb = (db: Db, betriebId: string, nutzerId: string, von: Tag): Schicht[] =>
@@ -38,9 +51,28 @@ const schichtenAb = (db: Db, betriebId: string, nutzerId: string, von: Tag): Sch
     .orderBy(schichten.beginn)
     .all();
 
+/**
+ * Whether the wage changes within a month. Its wage is then that of neither model, and how a monthly
+ * wage is split is not in the model: the month is not judged rather than with a wrong wage (R-14, R-32)
+ */
+export const lohnWechseltIm = (modelle: readonly Lohnmodell[], monat: Monat): boolean => {
+  const imMonat = modelle.filter(
+    (modell) => modell.ab > ersterTag(monat) && modell.ab <= letzterTag(monat),
+  );
+  // whoever starts within the month has the first model of it as the one to compare with
+  const erstes = modelle.filter((modell) => modell.ab <= ersterTag(monat)).at(-1) ?? imMonat[0];
+  return imMonat.some(
+    (modell) =>
+      modell.lohnArt !== erstes?.lohnArt ||
+      modell.lohnCent !== erstes.lohnCent ||
+      modell.minijob !== erstes.minijob,
+  );
+};
+
 /** The model of a person as the rules read it: wage, contractual weekly time, agreed daily duration */
 const ausModell = (db: Db, betriebId: string, nutzerId: string) => ({
   lohnAm: (monat: Monat) => {
+    if (lohnWechseltIm(lohnmodelle(db, betriebId, nutzerId), monat)) return null;
     const modell = modellAm(db, betriebId, nutzerId, letzterTag(monat));
     if (!modell || modell.lohnCent === null) return null;
     return { lohn: { art: modell.lohnArt, cent: modell.lohnCent }, minijob: modell.minijob };
@@ -77,12 +109,15 @@ const pruefungFuer = (
     (a, b) => a.beginn - b.beginn,
   );
   const veroeffentlicht = new Map(geplant.map((s) => [s.schichtId, s.veroeffentlichtAm]));
-  const von = beginnInBerlin(tagAus(jahrVon(heute) - 1, 1, 1));
+  const erster = tagAus(jahrVon(heute) - 1, 1, 1);
+  const letzter = plusTage(geplant.at(-1)?.tag ?? heute, AUSGLEICH_TAGE);
   return {
     schichten: geplant,
-    ist: istTage(db, betriebId, nutzerId, von, jetzt),
+    ist: istTage(db, betriebId, nutzerId, beginnInBerlin(erster), jetzt),
     heute,
     standort,
+    // an open sickness counts up to today: how long it goes on is not known
+    neutral: neutraleTage(abwesenheitstage(db, betriebId, nutzerId, erster, letzter, heute)),
     betrieb: planBetriebAus(pruefeinstellungenVon(betrieb)),
     person: planPersonAus(angabenLesen(db, betriebId, nutzerId)),
     ...ausModell(db, betriebId, nutzerId),

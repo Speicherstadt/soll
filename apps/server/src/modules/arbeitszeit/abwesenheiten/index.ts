@@ -9,6 +9,8 @@ export {
   AKTIV,
   abwesenheitenIn,
   abwesenheitLesen,
+  abwesenheitstage,
+  neutraleTage,
   type Status,
 } from "./lesen.ts";
 export type { GeplanteSchicht, Schichtquelle } from "./plan.ts";

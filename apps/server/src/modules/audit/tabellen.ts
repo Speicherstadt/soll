@@ -50,6 +50,8 @@ import {
   verfahrensdokuAngaben,
 } from "../../db/schema.ts";
 
+import type { Wert } from "./hash.ts";
+
 /**
  * The tables whose rows go through the audit chain, with the columns that name a row. A new table of
  * Soll is added here; a test fails for a table with `betrieb_id` that is missing.
@@ -112,3 +114,12 @@ export type KettenTabelle<N extends TabellenName> = (typeof kettenTabellen)[N]["
 /** The id of a row in a link: its key values, in the order of `schluessel` */
 export const zeilenId = (name: TabellenName, zeile: Record<string, unknown>): string =>
   JSON.stringify(kettenTabellen[name].schluessel.map((spalte) => zeile[spalte]));
+
+/**
+ * Columns added to a table of the chain since the first release, with the value the migration gives
+ * the rows already there. The link of such a row was made without the column, so the check also
+ * accepts the row without it, as long as it still holds that value.
+ */
+export const NEUE_SPALTEN: { readonly [N in TabellenName]?: Readonly<Record<string, Wert>> } = {
+  arbeitszeitmodelle: { urlaubHalbtage: null },
+};

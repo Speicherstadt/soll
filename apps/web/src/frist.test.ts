@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Antwort } from "../api.ts";
+import type { Antwort } from "./api.ts";
 import { FRIST_MS } from "./frist.ts";
-import { KIOSK, kioskAnfrage } from "./geraet.ts";
+import { KIOSK, kioskAnfrage } from "./terminal/geraet.ts";
 
 afterEach(() => {
   vi.useRealTimers();

@@ -91,8 +91,12 @@ export const koppeln = async (jonas: Page, tablet: Page, name = "Eingang") => {
   expect(code).toMatch(/^[2-9A-Z]{4}-[2-9A-Z]{4}$/);
   await tablet.goto("/terminal");
   await tablet.getByLabel(t("kiosk_code")).fill(code.toLowerCase());
+  // the tablet then asks for its state; a test that moves the clock before the answer would make
+  // that request time out, and the kiosk says there is no network
+  const stand = tablet.waitForResponse((antwort) => antwort.url().endsWith("/api/v1/kiosk"));
   await tablet.getByRole("button", { name: t("kiosk_koppeln") }).click();
   await expect(tablet.getByTestId("uhr")).toBeVisible();
+  await (await stand).finished();
 };
 
 /** Typing a PIN on the number pad and confirming it */

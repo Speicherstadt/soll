@@ -4,8 +4,8 @@ import {
   dauerAus,
   endeNachDauer,
   endetAmNaechstenTag,
-  lueckeStart,
   spanneAus,
+  spanneStart,
 } from "./dauer.ts";
 
 describe("dauerAus", () => {
@@ -114,7 +114,7 @@ describe("beginnVorschlag", () => {
   });
 });
 
-describe("lueckeStart and spanneAus", () => {
+describe("spanneStart and spanneAus", () => {
   const formular = (felder: Record<string, string>) => {
     const daten = new FormData();
     for (const [name, wert] of Object.entries(felder)) daten.set(name, wert);
@@ -123,7 +123,7 @@ describe("lueckeStart and spanneAus", () => {
 
   it("fills the fields with a gap, after midnight on the date it begins", () => {
     const luecke = { beginn: utc("2026-11-21T00:00:00"), ende: utc("2026-11-21T05:00:00") };
-    expect(lueckeStart(luecke)).toEqual({
+    expect(spanneStart(luecke)).toEqual({
       tag: "2026-11-21",
       beginn: "01:00",
       ende: "06:00",
@@ -134,7 +134,7 @@ describe("lueckeStart and spanneAus", () => {
   it("books a gap in the hour that comes twice as it is, a time typed as the first one", () => {
     // 25.10.2026: 02:15 to 02:45 in winter time, the second time the clock shows them
     const luecke = { beginn: utc("2026-10-25T01:15:00"), ende: utc("2026-10-25T01:45:00") };
-    const start = lueckeStart(luecke);
+    const start = spanneStart(luecke);
     const felder = { datum: "2026-10-25", beginn: "02:15", ende: "02:45" };
     expect(spanneAus(formular(felder), false, start)).toEqual(luecke);
     expect(spanneAus(formular({ ...felder, ende: "02:40" }), false, start)).toEqual({
@@ -145,13 +145,13 @@ describe("lueckeStart and spanneAus", () => {
 
   it("keeps a gap across the second 02:00 of October on its day, a typed end before is the next", () => {
     // 02:30 in summer time to 02:10 in winter time: 40 minutes of one night
-    const start = lueckeStart({
+    const start = spanneStart({
       beginn: utc("2026-10-25T00:30:00"),
       ende: utc("2026-10-25T01:10:00"),
     });
     expect(endetAmNaechstenTag(start, "2026-10-25", "02:30", "02:10")).toBe(false);
     expect(endetAmNaechstenTag(start, "2026-10-25", "02:30", "02:05")).toBe(true);
-    const nacht = lueckeStart({
+    const nacht = spanneStart({
       beginn: utc("2026-11-20T21:00:00"),
       ende: utc("2026-11-21T05:00:00"),
     });

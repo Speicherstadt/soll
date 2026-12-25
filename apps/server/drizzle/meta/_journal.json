@@ -264,8 +264,15 @@
     {
       "idx": 37,
       "version": "6",
-      "when": 1798159784747,
-      "tag": "0037_stempelausnahmen",
+      "when": 1798212761685,
+      "tag": "0037_urlaub_je_modell",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1798223686500,
+      "tag": "0038_stempelausnahmen",
       "breakpoints": true
     }
   ]

@@ -1,6 +1,7 @@
 import type { Arbeitstag } from "../arbeitstag/arbeitstag.ts";
 import type { Schicht } from "../arbeitstag/schichten.ts";
 import type { ArbzgGrenzen } from "../pruefung/grenzen.ts";
+import { arbeitOhnePausen, bloeckeVon, gedauert, ruhepausenVon } from "../pruefung/pausen.ts";
 
 /**
  * The next finding ahead on the running day (BAULISTE.md S-304, DESIGN.md "Befund mit Norm"): the
@@ -47,11 +48,13 @@ const stunden = (art: "acht_stunden" | "zehn_stunden", inMinuten: number): Kandi
  * taken, and a Ruhepause before the running block passes six hours (Satz 3)
  */
 const pausen = (schicht: Schicht, grenzen: ArbzgGrenzen): Kandidat[] => {
-  const genommen = schicht.pausenMinuten;
+  // measured like the check of § 4 ArbZG, so no break is announced that was taken
+  const genommen = ruhepausenVon(schicht).reduce((minuten, p) => minuten + gedauert(p), 0);
+  const arbeit = arbeitOhnePausen(schicht);
   const stufen = grenzen.pausen
-    .filter((stufe) => schicht.arbeitsMinuten <= stufe.ab && genommen < stufe.minuten)
-    .map((stufe) => pause(stufe.ab - schicht.arbeitsMinuten, stufe.minuten - genommen));
-  const block = schicht.bloecke.at(-1)?.minuten ?? 0;
+    .filter((stufe) => arbeit <= stufe.ab && genommen < stufe.minuten)
+    .map((stufe) => pause(stufe.ab - arbeit, stufe.minuten - genommen));
+  const block = bloeckeVon(schicht).at(-1)?.minuten ?? 0;
   const amStueck =
     block <= grenzen.hintereinander
       ? [pause(grenzen.hintereinander - block, KLEINSTE_RUHEPAUSE)]
@@ -72,6 +75,16 @@ const erster = (kandidaten: readonly Kandidat[], jetzt: number): Ausblick | null
     .filter((ausblick) => ausblick.art === "pause")
     .sort((a, b) => (b.art === "pause" ? b.minuten : 0) - (a.art === "pause" ? a.minuten : 0))[0];
   return breiteste ?? ausblicke[0] ?? null;
+};
+
+/** While working: the next break owed, also while 8 or 10 hours come before it */
+export const pauseBeiArbeit = (
+  schicht: Schicht,
+  grenzen: ArbzgGrenzen,
+  jetzt: number,
+): Extract<Ausblick, { art: "pause" }> | null => {
+  const naechste = erster(pausen(schicht, grenzen), jetzt);
+  return naechste?.art === "pause" ? naechste : null;
 };
 
 /**

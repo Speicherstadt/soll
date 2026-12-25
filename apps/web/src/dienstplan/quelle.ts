@@ -18,9 +18,13 @@ export type SchichtEingabe = {
   vorlageId?: string | null;
 };
 
-/** What a change to shifts or the need changes: the weeks of the plan, plus Soll-dependent views */
+/**
+ * What a change to shifts, the need or a swap changes: the weeks of the plan, the swaps with the
+ * shifts to offer, plus Soll-dependent views
+ */
 export const PLAN_AENDERT = [
   alle(PFAD.woche),
+  alle(PFAD.tausch),
   alle(PFAD.monat),
   alle(PFAD.tag),
   alle(PFAD.abwesenheiten),

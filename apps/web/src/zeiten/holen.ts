@@ -1,4 +1,5 @@
-import { anfrage, type Route } from "../api.ts";
+import { anfrage, type Route, vonSoll } from "../api.ts";
+import { FRIST_MS, KURZE_FRIST_MS, mitFrist } from "../frist.ts";
 import type { GemerkterTag } from "../offline/ablage.ts";
 import type { Stempel, TagAnsicht } from "./typen.ts";
 
@@ -20,26 +21,52 @@ export type Geladen = {
   ohneNetz: boolean;
 };
 
+/** The day as it arrives, with how far this device's clock is off from the server's */
+const mitAbstand = (ansicht: TagAnsicht): GemerkterTag => ({
+  ansicht,
+  abstand: ansicht.jetzt - Date.now(),
+});
+
 /**
  * Asks the server for a day (the query function of `tagQuelle`). Without a network the day shown
  * stays (or, on Heute, the day kept on the device comes back); a refusal keeps the day shown and
- * names the error.
+ * names the error. With nothing shown yet and a day kept on the device the wait is short, so Heute
+ * opens on a network that hangs; the answer that comes after all goes to `nachtragen`, which says
+ * whether it is still the newest: only then it is kept on the device too.
  */
 export const tagHolen = async (
   ziel: Route<TagAnsicht>,
   offline: Offline | undefined,
   vorher: Geladen | undefined,
+  nachtragen: (spaet: Geladen) => boolean = () => false,
 ): Promise<Geladen> => {
-  const antwort = await anfrage(ziel);
+  const merken = (tag: GemerkterTag) => void offline?.merken(tag).catch(() => undefined);
+  const frage = anfrage(ziel);
+  const mitErsatz = offline !== undefined && !vorher?.ansicht;
+  const erste = await mitFrist(frage, mitErsatz ? KURZE_FRIST_MS : FRIST_MS);
+  // the device is read only when the network fails: an answer that is here never waits for it
+  const gemerkt =
+    mitErsatz && !erste.ok && !vonSoll(erste)
+      ? await offline.gemerkt().catch(() => undefined)
+      : undefined;
+  const antwort =
+    mitErsatz && !erste.ok && !gemerkt ? await mitFrist(frage, FRIST_MS - KURZE_FRIST_MS) : erste;
   if (antwort.ok) {
-    const abstand = antwort.daten.jetzt - Date.now();
-    void offline?.merken({ ansicht: antwort.daten, abstand }).catch(() => undefined);
-    return { ansicht: antwort.daten, abstand, fehler: "", ohneNetz: false };
+    const tag = mitAbstand(antwort.daten);
+    merken(tag);
+    return { ...tag, fehler: "", ohneNetz: false };
   }
-  const ohneNetz = antwort.status === 0;
+  // a proxy answering while the server starts again is no network either: the day kept shows
+  const ohneNetz = !vonSoll(antwort);
   if (ohneNetz && vorher?.ansicht) return { ...vorher, fehler: "", ohneNetz };
-  const gemerkt = ohneNetz ? await offline?.gemerkt().catch(() => undefined) : undefined;
-  if (gemerkt) return { ansicht: gemerkt.ansicht, abstand: gemerkt.abstand, fehler: "", ohneNetz };
+  if (ohneNetz && gemerkt) {
+    void frage.then((spaet) => {
+      if (!spaet.ok) return;
+      const tag = mitAbstand(spaet.daten);
+      if (nachtragen({ ...tag, fehler: "", ohneNetz: false })) merken(tag);
+    });
+    return { ansicht: gemerkt.ansicht, abstand: gemerkt.abstand, fehler: "", ohneNetz };
+  }
   return {
     ansicht: vorher?.ansicht ?? null,
     abstand: vorher?.abstand ?? 0,

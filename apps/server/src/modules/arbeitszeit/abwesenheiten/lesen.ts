@@ -102,6 +102,13 @@ export const tageDerAbwesenheiten = (
   );
 };
 
+/**
+ * Days of leave and sickness are neutral in the Ausgleichszeitraum (docs/regeln.md R-03): whole days
+ * of leave, sickness, Kind krank and Sonderurlaub; taking off overtime is compensation, not neutral
+ */
+export const neutraleTage = (tage: readonly Abwesenheit[]): Set<Tag> =>
+  new Set(tage.filter((a) => a.halb !== true && a.art !== "ueberstundenabbau").map((a) => a.tag));
+
 /** The approved absences of a person on the days from `von` to `bis` */
 export const abwesenheitstage = (
   db: Db,

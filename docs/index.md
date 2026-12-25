@@ -57,8 +57,9 @@ stempelt nie selbst aus.
 
 ## Jeder Tag geprüft, jeder Befund mit Paragraph
 
-Soll prüft Höchstarbeitszeit, Ruhepausen und Ruhezeit nach §§ 3 bis 5 ArbZG, dazu Nacht-, Sonn- und
-Feiertagsarbeit, Mindestlohn, Minijob-Grenze, Jugendschutz und Mutterschutz. Jeder Befund nennt Regel, Norm und Schwere
+Soll prüft an jedem Tag Höchstarbeitszeit, Ruhepausen und Ruhezeit nach §§ 3 bis 5 ArbZG. Beim
+Einplanen im [Dienstplan](dienstplan.md) kommen Nacht-, Sonn- und Feiertagsarbeit, Mindestlohn,
+Minijob-Grenze, Jugendschutz und Mutterschutz dazu. Jeder Befund nennt Regel, Norm und Schwere
 (Hinweis oder Verstoß). Nachtrag und Korrektur brauchen einen Grund, und jede Änderung bleibt sichtbar.
 
 [Prüfung nach §§ 3 bis 5 ArbZG](pruefung.md) · [Regelwerk](regeln.md) · [Nachtragen und Ändern](stempeln.md#nachtragen-und-andern)
@@ -211,7 +212,7 @@ der Umzug.
 **🧑‍🍳 Mit Minijobs und Jugendlichen**
 
 [Mindestlohn und Minijob-Grenze](mindestlohn.md), [Jugendarbeitsschutz und Mutterschutz](jugend-mutterschutz.md) prüft
-Soll mit.
+Soll beim Einplanen im Dienstplan mit.
 </div>
 <div markdown>
 **💼 Wer für Kunden arbeitet**

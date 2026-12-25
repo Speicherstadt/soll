@@ -6,6 +6,7 @@ import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import type { ProjektQuelle } from "./quelle.ts";
 import { projekteUebersichtDaten } from "./uebersichtDaten.ts";
+import { taetigkeitName } from "./werte.ts";
 
 const RING_RADIUS = 17;
 const RING_UMFANG = 2 * Math.PI * RING_RADIUS;
@@ -146,10 +147,10 @@ export const ProjekteUebersicht = (props: { quelle: ProjektQuelle }) => {
               {stand().aktiveTaetigkeiten}
             </span>
             <div class="flex flex-wrap justify-end gap-1">
-              <For each={stand().taetigkeitNamen}>
-                {(name) => (
+              <For each={stand().ersteTaetigkeiten}>
+                {(taetigkeit) => (
                   <span class="rounded-md bg-muted px-2 py-0.5 text-[11px] text-muted-foreground">
-                    {name}
+                    {taetigkeitName(taetigkeit)}
                   </span>
                 )}
               </For>

@@ -63,8 +63,8 @@ export type ZeitStart = {
   genau?: { beginn: number; ende: number };
 };
 
-/** The fields for a gap: on the date it begins, past midnight in a night shift too */
-export const lueckeStart = ({ beginn, ende }: { beginn: number; ende: number }): ZeitStart => ({
+/** The fields for a gap or a finished booking: on the date it begins, past midnight too */
+export const spanneStart = ({ beginn, ende }: { beginn: number; ende: number }): ZeitStart => ({
   tag: tagInBerlin(beginn),
   beginn: uhrzeitFeld(beginn),
   ende: uhrzeitFeld(ende),

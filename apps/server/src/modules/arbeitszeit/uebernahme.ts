@@ -56,6 +56,8 @@ export const uebernommeneKennungen = (db: Db, betriebId: string, quelle: string)
         art: abwesenheiten.art,
         von: abwesenheiten.von,
         bis: abwesenheiten.bis,
+        ersterHalb: abwesenheiten.ersterHalb,
+        letzterHalb: abwesenheiten.letzterHalb,
       })
       .from(abwesenheiten)
       .where(and(eq(abwesenheiten.betriebId, betriebId), eq(abwesenheiten.externQuelle, quelle)))

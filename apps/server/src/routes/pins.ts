@@ -4,7 +4,7 @@ import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import { aktivesMitglied } from "../modules/mitglieder/index.ts";
 import { istNeuePin, istPin, pinPruefen, pinSetzen } from "../modules/pin/index.ts";
 import { pinKennung } from "../modules/terminal/index.ts";
-import { type Anfrage, recht } from "./kontext.ts";
+import { type Anfrage, nurSitzung, recht } from "./kontext.ts";
 
 export const pinSchema = z.object({ pin: z.string().refine(istPin) }).strict();
 export const neuePinSchema = z.object({ pin: z.string().refine(istNeuePin) }).strict();
@@ -31,7 +31,7 @@ export const pinRouten = (
   pinSchluessel: Uint8Array,
 ) =>
   new Hono<Anfrage>()
-    .put("/:nutzerId", recht("pin:setzen"), async (c) => {
+    .put("/:nutzerId", recht("pin:setzen"), nurSitzung, async (c) => {
       const nutzerId = c.req.param("nutzerId");
       if (!aktivesMitglied(db, c.get("betriebId"), nutzerId, jetzt()))
         return c.json({ fehler: "unbekannt" }, 404);

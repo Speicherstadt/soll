@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { heuteImDienst, weberMitSandra } from "./betrieb.ts";
+import { heuteImDienst, senden, weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 import { stempelungenAufklappen } from "./seiten.ts";
 
@@ -135,6 +135,156 @@ test("a stamp the server refuses can be tapped again at once @phone", async ({ p
   await expect(knopf(page, "stempeln_kommen")).not.toHaveAttribute("aria-disabled", "true", {
     timeout: 500,
   });
+});
+
+test("a refused stamp shows its time and reason, and leaves the device only when removed @phone", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) =>
+    route.fulfill({ status: 409, json: { fehler: "abgeschlossen" } }),
+  );
+  await knopf(page, "stempeln_kommen").click();
+  const abgelehnt = page.getByRole("region", { name: t("offline_abgelehnt_titel") });
+  await expect(abgelehnt).toBeVisible();
+  await page.reload();
+  // the day too: the entry may be from last month
+  const tag = new Intl.DateTimeFormat("de", {
+    timeZone: "Europe/Berlin",
+    day: "numeric",
+    month: "short",
+  }).format(Date.now());
+  await expect(abgelehnt).toContainText(tag);
+  await expect(abgelehnt).toContainText(
+    t("abw_grund_zeile", { grund: t("terminal_grund_abgeschlossen") }),
+  );
+  await expect(abgelehnt).toContainText(/Kommen am \D+\d+\. /);
+  // adding it is refused in a closed month too, so neither place may advise it
+  await expect(abgelehnt).toContainText("Gegeneintrag");
+  await expect(abgelehnt).not.toContainText("Trag sie");
+  // it is final, so Soll asks first; whoever goes back is where they were
+  const entfernen = abgelehnt.getByRole("button", { name: t("offline_entfernen") });
+  await entfernen.click();
+  const dialog = page.getByRole("dialog", { name: t("offline_entfernen") });
+  await expect(dialog).toContainText(tag);
+  await expect(dialog).toContainText("Gegeneintrag");
+  await expect(dialog).not.toContainText("Trag sie");
+  await dialog.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(entfernen).toBeFocused();
+  await entfernen.click();
+  await dialog.getByRole("button", { name: t("offline_entfernen") }).click();
+  await expect(abgelehnt).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
+  await expect(knopf(page, "stempeln_kommen")).toBeFocused();
+  await page.reload();
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(abgelehnt).toHaveCount(0);
+});
+
+test("a refusal the app has no words for shows no code @phone", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) =>
+    route.fulfill({ status: 422, json: { fehler: "ungueltig" } }),
+  );
+  await knopf(page, "stempeln_kommen").click();
+  const abgelehnt = page.getByRole("region", { name: t("offline_abgelehnt_titel") });
+  await expect(abgelehnt).toBeVisible();
+  await expect(abgelehnt).not.toContainText("ungueltig");
+});
+
+test("a double tap on removing a refused stamp takes none away, and each fits its box @phone", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) =>
+    route.fulfill({ status: 422, json: { fehler: "zukunft" } }),
+  );
+  const eintraege = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("button", { name: t("offline_entfernen") }) });
+  for (const anzahl of [1, 2]) {
+    await knopf(page, "stempeln_kommen").click();
+    await expect(eintraege).toHaveCount(anzahl);
+    await expect(knopf(page, "stempeln_kommen")).not.toHaveAttribute("aria-disabled", "true");
+  }
+  await eintraege.first().getByRole("button").dblclick();
+  // the second click may already hit the backdrop and close the question again
+  await page.waitForTimeout(300);
+  await expect(eintraege).toHaveCount(2);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const sprache of ["de", "en", "tr", "pl", "uk", "ar"] as const) {
+    await page.evaluate((s) => localStorage.setItem("PARAGLIDE_LOCALE", s), sprache);
+    await page.reload();
+    const texte = messagesOf(sprache);
+    const region = page.getByRole("region", { name: texte.offline_abgelehnt_titel ?? "" });
+    const knoepfe = region.getByRole("button");
+    await expect(knoepfe).toHaveCount(2);
+    const ueber = await region.getByRole("listitem").evaluateAll((zeilen) =>
+      zeilen.flatMap((zeile) => {
+        const rand = zeile.getBoundingClientRect();
+        return [...zeile.querySelectorAll("div, div > span, button")]
+          .map((teil) => teil.getBoundingClientRect())
+          .filter((teil) => teil.left < rand.left || teil.right > rand.right);
+      }),
+    );
+    expect(ueber, sprache).toEqual([]);
+    expect((await knoepfe.first().boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test("Heute shows what was stamped elsewhere once it is in sight again @phone", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  // at the terminal, while the phone was in the pocket
+  await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen", { art: "kommen" });
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
+  );
+  await expect(knopf(page, "stempeln_pause_starten")).toBeVisible();
+  await expect(knopf(page, "stempeln_kommen")).toHaveCount(0);
+});
+
+test("a correction that keeps the time sends the stamp's own instant", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  const { zeitpunkt } = await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen", {
+    art: "kommen",
+  });
+  // never at a full minute by chance
+  const mitSekunden = zeitpunkt % 60_000 === 0 ? zeitpunkt + 1_000 : zeitpunkt;
+  await page.route(
+    (url) => url.pathname === "/api/v1/arbeitszeit/tag",
+    async (route) => {
+      const antwort = await route.fetch();
+      const text = (await antwort.text()).replaceAll(String(zeitpunkt), String(mitSekunden));
+      await route.fulfill({ response: antwort, body: text });
+    },
+  );
+  await page.goto("/");
+  await stempelungenAufklappen(page, t("stempelungen_titel"));
+  await page.getByRole("button", { name: /Kommen um \d\d:\d\d ändern/ }).click();
+  const dialog = page.getByRole("dialog", { name: t("korrektur_titel_aendern") });
+  await dialog.getByLabel(t("korrektur_art")).selectOption("gehen");
+  await dialog.getByLabel(t("korrektur_grund")).fill("Vertippt");
+  const anfrage = page.waitForRequest((r) => r.method() === "PATCH");
+  await dialog.getByRole("button", { name: t("korrektur_speichern") }).click();
+  expect((await anfrage).postDataJSON()).toMatchObject({ art: "gehen", zeitpunkt: mitSekunden });
 });
 
 test("without the device's queue a failed stamp repeats at once and a double tap counts once @phone", async ({

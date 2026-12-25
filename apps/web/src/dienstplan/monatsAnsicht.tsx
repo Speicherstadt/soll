@@ -5,6 +5,7 @@ import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { Fehler } from "../rahmen/karte.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { blockText } from "./block.tsx";
 import { monatKalenderTage, schichtFarbe } from "./farben.ts";
@@ -22,6 +23,7 @@ const MonatsZelle = (props: {
   imMonat: boolean;
   wochenende: boolean;
   istHeute: boolean;
+  geladen: boolean;
   feiertage: Woche["feiertage"];
   schichten: readonly Schicht[];
   vorlagen: readonly Vorlage[];
@@ -58,6 +60,10 @@ const MonatsZelle = (props: {
       </Show>
     </div>
     <Feiertag feiertage={props.feiertage} tag={props.tag} class={cn(SPALTE, "font-medium")} />
+    {/* without it the day would look like one without shifts */}
+    <Show when={!props.geladen}>
+      <span class="text-[11px] text-muted-foreground">{m.plan_nicht_geladen()}</span>
+    </Show>
 
     <div class="flex flex-col gap-1.5">
       <For each={props.schichten.slice(0, 4)} keyed={(s) => s.schichtId}>
@@ -196,6 +202,7 @@ export const MonatsAnsicht = (props: {
         </Show>
       </div>
       <Loading>
+        <Fehler text={aktiveWochen().every((w) => w.data.ok) ? "" : m.laden_fehler()} />
         <div tabindex={0} class={SCROLL_RAHMEN}>
           <div class="grid min-w-[720px] grid-cols-7">
             <For each={wochentage()}>
@@ -217,6 +224,7 @@ export const MonatsAnsicht = (props: {
                   imMonat={tag.startsWith(kalender().monat)}
                   wochenende={idx() % 7 >= 5}
                   istHeute={tag === heute}
+                  geladen={wochen[Math.floor(idx() / 7)]?.data.ok ?? true}
                   feiertage={feiertage()}
                   schichten={schichtenNachTag().get(tag) ?? []}
                   vorlagen={props.vorlagen}

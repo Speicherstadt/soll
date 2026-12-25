@@ -56,6 +56,8 @@ type Stelle = {
   tag: Tag;
   beginn: number;
   ende: number | null;
+  /** the same as stamped, to the millisecond: the length of a rest is measured from them */
+  genau: { beginn: number; ende: number | null };
   einsatz: boolean;
   ersteDerSchicht: boolean;
 };
@@ -70,17 +72,21 @@ const imEinsatz = (schicht: PruefSchicht, block: Stueck): boolean =>
  * Rufbereitschaft (R-12), each block, so that a call-out's end begins a rest of its own
  */
 const stellen = (schicht: PruefSchicht): Stelle[] => {
-  const { tag } = schicht;
-  if (schicht.ende === null || (schicht.einsaetze ?? []).length === 0)
-    return [
-      { tag, beginn: schicht.beginn, ende: schicht.ende, einsatz: false, ersteDerSchicht: true },
-    ];
+  const { tag, beginn, ende } = schicht;
+  const ganz = { beginn, ende };
+  const genau = schicht.gestempelt ?? ganz;
+  if (ende === null || (schicht.einsaetze ?? []).length === 0)
+    return [{ tag, ...ganz, genau, einsatz: false, ersteDerSchicht: true }];
   const bloecke = schicht.bloecke.map((block) => ({ block, einsatz: imEinsatz(schicht, block) }));
   const erste = bloecke.find((teil) => !teil.einsatz);
   return bloecke.map((teil) => ({
     tag,
     beginn: teil.block.beginn,
     ende: teil.block.ende,
+    genau: {
+      beginn: teil.block.beginn === beginn ? genau.beginn : teil.block.beginn,
+      ende: teil.block.ende === ende ? genau.ende : teil.block.ende,
+    },
     einsatz: teil.einsatz,
     ersteDerSchicht: teil === erste,
   }));
@@ -116,7 +122,7 @@ export const ruhenAus = (tage: readonly PruefTag[], jetzt: number): Ruhe[] => {
         bis: nach.tag,
         beginn: vor.ende,
         ende: nach.beginn,
-        minuten: (nach.beginn - vor.ende) / MINUTE,
+        minuten: Math.floor((nach.genau.beginn - (vor.genau.ende ?? vor.ende)) / MINUTE),
       },
     ];
   });

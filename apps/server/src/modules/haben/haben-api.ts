@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { ADRESSE_INTERN } from "./holen.ts";
 
 /*
  * Calls of Haben's REST API (docs/api.md in firsttris/haben): `Authorization: Bearer`, JSON, the
@@ -10,12 +11,14 @@ import { z } from "zod";
 export type HabenAnschluss = { fetch: typeof fetch; basis: string; token: string };
 
 /**
- * Why a call failed: no answer (`nicht_erreichbar`), 401 (`zugang_abgelehnt`: token wrong, expired,
+ * Why a call failed: no answer (`nicht_erreichbar`), an address the server may not call
+ * (`adresse_intern`, holen.ts), 401 (`zugang_abgelehnt`: token wrong, expired,
  * revoked or the access switched off), 403 (`recht_fehlt`), 400/404/409/422 (`abgelehnt`: this one
  * entry), 429 (`zu_viele`: 120 calls a minute per token), anything else (`haben_fehler`)
  */
 export type HabenFehler =
   | "nicht_erreichbar"
+  | "adresse_intern"
   | "zugang_abgelehnt"
   | "recht_fehlt"
   | "abgelehnt"
@@ -92,8 +95,9 @@ const aufrufen = async <T>(
       redirect: "error",
       signal: AbortSignal.timeout(WARTEZEIT_MS),
     });
-  } catch {
-    return { ok: false, fehler: "nicht_erreichbar", meldung: "" };
+  } catch (fehler) {
+    const intern = fehler instanceof Error && fehler.message === ADRESSE_INTERN;
+    return { ok: false, fehler: intern ? "adresse_intern" : "nicht_erreichbar", meldung: "" };
   }
   const daten: unknown = await antwort.json().catch(() => null);
   if (!antwort.ok)

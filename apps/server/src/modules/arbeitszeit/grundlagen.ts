@@ -1,5 +1,6 @@
 import {
   type Beschaeftigung,
+  type PlanBetrieb,
   type SollGrundlagen,
   type Standort,
   type Tag,
@@ -10,7 +11,7 @@ import {
 import { and, eq, isNotNull, min } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import { modellzuordnungen, schichten, stempelungen } from "../../db/schema.ts";
-import { betriebLesen } from "../betrieb/index.ts";
+import { betriebLesen, planBetriebAus, pruefeinstellungenVon } from "../betrieb/index.ts";
 import { mitgliedschaftVon } from "../mitglieder/index.ts";
 import { standorteLesen } from "../standorte/index.ts";
 import { planSollFuerTage } from "./sollquellen.ts";
@@ -30,6 +31,20 @@ export const standortVon = (db: Db, betriebId: string): Standort | null => {
   if (erster) return { land: erster.land, regionen: erster.regionen };
   const land = betriebLesen(db, betriebId)?.land;
   return land ? ({ land } as Standort) : null;
+};
+
+/**
+ * What the business set for §§ 3 and 5 ArbZG (docs/pruefung.md): its industry and Ausgleichszeitraum.
+ * Every check of times takes them from here, so a day, a month and the plan judge alike.
+ */
+export const arbzgEinstellungen = (
+  db: Db,
+  betriebId: string,
+): Pick<PlanBetrieb, "branche" | "zeitraum" | "beginn"> => {
+  const betrieb = betriebLesen(db, betriebId);
+  if (!betrieb) return {};
+  const { ausnahmen: _, ...einstellungen } = planBetriebAus(pruefeinstellungenVon(betrieb));
+  return einstellungen;
 };
 
 /**

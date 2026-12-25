@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { weberMitSandra } from "./betrieb.ts";
+import { senden, weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 import { stempelungenAufklappen } from "./seiten.ts";
 
@@ -113,4 +113,80 @@ test("shows a gap in the numbers of a device to the person and to the owner @pho
   await jonas.getByLabel(t("zeiten_person")).selectOption({ label: "Sandra Kühn" });
   const fuerJonas = jonas.getByRole("region", { name: t("luecke_titel") });
   await expect(fuerJonas).toContainText(/Gerät [0-9a-f]{8}: Nr\. 2 fehlt/);
+});
+
+test("the notice of no network goes with the network's return, also after a look at the app", async ({
+  page,
+  context,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await context.setOffline(true);
+  await expect(page.getByText(t("offline_ohne_netz"))).toBeVisible();
+  const vergeblich = page.waitForEvent("requestfailed", (anfrage) =>
+    anfrage.url().includes("/arbeitszeit/tag"),
+  );
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
+  );
+  await vergeblich;
+  await context.setOffline(false);
+  await expect(page.getByText(t("offline_ohne_netz"))).toHaveCount(0, { timeout: 5_000 });
+});
+
+test("a day that did not load again for want of a network loads by itself later", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(page.getByText(t("offline_ohne_netz"))).toHaveCount(0);
+  const tag = (url: URL) => url.pathname === "/api/v1/arbeitszeit/tag";
+  await page.route(tag, (route) => route.abort());
+  await page.evaluate(() =>
+    document.dispatchEvent(new Event("visibilitychange", { bubbles: true })),
+  );
+  await expect(page.getByText(t("offline_ohne_netz"))).toBeVisible();
+  await page.unroute(tag);
+  // nothing waits and the browser reports no change: only the clock of the day asks again
+  await expect(page.getByText(t("offline_ohne_netz"))).toHaveCount(0, { timeout: 20_000 });
+});
+
+test("a late day of a slow server stays when the load after it finds no network", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  // stamped elsewhere: the day kept on the device does not know it
+  await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen", { art: "kommen" });
+  const offen: (() => Promise<void>)[] = [];
+  await page.route(
+    (url) => url.pathname === "/api/v1/arbeitszeit/tag",
+    (route) => {
+      offen.push(() => route.continue());
+    },
+  );
+  await page.clock.install();
+  await page.reload();
+  await expect.poll(() => offen.length).toBe(1);
+  await page.clock.runFor(6_000);
+  await expect(page.getByText(t("offline_ohne_netz"))).toBeVisible();
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  // the day asks again by itself; now the first answer comes, the second never does
+  await page.clock.runFor(10_000);
+  await expect.poll(() => offen.length).toBe(2);
+  const spaet = page.waitForResponse((r) => r.url().endsWith("/arbeitszeit/tag"));
+  await offen[0]?.();
+  await (await spaet).finished();
+  await page.clock.runFor(16_000);
+  await expect(knopf(page, "stempeln_pause_starten")).toBeVisible();
+  await expect(page.getByText(t("offline_ohne_netz"))).toHaveCount(0);
 });

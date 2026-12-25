@@ -52,16 +52,17 @@ in `soll.env`, nie in `compose.yaml` und nie im Image.
 ## Podman Quadlet
 
 Für Podman liegen unter
-[`deploy/quadlet/`](https://github.com/Speicherstadt/soll/tree/main/deploy/quadlet) ein Container,
-ein Volume und eine tägliche Sicherung als systemd-Timer. Als normaler Benutzer:
+[`deploy/quadlet/`](https://github.com/Speicherstadt/soll/tree/main/deploy/quadlet) ein Container
+und ein Volume. Als normaler Benutzer:
 
 ```sh
 mkdir -p ~/.config/containers/systemd ~/.config/soll
 cp deploy/quadlet/* ~/.config/containers/systemd/
-# ~/.config/soll/soll.env: SOLL_URL (und SMTP), ohne den Schlüssel
+cp deploy/soll.env.example ~/.config/soll/soll.env
+# darin SOLL_URL eintragen (und SMTP); die Zeile SOLL_SECRET_KEY löschen
 openssl rand -base64 32 | podman secret create soll-secret-key -
 systemctl --user daemon-reload
-systemctl --user start soll soll-backup.timer
+systemctl --user start soll
 loginctl enable-linger "$USER"   # läuft auch ohne Anmeldung weiter
 ```
 
@@ -90,8 +91,8 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:passwort@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für ein unverschlüsseltes lokales Relay); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender, etwa `Soll <soll@example.de>` |
 | `SOLL_BACKUP_KEEP` | – | tägliche [Sicherung](#taeglich) durch den Server; die Zahl (1 bis 9999) sagt, wie viele Stände bleiben. Ohne sie sichert der Server nicht selbst |
-| `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ursprünge, die ein [Umzug](umzug.md#kimai) abrufen darf, obwohl sie `http` sind oder im eigenen Netz liegen, etwa `https://kimai.intern`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen |
-| `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze, z. B. `127.0.0.1, 10.0.0.0/8`), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |
+| `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ursprünge, die ein [Umzug](umzug.md#kimai) und die [Verbindung zu Haben](projektzeit.md) abrufen dürfen, obwohl sie `http` sind oder im eigenen Netz liegen, etwa `https://kimai.intern` oder `http://haben:3000`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen |
+| `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert. Die Vorlage nennt `127.0.0.1,172.16.0.0/12`, das passt zu Docker mit seinen üblichen Netzen; steht der Proxy anderswo oder nutzt du Podman, dessen Adresse. Liegt euer eigenes Netz in `172.16.0.0/12`, nur die genaue Adresse des Proxys: Sonst kann jemand dort seine Adresse fälschen. Fehlt sie, gelten die [Grenze für Anmeldungen](anmeldung.md) und die der [Prüfseite](monatsabschluss.md) für alle zusammen |
 | `SOLL_REGISTRIERUNG` | `offen` | `zu`: Neue Konten gibt es nur noch mit [Einladung](anmeldung.md#einladung-ohne-e-mail). Das erste Konto einer leeren Instanz geht immer. Empfohlen, wenn die Instanz einem Betrieb gehört |
 | `SOLL_PORT` | `8200` | Port im Container |
 | `SOLL_HOST` | `0.0.0.0` | Adresse im Container |
@@ -113,7 +114,7 @@ vorhandene Datei.
 ```sh
 # Docker Compose
 docker compose exec soll soll backup
-# Podman: läuft täglich um 3:15 über soll-backup.timer, von Hand
+# Podman
 podman exec soll soll backup
 # eigenes Ziel im Container
 docker compose exec soll soll backup /data/backups/vor-dem-update.db
@@ -123,7 +124,7 @@ Ohne Ziel landet die Sicherung unter `/data/backups/soll-<Zeitpunkt in UTC>.db` 
 
 ### Täglich { #taeglich }
 
-Mit Docker Compose oder als einzelne Datei sichert der Server selbst, ohne cron. In `soll.env` steht
+Der Server sichert selbst, ohne cron, mit Docker, Podman und als einzelne Datei. In `soll.env` steht
 dafür, wie viele Stände bleiben (die Vorlage schaltet es ein):
 
 ```sh
@@ -152,8 +153,9 @@ SOLL_BACKUP_KEEP=14
     - `nicht_schreibbar`: Der Datenträger ist voll, oder Soll darf in den Ordner nicht schreiben.
     - `kaputt`: SQLite findet Schäden in der Datenbank oder in der Kopie.
 
-Mit Podman übernimmt das `soll-backup.timer`; die Einstellung bleibt dann weg, sonst entstehen zwei
-Sicherungen am Tag. Wer schon einen cron-Eintrag für `soll backup` hat, behält ihn oder ersetzt ihn
+Bis v0.1.0 lag für Podman ein `soll-backup.timer` bei. Nach der Anleitung kopiert lief er nie, weil
+Quadlet Timer nicht liest: Trage `SOLL_BACKUP_KEEP` ein und lösche `soll-backup.*` aus
+`~/.config/containers/systemd/`. Wer schon einen cron-Eintrag für `soll backup` hat, behält ihn oder ersetzt ihn
 durch die Einstellung; seine alten Dateien räumt Soll nicht weg.
 
 **Auslagern bleibt deine Aufgabe:** Die Stände liegen im selben Volume wie die Datenbank und gehen
@@ -194,31 +196,47 @@ die Datenbank ändern. Mehr unter
 ## Wiederherstellung
 
 `soll restore <datei>` legt eine Sicherung in ein leeres Datenverzeichnis. Liegt dort schon eine
-`soll.db`, lehnt Soll ab: Erst wird der Server gestoppt und das alte Verzeichnis beiseitegelegt.
+`soll.db`, lehnt Soll ab: Erst wird der Server gestoppt und die alte Datenbank beiseitegelegt. Das
+Volume bleibt: Darin liegen auch die übrigen Sicherungen und unter `dateien/` die Originale der
+Importe, die in keiner Sicherung der Datenbank stecken.
 Danach prüft Soll die Audit-Kette jedes Betriebs und nennt das Ergebnis; findet die Prüfung etwas,
 ist die Datenbank trotzdem wiederhergestellt, der Befehl endet aber mit Code 1.
 
-Mit Docker Compose, die Sicherung als Datei neben `compose.yaml`:
+Originale, die älter als 24 Stunden sind und die die eingespielte Datenbank nicht nennt, also die von
+Importen nach der Sicherung, verschiebt der Server nach dem Start nach `dateien/papierkorb/` und
+löscht sie dort nach 30 Tagen. Spielst du bis dahin eine Datenbank ein, die sie nennt, legt er sie
+von selbst zurück.
+
+Mit Docker Compose:
 
 ```sh
-# die Sicherung aus dem Volume holen (oder aus dem Backup des Rechners nehmen)
-docker compose cp soll:/data/backups/soll-2026-11-20T03-15-07Z.db ./sicherung.db
 docker compose down
-# erst jetzt, wenn die Sicherung außerhalb des Volumes liegt: die alten Daten entfernen
-docker volume rm soll_daten
-docker compose run --rm -v ./sicherung.db:/sicherung.db:ro soll restore /sicherung.db
+# die alte Datenbank beiseitelegen, in einen Ordner mit Datum im Volume
+# (auf einem neuen Rechner ohne alte Daten weglassen)
+docker run --rm -v soll_daten:/data docker.io/library/busybox \
+  sh -c 'alt=/data/alt-$(date +%Y%m%d-%H%M%S) && mkdir $alt && mv /data/soll.db* $alt/'
+docker compose run --rm soll restore /data/backups/soll-auto-2026-11-20T02-15-07Z.db
 docker compose up -d
 ```
 
-Mit Podman ebenso: `systemctl --user stop soll`, `podman volume rm soll`, dann
-`podman run --rm -v soll:/data -v ./sicherung.db:/sicherung.db:ro docker.io/tristanteu/soll:latest restore /sicherung.db`
-und `systemctl --user start soll`.
+Liegt die Sicherung außerhalb des Volumes, etwa aus dem Backup des Rechners:
+`docker compose run --rm -v ./sicherung.db:/sicherung.db:ro soll restore /sicherung.db`. Stimmt danach
+alles, löschst du den Ordner `/data/alt-…` auf demselben Weg.
+
+Mit Podman ebenso, zwischen `systemctl --user stop soll` und `systemctl --user start soll`; statt
+`docker compose run --rm soll` steht dann `podman run --rm -v soll:/data docker.io/tristanteu/soll:latest`,
+und das Volume heißt `soll`.
 
 Die Ausgabe ist eine Zeile JSON:
 
 ```json
 {"msg":"restored","ziel":"/data/soll.db","betriebe":[{"betriebId":"…","befunde":0}]}
 ```
+
+Klappt es nicht, steht der Grund in `grund`. Die Sicherung ist nur bei `kaputt` beschädigt; bei
+`neuere_version` hat eine neuere Version von Soll sie geschrieben (dann die nehmen), bei
+`nicht_schreibbar` darf Soll nicht ins Datenverzeichnis schreiben, oder der Platz reicht nicht, bei
+`nicht_lesbar` darf der Benutzer des Images (65532) die Sicherung nicht lesen (`chmod o+r`).
 
 Gestartet wird mit demselben `SOLL_SECRET_KEY` wie zur Zeit der Sicherung. Eine Sicherung aus
 einer älteren Version bringt der Server beim Start auf den neuesten Stand; eine aus einer neueren

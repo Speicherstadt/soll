@@ -25,6 +25,8 @@ export type NeuesModell = {
   pausenabzug?: boolean | undefined;
   /** The surcharges it pays in basis points (S-207); a rate not set is not paid */
   zuschlagssaetze?: Zuschlagssaetze | undefined;
+  /** Leave a year in half days; null or left out: the statutory minimum (§ 3 Abs. 1 BUrlG) */
+  urlaubHalbtage?: number | null | undefined;
   /** The first day it holds; today in Europe/Berlin if not given */
   gueltigAb?: string | undefined;
 };
@@ -68,6 +70,7 @@ export const modellAnlegen = (schreibDb: SchreibDb, kontext: Kontext, neu: Neues
         minijob: neu.minijob,
         pausenabzug: neu.pausenabzug ?? false,
         zuschlagssaetze: JSON.stringify(neu.zuschlagssaetze ?? {}),
+        urlaubHalbtage: neu.urlaubHalbtage ?? null,
         gueltigAb: neu.gueltigAb ?? tagInBerlin(kontext.jetzt),
         angelegtAm: kontext.jetzt,
       }),

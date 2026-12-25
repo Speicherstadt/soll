@@ -7,10 +7,10 @@ import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { befundKurz } from "./befunde.ts";
 import { BefundIcon } from "./block.tsx";
+import { PLAN_AENDERT } from "./quelle.ts";
 import {
   type Aktion,
   aktionenFuer,
-  TAUSCH_AENDERT,
   type TauschAnsicht,
   tauschAblehnen,
   tauschAnbieten,
@@ -88,12 +88,15 @@ const Eintrag = (props: {
 );
 
 /** The owner's setting: a takeover holds at once while the check finds no Verstoß */
-const OhneFreigabe = (props: { wert: boolean; onWert: (wert: boolean) => void }) => (
+const OhneFreigabe = (props: {
+  wert: boolean;
+  onWert: (wert: boolean, feld: HTMLInputElement) => void;
+}) => (
   <Checkbox
     class="flex items-start gap-2"
     boxClass="mt-1"
     checked={props.wert}
-    onChange={(event) => props.onWert(event.currentTarget.checked)}
+    onChange={(event) => props.onWert(event.currentTarget.checked, event.currentTarget)}
   >
     {m.plan_tausch_ohne_freigabe()}
   </Checkbox>
@@ -111,11 +114,17 @@ export const TauschBereich = (props: { ich: Ich; inhaber: boolean }) => {
   const [abzulehnen, setAbzulehnen] = createSignal<TauschAnsicht | null>(null);
   const [fehler, setFehler] = createSignal("");
   // the swaps and the weeks load again after each step, whether the server took it or not
-  const schritt = schreiben(() => TAUSCH_AENDERT, { immer: true });
+  const schritt = schreiben(() => PLAN_AENDERT, { immer: true });
   /** Sends a step and answers what went wrong, in words, or nothing */
   const senden = async (auftrag: () => Promise<Antwort<unknown>>): Promise<string> => {
     const antwort = await schritt.mutate(auftrag);
     return antwort.ok ? "" : fehlerText(antwort.fehler);
+  };
+  const regelSetzen = async (wert: boolean, feld: HTMLInputElement) => {
+    const text = await senden(() => tauschregelSetzen(wert));
+    // refused: the box shows the setting that holds
+    if (text) feld.checked = !wert;
+    setFehler(text);
   };
   const ausfuehren = async (tausch: TauschAnsicht, aktion: Aktion) => {
     if (aktion === "ablehnen") return setAbzulehnen(tausch);
@@ -141,7 +150,7 @@ export const TauschBereich = (props: { ich: Ich; inhaber: boolean }) => {
         <Show when={props.inhaber}>
           <OhneFreigabe
             wert={geladen()?.ohneFreigabe ?? false}
-            onWert={(wert) => void senden(() => tauschregelSetzen(wert)).then(setFehler)}
+            onWert={(wert, feld) => void regelSetzen(wert, feld)}
           />
         </Show>
         <Fehler text={fehler() || (buch.data.ok ? "" : m.laden_fehler())} />
@@ -169,6 +178,7 @@ export const TauschBereich = (props: { ich: Ich; inhaber: boolean }) => {
             kollegen={jetzt().kollegen}
             anbieten={tauschAnbieten}
             senden={senden}
+            laeuft={schritt.isPending}
             onSchliessen={() => setAnbieten(false)}
           />
         )}
@@ -179,6 +189,7 @@ export const TauschBereich = (props: { ich: Ich; inhaber: boolean }) => {
             tausch={tausch()}
             ablehnen={tauschAblehnen}
             senden={senden}
+            laeuft={schritt.isPending}
             onSchliessen={() => setAbzulehnen(null)}
           />
         )}

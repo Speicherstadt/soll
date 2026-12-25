@@ -177,7 +177,8 @@ Die Frist beginnt mit dem Ende des Kalenderjahres, in dem der Monat abgeschlosse
 abgeschlossen im November 2026, ohne Lohnbezug, wird am 1. Januar 2029 entfernt. Ein Monat, der nie
 abgeschlossen wurde, wird nicht entfernt.
 
-Der Server prüft das beim Start und dann alle sechs Stunden. Entfernt werden die Stempelungen des
+Der Server prüft das beim Start und dann alle sechs Stunden. Er entfernt einen Monat nach dem anderen
+und beantwortet dazwischen Anfragen, denn am 1. Januar werden alle Monate eines Jahres zugleich fällig. Entfernt werden die Stempelungen des
 Monats (jede Fassung einer korrigierten Stempelung mit; eine entfernte Stempelung mit dem Monat der Schicht, zu der sie gehörte), die in ihm gebuchten Gegeneinträge, die
 Bestätigungen und der Abschluss, die Abwesenheiten, die ganz in entfernten Monaten liegen (auch
 abgelehnte und zurückgezogene Anträge; eine Abwesenheit, die in einen noch aufbewahrten Monat reicht,
@@ -237,7 +238,7 @@ Arbeitszeit aus ist; die Prüfseite liegt außerhalb davon.
 | `POST /monat/bestaetigen` | `{ monat }`: der eigene Monat, wie er heute steht | selbst |
 | `POST /monat/abschliessen` | `{ monat, nutzerId, grund?, gesammelt? }`, schickt den Stundenzettel per Mail; Antwort mit `mail`; mit `gesammelt: true` (aus der Liste, eine Anfrage je Person, ohne `grund`) 409 `auffaellig` bei einem Befund oder ohne Soll; vor `abschliessbarAb` 409 `{ fehler: "schicht_kann_weiterlaufen", ab }` | Inhaber |
 | `POST /monat/gegeneintrag` | `{ nutzerId, tag, minuten, grund }` zu einem Tag eines abgeschlossenen Monats | Inhaber, Planer |
-| `POST /api/v1/pruefen` | `{ betriebId, pruefwert }` → `uebereinstimmend`, `abweichung` (mit `grund` und `tage`), `ausgesondert` (mit `monat`, `abgeschlossenAm`, `ausgesondertAm`, `jahre`), `unlesbar`, `unbekannt` | alle, ohne Anmeldung |
+| `POST /api/v1/pruefen` | `{ betriebId, pruefwert }` → `uebereinstimmend`, `abweichung` (mit `grund` und `tage`), `ausgesondert` (mit `monat`, `abgeschlossenAm`, `ausgesondertAm`, `jahre`), `unlesbar`, `unbekannt` | alle, ohne Anmeldung, höchstens 60 Aufrufe in der Minute je Adresse (429 `zu_viele`) |
 
 Die Tabelle `monatsabschluesse` hat je Schritt eine Zeile (`bestaetigt`, `abgeschlossen`) mit dem
 Inhalt als kanonischem JSON und seinem SHA-256; ein eindeutiger Index auf `sperrt` lässt je Person

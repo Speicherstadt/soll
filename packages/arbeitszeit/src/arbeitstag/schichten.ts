@@ -10,7 +10,15 @@ export type Stueck = { beginn: number; ende: number; minuten: number };
  * (Gehen to the next Kommen). Only a Ruhepause of at least 15 minutes is a break; a shorter one is
  * working time (§ 4 Satz 2 ArbZG; docs/regeln.md, R-04).
  */
-export type Pause = Stueck & { art: "gestempelt" | "luecke"; ruhepause: boolean };
+export type Pause = Stueck & {
+  art: "gestempelt" | "luecke";
+  ruhepause: boolean;
+  /**
+   * the whole minutes the break really lasted, where rounding work in the employee's favour made
+   * `minuten` less: a check must not find a break too short that was not (R-04)
+   */
+  dauerte?: number;
+};
 
 /** What is still open in a shift: from `faellig` on it is a finding (docs/regeln.md, R-01) */
 export type Offen = { art: "gehen" | "pause_ende"; seit: number; faellig: number };
@@ -28,6 +36,8 @@ export type Schicht = {
   arbeitsMinuten: number;
   pausenMinuten: number;
   offen: Offen | null;
+  /** the start and end as stamped, where they are not on whole minutes: the rest is measured from them (R-05) */
+  gestempelt?: { beginn: number; ende: number | null };
 };
 
 const MINUTE = 60_000;
@@ -47,7 +57,7 @@ export const LAENGSTE_SCHICHT = 24 * STUNDE;
  */
 const OFFEN_HOECHSTENS = 16 * STUNDE;
 /** § 4 Satz 2 ArbZG: Ruhepausen in blocks of at least 15 minutes */
-const KLEINSTE_RUHEPAUSE = 15;
+export const KLEINSTE_RUHEPAUSE = 15;
 
 /**
  * Walks a list and folds each element into the last entry of the result when `vereine` returns the
@@ -90,7 +100,13 @@ export const schichtgruppen = (stuecke: readonly Rohstueck[]): number[][] => {
   return gruppen;
 };
 
-type Minutenstueck = { beginn: number; ende: number | null; endetMit: Rohstueck["endetMit"] };
+type Minutenstueck = {
+  beginn: number;
+  ende: number | null;
+  endetMit: Rohstueck["endetMit"];
+  /** the same start and end to the millisecond, as stamped */
+  genau: { beginn: number; ende: number | null };
+};
 
 /**
  * Whole minutes in the employee's favour (CLAUDE.md: never round working time to their
@@ -104,6 +120,7 @@ const aufMinuten = (stuecke: readonly Rohstueck[]): Minutenstueck[] =>
       beginn: Math.floor(stueck.beginn / MINUTE) * MINUTE,
       ende: stueck.ende === null ? null : Math.ceil(stueck.ende / MINUTE) * MINUTE,
       endetMit: stueck.endetMit,
+      genau: { beginn: stueck.beginn, ende: stueck.ende },
     })),
     (stueck) => stueck,
     (vorher, stueck) =>
@@ -112,6 +129,7 @@ const aufMinuten = (stuecke: readonly Rohstueck[]): Minutenstueck[] =>
             beginn: vorher.beginn,
             ende: Math.max(stueck.ende, vorher.ende),
             endetMit: stueck.endetMit,
+            genau: { beginn: vorher.genau.beginn, ende: stueck.genau.ende },
           }
         : null,
   );
@@ -136,7 +154,13 @@ const pausenAus = (teile: readonly Minutenstueck[]): Pause[] =>
       const vor = teile[index] as Minutenstueck;
       const pause = stueck(vor.ende as number, nach.beginn);
       const art = vor.endetMit === "pause_beginn" ? "gestempelt" : "luecke";
-      return { ...pause, art, ruhepause: pause.minuten >= KLEINSTE_RUHEPAUSE };
+      const dauerte = Math.floor((nach.genau.beginn - (vor.genau.ende as number)) / MINUTE);
+      return {
+        ...pause,
+        art,
+        ruhepause: pause.minuten >= KLEINSTE_RUHEPAUSE,
+        ...(dauerte > pause.minuten ? { dauerte } : {}),
+      };
     })
     .filter((pause) => pause.minuten > 0);
 
@@ -199,15 +223,18 @@ export const schichtAus = (
   const pausen = pausenAus(teile);
   const bloecke = bloeckeAus(arbeit, pausen);
   const offen = offenAus(letztes, pauseLaeuft, tag, erstes.beginn);
+  const ende = offen === null ? letztes.ende : null;
+  const genau = { beginn: erstes.genau.beginn, ende: ende === null ? null : letztes.genau.ende };
   return {
     tag,
     beginn: erstes.beginn,
-    ende: offen === null ? letztes.ende : null,
+    ende,
     arbeit,
     pausen,
     bloecke,
     arbeitsMinuten: summe(bloecke),
     pausenMinuten: summe(pausen.filter((pause) => pause.ruhepause)),
     offen,
+    ...(genau.beginn === erstes.beginn && genau.ende === ende ? {} : { gestempelt: genau }),
   };
 };

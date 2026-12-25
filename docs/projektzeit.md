@@ -213,7 +213,8 @@ Arbeitszeit neben dem Stempelknopf, am Handy darunter; ohne (Solo) allein über 
 
 Die Person ändert, trägt nach und löscht ihre eigenen Buchungen, Inhaber und Planer die aller
 Personen. Eine Buchung von Hand ist abgeschlossen: Sie endet nach ihrem Beginn, nicht in der Zukunft
-und höchstens 24 Stunden danach (`422 spanne`). Buchungen derselben Person überschneiden sich nicht
+und höchstens 24 Stunden danach (`422 spanne`). Lief eine Stoppuhr länger, lassen sich Notiz, Auftrag
+und Tätigkeit trotzdem ändern; geprüft wird die Zeit erst, wenn man sie ändert. Buchungen derselben Person überschneiden sich nicht
 (`409 ueberschneidung`); aneinander anschließen dürfen sie. Eine laufende Buchung behält ihr offenes
 Ende; beendet wird sie mit Stoppen (`409 laeuft`).
 
@@ -230,7 +231,7 @@ Beginn das Ende der letzten beendeten Buchung des Tages vor; ohne eine solche bl
 
 **Abgerechnet** markieren Inhaber und Planer, von Hand oder mit der [Übergabe an Haben](#ubergabe-an-haben). Danach ist die
 Buchung gesperrt (`409 abgerechnet`), und sie behält den Satz, mit dem sie abgerechnet wurde: den Satz,
-der an ihrem Arbeitstag gilt, für eine abrechenbare Tätigkeit, sonst keinen. Eine spätere Änderung der
+der an ihrem Arbeitstag gilt, für eine abrechenbare Tätigkeit auf einem Auftrag, sonst keinen. Eine spätere Änderung der
 Sätze ändert keine Rechnung. Abgerechnet werden alle genannten Buchungen oder keine; eine laufende
 nicht.
 
@@ -284,8 +285,10 @@ eine andere Verbindung zwischen den Programmen gibt es nicht.
    „Kontakte lesen“ (`kontakte:lesen`) und „Leistungen anlegen“ (`leistungen:schreiben`) anlegen. In
    Soll trägt der Inhaber die Adresse von Haben (etwa `https://haben.example.de`, mit oder ohne
    `/api/v1`) und das Token ein. Soll speichert das Token mit `SOLL_SECRET_KEY` verschlüsselt und
-   zeigt es nie wieder; ändert man nur die Adresse, bleibt das Token. Erreicht man Haben über das
-   Internet, dann nur über `https`.
+   zeigt es nie wieder. Für eine andere Adresse trägt man das Token neu ein, damit es nie an einen
+   fremden Server geht. Soll ruft nur öffentliche Adressen über `https` ab. Liegt Haben im eigenen
+   Netz oder läuft es über `http`, gibt der Betreiber die Adresse mit `SOLL_IMPORT_ALLOWED_ORIGINS`
+   frei ([Installation](installation.md)).
 2. **Kunden lesen.** Soll liest die Kontakte aus Haben (ohne archivierte). Jeden verbindet man mit
    einem Kunden in Soll oder übernimmt ihn als neuen Kunden mit Name und Kundennummer. Ein Kontakt
    gehört zu höchstens einem Kunden. Nur die Buchungen verbundener Kunden gehen an Haben.
@@ -375,9 +378,11 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
   Stundennachweis) oder **abgerechnet**.
 - **Geld.** Inhaber und Planer sehen je Buchung den Betrag, wie im [Budget](#budgets): eine
   abgerechnete Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an
-  ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“, eine Tätigkeit, die der
-  Betrieb nicht abrechnet, hat keinen Betrag. Dazu kommen die Summe und die Summe **offen**: alles,
-  was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
+  ihrem Arbeitstag gilt. Ohne passenden Satz steht „nicht hinterlegt“. Interne Zeit, also eine Buchung
+  ohne Auftrag oder mit einer Tätigkeit, die der Betrieb nicht abrechnet, hat keinen Betrag, solange
+  sie nicht abgerechnet ist; ihr Stand kann trotzdem **offen** sein. Dazu kommen die Summe und die
+  Summe **offen**: die Beträge aller Buchungen, die noch nicht abgerechnet sind, auch was schon im
+  Nachweis steht. Fehlt einer Buchung der Satz,
   steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
 - **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl,
   abrechenbar und intern wie in der [Auslastung](#auslastung) gestapelt; ist der Zeitraum länger als 31 Tage, ein Balken je Woche ab Montag.
@@ -394,7 +399,7 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
 
 **CSV** enthält genau die gefilterten Buchungen, eine Zeile je Buchung, ohne Summenzeile, im Format
 der anderen Exporte (Semikolon, UTF-8 mit BOM, CRLF): Datum, Beginn, Ende, Kunde, Kundennummer,
-Auftrag, Auftragsnummer, Tätigkeit, abrechenbar, Person, Dauer in ganzen Minuten, Notiz und Stand,
+Auftrag, Auftragsnummer, Tätigkeit, abrechenbar (ohne Auftrag immer „nein“), Person, Dauer in ganzen Minuten, Notiz und Stand,
 für Inhaber und Planer dazu Satz und Betrag in Euro mit Komma (`85,00`); ohne Betrag bleibt die Zelle
 leer.
 
@@ -513,8 +518,8 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /auslastung/gebucht?monat=JJJJ-MM` | alle außer Geräten, nur ohne Modul Arbeitszeit | `eigene`: `gebuchtMinuten`, `abrechenbarMinuten`, `internMinuten` und `abrechenbarProzent` (von gebucht, `null` ohne Buchung) der Person selbst; sonst `403 arbeitszeit_an` |
 | `PUT /auslastung/einstellung` | Inhaber | `{ jePerson }`: schaltet die Auswertung je Person ein oder aus, Antwort `{ jePersonSeit }` (`null`: aus) |
 | `GET /haben/zugang` | Inhaber, Planer | `zugang`: `adresse`, `tokenGesetzt`, `geaendertAm`, oder `null`; nie das Token |
-| `PUT /haben/zugang` | Inhaber | `{ adresse, token? }`: hinterlegt den Zugang; ohne `token` bleibt das hinterlegte (`422 token_fehlt` beim ersten Mal) |
-| `DELETE /haben/zugang` | Inhaber | entfernt den Zugang; Übergebenes bleibt |
+| `PUT /haben/zugang` | Inhaber | `{ adresse, token? }`: hinterlegt den Zugang; ohne `token` bleibt bei gleicher Adresse das hinterlegte (sonst `422 token_fehlt`); nur mit Sitzung |
+| `DELETE /haben/zugang` | Inhaber | entfernt den Zugang; Übergebenes bleibt; nur mit Sitzung |
 | `GET /haben/kontakte` | Inhaber, Planer | `kontakte` aus Haben mit `id`, `name`, `kundennummer` und `kundeId` des verbundenen Kunden |
 | `POST /haben/kontakte/{kontaktId}` | Inhaber, Planer | `{ kundeId? }`: verbindet den Kunden (`200`) oder legt einen neuen an (`201`) |
 | `GET /haben/buchungen?projektId=&von=&bis=` | Inhaber, Planer | `kontaktId` des Kunden (`null`: nicht verbunden) und `buchungen` mit `stand` (`offen`, `wartet`, `gesendet`, `abgerechnet`), `fehler`, `meldung`, `leistungId` |
@@ -547,5 +552,5 @@ dazu), `409` mit `verwendet`, `archiviert`, `fest` (feste Tätigkeit), `doppelt`
 Haben antwortet unter `/haben` mit `409 haben_fehlt` (kein Zugang) oder `schluessel_falsch` (das Token
 lässt sich mit dem jetzigen `SOLL_SECRET_KEY` nicht entschlüsseln), `422 kunde_ohne_haben`,
 `kontakt_unbekannt`, `ohne_auftrag` (interne Zeit hat keinen Kunden) oder `zu_lang` (über 1.440 Minuten), und `502` mit `fehler`
-(`nicht_erreichbar`, `zugang_abgelehnt`, `recht_fehlt`, `abgelehnt`, `zu_viele`, `haben_fehler`) und
+(`nicht_erreichbar`, `adresse_intern`, `zugang_abgelehnt`, `recht_fehlt`, `abgelehnt`, `zu_viele`, `haben_fehler`) und
 `meldung`, dem Text von Haben, wenn Haben die Kontakte nicht liefert.

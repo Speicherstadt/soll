@@ -57,12 +57,30 @@ describe("R-23: Mindesturlaub und Teilurlaub", () => {
     expect(anspruch({ modelle: [modell("2020-01-01", MO_DO_8)] }).gesamtHalbtage).toBe(tage(16));
   });
 
-  it("Wartezeit am 31.12.: Eintritt 1.7., 20 days – 20 days, no Teilurlaub", () => {
+  it("Eintritt 1.7.: the six months end with the year, 6 full months – 10 days Teilurlaub", () => {
     const wert = anspruch({
       modelle: [modell("2026-07-01")],
       beschaeftigung: { eintritt: "2026-07-01" },
     });
+    expect(wert).toMatchObject({ art: "teil_a", zwoelftel: 6, gesamtHalbtage: tage(10) });
+  });
+
+  it("Eintritt 30.6.: the six months are over on 30.12. – 20 days", () => {
+    const wert = anspruch({
+      modelle: [modell("2026-06-30")],
+      beschaeftigung: { eintritt: "2026-06-30" },
+    });
     expect(wert).toMatchObject({ art: "voll", gesamtHalbtage: tage(20) });
+  });
+
+  it("Austritt am letzten Tag der Wartezeit: 1.2. – 31.7., 6 full months – 10 days; a day later 20", () => {
+    const bis = (austritt: "2026-07-31" | "2026-08-01") =>
+      anspruch({
+        modelle: [modell("2026-02-01")],
+        beschaeftigung: { eintritt: "2026-02-01", austritt },
+      });
+    expect(bis("2026-07-31")).toMatchObject({ art: "teil_b", gesamtHalbtage: tage(10) });
+    expect(bis("2026-08-01")).toMatchObject({ art: "voll", gesamtHalbtage: tage(20) });
   });
 
   it("Eintritt 2.7.: 20 days, 5 full months (2.7. – 1.12.) – 8,33 → 8,5 days", () => {

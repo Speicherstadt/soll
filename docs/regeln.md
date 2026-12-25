@@ -7,7 +7,8 @@ description: >-
 
 # Regelwerk
 
-Soll prüft jede Zeit gegen diese Regeln, beim Stempeln, beim Einplanen und zum Monatsabschluss.
+Soll prüft Zeiten gegen diese Regeln. Beim Stempeln und im Monat sind es Höchstarbeitszeit, Pausen
+und Ruhezeit (R-01 bis R-05) und die Krankmeldung (R-24).
 Beim Einplanen (S-502) gelten R-02 bis R-09, R-14 bis R-22 und R-32 für die geplanten Schichten,
 zusammen mit dem, was vor heute gestempelt ist; wie Soll eine geplante Schicht liest, steht im
 [Dienstplan](dienstplan.md#prufung-beim-einplanen). Jede
@@ -243,6 +244,9 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 - **Grenzwerte**: Arbeitszeit bis 6:00 keine Pause; über 6:00 bis 9:00 mindestens 30 min; über 9:00
   mindestens 45 min. Eine Unterbrechung unter 15 min zählt nicht als Pause, sondern als Arbeitszeit
   (das ändert auch die Dauer). Kein Block ohne Pause über 6:00.
+- **Sekunden**: Gemessen wird zwischen den Stempelungen, angefangene Minuten fallen
+  weg; die Rundung der Arbeitszeit verkürzt keine Pause. Was sie von einer genommenen Pause zur
+  Arbeitszeit macht, wird bezahlt, erhöht aber nicht die verlangte Pause.
 - **Je Schicht**: Soll misst § 4 an jeder Schicht für sich. Zwischen zwei Schichten eines Tages
   liegen mindestens 9 h (Grundbegriff „Schicht“), mehr als jede Pause, die das Gesetz verlangt.
   Eine Lücke zwischen zwei Paaren von mindestens 15 min ist eine Ruhepause wie eine gestempelte.
@@ -263,6 +267,8 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 | Verstoß | 14 min + 16 min Pause bei 8:00 Arbeit | Verstoß; die 14 min zählen als Arbeitszeit | § 4 Satz 2 ArbZG |
 | Verstoß | 8:00 bis 14:01 ohne Pause, dann 30 min | Verstoß „über 6 h ohne Pause“ | § 4 Satz 3 ArbZG |
 | ohne Pause | 8:00 bis 14:01 ohne Pause, dann Feierabend | Verstoß „Pause fehlt 30 min“ und Verstoß „über 6 h ohne Pause“ | § 4 Satz 1 und 3 ArbZG |
+| Sekunden | 8:00 Arbeit, eine Pause von 30:10 Minuten | kein Befund | § 4 Satz 1 ArbZG |
+| Sekunden | 5:49:50 Arbeit, eine Pause von 15:10 Minuten | kein Befund; die Pause zählt, auch wenn sie nach dem Runden 14 min hat | § 4 Satz 1 und 2 ArbZG |
 | zwei Schichten | Mo 5:00 – 8:00 und 17:00 – 21:00 (7:00 Arbeit) | kein Befund | § 4 Satz 1 ArbZG; Grundbegriff „Schicht“ |
 | über Mitternacht | Mo 20:00 – Di 4:30, Pause 23:45 – 0:15 | kein Befund, die Pause gehört zur Schicht vom Mo | § 4 Satz 1 ArbZG; Grundbegriff „Arbeitstag“ |
 | Herbst | Sa 24.10.2026 22:00 – So 5:00 ohne Pause (8:00 echte Zeit) | Verstoß „Pause fehlt 30 min“ und „über 6 h ohne Pause“ für Sa | § 4 ArbZG; SoZV (Ende der Sommerzeit) |
@@ -285,6 +291,8 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   einen Ausgleich nach der Verkürzung (vorsichtige Auslegung). Auch die Ruhezeit nach dem letzten
   „Gehen“ zählt, sobald 12:00 vergangen sind, ehe die nächste Schicht beginnt. Ohne Branche am
   Betrieb gilt keine Verkürzung.
+- **Sekunden**: Gemessen wird zwischen den Stempelungen, angefangene Minuten fallen
+  weg; die Rundung der Arbeitszeit verkürzt keine Ruhezeit.
 - **Offene Schicht**: Das Ende einer offenen Schicht steht nicht fest (R-01); die Ruhezeit danach
   misst Soll erst nach dem „Gehen“. Ihr „Kommen“ beendet die Ruhezeit davor.
 - **Schwere**: Verstoß unter 11:00 (mit Branchenausnahme unter 10:00); mit Branchenausnahme zwischen
@@ -709,7 +717,7 @@ JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
 
 - **Norm**: § 11 Abs. 1 JArbSchG: 30 min bei mehr als 4,5 bis 6 h, 60 min bei mehr als 6 h, Blöcke
   ab 15 min; Abs. 2: frühestens 1 h nach Beginn, spätestens 1 h vor Ende, höchstens 4,5 h am Stück.
-- **Je Schicht** wie R-04: Arbeitszeit bis 4:30 keine Pause, über 4:30 bis 6:00 mindestens 30 min,
+- **Je Schicht** und nach Sekunden wie R-04: Arbeitszeit bis 4:30 keine Pause, über 4:30 bis 6:00 mindestens 30 min,
   über 6:00 mindestens 60 min; eine Unterbrechung unter 15 min ist Arbeitszeit; kein Block ohne Pause
   über 4:30. Die Lage prüft Soll an jeder Ruhepause einer Schicht, die eine Pause braucht: Beginn
   frühestens 1:00 nach dem Beginn der Schicht, Ende spätestens 1:00 vor ihrem Ende.
@@ -948,7 +956,7 @@ Soll prüft deshalb vorsichtig: Mitteilung am Montag reicht für eine Schicht ab
   nicht da), steht der Rest seines Jahres unter null, bis der Urlaub des Folgejahres feststeht.
   Ebenso zählt ein Jahr, das eine Korrektur unter null bringt (ein Vorgriff aus dem alten Tool),
   gegen den Urlaub der anderen Jahre, den ältesten zuerst.
-- **Schwere**: Hinweis am Arbeitszeitmodell; Hinweis auf Verfall (S-208) zum 31. März, für
+- **Schwere**: Hinweis zum Arbeitszeitmodell (berechnet, in der App noch nicht angezeigt); Hinweis auf Verfall (S-208) zum 31. März, für
   übertragenen Teilurlaub nach § 7 Abs. 3 Satz 4 BUrlG zum 31. Dezember des Folgejahres.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -959,8 +967,10 @@ Soll prüft deshalb vorsichtig: Mitteilung am Montag reicht für eine Schicht ab
 | Teilurlaub | Eintritt 1.8., 20 Tage, 5 volle Monate | 5 × 20 ÷ 12 = 8,33 → 8,5 Tage (nicht abgerundet; Soll führt halbe Tage und rundet zugunsten der Person auf) | § 5 Abs. 1 Buchst. a, Abs. 2 BUrlG; BAG, 26.01.1989, 8 AZR 730/87 |
 | Rundung | Austritt 30.4. nach erfüllter Wartezeit, 20 Tage, 4 volle Monate: 6,67 | 7 Tage | § 5 Abs. 1 Buchst. c, Abs. 2 BUrlG |
 | Wartezeit | Eintritt 1.6., 20 Tage, 7 volle Monate (Wartezeit am 30.11. erfüllt) | 20 Tage, kein Teilurlaub | §§ 4, 5 Abs. 1 Buchst. a BUrlG |
+| Austritt mit der Wartezeit | Eintritt 1.2., Austritt 31.7., 20 Tage, 6 volle Monate | 6 × 20 ÷ 12 = 10 Tage; Austritt 1.8.: 20 Tage | §§ 4, 5 Abs. 1 Buchst. b BUrlG |
+| ohne feste Tage | Minijob nach Plan, 24 Urlaubstage am Modell | „nicht hinterlegt“ | § 3 Abs. 1 BUrlG (Arbeitstage je Woche unbekannt) |
 | 4-Tage-Woche | Modell Mo–Do ohne eigenen Urlaub, ganzes Jahr | 16 Tage | § 3 Abs. 1 BUrlG (24 × 4 ÷ 6) |
-| Wartezeit am 31.12. | Eintritt 1.7., 20 Tage, Wartezeit am 31.12. erfüllt | 20 Tage, kein Teilurlaub | § 4 BUrlG; §§ 187 Abs. 2, 188 Abs. 2 BGB |
+| Eintritt 1.7. | 20 Tage, 6 volle Monate; der volle Urlaub entsteht erst nach den sechs Monaten, also am 1.1. | 6 × 20 ÷ 12 = 10 Tage | §§ 4, 5 Abs. 1 Buchst. a BUrlG; BAG, 17.11.2015, 9 AZR 179/15 |
 | Eintritt 2.7. | 20 Tage, 5 volle Monate (2.7. – 1.12.), Wartezeit erst am 1.1. erfüllt | 5 × 20 ÷ 12 = 8,33 → 8,5 Tage | § 5 Abs. 1 Buchst. a, Abs. 2 BUrlG |
 | Monatsmitte | Eintritt 15.8., 20 Tage, 4 volle Monate (15.8. – 14.12.) | 4 × 20 ÷ 12 = 6,67 → 7 Tage | § 5 Abs. 1 Buchst. a, Abs. 2 BUrlG; § 188 Abs. 2 BGB |
 | vor der Wartezeit | Eintritt 1.2., Austritt 30.6., 20 Tage, 5 volle Monate | 8,5 Tage | § 5 Abs. 1 Buchst. b BUrlG |

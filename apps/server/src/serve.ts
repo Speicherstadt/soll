@@ -6,13 +6,14 @@ import { createAuth } from "./auth/auth.ts";
 import { clientIpErmittler, mitClientIp } from "./auth/client-ip.ts";
 import { oeffneDatenbank } from "./db/oeffnen.ts";
 import { parseEnv } from "./env.ts";
-import { aussonderungsSchleife } from "./modules/arbeitszeit/index.ts";
+import { aussonderungsSchleife, originaldateienAufraeumen } from "./modules/arbeitszeit/index.ts";
 import {
   erinnerungsSchleife,
   pushPerFetch,
   vapidKontakt,
   vapidLaden,
 } from "./modules/erinnerungen/index.ts";
+import { habenHolen } from "./modules/haben/index.ts";
 import { smtpMailer } from "./modules/mail/index.ts";
 import { DATENBANK } from "./modules/sicherung/index.ts";
 import { sicherungsSchleife } from "./modules/sicherung/taeglich.ts";
@@ -81,6 +82,10 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
 
   // the original files of imports beside the database (S-701)
   const dateien = dateispeicher({ verzeichnis: () => join(env.dataDir, "dateien") });
+  // inside `dateien`, so a file moves within one disk; the storage lists only its own folders
+  const papierkorb = dateispeicher({
+    verzeichnis: () => join(env.dataDir, "dateien", "papierkorb"),
+  });
   const app = createApp({
     log: (line) => console.log(line),
     now: Date.now,
@@ -96,6 +101,8 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     // messages about the plan go the same way as the reminders (S-503)
     push: { vapid, kontakt, senden: pushPerFetch },
     dateien,
+    // a business's Haben (S-606): public https only, unless the operator allows an origin
+    habenFetch: habenHolen(env.importErlaubt),
     // Clockodo's API for imports (S-703); another address only for a stand-in in the e2e tests
     clockodo: { fetch, basis: env.clockodoApi ?? CLOCKODO_API },
     // Kimai instances for imports (S-705): public https only, unless the operator allows an origin
@@ -134,8 +141,12 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   // let someone in and has expired (#217)
   const log = (zeile: string) => console.log(zeile);
   aussonderungsSchleife(db, schreibDb, Date.now, log, undefined, {
-    dateiLoeschen: (sha) => void dateien.entfernen(sha),
-    danach: () => void abgelaufenesLoeschen(db, schreibDb, Date.now(), log),
+    danach: () => {
+      void abgelaufenesLoeschen(db, schreibDb, Date.now(), log);
+      originaldateienAufraeumen(db, dateien, papierkorb, Date.now()).catch((fehler) =>
+        log(JSON.stringify({ msg: "dateien aufräumen fehlgeschlagen", fehler: String(fehler) })),
+      );
+    },
   });
 
   // A checked backup a day, only when the operator asks for it (#218)

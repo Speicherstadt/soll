@@ -92,7 +92,10 @@ describe("projekteUebersichtDaten", () => {
       aktiveTaetigkeiten: 2,
       abrechenbareTaetigkeiten: 1,
       abrechenbarProzent: 50,
-      taetigkeitNamen: ["Montage", "Intern"],
+      ersteTaetigkeiten: [
+        expect.objectContaining({ taetigkeitId: "t1", name: "Montage" }),
+        expect.objectContaining({ taetigkeitId: "t2", fest: true }),
+      ],
     });
   });
 });

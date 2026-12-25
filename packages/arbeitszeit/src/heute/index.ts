@@ -1,6 +1,8 @@
 export type { Ausblick } from "./ausblick.ts";
 export {
   aktuellerTag,
+  mitRuheBefunden,
+  naechstePause,
   type Stempelzustand,
   type TagesBefund,
   type Tagesstand,

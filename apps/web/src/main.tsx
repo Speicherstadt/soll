@@ -5,12 +5,15 @@ import { abfrageCache } from "./abfragen/client.ts";
 import { applyLocale } from "./i18n.ts";
 import { liesThema, wendeThemaAn } from "./rahmen/theme.ts";
 import { routeTree } from "./routeTree.gen.ts";
+import { beiSpaeterAbsage } from "./sitzung/sitzung.ts";
 import "./styles.css";
 
 const router = createRouter({
   routeTree,
   ...(import.meta.env.VITE_DEMO === "1" ? { history: createHashHistory() } : {}),
 });
+
+beiSpaeterAbsage(() => void router.invalidate());
 
 declare module "@tanstack/solid-router" {
   interface Register {

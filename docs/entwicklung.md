@@ -218,7 +218,10 @@ Ladern aus Effekt und Signal:
   und die neuen Daten erscheinen zusammen; `isPending` der Mutation sperrt den Knopf solange.
 - Ein Client für die ganze App (`abfragen/client.ts`, in `main.tsx` bereitgestellt): kein
   Wiederholen, Abfragen auch offline (sie kommen als „kein Netz“ zurück), kein Neuladen bei Fokus
-  oder Netzwechsel, weil ein Terminal den Fokus ständig wechselt. Der Cache gehört einer Person in
+  oder Netzwechsel, weil ein Terminal den Fokus ständig wechselt. Nur der Tag auf Heute und unter
+  Zeiten (`zeiten/quelle.ts`) lädt neu, sobald die App wieder zu sehen ist, damit ein Stempel vom
+  Terminal erscheint, und nach einem Laden ohne Netz, sobald das Netz zurück ist, sonst alle 15
+  Sekunden; das Terminal selbst fragt ihn nie ab. Der Cache gehört einer Person in
   einem Betrieb; beim Abmelden oder Wechsel leert ihn `sitzung.ts`.
 - Die Offline-Warteschlange von Heute (S-305, `apps/web/src/offline/`) bleibt eigen; nach dem
   Senden macht sie den Tag ungültig.
@@ -266,6 +269,10 @@ Das Schema steht in `apps/server/src/db/schema.ts`, größere Bereiche in Dateie
 `apps/server/src/db/schema/`, die `schema.ts` weitergibt. Nach einer Änderung erzeugt
 `bun run db:generate` die Migration und die Datei, die sie ins Programm einbettet; eine schon
 eingecheckte Migration wird nie geändert.
+
+Eine neue Spalte an einer Tabelle der [Audit-Kette](audit-kette.md) steht zusätzlich mit ihrem
+Vorgabewert in `NEUE_SPALTEN` (`apps/server/src/modules/audit/tabellen.ts`); ein Test verlangt das.
+Sonst gälten nach dem Update alle Zeilen als geändert, die es vor der Spalte schon gab.
 
 Laufen Pull Requests nebeneinander, stoßen die Nummern der Migrationen zusammen. Dann bleiben
 `drizzle/` und `drizzle/meta/` von `main` unverändert; die eigene Migration des Branches und ihr

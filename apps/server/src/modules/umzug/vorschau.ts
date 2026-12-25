@@ -28,7 +28,7 @@ import { standorteLesen } from "../standorte/index.ts";
 import { type Vorschaubefund, vorschauBefunde } from "./befunde.ts";
 import { dateiLesen } from "./datei.ts";
 import { ARTEN, type Art } from "./plan-typen.ts";
-import { erfassteMitglieder } from "./stand.ts";
+import { buchendeMitglieder, erfassteMitglieder } from "./stand.ts";
 import { MAX_LISTE } from "./uebernahme.ts";
 
 /*
@@ -104,7 +104,9 @@ export const vorschau = (
 ): Vorschau => {
   const gelesen = dateiLesen(eingabe.quelle, eingabe.datei.bytes, eingabe.spalten);
   const { daten } = gelesen;
-  const mitglieder = erfassteMitglieder(db, betriebId).map(({ nutzerId, name }) => ({
+  // external staff only book project time, so they are offered for a file with bookings
+  const waehlbar = daten.buchungen.length > 0 ? buchendeMitglieder : erfassteMitglieder;
+  const mitglieder = waehlbar(db, betriebId).map(({ nutzerId, name }) => ({
     nutzerId,
     name,
   }));

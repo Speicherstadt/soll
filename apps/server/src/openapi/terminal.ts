@@ -13,7 +13,8 @@ export const TERMINAL: readonly Operation[] = unter("/api/v1/terminal", "Termina
   {
     methode: "put",
     pfad: "/pins/:nutzerId",
-    zusammenfassung: "Die PIN einer Person setzen (Inhaber), 6 bis 8 Ziffern, im Betrieb einmalig",
+    zusammenfassung:
+      "Die PIN einer Person setzen (Inhaber, nur mit Sitzung), 6 bis 8 Ziffern, im Betrieb einmalig",
     koerper: pins.neuePinSchema,
   },
   {
@@ -26,18 +27,19 @@ export const TERMINAL: readonly Operation[] = unter("/api/v1/terminal", "Termina
   {
     methode: "post",
     pfad: "/geraete",
-    zusammenfassung: "Ein Tablet anlegen und seinen Kopplungscode erhalten (Inhaber)",
+    zusammenfassung:
+      "Ein Tablet anlegen und seinen Kopplungscode erhalten (Inhaber, nur mit Sitzung)",
     koerper: terminals.kopplungSchema,
   },
   {
     methode: "delete",
     pfad: "/geraete/:terminalId",
-    zusammenfassung: "Ein Tablet sofort widerrufen (Inhaber)",
+    zusammenfassung: "Ein Tablet sofort widerrufen (Inhaber, nur mit Sitzung)",
   },
   {
     methode: "post",
     pfad: "/geraete/:terminalId/entsperren",
-    zusammenfassung: "Die Sperre eines Tablets aufheben (Inhaber)",
+    zusammenfassung: "Die Sperre eines Tablets aufheben (Inhaber, nur mit Sitzung)",
   },
   {
     methode: "get",
@@ -47,12 +49,13 @@ export const TERMINAL: readonly Operation[] = unter("/api/v1/terminal", "Termina
   {
     methode: "post",
     pfad: "/ausweise/:nutzerId",
-    zusammenfassung: "Einen QR-Code für eine Person ausstellen, einmal angezeigt (Inhaber)",
+    zusammenfassung:
+      "Einen QR-Code für eine Person ausstellen, einmal angezeigt (Inhaber, nur mit Sitzung)",
   },
   {
     methode: "delete",
     pfad: "/ausweise/:nutzerId",
-    zusammenfassung: "Den QR-Code einer Person entziehen (Inhaber)",
+    zusammenfassung: "Den QR-Code einer Person entziehen (Inhaber, nur mit Sitzung)",
   },
   {
     methode: "get",
@@ -64,13 +67,14 @@ export const TERMINAL: readonly Operation[] = unter("/api/v1/terminal", "Termina
     methode: "post",
     pfad: "/karten",
     zusammenfassung:
-      "Eine NFC-Karte eintragen: einfache Karte mit UID oder NTAG 424 DNA mit UID und Schlüsseln (Inhaber)",
+      "Eine NFC-Karte eintragen: einfache Karte mit UID oder NTAG 424 DNA mit UID und Schlüsseln (Inhaber, nur mit Sitzung)",
     koerper: karten.karteSchema,
   },
   {
     methode: "delete",
     pfad: "/karten/:karteId",
-    zusammenfassung: "Eine NFC-Karte sofort entziehen, ihre Schlüssel werden gelöscht (Inhaber)",
+    zusammenfassung:
+      "Eine NFC-Karte sofort entziehen, ihre Schlüssel werden gelöscht (Inhaber, nur mit Sitzung)",
   },
 ]);
 

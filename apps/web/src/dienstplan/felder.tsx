@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { TimePicker } from "@soll/ui";
-import { createUniqueId, For, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { minuteAus } from "../zeiten/aktionen.ts";
 import { minutenText } from "./text.ts";
@@ -28,27 +28,50 @@ export const Feld = (props: {
   );
 };
 
-/** A time on the Berlin clock, as minutes after midnight */
+/** Begin and end as a form holds them: null while the text typed is no time */
+export type Zeiten = { beginnMinute: number | null; endeMinute: number | null };
+
+/** Whether both times of a form are times, so it can be saved */
+export const zeitenGueltig = <T extends Zeiten>(
+  werte: T,
+): werte is T & { beginnMinute: number; endeMinute: number } =>
+  werte.beginnMinute !== null && werte.endeMinute !== null;
+
+/**
+ * A time on the Berlin clock, as minutes after midnight; null while what is typed is no time. The
+ * text stays as typed until the field is left: "100" on the way to "1000" is a time already
+ */
 export const ZeitFeld = (props: {
   label: string;
-  minute: number;
-  onMinute: (minute: number) => void;
-}) => (
-  <Feld
-    label={props.label}
-    kind={(id) => (
-      <TimePicker
-        id={id}
-        required
-        value={minutenText(props.minute)}
-        onValue={(wert) => {
-          const minute = minuteAus(wert);
-          if (minute !== null) props.onMinute(minute);
-        }}
-      />
-    )}
-  />
-);
+  minute: number | null;
+  onMinute: (minute: number | null) => void;
+}) => {
+  const [getippt, setGetippt] = createSignal("");
+  // a minute the text does not stand for came from outside, e.g. from a template
+  const text = () =>
+    props.minute === null || minuteAus(getippt()) === props.minute
+      ? getippt()
+      : minutenText(props.minute);
+  return (
+    <Feld
+      label={props.label}
+      kind={(id) => (
+        <TimePicker
+          id={id}
+          required
+          value={text()}
+          onValue={(wert) => {
+            setGetippt(wert);
+            props.onMinute(minuteAus(wert));
+          }}
+          onVerlassen={() => {
+            if (props.minute !== null) setGetippt(minutenText(props.minute));
+          }}
+        />
+      )}
+    />
+  );
+};
 
 /** A whole number within limits: minutes of a break, people of a need (no fractions, CLAUDE.md) */
 export const ZahlFeld = (props: {

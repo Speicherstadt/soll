@@ -4,7 +4,7 @@ import type { SQLiteColumn } from "drizzle-orm/sqlite-core";
 import type { Db } from "../../db/oeffnen.ts";
 import { auditGlieder, auditInhalte, auditKoepfe } from "../../db/schema.ts";
 import { GENESIS, gliedHash, kanonisch, sha256 } from "./hash.ts";
-import { kettenTabellen, type TabellenName, zeilenId } from "./tabellen.ts";
+import { kettenTabellen, NEUE_SPALTEN, type TabellenName, zeilenId } from "./tabellen.ts";
 
 /** What the check found; an empty list means the chain and the rows agree */
 export type Befund =
@@ -68,6 +68,20 @@ const kopfPruefen = (db: Db, betriebId: string, glieder: readonly Glied[]): Befu
     : [{ art: "kopf", grund: "abweichend" }];
 };
 
+/** The row without the columns that came later and still hold what their migration gave them */
+const vorNeuenSpalten = (name: TabellenName, zeile: Record<string, unknown>) => {
+  const neu = NEUE_SPALTEN[name] ?? {};
+  return Object.fromEntries(
+    Object.entries(zeile).filter(([spalte, wert]) => !(spalte in neu && neu[spalte] === wert)),
+  );
+};
+
+/** Whether the row is the one its last link names, as it is or as it was before a new column */
+const entspricht = (name: TabellenName, zeile: Record<string, unknown>, hash: string): boolean =>
+  [zeile, vorNeuenSpalten(name, zeile)].some(
+    (stand) => hashOderNull(() => sha256(kanonisch(stand))) === hash,
+  );
+
 /** Every row must match the content hash of its last link; a row deleted past the chain shows too */
 const zeilenPruefen = (db: Db, betriebId: string, glieder: readonly Glied[]): Befund[] =>
   (Object.keys(kettenTabellen) as TabellenName[]).flatMap((name) => {
@@ -88,7 +102,7 @@ const zeilenPruefen = (db: Db, betriebId: string, glieder: readonly Glied[]): Be
       const glied = letzte.get(id);
       if (!glied || glied.aktion === "loeschen")
         return [{ art: "zeile", tabelle: name, zeile: id, grund: "ohne_glied" }];
-      return hashOderNull(() => sha256(kanonisch(zeile))) === glied.inhaltHash
+      return entspricht(name, zeile, glied.inhaltHash)
         ? []
         : [{ art: "zeile", tabelle: name, zeile: id, grund: "geaendert" }];
     });

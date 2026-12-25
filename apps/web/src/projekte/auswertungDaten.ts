@@ -21,9 +21,13 @@ export type AuswertungSuche = {
 
 type Summen = { minuten: number; cent: number; ohneSatz: boolean };
 
+/** Billable is what is on an order with a billable activity, internal all else (docs, "Auslastung") */
+export const abrechenbar = (b: AuswertungBuchung): boolean =>
+  b.auftrag !== null && b.taetigkeit.abrechenbar;
+
 /** Whether a billable booking has no rate (nicht hinterlegt): its group's amount is incomplete */
 export const ohneSatz = (buchungen: readonly AuswertungBuchung[]): boolean =>
-  buchungen.some((b) => b.taetigkeit.abrechenbar && b.cent === null);
+  buchungen.some((b) => abrechenbar(b) && b.cent === null);
 
 export type AuftragGruppe = Summen & {
   schluessel: string;

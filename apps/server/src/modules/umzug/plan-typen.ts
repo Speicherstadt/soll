@@ -139,6 +139,8 @@ export type GespeicherteAbwesenheit = {
   art: Abwesenheitsart;
   von: Tag;
   bis: Tag | null;
+  ersterHalb: boolean;
+  letzterHalb: boolean;
 };
 
 /** A shift an earlier import wrote, by its id in the old tool (S-706) */
@@ -159,6 +161,8 @@ export type Stand = {
   module: { arbeitszeit: boolean; projektzeit: boolean; dienstplan: boolean };
   /** members of the business who may have times and absences */
   mitglieder: ReadonlySet<string>;
+  /** members who may have bookings of project time: external staff too */
+  bucher: ReadonlySet<string>;
   /** the ids in the old tool that rows of this tool already carry, stamps and absences with the
    * person whose row it is */
   vorhanden: {

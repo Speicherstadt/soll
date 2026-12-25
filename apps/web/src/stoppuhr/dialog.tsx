@@ -6,7 +6,7 @@ import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
-import { lueckeStart, uhrzeitFeld } from "./dauer.ts";
+import { spanneStart, uhrzeitFeld } from "./dauer.ts";
 import { NotizEingabe } from "./notizEingabe.tsx";
 import type { BuchungFelder, StoppuhrAktionen, StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
@@ -36,14 +36,12 @@ export const BuchungDialog = (props: {
   const laeuft = () => buchung()?.ende === null;
   const eingabe = zeitEingabe(() => {
     const bearbeiten = props.bearbeiten;
-    if (bearbeiten.modus === "luecke") return lueckeStart(bearbeiten.luecke);
+    if (bearbeiten.modus === "luecke") return spanneStart(bearbeiten.luecke);
     if (bearbeiten.modus === "nachtragen") return { ...bearbeiten, ende: "" };
     const { beginn, ende } = bearbeiten.buchung;
-    return {
-      tag: tagInBerlin(beginn),
-      beginn: uhrzeitFeld(beginn),
-      ende: ende === null ? "" : uhrzeitFeld(ende),
-    };
+    // with the exact end: a stopwatch forgotten for more than a day keeps its span while the note changes
+    if (ende !== null) return spanneStart({ beginn, ende });
+    return { tag: tagInBerlin(beginn), beginn: uhrzeitFeld(beginn), ende: "" };
   });
   const absenden = async (event: SubmitEvent) => {
     event.preventDefault();

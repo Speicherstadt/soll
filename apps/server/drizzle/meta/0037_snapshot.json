@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "886ef9f9-9214-4b0a-8ccb-64c405d583ae",
+  "id": "02807210-90d5-4f6d-9f70-19a8ceb772a6",
   "prevId": "5779949c-a815-4984-9741-7e2c8a426615",
   "tables": {
     "arbeitszeitmodelle": {
@@ -72,6 +72,13 @@
           "notNull": true,
           "autoincrement": false,
           "default": "'{}'"
+        },
+        "urlaub_halbtage": {
+          "name": "urlaub_halbtage",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "gueltig_ab": {
           "name": "gueltig_ab",
@@ -1506,67 +1513,6 @@
             "nutzer_id"
           ],
           "name": "austritte_betrieb_id_nutzer_id_pk"
-        }
-      },
-      "uniqueConstraints": {},
-      "checkConstraints": {}
-    },
-    "stempelausnahmen": {
-      "name": "stempelausnahmen",
-      "columns": {
-        "betrieb_id": {
-          "name": "betrieb_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "nutzer_id": {
-          "name": "nutzer_id",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "ab": {
-          "name": "ab",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "bis": {
-          "name": "bis",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "eingetragen_von": {
-          "name": "eingetragen_von",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        },
-        "eingetragen_am": {
-          "name": "eingetragen_am",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false
-        }
-      },
-      "indexes": {},
-      "foreignKeys": {},
-      "compositePrimaryKeys": {
-        "stempelausnahmen_betrieb_id_nutzer_id_ab_pk": {
-          "columns": [
-            "betrieb_id",
-            "nutzer_id",
-            "ab"
-          ],
-          "name": "stempelausnahmen_betrieb_id_nutzer_id_ab_pk"
         }
       },
       "uniqueConstraints": {},

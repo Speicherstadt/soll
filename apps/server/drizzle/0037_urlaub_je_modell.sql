@@ -1,0 +1,1 @@
+ALTER TABLE `arbeitszeitmodelle` ADD `urlaub_halbtage` integer;

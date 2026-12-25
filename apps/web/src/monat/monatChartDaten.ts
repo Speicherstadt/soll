@@ -55,7 +55,8 @@ export const monatChartDaten = (zeilen: readonly Zeile[]): MonatChartDaten => {
 
     if (istMin > 0 || sollMin > 0) {
       hatDaten = true;
-      laufendMinuten += istMin - sollMin;
+      // without a Soll there is no balance to count, as in the month's sums
+      if (zeile.sollMinuten !== null) laufendMinuten += istMin - sollMin;
     }
 
     tage.push(Number.isFinite(tagNummer) ? tagNummer : tage.length + 1);

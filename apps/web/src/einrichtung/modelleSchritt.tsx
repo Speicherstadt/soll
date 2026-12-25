@@ -4,7 +4,9 @@ import { createSignal, For, Loading, Show } from "solid-js";
 import type { modellRouten } from "../../../server/src/routes/modelle.ts";
 import { abfrage, aenderung, daten, listeAendern } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
+import { tageText } from "../abwesenheiten/text.ts";
 import { type Antwort, anfrage, api, route } from "../api.ts";
+import { halbtageAus } from "../konten/eingabe.ts";
 import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
 import { Fehler } from "../rahmen/karte.tsx";
@@ -38,11 +40,15 @@ const modellBeschreibung = (modell: Modell) =>
   [
     wochenText(modell),
     lohnText(modell),
+    ...(modell.urlaubHalbtage === null
+      ? []
+      : [m.modell_urlaub_tage({ tage: tageText(modell.urlaubHalbtage) })]),
     ...(modell.pausenabzug ? [m.modell_pausenabzug()] : []),
   ].join(" · ");
 
 type Eingabe = Pick<Modell, "name" | "sollMinuten" | "lohnArt" | "lohnCent" | "minijob"> & {
   pausenabzug?: boolean;
+  urlaubHalbtage: number | null;
   zuschlagssaetze: NonNullable<ReturnType<typeof zuschlaegeAus>>;
 };
 
@@ -52,39 +58,66 @@ const MODELL_NEU = route<typeof modellRouten, "/", "$post">(PFAD.modelle);
 /** What a change to the models changes: the models as loaded (here and on Zeiten) */
 const MODELLE_AENDERT = [alle(PFAD.modelle)];
 
+type Feld = "stunden" | "lohn" | "urlaub";
+type Fehlstelle = { feld?: Feld; text: string };
+
+/** More days than a year has are a slip; the server refuses them */
+const HALBTAGE_MAX = 2 * 366;
+
+/** What the form says as a model, or the field that has to be corrected */
+const eingabeAus = (daten: FormData, vorlage: Vorlage): Omit<Eingabe, "name"> | Fehlstelle => {
+  // a field the template does not show counts as empty
+  const text = (feld: Feld) => String(daten.get(feld) ?? "").trim();
+  const minuten = vorlage.wochenMinuten > 0 ? minutenAus(text("stunden")) : 0;
+  const lohnCent = text("lohn") === "" ? null : centAus(text("lohn"));
+  const urlaubHalbtage = text("urlaub") === "" ? null : halbtageAus(text("urlaub"));
+  const zuschlagssaetze = zuschlaegeAus(daten);
+  if (minuten === null) return { feld: "stunden", text: m.fehler_stunden() };
+  if (lohnCent === null && text("lohn") !== "") return { feld: "lohn", text: m.fehler_betrag() };
+  if (
+    text("urlaub") !== "" &&
+    !(urlaubHalbtage !== null && urlaubHalbtage >= 0 && urlaubHalbtage <= HALBTAGE_MAX)
+  )
+    return { feld: "urlaub", text: m.fehler_urlaubstage() };
+  if (zuschlagssaetze === null) return { text: m.fehler_prozent() };
+  return {
+    sollMinuten: verteilen(minuten, vorlage.tage),
+    lohnArt: vorlage.lohnArt,
+    lohnCent,
+    minijob: vorlage.minijob,
+    pausenabzug: daten.get("pausenabzug") === "on",
+    zuschlagssaetze,
+    urlaubHalbtage,
+  };
+};
+
 /** A template: the owner changes only what differs (hours a week, the wage) and takes it */
 const VorlageKarte = (props: {
   vorlage: Vorlage;
   anlegen: (eingabe: Eingabe) => Promise<Antwort<Modell>>;
   arbeitet: boolean;
 }) => {
-  const [fehler, setFehler] = createSignal("");
+  const [fehler, setFehler] = createSignal<Fehlstelle | null>(null);
   const name = () => VORLAGE_NAMEN[props.vorlage.id]();
+  /** The message of one field */
+  const am = (feld: Feld) => {
+    const stelle = fehler();
+    return stelle?.feld === feld ? stelle.text : "";
+  };
   const absenden = async (event: SubmitEvent) => {
     event.preventDefault();
-    const daten = new FormData(event.currentTarget as HTMLFormElement);
-    const stunden = daten.get("stunden");
-    const minuten = stunden === null ? 0 : minutenAus(String(stunden));
-    const lohnText = String(daten.get("lohn")).trim();
-    const lohnCent = lohnText === "" ? null : centAus(lohnText);
-    const zuschlagssaetze = zuschlaegeAus(daten);
-    const pausenabzug = daten.get("pausenabzug") === "on";
-    if (minuten === null) return setFehler(m.fehler_stunden());
-    if (lohnCent === null && lohnText !== "") return setFehler(m.fehler_betrag());
-    if (zuschlagssaetze === null) return setFehler(m.fehler_prozent());
+    const formular = event.currentTarget as HTMLFormElement;
+    const eingabe = eingabeAus(new FormData(formular), props.vorlage);
+    if ("text" in eingabe) {
+      setFehler(eingabe);
+      if (eingabe.feld)
+        formular.querySelector<HTMLInputElement>(`[name="${eingabe.feld}"]`)?.focus();
+      return;
+    }
     // a second click while the first is on its way would create the model twice
     if (props.arbeitet) return;
-    const antwort = await props.anlegen({
-      name: name(),
-      sollMinuten: verteilen(minuten, props.vorlage.tage),
-      lohnArt: props.vorlage.lohnArt,
-      lohnCent,
-      minijob: props.vorlage.minijob,
-      pausenabzug,
-      zuschlagssaetze,
-    });
-    if (!antwort.ok) return setFehler(m.fehler_speichern());
-    setFehler("");
+    const antwort = await props.anlegen({ name: name(), ...eingabe });
+    setFehler(antwort.ok ? null : { text: m.fehler_speichern() });
   };
   return (
     <form
@@ -103,8 +136,10 @@ const VorlageKarte = (props: {
             hinweis={m.modell_stunden_hinweis()}
             name="stunden"
             inputmode="numeric"
-            value={dauerText(props.vorlage.wochenMinuten)}
+            // `value` would be written again with the message and undo what was typed
+            defaultValue={dauerText(props.vorlage.wochenMinuten)}
             required
+            fehler={am("stunden")}
           />
         </Show>
         <Input
@@ -112,7 +147,18 @@ const VorlageKarte = (props: {
           hinweis={m.modell_lohn_hinweis()}
           name="lohn"
           inputmode="decimal"
+          fehler={am("lohn")}
         />
+        {/* without fixed days there is no entitlement to compute, whatever stands here */}
+        <Show when={props.vorlage.wochenMinuten > 0}>
+          <Input
+            label={m.modell_urlaub()}
+            hinweis={m.modell_urlaub_hinweis()}
+            name="urlaub"
+            inputmode="decimal"
+            fehler={am("urlaub")}
+          />
+        </Show>
       </div>
       <ZuschlagFelder />
       <Checkbox name="pausenabzug" class="flex items-start gap-2.5 text-[14px]" boxClass="mt-1">
@@ -121,7 +167,7 @@ const VorlageKarte = (props: {
           <span class="text-[12px] text-muted-foreground">{m.modell_pausenabzug_hinweis()}</span>
         </span>
       </Checkbox>
-      <Fehler text={fehler()} />
+      <Fehler text={fehler()?.feld ? "" : (fehler()?.text ?? "")} />
       <Button type="submit" variant="outline" class="self-start" disabled={props.arbeitet}>
         {m.modell_uebernehmen({ name: name() })}
       </Button>
@@ -159,6 +205,10 @@ export const ModelleSchritt = (props: {
         })),
     },
   );
+  const weg = async (modell: Modell) => {
+    const antwort = await entfernen.mutate(modell);
+    setFehler(antwort.ok ? "" : m.fehler_entfernen({ name: modell.name }));
+  };
   const arbeitet = () => anlegen.isPending;
   // before the list has loaded, it is read as empty, as the page shows it
   const weiter = () =>
@@ -184,7 +234,7 @@ export const ModelleSchritt = (props: {
                   <Button
                     variant="icon"
                     aria-label={m.modell_entfernen({ name: modell.name })}
-                    onClick={() => void entfernen.mutate(modell)}
+                    onClick={() => void weg(modell)}
                   >
                     <Icon icon={Trash2} />
                   </Button>

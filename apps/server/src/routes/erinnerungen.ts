@@ -15,7 +15,7 @@ import {
 } from "../modules/erinnerungen/index.ts";
 import { zustellbar } from "../modules/mail/index.ts";
 import { adresseVon } from "../modules/mitglieder/index.ts";
-import { type Anfrage, recht } from "./kontext.ts";
+import { type Anfrage, nurSitzung, recht } from "./kontext.ts";
 import { koerper, kontextVon } from "./stempel-antwort.ts";
 
 const base64url = z
@@ -93,7 +93,7 @@ export const erinnerungRouten = (
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       return c.json(regelnSetzen(db, schreibDb, kontextVon(c, jetzt), eingabe.data));
     })
-    .post("/abos", async (c) => {
+    .post("/abos", nurSitzung, async (c) => {
       const eingabe = await koerper(c, aboSchema);
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       const abo = { endpoint: eingabe.data.endpoint, ...eingabe.data.keys };
@@ -104,7 +104,7 @@ export const erinnerungRouten = (
       });
       return c.json({ ok: true }, neu ? 201 : 200);
     })
-    .delete("/abos", async (c) => {
+    .delete("/abos", nurSitzung, async (c) => {
       const eingabe = await koerper(c, abmeldenSchema);
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       return aboEntfernen(db, schreibDb, kontextVon(c, jetzt), eingabe.data.endpoint)

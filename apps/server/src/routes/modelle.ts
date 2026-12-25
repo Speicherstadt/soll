@@ -30,6 +30,14 @@ export const modellSchema = z
     minijob: z.boolean(),
     pausenabzug: z.boolean().optional(),
     zuschlagssaetze: saetzeSchema.optional(),
+    // the most a year has: 366 days in half days
+    urlaubHalbtage: z
+      .number()
+      .int()
+      .min(0)
+      .max(2 * 366)
+      .nullable()
+      .optional(),
     gueltigAb: z.string().refine(istTag).optional(),
   })
   .strict();

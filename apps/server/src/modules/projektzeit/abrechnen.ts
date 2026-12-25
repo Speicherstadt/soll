@@ -9,11 +9,12 @@ import { taetigkeitLesen } from "./taetigkeiten.ts";
 export type Abgerechnet = { buchungId: string; centProStunde: number | null; betragCent: number };
 
 /**
- * The rate a booking is billed with: the rate in force on its working day for a billable activity,
- * none (null) for an activity the business does not bill or without a fitting rate (nicht
- * hinterlegt: Soll guesses no amount)
+ * The rate a booking is billed with: the rate in force on its working day for a billable activity on
+ * an order, none (null) for internal time, an activity the business does not bill or without a
+ * fitting rate (nicht hinterlegt: Soll guesses no amount)
  */
 const satzBeimAbrechnen = (db: Db, zeile: BuchungZeile): number | null => {
+  if (zeile.projektId === null) return null;
   if (!taetigkeitLesen(db, zeile.betriebId, zeile.taetigkeitId)?.abrechenbar) return null;
   const satz = satzFuer(db, zeile.betriebId, zeile);
   return satz.ok && satz.wert.art === "satz" ? satz.wert.centProStunde : null;

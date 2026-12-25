@@ -1,6 +1,6 @@
 import type { Stempelart } from "@soll/arbeitszeit";
 import { skipToken, useQuery } from "@tanstack/solid-query";
-import { createEffect, createSignal, onSettled, snapshot } from "solid-js";
+import { createEffect, createSignal, onSettled, snapshot, untrack } from "solid-js";
 import { PFAD } from "../abfragen/schluessel.ts";
 import { anfrage } from "../api.ts";
 import {
@@ -25,6 +25,8 @@ import type { Ausweis, Erkannt, Gestempelt, KioskStand, Kopplung } from "./typen
 
 /** How long a recognised person may choose before the kiosk goes back to the clock */
 export const ERKANNT_MS = 15_000;
+/** How long the camera looks for a code before the kiosk goes back to the clock and stops it */
+export const SCANNEN_MS = 60_000;
 /** How long the confirmation stays (DESIGN.md, "Terminal": back after 5 seconds) */
 export const GESTEMPELT_MS = 5_000;
 const TAKT_MS = 250;
@@ -40,7 +42,7 @@ export type Nfc = "aus" | "an" | "erlauben";
 export type Ansicht =
   | { art: "koppeln" }
   | { art: "bereit" }
-  | { art: "scannen" }
+  | { art: "scannen"; bis: number }
   | { art: "erkannt"; daten: Erkannt; ausweis: Ausweis; bis: number }
   | { art: "gestempelt"; daten: Gestempelt; bis: number }
   /** no network: the person chooses without their state, the stamp waits on the tablet (S-803) */
@@ -282,7 +284,13 @@ const kioskStand = (z: Zustand) => {
     },
     (neu) => {
       if (!neu) return;
-      if ("abgelehnt" in neu) return z.abgelehnt(neu.abgelehnt, neu.bereit);
+      if ("abgelehnt" in neu) {
+        // nobody asked for this answer: without a network it takes no person from what they are at
+        const ohneNetz = !neu.abgelehnt.ok && neu.abgelehnt.status === 0;
+        if (ohneNetz && untrack(z.ansicht).art !== "bereit") z.schlange.netz(0);
+        else z.abgelehnt(neu.abgelehnt, neu.bereit);
+        return;
+      }
       z.schlange.netz(200);
       // the key pair of the offline queue, registered on the first start of a pairing (S-803)
       if (neu.ausweisSchluessel && neu.kopplung)
@@ -333,7 +341,7 @@ export const kioskAblauf = () => {
     setNfc: z.setNfc,
     schlange: z.schlange,
     zurueck: z.zurueck,
-    scannen: () => z.setAnsicht({ art: "scannen" }),
+    scannen: () => z.setAnsicht({ art: "scannen", bis: Date.now() + SCANNEN_MS }),
     ...aufrufe,
   };
 };

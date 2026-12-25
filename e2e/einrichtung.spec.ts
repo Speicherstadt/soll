@@ -87,7 +87,7 @@ const modelleSchritt = async (page: Page, fall: Fall, pruefen: boolean) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(t("modelle_titel"));
   for (const modell of fall.modelle ?? []) {
     const karte = page.getByRole("form", { name: modell.vorlage });
-    await karte.getByRole("textbox").last().fill(modell.lohn);
+    await karte.getByLabel(/^(Gehalt im Monat|Stundenlohn) in Euro$/).fill(modell.lohn);
     await karte
       .getByRole("button", { name: t("modell_uebernehmen", { name: modell.vorlage }) })
       .click();

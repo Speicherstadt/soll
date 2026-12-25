@@ -53,20 +53,33 @@ const standVon = (db: Db, betriebId: string, { nutzerId }: Person, lage: Lage) =
       zeit: wert.seit,
       laufend: wert.tag,
     };
-  // left today, also at the end of a night shift that counts for yesterday
-  const ende = [heute, plusTage(heute, -1)]
+  // the last time they left, also at the end of a night shift that counts for yesterday
+  const enden = [heute, plusTage(heute, -1)]
     .map((t) => tagesstand(stempel, jetzt, t))
-    .map((stand) => (stand.ok ? stand.wert.ende : null))
-    .find((ende) => ende !== null && tagInBerlin(ende) === heute);
-  if (ende != null) return { stand: "gegangen" as const, zeit: ende, laufend: null };
-  if (lage.abwesend.has(nutzerId)) return { stand: "abwesend" as const, zeit: null, laufend: null };
-  // only a published shift that has begun: a draft is not yet anyone's plan (S-503)
-  const schicht = schichtquelle(db)(betriebId, nutzerId, plusTage(heute, -1), heute, false).find(
-    ({ tag, beginn, ende }) => beginn <= jetzt && (tag === heute || jetzt < ende),
+    .flatMap((stand) => (stand.ok && stand.wert.ende !== null ? [stand.wert.ende] : []));
+  const ende = enden.length > 0 ? Math.max(...enden) : null;
+  const abwesend = lage.abwesend.has(nutzerId);
+  // only a published shift that has begun and that they have not been to: a draft is not yet
+  // anyone's plan (S-503)
+  const schicht = schichtquelle(db)(
+    betriebId,
+    nutzerId,
+    plusTage(heute, -1),
+    heute,
+    false,
+  ).findLast(
+    ({ tag, beginn, ende: bis }) =>
+      beginn <= jetzt && (tag === heute || jetzt < bis) && (ende === null || ende <= beginn),
   );
-  return schicht
-    ? { stand: "erwartet" as const, zeit: schicht.beginn, laufend: null }
-    : { stand: "nicht_da" as const, zeit: null, laufend: null };
+  if (schicht && !abwesend)
+    return { stand: "erwartet" as const, zeit: schicht.beginn, laufend: null };
+  if (ende !== null && tagInBerlin(ende) === heute)
+    return { stand: "gegangen" as const, zeit: ende, laufend: null };
+  return {
+    stand: abwesend ? ("abwesend" as const) : ("nicht_da" as const),
+    zeit: null,
+    laufend: null,
+  };
 };
 
 /** The days of the last week before today that a finding of these months names, each once */

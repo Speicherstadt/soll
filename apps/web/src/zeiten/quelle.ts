@@ -15,7 +15,9 @@ export const TAG_AENDERT = [alle(PFAD.tag), alle(PFAD.monat), alle(PFAD.stoppuhr
 
 /** Loads "Heute im Betrieb" again without holding up the write that changed a stamp (#138) */
 export const betriebVeraltet = (client: QueryClient): void => {
-  void client.invalidateQueries({ queryKey: ressourcen.betriebHeute().schluessel });
+  const queryKey = ressourcen.betriebHeute().schluessel;
+  // cancel first: a first load still running has no data, and invalidating alone would keep it
+  void client.cancelQueries({ queryKey }).then(() => client.invalidateQueries({ queryKey }));
 };
 
 export type Anfrage = { datum?: string | undefined; nutzerId?: string | undefined };

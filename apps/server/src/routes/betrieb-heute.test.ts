@@ -11,6 +11,18 @@ const stempel = async (wer: Person, art: string, zeit: string) =>
 const stand = async (w: Weber, wer: Person) =>
   ((await lesen(w.jonas)).personen as Json[]).find((p) => p.nutzerId === wer.nutzerId);
 
+/** A published shift from 22:00 to 6:00 */
+const nachtschicht = async (w: Weber, wer: Person, tag: string) => {
+  await w.jonas.anfrage("/api/v1/betrieb/module", { method: "PATCH", body: { dienstplan: true } });
+  const standorte = await json(await w.jonas.anfrage("/api/v1/standorte"));
+  const standortId = (standorte.standorte as Json[])[0]?.standortId;
+  const zeiten = { beginnMinute: 22 * 60, endeMinute: 6 * 60, pauseMinuten: 30 };
+  await w.jonas.anfrage("/api/v1/dienstplan/schichten", {
+    body: { standortId, nutzerId: wer.nutzerId, tag, ...zeiten, rolle: "Montage" },
+  });
+  await w.jonas.anfrage("/api/v1/dienstplan/veroeffentlichen", { body: { standortId, tag } });
+};
+
 /** Friday, 20 November 2026, 9:00 */
 describe("today in the business (#138)", () => {
   it("says for everyone who stamps where they stand, sorted by name", async () => {
@@ -135,29 +147,29 @@ describe("today in the business (#138)", () => {
 
   it("keeps a night shift planned yesterday as expected while it runs", async () => {
     const w = await weberMitAbwesenheiten();
-    await w.jonas.anfrage("/api/v1/betrieb/module", {
-      method: "PATCH",
-      body: { dienstplan: true },
-    });
-    const standorte = await json(await w.jonas.anfrage("/api/v1/standorte"));
-    const standortId = (standorte.standorte as Json[])[0]?.standortId;
-    const schicht = { standortId, nutzerId: w.max.nutzerId, tag: "2026-11-19" };
-    await w.jonas.anfrage("/api/v1/dienstplan/schichten", {
-      body: {
-        ...schicht,
-        beginnMinute: 22 * 60,
-        endeMinute: 6 * 60,
-        pauseMinuten: 30,
-        rolle: "Montage",
-      },
-    });
-    await w.jonas.anfrage("/api/v1/dienstplan/veroeffentlichen", {
-      body: { standortId, tag: "2026-11-19" },
-    });
+    await nachtschicht(w, w.max, "2026-11-19");
     w.server.stelleUhr(um("2026-11-20T01:00:00+01:00"));
     expect(await stand(w, w.max)).toMatchObject({ stand: "erwartet" });
     // once it is over, it is nobody's "not here yet" any more
     w.server.stelleUhr(um("2026-11-20T07:00:00+01:00"));
+    expect(await stand(w, w.max)).toMatchObject({ stand: "nicht_da" });
+  });
+
+  it("expects for tonight's shift one who worked last night", async () => {
+    const w = await weberMitAbwesenheiten();
+    await stempel(w.max, "kommen", "2026-11-19T22:00:00+01:00");
+    await stempel(w.max, "gehen", "2026-11-20T06:00:00+01:00");
+    await nachtschicht(w, w.max, "2026-11-20");
+    w.server.stelleUhr(um("2026-11-20T23:00:00+01:00"));
+    expect(await stand(w, w.max)).toMatchObject({ stand: "erwartet" });
+  });
+
+  it("does not expect after midnight one who was there and left before it", async () => {
+    const w = await weberMitAbwesenheiten();
+    await nachtschicht(w, w.max, "2026-11-19");
+    w.server.stelleUhr(um("2026-11-20T01:00:00+01:00"));
+    await stempel(w.max, "kommen", "2026-11-19T22:00:00+01:00");
+    await stempel(w.max, "gehen", "2026-11-19T23:30:00+01:00");
     expect(await stand(w, w.max)).toMatchObject({ stand: "nicht_da" });
   });
 

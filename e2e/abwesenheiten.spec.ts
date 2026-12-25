@@ -135,6 +135,21 @@ test("after a child was reported sick the form reports oneself again, as it show
   expect((await anfrage).postDataJSON()).toMatchObject({ art: "krank", kind: null });
 });
 
+test("a refused report of a sick child keeps the form as filled in", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.route("**/abwesenheiten/krank", (route) =>
+    route.fulfill({ status: 500, json: { fehler: "intern" } }),
+  );
+  await page.goto("/abwesenheiten");
+  const karte = page.getByRole("region", { name: t("abw_krank_titel") });
+  await karte.getByLabel(t("abw_krank_kind")).check();
+  await karte.getByLabel(t("abw_kind"), { exact: true }).selectOption("2");
+  await karte.getByRole("button", { name: t("abw_krank_melden") }).click();
+  await expect(page.getByRole("alert").filter({ hasText: t("fehler_speichern") })).toBeVisible();
+  await expect(karte.getByLabel(t("abw_krank_kind"))).toBeChecked();
+  await expect(karte.getByLabel(t("abw_kind"), { exact: true })).toHaveValue("2");
+});
+
 test("a refused choice springs back: the certificate and the day it is due", async ({ page }) => {
   await betriebAnlegen(page);
   const ablehnen = (pfad: string) =>

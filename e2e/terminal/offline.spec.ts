@@ -74,7 +74,7 @@ test("shows the owner an entry refused after the network came back @terminal", a
   await tablet.context().setOffline(false);
   await expect(tablet.getByTestId("wartend")).toBeHidden({ timeout: 40_000 });
   await jonas.reload();
-  await expect(jonas.getByText(/Ohne Netz nicht angenommen: Kommen um .*, Nr\. 1/)).toContainText(
+  await expect(jonas.getByText(/Ohne Netz nicht angenommen: Kommen am .*, Nr\. 1/)).toContainText(
     t("terminal_grund_ausweis_unbekannt"),
   );
 });

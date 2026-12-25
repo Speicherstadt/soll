@@ -101,13 +101,18 @@ export const KalenderDialog = (props: { onSchliessen: () => void }) => {
               {m.plan_schliessen()}
             </Button>
             <Show when={abo()}>
-              <Button variant="outline" class="text-danger" onClick={() => void widerrufen()}>
+              <Button
+                variant="outline"
+                class="text-danger"
+                disabled={aendern.isPending}
+                onClick={() => void widerrufen()}
+              >
                 {m.plan_kalender_widerrufen()}
               </Button>
             </Show>
             {/* unknown whether there is a link: a new one would end it unasked */}
             <Show when={stand.data.ok}>
-              <Button onClick={() => void ausstellen()}>
+              <Button disabled={ausstellung.isPending} onClick={() => void ausstellen()}>
                 {abo() ? m.plan_kalender_neu() : m.plan_kalender_erstellen()}
               </Button>
             </Show>

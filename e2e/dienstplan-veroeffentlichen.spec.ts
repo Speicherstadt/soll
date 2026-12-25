@@ -139,6 +139,33 @@ for (const theme of ["light", "dark"] as const) {
   });
 }
 
+test("a double click makes one calendar link, and one new one, and revokes once", async ({
+  page,
+}) => {
+  await betriebMitPlan(page);
+  await page.goto("/dienstplan");
+  await page.getByRole("button", { name: t("plan_kalender"), exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: t("plan_kalender_titel") });
+  const gesendet: string[] = [];
+  await page.route("**/dienstplan/kalender", async (route) => {
+    const methode = route.request().method();
+    if (methode !== "GET") {
+      gesendet.push(methode);
+      await new Promise((fertig) => setTimeout(fertig, 300));
+    }
+    await route.continue();
+  });
+  const link = dialog.getByLabel(t("plan_kalender_link"));
+  await dialog.getByRole("button", { name: t("plan_kalender_erstellen") }).dblclick();
+  await expect(link).toBeVisible();
+  const erster = await link.inputValue();
+  await dialog.getByRole("button", { name: t("plan_kalender_neu") }).dblclick();
+  await expect(link).not.toHaveValue(erster);
+  await dialog.getByRole("button", { name: t("plan_kalender_widerrufen") }).dblclick();
+  await expect(dialog.getByRole("button", { name: t("plan_kalender_erstellen") })).toBeVisible();
+  expect(gesendet).toEqual(["POST", "POST", "DELETE"]);
+});
+
 test("a calendar that did not load offers no new link, which would end the old one", async ({
   page,
 }) => {

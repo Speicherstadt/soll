@@ -161,13 +161,67 @@ test("a refused stamp shows its time and reason, and leaves the device only when
   await expect(abgelehnt).toContainText(
     t("abw_grund_zeile", { grund: t("terminal_grund_abgeschlossen") }),
   );
-  await abgelehnt.getByRole("button", { name: t("offline_entfernen") }).click();
+  await expect(abgelehnt).toContainText(/Kommen am \D+\d+\. /);
+  // it is final, so Soll asks first; whoever goes back is where they were
+  const entfernen = abgelehnt.getByRole("button", { name: t("offline_entfernen") });
+  await entfernen.click();
+  const dialog = page.getByRole("dialog", { name: t("offline_entfernen") });
+  await expect(dialog).toContainText(tag);
+  await dialog.getByRole("button", { name: t("abbrechen") }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(entfernen).toBeFocused();
+  await entfernen.click();
+  await dialog.getByRole("button", { name: t("offline_entfernen") }).click();
   await expect(abgelehnt).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await expect(knopf(page, "stempeln_kommen")).toBeFocused();
   await page.reload();
   await expect(knopf(page, "stempeln_kommen")).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect(abgelehnt).toHaveCount(0);
+});
+
+test("a double tap on removing a refused stamp takes none away, and each fits its box @phone", async ({
+  page,
+  browser,
+}) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) =>
+    route.fulfill({ status: 422, json: { fehler: "zukunft" } }),
+  );
+  const eintraege = page
+    .getByRole("listitem")
+    .filter({ has: page.getByRole("button", { name: t("offline_entfernen") }) });
+  for (const anzahl of [1, 2]) {
+    await knopf(page, "stempeln_kommen").click();
+    await expect(eintraege).toHaveCount(anzahl);
+    await expect(knopf(page, "stempeln_kommen")).not.toHaveAttribute("aria-disabled", "true");
+  }
+  await eintraege.first().getByRole("button").dblclick();
+  // the second click may already hit the backdrop and close the question again
+  await page.waitForTimeout(300);
+  await expect(eintraege).toHaveCount(2);
+
+  await page.setViewportSize({ width: 320, height: 700 });
+  for (const sprache of ["de", "en", "tr", "pl", "uk", "ar"] as const) {
+    await page.evaluate((s) => localStorage.setItem("PARAGLIDE_LOCALE", s), sprache);
+    await page.reload();
+    const texte = messagesOf(sprache);
+    const region = page.getByRole("region", { name: texte.offline_abgelehnt_titel ?? "" });
+    const knoepfe = region.getByRole("button");
+    await expect(knoepfe).toHaveCount(2);
+    const ueber = await region.getByRole("listitem").evaluateAll((zeilen) =>
+      zeilen.flatMap((zeile) => {
+        const rand = zeile.getBoundingClientRect();
+        return [...zeile.querySelectorAll("div, div > span, button")]
+          .map((teil) => teil.getBoundingClientRect())
+          .filter((teil) => teil.left < rand.left || teil.right > rand.right);
+      }),
+    );
+    expect(ueber, sprache).toEqual([]);
+    expect((await knoepfe.first().boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("Heute shows what was stamped elsewhere once it is in sight again @phone", async ({

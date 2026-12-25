@@ -136,3 +136,61 @@ test("two reminders switched one right after the other both stay", async ({ page
   await expect(ausstempeln).not.toBeChecked();
   await expect(pause).not.toBeChecked();
 });
+
+/** Answers the writes of the wishes one by one: how long each takes, and whether it is refused */
+const wuenscheAntworten = async (page: Page, antworten: { ms: number; abgelehnt?: boolean }[]) => {
+  const offen = [...antworten];
+  await page.route("**/wuensche", async (route) => {
+    const antwort = offen.shift();
+    await new Promise((fertig) => setTimeout(fertig, antwort?.ms ?? 0));
+    if (antwort?.abgelehnt) return route.fulfill({ status: 500, json: { fehler: "intern" } });
+    return route.continue();
+  });
+};
+
+test("a third reminder switched while the second is still on its way takes none back", async ({
+  page,
+}) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await wuenscheAntworten(page, [{ ms: 300 }, { ms: 1500 }, { ms: 0 }]);
+  const schalter = (key: string) => page.getByRole("checkbox", { name: t(key) });
+  const neuGeladen = page.waitForResponse(
+    (r) => r.url().endsWith(PFAD) && r.request().method() === "GET",
+  );
+  await schalter("erinnerungen_ausstempeln").click();
+  await schalter("erinnerungen_pause").click();
+  // the first is stored and loaded back, the second is not
+  await neuGeladen;
+  await page.waitForTimeout(300);
+  await schalter("erinnerungen_monat").click();
+  await expect.poll(async () => (await ansicht(page)).wuensche.monat).toBe(false);
+  expect((await ansicht(page)).wuensche).toMatchObject({ ausstempeln: false, pause: false });
+  await page.waitForLoadState("networkidle");
+  for (const key of ["ausstempeln", "pause", "monat"])
+    await expect(schalter(`erinnerungen_${key}`)).not.toBeChecked();
+});
+
+test("a refused switch springs back and goes out with no later one", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await wuenscheAntworten(page, [{ ms: 400, abgelehnt: true }]);
+  const ausstempeln = page.getByRole("checkbox", { name: t("erinnerungen_ausstempeln") });
+  await ausstempeln.click();
+  await page.getByRole("checkbox", { name: t("erinnerungen_pause") }).click();
+  await expect.poll(async () => (await ansicht(page)).wuensche.pause).toBe(false);
+  expect((await ansicht(page)).wuensche.ausstempeln).toBe(true);
+  await page.waitForLoadState("networkidle");
+  await expect(ausstempeln).toBeChecked();
+});
+
+test("a slow write is not overtaken by the one after it", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await wuenscheAntworten(page, [{ ms: 1200 }, { ms: 0 }]);
+  await page.getByRole("checkbox", { name: t("erinnerungen_ausstempeln") }).click();
+  await page.getByRole("checkbox", { name: t("erinnerungen_pause") }).click();
+  await expect.poll(async () => (await ansicht(page)).wuensche.ausstempeln).toBe(false);
+  await page.waitForLoadState("networkidle");
+  expect((await ansicht(page)).wuensche).toMatchObject({ ausstempeln: false, pause: false });
+});

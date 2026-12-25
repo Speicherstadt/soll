@@ -108,6 +108,27 @@ test("a double click accepts an invitation once", async ({ page, browser }, info
   expect(gesendet).toHaveLength(1);
 });
 
+test("after a refused username the invitation can be accepted with the next try", async ({
+  page,
+  browser,
+}, info) => {
+  await betriebAnlegen(page);
+  const pfad = await einladungsLink(page, "Lea Hansen");
+  const lea = await zweiterBrowser(browser, info);
+  await lea.goto(pfad);
+  await lea.route(
+    "**/annehmen",
+    (route) => route.fulfill({ status: 409, json: { fehler: "benutzername_vergeben" } }),
+    { times: 1 },
+  );
+  await lea.getByLabel(t("einladung_benutzername")).fill(`lea${crypto.randomUUID().slice(0, 6)}`);
+  await lea.getByLabel(t("passwort_label")).fill("lange-genug-123");
+  await lea.getByRole("button", { name: t("einladung_knopf") }).click();
+  await expect(lea.getByRole("alert")).toHaveText(t("einladung_vergeben"));
+  await lea.getByRole("button", { name: t("einladung_knopf") }).click();
+  await expect(lea).toHaveURL(/\/$/);
+});
+
 test("people and open invitations that did not load are named, not shown as none", async ({
   page,
 }) => {

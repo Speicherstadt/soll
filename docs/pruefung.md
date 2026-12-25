@@ -64,7 +64,8 @@ Zwischen ihnen liegen mindestens 9 Stunden.
 
 Pausen und Ruhezeit misst Soll sekundengenau zwischen den Stempelungen und lässt angefangene Minuten
 weg: Eine Pause von 30:10 Minuten reicht für 30, auch wenn die Arbeitszeit davor und danach
-zugunsten der Person auf volle Minuten gerundet ist.
+zugunsten der Person auf volle Minuten gerundet ist. Ebenso zählt eine Unterbrechung von 15:10
+Minuten als Pause, auch wenn sie nach dem Runden 14 Minuten hat und als Arbeitszeit bezahlt wird.
 
 ## Ruhezeit (R-05, § 5 ArbZG)
 

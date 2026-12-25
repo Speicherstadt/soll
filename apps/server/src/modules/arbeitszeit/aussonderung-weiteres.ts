@@ -11,6 +11,7 @@ import {
 } from "../../db/schema.ts";
 import { schreiben } from "../audit/index.ts";
 import { aussonderbarAb } from "./aufbewahrung.ts";
+import { mitOriginaldateien } from "./originaldateien.ts";
 
 /*
  * Retention of imports (with their original files) and shift swaps (BAULISTE.md):
@@ -87,15 +88,18 @@ export const verwaisteDateienLoeschen = async (
       geloescht.push(eintrag.name);
       continue;
     }
-    const genannt = db
-      .select({ id: importe.importId })
-      .from(importe)
-      .where(eq(importe.dateiSha256, eintrag.sha256))
-      .limit(1)
-      .get();
-    if (genannt) continue;
-    await speicher.entfernen(eintrag.sha256);
-    geloescht.push(eintrag.sha256);
+    const { sha256 } = eintrag;
+    await mitOriginaldateien(async () => {
+      const genannt = db
+        .select({ id: importe.importId })
+        .from(importe)
+        .where(eq(importe.dateiSha256, sha256))
+        .limit(1)
+        .get();
+      if (genannt) return;
+      await speicher.entfernen(sha256);
+      geloescht.push(sha256);
+    });
   }
   return geloescht.length;
 };

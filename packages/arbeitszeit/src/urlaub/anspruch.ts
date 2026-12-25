@@ -107,7 +107,8 @@ const anteile = (modelle: readonly Modellabschnitt[], spanne: Spanne): Anteil[] 
         : plusTage(naechster.ab, -1);
     const arbeitstage = arbeitstageJeWoche(modell);
     const gesetzlich = gesetzlicherUrlaub(arbeitstage);
-    if (arbeitstage === 0 && modell.urlaubHalbtage == null) return null;
+    // without fixed days a week of leave would cost none of them, whatever the contract says
+    if (arbeitstage === 0) return null;
     teile.push({
       arbeitstage,
       urlaub: Math.max(gesetzlich, modell.urlaubHalbtage ?? 0),

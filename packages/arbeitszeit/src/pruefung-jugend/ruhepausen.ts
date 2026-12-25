@@ -1,5 +1,6 @@
 import type { Stueck } from "../arbeitstag/schichten.ts";
 import type { Befund } from "../befund.ts";
+import { bloeckeVon, gedauert, ruhepausenVon } from "../pruefung/pausen.ts";
 import type { JugendGrenzen } from "./grenzen.ts";
 import {
   fuerJugendliche,
@@ -47,18 +48,15 @@ const befund = (
 const pauseNoetig = (arbeitsMinuten: number, grenzen: JugendGrenzen): number =>
   grenzen.pausen.find((stufe) => arbeitsMinuten > stufe.ab)?.minuten ?? 0;
 
-/** § 11 Abs. 1 Satz 3: only an interruption of 15 minutes or more, which S-201 marks */
-const ruhepausenVon = (schicht: PruefSchicht) => schicht.pausen.filter((pause) => pause.ruhepause);
-
 const zuWenig = (schicht: PruefSchicht, noetig: number): JugendPausenBefund[] => {
-  const pausen = ruhepausenVon(schicht).reduce((summe, pause) => summe + pause.minuten, 0);
+  const pausen = ruhepausenVon(schicht).reduce((summe, pause) => summe + gedauert(pause), 0);
   return pausen >= noetig
     ? []
     : [befund("pause_fehlt", "§ 11 Abs. 1 JArbSchG", schicht, { fehlt: noetig - pausen })];
 };
 
 const zuLang = (schicht: PruefSchicht, grenzen: JugendGrenzen): JugendPausenBefund[] =>
-  schicht.bloecke
+  bloeckeVon(schicht)
     .filter((block) => block.minuten > grenzen.hintereinander)
     .map((block) =>
       befund("ohne_pause", "§ 11 Abs. 2 Satz 2 JArbSchG", schicht, {

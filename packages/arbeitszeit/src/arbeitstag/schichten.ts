@@ -57,7 +57,7 @@ export const LAENGSTE_SCHICHT = 24 * STUNDE;
  */
 const OFFEN_HOECHSTENS = 16 * STUNDE;
 /** § 4 Satz 2 ArbZG: Ruhepausen in blocks of at least 15 minutes */
-const KLEINSTE_RUHEPAUSE = 15;
+export const KLEINSTE_RUHEPAUSE = 15;
 
 /**
  * Walks a list and folds each element into the last entry of the result when `vereine` returns the

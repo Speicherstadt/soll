@@ -5,6 +5,7 @@ import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import {
   abwesenheitenUebernehmen,
   anpassungenUebernehmen,
+  mitOriginaldateien,
   monatUebernehmen,
   stempelUebernehmen,
   type UebernommeneAnpassung,
@@ -161,17 +162,27 @@ const monateSperren = (
   };
 };
 
+type UebernahmeErgebnis = { ok: true; wert: Uebernahme } | { ok: false; grund: "gleichzeitig" };
+
 /**
  * Takes an import over; `gleichzeitig` when another import of the same rows came first. The file is
  * kept first; planning and writing follow without an `await` between them, so no other request runs
  * in between: a second takeover plans against the rows of the first and refuses what overlaps
  * (docs/plan.md, "Zwei Übernahmen zugleich").
  */
-export const uebernehmen = async (
+export const uebernehmen = (
   deps: UmzugDeps,
   kontext: Kontext,
   eingabe: Eingabe,
-): Promise<{ ok: true; wert: Uebernahme } | { ok: false; grund: "gleichzeitig" }> => {
+): Promise<UebernahmeErgebnis> =>
+  // the clean-up of files no import names must not run between keeping the file and naming it
+  mitOriginaldateien(() => jetztUebernehmen(deps, kontext, eingabe));
+
+const jetztUebernehmen = async (
+  deps: UmzugDeps,
+  kontext: Kontext,
+  eingabe: Eingabe,
+): Promise<UebernahmeErgebnis> => {
   const dateiSha256 = await deps.speicher.speichern(eingabe.datei.bytes);
   // from here on synchronous: nothing else is written between the plan and its transaction
   const { gelesen, plan } = planVon(deps.db, kontext.betriebId, eingabe, kontext.jetzt);

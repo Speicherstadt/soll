@@ -55,6 +55,7 @@ export {
   mitAufzeichnungen,
   personenDesMonats,
 } from "./monatspersonen.ts";
+export { mitOriginaldateien } from "./originaldateien.ts";
 export { pruefexportPerson } from "./pruefexport.ts";
 export { type Pruefung, pruefwertEinesMonats } from "./pruefseite.ts";
 export {

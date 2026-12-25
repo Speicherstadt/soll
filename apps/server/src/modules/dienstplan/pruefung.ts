@@ -55,17 +55,18 @@ const schichtenAb = (db: Db, betriebId: string, nutzerId: string, von: Tag): Sch
  * Whether the wage changes within a month. Its wage is then that of neither model, and how a monthly
  * wage is split is not in the model: the month is not judged rather than with a wrong wage (R-14, R-32)
  */
-const lohnWechseltIm = (modelle: readonly Lohnmodell[], monat: Monat): boolean => {
-  const amErsten = modelle.filter((modell) => modell.ab <= ersterTag(monat)).at(-1);
-  if (amErsten === undefined) return false;
-  return modelle
-    .filter((modell) => modell.ab > ersterTag(monat) && modell.ab <= letzterTag(monat))
-    .some(
-      (modell) =>
-        modell.lohnArt !== amErsten.lohnArt ||
-        modell.lohnCent !== amErsten.lohnCent ||
-        modell.minijob !== amErsten.minijob,
-    );
+export const lohnWechseltIm = (modelle: readonly Lohnmodell[], monat: Monat): boolean => {
+  const imMonat = modelle.filter(
+    (modell) => modell.ab > ersterTag(monat) && modell.ab <= letzterTag(monat),
+  );
+  // whoever starts within the month has the first model of it as the one to compare with
+  const erstes = modelle.filter((modell) => modell.ab <= ersterTag(monat)).at(-1) ?? imMonat[0];
+  return imMonat.some(
+    (modell) =>
+      modell.lohnArt !== erstes?.lohnArt ||
+      modell.lohnCent !== erstes.lohnCent ||
+      modell.minijob !== erstes.minijob,
+  );
 };
 
 /** The model of a person as the rules read it: wage, contractual weekly time, agreed daily duration */

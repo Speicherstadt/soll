@@ -5,7 +5,6 @@ import {
   arbeitstage,
   ausgleichszeitraum,
   type Befund,
-  beginnInBerlin,
   ersterTag,
   feiertage,
   hoechstarbeitszeit,
@@ -13,9 +12,7 @@ import {
   type Monat,
   monatsstand,
   monatVon,
-  plusTage,
   ruhepausen,
-  ruhezeit,
   type Standort,
   type Tag,
   tagInBerlin,
@@ -40,6 +37,7 @@ import {
   monatsinhalt,
   type Summen,
 } from "./monatsinhalt.ts";
+import { ruheBefunde } from "./ruhe.ts";
 import { planSollImMonat } from "./sollquellen.ts";
 import { stempelungenIn } from "./stempelungen.ts";
 import { modellAm, modellabschnitte, sollAm } from "./zuordnungen.ts";
@@ -131,32 +129,6 @@ const pruefoptionen = (
       abwesenheitstage(db, betriebId, nutzerId, tagInBerlin(von), letzter, offenBis),
     ),
   };
-};
-
-/** The longest a rest shortened under § 5 Abs. 2 ArbZG may wait for its balance (four weeks) */
-const RUHE_AUSGLEICH_TAGE = 28;
-
-/**
- * R-05 over the month and, where the industry may shorten a rest, over the weeks after it in which
- * the balance must lie: cut off at the month, the time after the last stamp read would count as that
- * balance, and a rest never balanced would show no Verstoß
- */
-const ruheBefunde = (
-  db: Db,
-  betriebId: string,
-  nutzerId: string,
-  monat: Monat,
-  tage: readonly Arbeitstag[],
-  optionen: ArbzgOptionen,
-): Befund[] => {
-  if (optionen.branche === undefined || optionen.branche === "andere")
-    return ruhezeit(tage, optionen).befunde;
-  const bis = beginnInBerlin(plusTage(letzterTag(monat), RUHE_AUSGLEICH_TAGE + 2));
-  const weiter = arbeitstage(
-    stempelungenIn(db, betriebId, nutzerId, lesefenster(monat).von, bis),
-    optionen.jetzt,
-  );
-  return ruhezeit(weiter.ok ? weiter.wert : tage, optionen).befunde;
 };
 
 /**
@@ -321,7 +293,7 @@ export const monatJetzt = (
           alle,
           monat,
           optionen,
-          ruheBefunde(db, betriebId, nutzerId, monat, alle, optionen),
+          ruheBefunde(db, betriebId, nutzerId, monat, optionen),
         ),
         ...stand.befunde,
       ],

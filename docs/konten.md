@@ -97,9 +97,8 @@ Soll führt Urlaub in halben Tagen und rechnet den Anspruch eines Jahres so:
    Tage nach Vertrag), mindestens der gesetzliche Mindesturlaub von
    24 Werktagen bei sechs Arbeitstagen, umgerechnet `24 × Arbeitstage je Woche ÷ 6` (§ 3 Abs. 1
    BUrlG): 20 Tage bei fünf, 16 bei vier Arbeitstagen. Liegt das Modell darunter, gilt der
-   Mindesturlaub, und Soll weist am Modell darauf hin (R-23). Ein Modell ohne feste Minuten
-   (Minijob nach Plan) braucht die Arbeitstage je Woche als Angabe, sonst ist der Urlaub „nicht
-   hinterlegt“.
+   Mindesturlaub (R-23). Bei einem Modell ohne feste Minuten (Minijob nach Plan) kennt Soll die
+   Arbeitstage je Woche nicht: Der Urlaub ist „nicht hinterlegt“, auch mit Urlaubstagen am Modell.
 2. **Teilurlaub** (§ 5 Abs. 1 BUrlG): ein Zwölftel je vollem Monat, wenn die Wartezeit von sechs
    Monaten (§ 4) im Jahr nicht vor dem 31.12. endet (Eintritt ab dem 1.7.), wenn die Person vor ihr
    ausscheidet oder wenn sie in der ersten Hälfte des Jahres ausscheidet. Volle Monate zählen vom Tag

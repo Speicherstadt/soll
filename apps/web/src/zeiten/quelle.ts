@@ -1,4 +1,4 @@
-import { type Tagesstand, tagesstand } from "@soll/arbeitszeit";
+import { mitRuheBefunden, type Tagesstand, tagesstand } from "@soll/arbeitszeit";
 import { useQuery } from "@tanstack/solid-query";
 import { createMemo, createSignal, onSettled } from "solid-js";
 import { alle, PFAD, ressourcen } from "../abfragen/schluessel.ts";
@@ -53,8 +53,13 @@ export const tagQuelle = (anfrage: () => Anfrage, offline?: Offline) => {
     const spaetester = Math.max(0, ...tag.umfeld.map((stempel) => stempel.zeitpunkt));
     const neu = tagesstand(tag.umfeld, Math.max(jetzt(), tag.jetzt, spaetester), tag.tag, {
       pausenabzug: tag.pausenabzug === true,
+      ...(tag.branche ? { branche: tag.branche } : {}),
     });
-    return neu.ok ? neu.wert : tag.stand;
+    if (!neu.ok) return tag.stand;
+    // the server judged the rests it knew with the weeks after them; what waits here came later
+    const bekannt = tag.umfeld.filter((stempel) => !("wartend" in stempel));
+    const letzter = Math.max(0, ...bekannt.map((stempel) => stempel.zeitpunkt));
+    return mitRuheBefunden(neu.wert, tag.stand.befunde, letzter);
   });
   return {
     ansicht,

@@ -162,11 +162,16 @@ test("a refused stamp shows its time and reason, and leaves the device only when
     t("abw_grund_zeile", { grund: t("terminal_grund_abgeschlossen") }),
   );
   await expect(abgelehnt).toContainText(/Kommen am \D+\d+\. /);
+  // adding it is refused in a closed month too, so neither place may advise it
+  await expect(abgelehnt).toContainText("Gegeneintrag");
+  await expect(abgelehnt).not.toContainText("Trag sie");
   // it is final, so Soll asks first; whoever goes back is where they were
   const entfernen = abgelehnt.getByRole("button", { name: t("offline_entfernen") });
   await entfernen.click();
   const dialog = page.getByRole("dialog", { name: t("offline_entfernen") });
   await expect(dialog).toContainText(tag);
+  await expect(dialog).toContainText("Gegeneintrag");
+  await expect(dialog).not.toContainText("Trag sie");
   await dialog.getByRole("button", { name: t("abbrechen") }).click();
   await expect(dialog).toHaveCount(0);
   await expect(entfernen).toBeFocused();
@@ -179,6 +184,18 @@ test("a refused stamp shows its time and reason, and leaves the device only when
   await expect(knopf(page, "stempeln_kommen")).toBeVisible();
   await page.waitForLoadState("networkidle");
   await expect(abgelehnt).toHaveCount(0);
+});
+
+test("a refusal the app has no words for shows no code @phone", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) =>
+    route.fulfill({ status: 422, json: { fehler: "ungueltig" } }),
+  );
+  await knopf(page, "stempeln_kommen").click();
+  const abgelehnt = page.getByRole("region", { name: t("offline_abgelehnt_titel") });
+  await expect(abgelehnt).toBeVisible();
+  await expect(abgelehnt).not.toContainText("ungueltig");
 });
 
 test("a double tap on removing a refused stamp takes none away, and each fits its box @phone", async ({

@@ -138,4 +138,5 @@ test("people and open invitations that did not load are named, not shown as none
   );
   await zumTab(page);
   await expect(page.getByRole("alert").filter({ hasText: t("laden_fehler") })).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: t("einladungen_offene_titel") })).toBeVisible();
 });

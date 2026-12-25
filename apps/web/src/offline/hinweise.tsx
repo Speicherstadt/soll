@@ -41,7 +41,11 @@ const GRUENDE: Record<string, () => string> = {
   zukunft: () => m.offline_grund_zukunft(),
 };
 
-const grundText = (grund: string) => (GRUENDE[grund] ?? (() => grund))();
+/** The reason in words, "" for one the app has none for: a code helps nobody */
+const grundText = (eintrag: Eintrag) => GRUENDE[eintrag.abgelehnt ?? ""]?.() ?? "";
+
+/** In a closed month adding the stamp is refused too: only a counter-entry by the office helps */
+const imAbgeschlossenen = (eintrag: Eintrag) => eintrag.abgelehnt === "abgeschlossen";
 
 /** Asks before a refused entry leaves the device: nothing else has it */
 const EntfernenDialog = (props: {
@@ -69,7 +73,9 @@ const EntfernenDialog = (props: {
       }
     >
       <p>
-        {m.offline_entfernen_text({
+        {(imAbgeschlossenen(props.eintrag)
+          ? m.offline_entfernen_text_abgeschlossen
+          : m.offline_entfernen_text)({
           art: ART_NAMEN[props.eintrag.art](),
           zeit: zeitpunktText(props.eintrag.geraetZeitpunkt),
         })}
@@ -101,15 +107,21 @@ export const AbgelehntListe = (props: {
                   <Icon icon={TriangleAlert} class="mt-0.5 shrink-0 text-danger" />
                   <div class="flex min-w-0 flex-col items-start gap-1.5">
                     <span>
-                      {m.offline_abgelehnt({
+                      {(imAbgeschlossenen(eintrag)
+                        ? m.offline_abgelehnt_abgeschlossen
+                        : m.offline_abgelehnt)({
                         art: ART_NAMEN[eintrag.art](),
                         uhrzeit: zeitpunktText(eintrag.geraetZeitpunkt),
                         nummer: String(eintrag.nummer),
                       })}
                     </span>
-                    <span class="text-muted-foreground">
-                      {m.abw_grund_zeile({ grund: grundText(eintrag.abgelehnt ?? "") })}
-                    </span>
+                    <Show when={grundText(eintrag)}>
+                      {(grund) => (
+                        <span class="text-muted-foreground">
+                          {m.abw_grund_zeile({ grund: grund() })}
+                        </span>
+                      )}
+                    </Show>
                     <Button
                       variant="outline"
                       class="h-auto! min-h-11 max-w-full whitespace-normal! py-1.5 md:min-h-9"

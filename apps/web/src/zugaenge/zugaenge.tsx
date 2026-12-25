@@ -135,10 +135,13 @@ export const Zugaenge = () => {
   const widerrufen = aenderung(
     (zugang: Zugang) => api(`${PFAD.zugaenge}/${zugang.zugangId}`, { method: "DELETE" }),
     AENDERT,
+    { immer: true },
   );
   const weg = async (zugang: Zugang) => {
     const antwort = await widerrufen.mutate(zugang);
-    setFehler(antwort.ok ? "" : m.fehler_speichern());
+    // gone already, by the run that deletes expired ones or in another tab: what was asked for
+    const erledigt = antwort.ok || antwort.fehler === "unbekannt";
+    setFehler(erledigt ? "" : m.fehler_speichern());
   };
   return (
     <Loading>

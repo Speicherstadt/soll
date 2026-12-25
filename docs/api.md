@@ -28,8 +28,8 @@ Zugänge.
 - **Ein Betrieb**: Ein Token gehört zu dem Betrieb, in dem es angelegt wurde. Wer in zwei Betrieben
   arbeitet, legt in jedem einen eigenen Zugang an.
 - **Widerrufen**: Jeder Zugang lässt sich in der Liste widerrufen; danach antwortet die API mit 401.
-- **Ablauf**: Ab seinem Ablauf gilt ein Zugang nicht mehr. Soll löscht ihn innerhalb von sechs Stunden
-  ([Löschkonzept](loeschkonzept.md#abgelaufene-zugangsmittel)); danach fehlt er in der Liste.
+- **Ablauf**: Ab seinem Ablauf gilt ein Zugang nicht mehr. Soll löscht ihn beim nächsten Lauf, alle
+  sechs Stunden ([Löschkonzept](loeschkonzept.md#abgelaufene-zugangsmittel)); danach fehlt er in der Liste.
 - **Protokoll**: Anlegen, Widerrufen, das Löschen nach dem Ablauf und der Tag der letzten Nutzung stehen in der
   [Audit-Kette](audit-kette.md), die Nutzung höchstens einmal am Tag. In der
   [Auskunft](pruefexport.md) stehen Name und Daten jedes eigenen Zugangs, nie das Token.

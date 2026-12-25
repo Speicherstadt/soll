@@ -86,3 +86,29 @@ test("a person creates a token, a program uses it, she revokes it @phone", async
   await expect(page.getByText(t("zugaenge_leer"))).toBeVisible();
   expect((await programm.betrieb()).status()).toBe(401);
 });
+
+/**
+ * #217: the server now removes expired tokens by itself, so an open page can still list one that is
+ * gone. Revoking it must take it off the list, not leave it there with "could not be saved".
+ */
+test("revoking a token the server has already removed takes it off the list", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await page.getByRole("tab", { name: t("einstellungen_tab_konto") }).click();
+  await page.getByLabel(t("zugang_name"), { exact: true }).fill("Alt");
+  await page.getByRole("button", { name: t("zugang_anlegen") }).click();
+  const zeile = page.getByRole("row", { name: /Alt/ });
+  await expect(zeile).toBeVisible();
+
+  // gone on the server, as after the run that deletes what has expired
+  const { zugaenge } = (await (await page.request.get("/api/v1/zugaenge")).json()) as {
+    zugaenge: { zugangId: string }[];
+  };
+  const weg = await page.request.delete(`/api/v1/zugaenge/${zugaenge[0]?.zugangId}`, {
+    headers: { origin: new URL(page.url()).origin },
+  });
+  expect(weg.status()).toBe(200);
+
+  await zeile.getByRole("button").click();
+  await expect(zeile).toHaveCount(0);
+});

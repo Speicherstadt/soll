@@ -106,10 +106,10 @@ Push-Dienst eines Browsers kann außerhalb stehen; er bekommt nur den verschlüs
 - Abwesenheiten werden mit den Monaten gelöscht, die sie berühren.
 - [falls übernommen] Übernommene Zeiten gelten wie in Soll erfasste. Die Originaldatei aus dem
   bisherigen Programm bewahren wir auf, bis der letzte Monat gelöscht ist, aus dem sie Zeiten
-  enthält; Soll löscht sie nicht selbst, wir löschen sie dann von Hand.
+  enthält; danach löscht Soll sie von selbst.
 - Zugänge zur API, Kalender-Abos und Benachrichtigungen löschen wir, wenn sie widerrufen werden.
   Abgelaufene Anmeldungen, Zugänge zur API und nicht angenommene Einladungen löscht Soll von selbst,
-  spätestens sechs Stunden nach ihrem Ablauf.
+  in der Regel innerhalb von sechs Stunden nach ihrem Ablauf.
   Ihre PIN lässt sich nur ersetzen, eine entzogene Karte verliert ihre Schlüssel und bleibt als
   Eintrag; nach Ihrem Austritt gilt keins dieser Zugangsmittel mehr.
 - Alles weitere steht im Löschkonzept: [Link oder Ort des Löschkonzepts des Betriebs].

@@ -104,12 +104,15 @@ test("[tdd-review] DatePicker and TimePicker attach form reset listener via onSe
   await dialog.getByRole("button", { name: t("abbrechen") }).click();
   await expect(dialog).toBeHidden();
 
-  const counts = await page.evaluate(() => {
-    const w = window as unknown as { __resetAdded: number; __resetRemoved: number };
-    return { added: w.__resetAdded, removed: w.__resetRemoved };
-  });
-  expect(counts.added).toBeGreaterThanOrEqual(2);
-  expect(counts.removed).toBe(counts.added);
+  const zaehler = () =>
+    page.evaluate(() => {
+      const w = window as unknown as { __resetAdded: number; __resetRemoved: number };
+      return { added: w.__resetAdded, removed: w.__resetRemoved };
+    });
+  const { added } = await zaehler();
+  expect(added).toBeGreaterThanOrEqual(2);
+  // the dialog is hidden before its close event unmounts what it held
+  await expect.poll(zaehler).toEqual({ added, removed: added });
 });
 
 test("[tdd-review] DatePicker renders 7 distinct weekday headers in Arabic (RTL)", async ({

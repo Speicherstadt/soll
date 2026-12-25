@@ -15,7 +15,11 @@ type Offene = Daten<typeof ressourcen.einladungen>["einladungen"][number];
  * Who is invited and has not accepted yet: role, until when and by whom, to revoke (#180). The link
  * itself was shown once and is not here: the server keeps only its hash
  */
-export const OffeneEinladungen = (props: { onWiderrufen: (einladungId: string) => void }) => {
+export const OffeneEinladungen = (props: {
+  /** the heading that takes the focus when a revoked row has gone, as this list may go with it */
+  ueberschrift: string;
+  onWiderrufen: (einladungId: string) => void;
+}) => {
   const abgefragt = abfrage(ressourcen.einladungen);
   const offene = () => daten(abgefragt.data)?.einladungen ?? [];
   const [gewaehlt, setGewaehlt] = createSignal<Offene | null>(null);
@@ -26,7 +30,6 @@ export const OffeneEinladungen = (props: { onWiderrufen: (einladungId: string) =
     const antwort = await senden.mutate(() =>
       api(`${PFAD.einladungen}/${einladungId}`, { method: "DELETE" }),
     );
-    setGewaehlt(null);
     setFehler(antwort.ok ? "" : fehlerText(antwort.fehler, name));
     if (antwort.ok) props.onWiderrufen(einladungId);
   };
@@ -74,8 +77,8 @@ export const OffeneEinladungen = (props: { onWiderrufen: (einladungId: string) =
             titel={m.einladung_widerrufen_fuer({ name: einladung().name })}
             text={m.einladung_widerrufen_text({ name: einladung().name })}
             knopf={m.einladung_widerrufen()}
-            laeuft={senden.isPending}
-            onJa={() => void widerrufen(einladung())}
+            ueberschrift={props.ueberschrift}
+            onJa={() => widerrufen(einladung())}
             onSchliessen={() => setGewaehlt(null)}
           />
         )}

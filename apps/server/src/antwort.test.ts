@@ -27,6 +27,25 @@ describe("every answer", () => {
     },
   );
 
+  it("keeps a stricter value a route sets itself: the calendar feed", async () => {
+    const server = testServer();
+    const inhaber = await server.inhaberMitBetrieb("Café Elbblick", "elbblick");
+    await inhaber.anfrage("/api/v1/einrichtung/betrieb", {
+      method: "PUT",
+      body: {
+        name: "Café Elbblick",
+        land: "HH",
+        fragen: { beschaeftigte: true, schichten: true, kunden: false, stempelort: false },
+      },
+    });
+    const abo = await inhaber.anfrage("/api/v1/dienstplan/kalender", { body: { sprache: "de" } });
+    const { url } = (await abo.json()) as { url: string };
+    const feed = await server.app.request(url);
+    expect(feed.status).toBe(200);
+    expect(feed.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(feed.headers.get("x-frame-options")).toBe("DENY");
+  });
+
   it("is compressed for whoever takes it, and unchanged once unpacked", async () => {
     const { app } = mitApp();
     for (const pfad of ["/api/v1/openapi.json", "/assets/app-1.js"]) {

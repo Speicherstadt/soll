@@ -1,5 +1,5 @@
 import { Button, Dialog, Input, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
-import { createSignal, For, Loading, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import type { terminalRouten } from "../../../server/src/routes/terminals.ts";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
@@ -79,6 +79,7 @@ const PinDialog = (props: {
  * in the business, and the QR code, issued for printing, issued anew or revoked
  */
 export const TerminalPersonen = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.terminalPersonen);
   const personen = () => daten(abgefragt.data)?.personen ?? [];
   const [pinFuer, setPinFuer] = createSignal<Person | null>(null);
@@ -99,19 +100,19 @@ export const TerminalPersonen = () => {
   );
   const ausstellen = async (person: Person) => {
     const antwort = await ausstellung.mutate(person);
-    setFrage(null);
     if (!antwort.ok) return setFehler(m.fehler_speichern());
     setFehler("");
     setAusweis({ name: person.name, wert: antwort.daten.wert });
   };
   const entziehen = async (person: Person) => {
     const antwort = await entzug.mutate(person);
-    setFrage(null);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
   return (
     <section class="flex flex-col gap-3">
-      <h2 class="font-semibold">{m.terminal_personen_titel()}</h2>
+      <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+        {m.terminal_personen_titel()}
+      </h2>
       <p class="text-muted-foreground">{m.terminal_personen_text()}</p>
       <Table beschriftung={m.terminal_personen_titel()}>
         <Thead>
@@ -189,13 +190,14 @@ export const TerminalPersonen = () => {
             })}
             text={(gestellt().neu ? m.terminal_qr_neu_text : m.terminal_qr_entziehen_text)()}
             knopf={gestellt().neu ? m.terminal_qr_neu() : m.terminal_qr_entziehen()}
-            laeuft={ausstellung.isPending || entzug.isPending}
-            onJa={() => void (gestellt().neu ? ausstellen : entziehen)(gestellt().person)}
+            ueberschrift={titel}
+            onJa={() => (gestellt().neu ? ausstellen : entziehen)(gestellt().person)}
             onSchliessen={() => setFrage(null)}
           />
         )}
       </Show>
-      <AusweisDialog ausweis={ausweis()} onSchliessen={() => setAusweis(null)} />
+      {/* after the question has closed, or its focus could not go back to the button */}
+      <AusweisDialog ausweis={frage() ? null : ausweis()} onSchliessen={() => setAusweis(null)} />
     </section>
   );
 };

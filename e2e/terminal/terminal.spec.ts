@@ -162,6 +162,7 @@ test("a printed QR code is replaced or withdrawn only after asking @terminal", a
   await dialog.getByRole("button", { name: t("terminal_qr_neu"), exact: true }).click();
   await expect(bild).toBeVisible();
   await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
+  await expect(knopf("terminal_qr_neu_name")).toBeFocused();
 
   await knopf("terminal_qr_entziehen_name").click();
   await expect(dialog).toContainText(t("terminal_qr_entziehen_text"));

@@ -1,5 +1,5 @@
 import { Button, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
-import { createSignal, For, Loading, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import { abfrage, aenderung, daten } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
 import { api } from "../api.ts";
@@ -21,6 +21,7 @@ const ART: Record<Kartenart, () => string> = {
  * once, and a dialog to enter one; no UID or key comes back from the server
  */
 export const TerminalKarten = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.terminalKarten);
   const personenAbfrage = abfrage(ressourcen.terminalPersonen);
   const karten = () => daten(abgefragt.data)?.karten ?? [];
@@ -34,12 +35,13 @@ export const TerminalKarten = () => {
   );
   const entziehen = async (karte: Karte) => {
     const antwort = await entzug.mutate(karte);
-    setGewaehlt(null);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
   return (
     <section class="flex flex-col items-start gap-3">
-      <h2 class="font-semibold">{m.terminal_karten_titel()}</h2>
+      <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+        {m.terminal_karten_titel()}
+      </h2>
       <p class="text-muted-foreground">{m.terminal_karten_text()}</p>
       <Show when={karten().length > 0} fallback={<p>{m.terminal_karten_keine()}</p>}>
         <Table beschriftung={m.terminal_karten_titel()}>
@@ -88,8 +90,8 @@ export const TerminalKarten = () => {
             titel={m.terminal_karte_entziehen_name({ name: karte().name })}
             text={m.terminal_karte_entziehen_text()}
             knopf={m.terminal_qr_entziehen()}
-            laeuft={entzug.isPending}
-            onJa={() => void entziehen(karte())}
+            ueberschrift={titel}
+            onJa={() => entziehen(karte())}
             onSchliessen={() => setGewaehlt(null)}
           />
         )}

@@ -90,9 +90,11 @@ test("a person creates a token, a program uses it, she revokes it @phone", async
   await expect(knopf).toBeFocused();
   expect((await programm.betrieb()).status()).toBe(200);
   await knopf.click();
-  await frage.getByRole("button", { name: t("einladung_widerrufen"), exact: true }).click();
+  await frage.getByRole("button", { name: t("zugang_widerrufen_knopf"), exact: true }).click();
   await expect(page.getByText(t("zugaenge_leer"))).toBeVisible();
   expect((await programm.betrieb()).status()).toBe(401);
+  // the row is gone with its button: the focus goes to the heading, not back to the top of the page
+  await expect(page.getByRole("heading", { name: t("zugaenge_titel") })).toBeFocused();
 });
 
 /**
@@ -117,10 +119,31 @@ test("revoking a token the server has already removed takes it off the list", as
   });
   expect(weg.status()).toBe(200);
 
+  const gesendet: string[] = [];
+  page.on("request", (r) => r.method() === "DELETE" && gesendet.push(r.url()));
   await zeile.getByRole("button").click();
+  // a double click sends it once
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: t("einladung_widerrufen"), exact: true })
-    .click();
+    .getByRole("button", { name: t("zugang_widerrufen_knopf"), exact: true })
+    .dblclick();
   await expect(zeile).toHaveCount(0);
+  expect(gesendet).toHaveLength(1);
+});
+
+test("a refused revocation says so and gives the focus back to its button", async ({ page }) => {
+  await betriebAnlegen(page);
+  await page.goto("/einstellungen");
+  await page.getByRole("tab", { name: t("einstellungen_tab_konto") }).click();
+  await page.getByLabel(t("zugang_name"), { exact: true }).fill("Tabelle");
+  await page.getByRole("button", { name: t("zugang_anlegen") }).click();
+  await page.route("**/api/v1/zugaenge/**", (route) => route.abort());
+  const knopf = page.getByRole("button", { name: t("zugang_widerrufen", { name: "Tabelle" }) });
+  await knopf.click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: t("zugang_widerrufen_knopf"), exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toHaveText(t("fehler_speichern"));
+  await expect(knopf).toBeFocused();
 });

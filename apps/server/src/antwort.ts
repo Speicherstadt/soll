@@ -15,7 +15,9 @@ const KOPFZEILEN = {
 
 export const kopfzeilen: MiddlewareHandler = async (c, next) => {
   await next();
-  for (const [name, wert] of Object.entries(KOPFZEILEN)) c.header(name, wert);
+  // a route's own value is the stricter one (the calendar feed passes on nothing at all)
+  for (const [name, wert] of Object.entries(KOPFZEILEN))
+    if (!c.res.headers.has(name)) c.header(name, wert);
 };
 
 /** Packs text and JSON for whoever takes it: a year's evaluation of a business is over 10 MB */

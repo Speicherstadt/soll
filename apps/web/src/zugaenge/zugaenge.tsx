@@ -129,6 +129,7 @@ const Liste = (props: { zugaenge: Zugang[]; widerrufen: (zugang: Zugang) => void
  * rights of one's role. The server refuses the terminal's device with 403, and the section stays away.
  */
 export const Zugaenge = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.zugaenge);
   const liste = () => daten(abgefragt.data)?.zugaenge;
   const [neu, setNeu] = createSignal<{ name: string; token: string } | null>(null);
@@ -141,7 +142,6 @@ export const Zugaenge = () => {
   );
   const weg = async (zugang: Zugang) => {
     const antwort = await widerrufen.mutate(zugang);
-    setGewaehlt(null);
     // gone already, by the run that deletes expired ones or in another tab: what was asked for
     const erledigt = antwort.ok || antwort.fehler === "unbekannt";
     setFehler(erledigt ? "" : m.fehler_speichern());
@@ -151,7 +151,9 @@ export const Zugaenge = () => {
       <Show when={liste()}>
         {(zugaenge) => (
           <section class="flex flex-col gap-3">
-            <h2 class="font-semibold">{m.zugaenge_titel()}</h2>
+            <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+              {m.zugaenge_titel()}
+            </h2>
             <p class="text-muted-foreground">{m.zugaenge_text()}</p>
             <p class="text-muted-foreground">
               {m.zugaenge_adressen()}{" "}
@@ -173,9 +175,9 @@ export const Zugaenge = () => {
                 <Rueckfrage
                   titel={m.zugang_widerrufen({ name: zugang().name })}
                   text={m.zugang_widerrufen_text()}
-                  knopf={m.einladung_widerrufen()}
-                  laeuft={widerrufen.isPending}
-                  onJa={() => void weg(zugang())}
+                  knopf={m.zugang_widerrufen_knopf()}
+                  ueberschrift={titel}
+                  onJa={() => weg(zugang())}
                   onSchliessen={() => setGewaehlt(null)}
                 />
               )}

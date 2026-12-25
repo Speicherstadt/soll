@@ -1,5 +1,5 @@
 import { Button, Input } from "@soll/ui";
-import { createSignal, For, Loading, Show } from "solid-js";
+import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import type { terminalRouten } from "../../../server/src/routes/terminals.ts";
 import { abfrage, aenderung, daten, schreiben } from "../abfragen/abfrage.ts";
 import { alle, type Daten, PFAD, ressourcen } from "../abfragen/schluessel.ts";
@@ -30,6 +30,7 @@ const statusText = (geraet: Geraet): string => {
  * to be unlocked; gaps and refusals of a tablet's offline queue below it (S-803)
  */
 export const TerminalGeraete = () => {
+  const titel = createUniqueId();
   const abgefragt = abfrage(ressourcen.terminalGeraete);
   const geraete = () => daten(abgefragt.data)?.terminals ?? [];
   const [code, setCode] = createSignal<Daten<typeof KOPPLUNG> | null>(null);
@@ -53,15 +54,14 @@ export const TerminalGeraete = () => {
     const antwort = await aendern.mutate(auftrag);
     setFehler(antwort.ok ? "" : m.fehler_speichern());
   };
-  const entkoppeln = async (geraet: Geraet) => {
-    await nach(() => api(geraetPfad(geraet), { method: "DELETE" }));
-    setGewaehlt(null);
-  };
+  const entkoppeln = (geraet: Geraet) => nach(() => api(geraetPfad(geraet), { method: "DELETE" }));
   const entsperren = (geraet: Geraet) =>
     nach(() => api(`${geraetPfad(geraet)}/entsperren`, { body: {} }));
   return (
     <section class="flex flex-col gap-3">
-      <h2 class="font-semibold">{m.terminal_titel()}</h2>
+      <h2 id={titel} tabindex={-1} class="font-semibold outline-hidden">
+        {m.terminal_titel()}
+      </h2>
       <p class="text-muted-foreground">{m.terminal_text()}</p>
       <form class="flex flex-wrap items-end gap-2" onSubmit={koppeln}>
         <Input
@@ -138,8 +138,8 @@ export const TerminalGeraete = () => {
             titel={m.terminal_entkoppeln_name({ name: geraet().name })}
             text={m.terminal_entkoppeln_text()}
             knopf={m.terminal_entkoppeln()}
-            laeuft={aendern.isPending}
-            onJa={() => void entkoppeln(geraet())}
+            ueberschrift={titel}
+            onJa={() => entkoppeln(geraet())}
             onSchliessen={() => setGewaehlt(null)}
           />
         )}

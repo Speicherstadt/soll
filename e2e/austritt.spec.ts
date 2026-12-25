@@ -110,6 +110,7 @@ test("the owner revokes an open invitation, and its link is dead @phone", async 
   await knopf(page, "einladung_widerrufen_fuer", "Max Brandt").click();
   await dialog.getByRole("button", { name: t("einladung_widerrufen") }).click();
   await expect(offene).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: t("personen_titel"), exact: true })).toBeFocused();
 
   const max = await zweiterBrowser(browser, info);
   await max.goto(link);

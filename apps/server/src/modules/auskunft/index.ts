@@ -4,6 +4,7 @@ import { namenVon } from "../mitglieder/index.ts";
 import { type Abwesenheitsteil, abwesenheitsteil } from "./abwesenheiten.ts";
 import { type Arbeitsteil, arbeitsteil } from "./arbeit.ts";
 import { type Erinnerungsteil, erinnerungsteil } from "./erinnerungen.ts";
+import { fassungsteil } from "./fassungen.ts";
 import { type EigeneZeilen, kettenteil, pruefwerteJeAbschluss } from "./kette.ts";
 import { type Kontenteil, kontenteil } from "./konten.ts";
 import { type Lohnteil, lohnteil } from "./lohn.ts";
@@ -164,6 +165,7 @@ const eigeneAuskunft = (db: Db, betriebId: string, nutzerId: string, jetzt: numb
           ? (pruefwerte.get(abschluss.abschlussId) ?? null)
           : null,
     })),
+    ...fassungsteil(db, betriebId, nutzerId),
     auditKette: kette.teil,
   };
 };

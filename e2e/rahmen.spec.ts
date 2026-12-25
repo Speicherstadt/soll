@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { betriebAnlegen } from "./betrieb.ts";
-import { messagesOf } from "./locales.ts";
+import { locales, messagesOf } from "./locales.ts";
 import { SEITEN } from "./seiten.ts";
 
 const { version } = JSON.parse(readFileSync("package.json", "utf8")) as { version: string };
@@ -31,7 +31,7 @@ test("the sidebar reaches every page and marks the current one", async ({ page }
   }
 });
 
-test("the tab bar reaches Heute, Plan, Abwesenheit and Mehr, and Mehr the rest @phone", async ({
+test("the tab bar reaches Heute, Zeiten, Plan, Abwesenheit and Mehr, and Mehr the rest @phone", async ({
   page,
   isMobile,
 }) => {
@@ -39,6 +39,7 @@ test("the tab bar reaches Heute, Plan, Abwesenheit and Mehr, and Mehr the rest @
   await page.goto("/");
   const tabs = page.getByRole("navigation", { name: text("nav_bereiche") });
   const ziele = [
+    { name: "nav_zeiten", titel: "nav_zeiten" },
     { name: "nav_plan", titel: "nav_dienstplan" },
     { name: "nav_abwesenheit", titel: "nav_abwesenheiten" },
     { name: "nav_mehr", titel: "nav_mehr" },
@@ -53,7 +54,7 @@ test("the tab bar reaches Heute, Plan, Abwesenheit and Mehr, and Mehr the rest @
     );
   }
   await page.goto("/mehr");
-  for (const key of ["nav_zeiten", "nav_projekte", "nav_auswertungen", "nav_einstellungen"]) {
+  for (const key of ["nav_projekte", "nav_auswertungen", "nav_einstellungen"]) {
     await page
       .getByRole("main")
       .getByRole("link", { name: text(key) })
@@ -62,6 +63,42 @@ test("the tab bar reaches Heute, Plan, Abwesenheit and Mehr, and Mehr the rest @
     await page.goBack();
   }
 });
+
+for (const locale of locales)
+  test(`five tabs fit a narrow phone in ${locale} @phone`, async ({ page, isMobile }) => {
+    test.skip(!isMobile, "the tab bar is for phones");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.addInitScript((wert) => localStorage.setItem("PARAGLIDE_LOCALE", wert), locale);
+    const texte = messagesOf(locale);
+    const tabs = page.getByRole("navigation", { name: texte.nav_bereiche ?? "" });
+    for (const pfad of ["/", "/zeiten", "/dienstplan", "/abwesenheiten", "/mehr"]) {
+      await page.goto(pfad);
+      const links = tabs.getByRole("link");
+      await expect(links).toHaveCount(5);
+      await page.waitForLoadState("networkidle");
+      // the current tab is bold and so the widest; its text stays inside its own tab, on one line
+      const passt = await tabs.locator("[aria-current=page]").evaluate((link) => {
+        const bereich = document.createRange();
+        bereich.selectNodeContents(link);
+        const wort = [...bereich.getClientRects()].at(-1);
+        const feld = link.getBoundingClientRect();
+        return {
+          breite: Math.round((wort?.width ?? 999) - feld.width),
+          hoehe: feld.height,
+          rand: Math.max(feld.right - 320, -feld.left, 44 - feld.width),
+          zeile: wort?.height ?? 99,
+        };
+      });
+      // a page wider than the phone pushes the fixed bar out of sight
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth), pfad)
+        .toBeLessThanOrEqual(320);
+      expect(passt.breite, pfad).toBeLessThanOrEqual(-2);
+      expect(passt.rand, pfad).toBeLessThanOrEqual(0);
+      expect(passt.zeile, pfad).toBeLessThan(24);
+      expect(passt.hoehe, pfad).toBeGreaterThanOrEqual(44);
+    }
+  });
 
 test("the tab targets are at least 44 px high @phone", async ({ page, isMobile }) => {
   test.skip(!isMobile, "the tab bar is for phones");

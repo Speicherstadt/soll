@@ -44,7 +44,10 @@ const summen = (buchungen: readonly AuswertungBuchung[]): Summen => ({
 });
 
 /** The rows by a key, the groups in the order of their first row */
-const nach = <T>(zeilen: readonly T[], schluessel: (zeile: T) => string): [string, T[]][] => {
+export const nach = <T>(
+  zeilen: readonly T[],
+  schluessel: (zeile: T) => string,
+): [string, T[]][] => {
   const gruppen = new Map<string, T[]>();
   for (const zeile of zeilen)
     gruppen.set(schluessel(zeile), [...(gruppen.get(schluessel(zeile)) ?? []), zeile]);
@@ -98,6 +101,11 @@ export const zuruecksetzen = (suche: AuswertungSuche): AuswertungSuche | null =>
     : null;
 
 export const monatsSpanne = (monat: Monat) => ({ von: ersterTag(monat), bis: letzterTag(monat) });
+
+/** Changes what the address names; a function gets what the router is at */
+export type SetzeSuche = (
+  teil: AuswertungSuche | ((alt: AuswertungSuche) => AuswertungSuche),
+) => void;
 
 /** The span in the address if it names both days, else the month of today */
 export const spanneVon = (suche: AuswertungSuche, heute: string) =>

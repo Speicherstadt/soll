@@ -218,18 +218,8 @@ describe("a change of role", () => {
     const server = testServer();
     const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
     const anna = await eingeladen(server, weber, "mitarbeiter", "anna");
-    const organisation = await json(
-      await weber.anfrage(
-        `/api/auth/organization/get-full-organization?organizationId=${weber.betriebId}`,
-      ),
-    );
-    const mitglied = (organisation.members as { id: string; userId: string }[]).find(
-      (m) => m.userId === anna.nutzerId,
-    );
-    const wechsel = await weber.anfrage("/api/auth/organization/update-member-role", {
-      body: { memberId: mitglied?.id, role: "planer", organizationId: weber.betriebId },
-    });
-    expect(wechsel.status).toBe(200);
+    const wechsel = await server.rolleAendern(weber, anna.nutzerId, "planer");
+    expect(wechsel.status).toBe(204);
     const glieder = server.sqlite
       .query(
         "SELECT g.aktion, i.inhalt FROM audit_glieder g JOIN audit_inhalte i USING (betrieb_id, seq) WHERE g.betrieb_id = ? AND g.tabelle = 'mitgliedschaften' ORDER BY g.seq",
@@ -380,26 +370,15 @@ describe("removing a member", () => {
     const weber = await server.inhaberMitBetrieb("Weber Haustechnik", "weber");
     const anna = await eingeladen(server, weber, "mitarbeiter", "anna");
     const max = await eingeladen(server, weber, "mitarbeiter", "max");
-    const organisation = await json(
-      await weber.anfrage(
-        `/api/auth/organization/get-full-organization?organizationId=${weber.betriebId}`,
-      ),
-    );
-    const mitglieder = organisation.members as { id: string; userId: string }[];
-    const idVon = (nutzerId: string) => mitglieder.find((m) => m.userId === nutzerId)?.id;
-    const vonMax = await max.anfrage("/api/auth/organization/remove-member", {
-      body: { memberIdOrEmail: idVon(anna.nutzerId), organizationId: weber.betriebId },
-    });
-    expect(vonMax.ok).toBe(false);
-    const vomInhaber = await weber.anfrage("/api/auth/organization/remove-member", {
-      body: { memberIdOrEmail: idVon(anna.nutzerId), organizationId: weber.betriebId },
-    });
-    expect(vomInhaber.status).toBe(200);
-    expect((await anna.anfrage("/api/v1/betrieb")).status).toBe(403);
+    expect((await server.ausscheiden(max, anna.nutzerId)).status).toBe(403);
+    expect((await server.ausscheiden(weber, anna.nutzerId)).status).toBe(204);
+    // her account belongs to no other business, so its sessions end with it
+    expect((await anna.anfrage("/api/v1/betrieb")).status).toBe(401);
+    // the membership stays as the record of who worked here (#180)
     const zeilen = server.sqlite
-      .query("SELECT nutzer_id FROM mitgliedschaften WHERE nutzer_id = ?")
-      .all(anna.nutzerId);
-    expect(zeilen).toEqual([]);
+      .query("SELECT rolle, letzter_tag FROM mitgliedschaften JOIN austritte USING (nutzer_id)")
+      .all();
+    expect(zeilen).toEqual([{ rolle: "mitarbeiter", letzter_tag: expect.any(String) }]);
     expect(kettePruefen(server.db, weber.betriebId)).toEqual([]);
   });
 

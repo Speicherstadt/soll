@@ -85,11 +85,13 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 | Variable | Im Image | Bedeutung |
 | --- | --- | --- |
 | `SOLL_SECRET_KEY` | – (Pflicht) | 32 Bytes in Base64; ohne startet Soll nicht |
-| `SOLL_URL` | `http://localhost:8200` | Adresse, unter der Soll erreichbar ist: Einladungslinks, Passkeys, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
+| `SOLL_URL` | `http://localhost:8200` | Adresse, unter der Soll erreichbar ist: Links zum Einladen und zum Zurücksetzen eines Passworts, Passkeys, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:passwort@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für ein unverschlüsseltes lokales Relay); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender, etwa `Soll <soll@example.de>` |
+| `SOLL_BACKUP_KEEP` | – | tägliche [Sicherung](#taeglich) durch den Server; die Zahl (1 bis 9999) sagt, wie viele Stände bleiben. Ohne sie sichert der Server nicht selbst |
 | `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ursprünge, die ein [Umzug](umzug.md#kimai) abrufen darf, obwohl sie `http` sind oder im eigenen Netz liegen, etwa `https://kimai.intern`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze, z. B. `127.0.0.1, 10.0.0.0/8`), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |
+| `SOLL_REGISTRIERUNG` | `offen` | `zu`: Neue Konten gibt es nur noch mit [Einladung](anmeldung.md#einladung-ohne-e-mail). Das erste Konto einer leeren Instanz geht immer. Empfohlen, wenn die Instanz einem Betrieb gehört |
 | `SOLL_PORT` | `8200` | Port im Container |
 | `SOLL_HOST` | `0.0.0.0` | Adresse im Container |
 | `SOLL_DATA_DIR` | `/data` | Datenverzeichnis mit `soll.db`, den Sicherungen unter `backups/` und den Originaldateien der Importe unter `dateien/` |
@@ -116,19 +118,77 @@ podman exec soll soll backup
 docker compose exec soll soll backup /data/backups/vor-dem-update.db
 ```
 
-Ohne Ziel landet die Sicherung unter `/data/backups/soll-<Zeitpunkt in UTC>.db` im Volume. Von dort
-nimmt sie das Backup des Rechners mit (restic, Borg, das NAS), das sie auch verschlüsselt, auslagert
-und alte Stände wegräumt; Soll selbst tut das nicht. Ein täglicher Aufruf für Compose per cron:
+Ohne Ziel landet die Sicherung unter `/data/backups/soll-<Zeitpunkt in UTC>.db` im Volume.
 
-```cron
-15 3 * * * cd /srv/soll && docker compose exec -T soll soll backup
+### Täglich { #taeglich }
+
+Mit Docker Compose oder als einzelne Datei sichert der Server selbst, ohne cron. In `soll.env` steht
+dafür, wie viele Stände bleiben (die Vorlage schaltet es ein):
+
+```sh
+SOLL_BACKUP_KEEP=14
 ```
+
+- **Wann:** einmal am Tag ab 3:15 Uhr deutscher Zeit, mit demselben Befehl und derselben Prüfung wie
+  oben, in einem eigenen Prozess; Soll antwortet währenddessen weiter. Fehlt nach einem Neustart der
+  Stand des Tages, holt Soll ihn gleich nach; ist er da, entsteht kein zweiter.
+- **Wohin:** `/data/backups/soll-auto-<Zeitpunkt in UTC>.db`. Während des Schreibens endet der Name
+  auf `.teil`, erst die geprüfte Datei bekommt den richtigen.
+- **Was gelöscht wird:** nach einer gelungenen Sicherung die ältesten Dateien mit genau diesem Namen,
+  bis die eingestellte Zahl übrig ist. Sicherungen von Hand (`soll-…` ohne `auto`, eigene Namen),
+  Unterordner und Verknüpfungen bleiben liegen. Einen Stand, der länger bleiben soll, benennst du um.
+  Solange in der Datenbank kein Betrieb fertig eingerichtet ist, löscht Soll nichts: Startet es nach
+  einem Verlust mit leerer Datenbank, bleiben die alten Stände.
+- **Mehrere Instanzen:** Je Instanz ein eigener Ordner `backups/`. In einem gemeinsamen hält eine den
+  Stand der anderen für ihren.
+- **Abschalten:** Ohne `SOLL_BACKUP_KEEP` löscht Soll auch nichts mehr. Die Dateien `soll-auto-…`,
+  die noch da sind, räumst du dann selbst weg.
+- **Wenn es scheitert:** Im Log steht `{"msg":"backup failed","grund":"…"}`, Soll läuft weiter,
+  löscht nichts und versucht es nach einer Stunde wieder. Gelingt es, steht dort `backup written`.
+    - `kein_platz`: Es ist weniger frei, als die Datenbank groß ist, plus 32 MB Reserve. Eine
+      kleinere Zahl hilft dann nicht, weil Soll erst nach einer gelungenen Sicherung löscht; schaffe
+      von Hand Platz.
+    - `nicht_schreibbar`: Der Datenträger ist voll, oder Soll darf in den Ordner nicht schreiben.
+    - `kaputt`: SQLite findet Schäden in der Datenbank oder in der Kopie.
+
+Mit Podman übernimmt das `soll-backup.timer`; die Einstellung bleibt dann weg, sonst entstehen zwei
+Sicherungen am Tag. Wer schon einen cron-Eintrag für `soll backup` hat, behält ihn oder ersetzt ihn
+durch die Einstellung; seine alten Dateien räumt Soll nicht weg.
+
+**Auslagern bleibt deine Aufgabe:** Die Stände liegen im selben Volume wie die Datenbank und gehen
+mit dem Datenträger verloren. Das Backup des Rechners (restic, Borg, das NAS) nimmt sie von dort mit,
+verschlüsselt sie, bringt sie auf ein anderes Gerät und räumt dort alte weg.
+
+### Was darin ist
 
 Die Sicherung enthält die Arbeitszeiten mit allen Gliedern der [Audit-Kette](audit-kette.md). Die
 Originaldateien der [Importe](umzug.md) liegen daneben unter `/data/dateien/` und kommen mit dem
 Backup des Volumes mit; `soll backup` kopiert nur die Datenbank. Für
 Aufzeichnungen nach § 16 Abs. 2 ArbZG und § 17 MiLoG gelten zwei Jahre, für lohnrelevante Unterlagen
 sechs bis acht Jahre (§ 147 AO); so lange sollten auch Sicherungen erreichbar bleiben.
+
+## Ausgesperrter Inhaber
+
+Hat der einzige Inhaber sein Passwort vergessen und versendet der Server keine Mail, erzeugt der
+Betreiber einen Link, während Soll weiterläuft:
+
+```sh
+# E-Mail-Adresse oder Benutzername des Kontos
+docker compose exec soll soll password-link jonas@example.de
+podman exec soll soll password-link jonas@example.de
+```
+
+Die Ausgabe ist eine Zeile JSON mit dem Link und seinem Ablauf:
+
+```json
+{"msg":"password link","link":"https://soll.example.de/passwort/…","gueltigBis":"…"}
+```
+
+Der Link gilt eine Stunde und nur einmal; ihn bekommt nur die Person selbst. Der Befehl hilft jedem
+Konto, auch einem in mehreren Betrieben, und steht mit dem Akteur `betreiber` in der
+[Audit-Kette](audit-kette.md) jedes davon. Er gibt keine neue Macht: Wer ihn ausführen kann, kann auch
+die Datenbank ändern. Mehr unter
+[Passwort ändern und zurücksetzen](anmeldung.md#passwort-andern-und-zurucksetzen).
 
 ## Wiederherstellung
 

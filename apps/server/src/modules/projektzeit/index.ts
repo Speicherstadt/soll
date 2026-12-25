@@ -1,5 +1,5 @@
 export { type Abgerechnet, buchungenAbrechnen } from "./abrechnen.ts";
-export { auslastungImMonat, auslastungVon } from "./auslastung.ts";
+export { auslastungImMonat, auslastungVon, gebuchtVon } from "./auslastung.ts";
 export {
   type Auswertung,
   type AuswertungZeile,
@@ -16,6 +16,7 @@ export {
   type NeueBuchung,
 } from "./buchungen.ts";
 export type { Buchung } from "./buchungen-lesen.ts";
+export { type FruehereNotiz, notizenVon } from "./buchungen-lesen.ts";
 export type { Ergebnis, Grund } from "./ergebnis.ts";
 export {
   type Kunde,

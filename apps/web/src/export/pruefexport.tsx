@@ -1,10 +1,11 @@
 import type { Tag } from "@soll/arbeitszeit";
-import { DatePicker } from "@soll/ui";
 import { createSignal, createUniqueId, For, Loading, Show } from "solid-js";
 import { abfrage, daten } from "../abfragen/abfrage.ts";
 import { ressourcen } from "../abfragen/schluessel.ts";
 import { feld, knopfLink } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
+import { personText } from "../zeiten/personText.ts";
 import type { Person } from "../zeiten/typen.ts";
 import { ALLE, pruefexportPfad, startZeitraum, zeitraumGueltig } from "./zeitraum.ts";
 
@@ -36,7 +37,7 @@ const PersonWahl = (props: {
     >
       <option value={ALLE}>{m.pruefexport_alle()}</option>
       <For each={props.personen}>
-        {(person) => <option value={person.nutzerId}>{person.name}</option>}
+        {(person) => <option value={person.nutzerId}>{personText(person)}</option>}
       </For>
     </select>
   </div>

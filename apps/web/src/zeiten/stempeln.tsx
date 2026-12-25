@@ -1,9 +1,15 @@
+import type { Stempelart } from "@soll/arbeitszeit";
 import { Button, Icon } from "@soll/ui";
 import { LogIn, LogOut, Pause, Play, Plus } from "lucide";
-import { createSignal, Loading, Show } from "solid-js";
+import { createSignal, createUniqueId, Loading, Show } from "solid-js";
 import { AbgelehntListe, LueckenKarte, WartendKarte } from "../offline/hinweise.tsx";
 import { m } from "../paraglide/messages.js";
+import { BeiWechsel } from "../rahmen/beiWechsel.tsx";
+import { breit } from "../rahmen/breite.ts";
+import { mitFokus } from "../rahmen/fokus.ts";
 import { Fehler } from "../rahmen/karte.tsx";
+import { buchtProjektzeit } from "../stoppuhr/bucht.ts";
+import { HeuteZeile } from "../stoppuhr/heuteZeile.tsx";
 import { type Aktion, aktionenFuer } from "./aktionen.ts";
 import { AusblickKarte, BefundListe } from "./befunde.tsx";
 import { heuteStempeln } from "./heute.ts";
@@ -27,9 +33,18 @@ const ICONS = { kommen: LogIn, gehen: LogOut, pause_starten: Pause, pause_beende
  * waits in the device's offline queue, what the server refused, and gaps in a device's numbers
  */
 export const Stempeln = () => {
-  const { quelle, schlange, fehler, arbeitet, stempeln } = heuteStempeln();
+  const { quelle, schlange, fehler, arbeitet, ruhen, stempeln, ohneNetz, darueber } =
+    heuteStempeln();
   const [korrektur, setKorrektur] = createSignal<Korrektur | null>(null);
   const aktionen = () => aktionenFuer(quelle.stand()?.zustand ?? "aus");
+  const hauptId = createUniqueId();
+  // Gehen goes with its own tap: the next step gets the focus
+  const tippen = (art: Stempelart) =>
+    mitFokus(
+      () => stempeln(art),
+      () => document.getElementById(hauptId),
+    );
+  const amHandy = !breit();
   return (
     <Loading>
       <Show
@@ -55,10 +70,8 @@ export const Stempeln = () => {
                 {m.nachtragen()}
               </Button>
             </div>
-            <WartendKarte
-              anzahl={schlange.wartende().length}
-              ohneNetz={quelle.ohneNetz() || schlange.ohneNetz()}
-            />
+            <WartendKarte anzahl={schlange.wartende().length} ohneNetz={ohneNetz()} />
+            <BeiWechsel wert={darueber()} onWechsel={ruhen} />
             <LueckenKarte luecken={ansicht().luecken} />
             <Show when={quelle.stand()}>
               {(stand) => (
@@ -72,14 +85,15 @@ export const Stempeln = () => {
                     aktionen={
                       <>
                         <Button
+                          id={hauptId}
                           class="h-14 w-full rounded-xl text-[18px] sm:h-11 sm:w-auto sm:min-w-[148px] sm:rounded-lg sm:px-5 sm:text-[15px]"
                           aria-pressed={
                             aktionen().haupt.name.startsWith("pause")
                               ? (String(stand().zustand === "pause") as "true" | "false")
                               : undefined
                           }
-                          disabled={arbeitet()}
-                          onClick={() => stempeln(aktionen().haupt.art)}
+                          aria-disabled={arbeitet() ? "true" : undefined}
+                          onClick={() => tippen(aktionen().haupt.art)}
                         >
                           <Icon icon={ICONS[aktionen().haupt.name]} size={18} />
                           {NAMEN[aktionen().haupt.name]()}
@@ -89,8 +103,8 @@ export const Stempeln = () => {
                             <Button
                               variant="outline"
                               class="h-12 w-full rounded-xl text-[15px] sm:h-11 sm:w-auto sm:rounded-lg sm:px-4"
-                              disabled={arbeitet()}
-                              onClick={() => stempeln(neben().art)}
+                              aria-disabled={arbeitet() ? "true" : undefined}
+                              onClick={() => tippen(neben().art)}
                             >
                               <Icon icon={ICONS[neben().name]} size={18} />
                               {NAMEN[neben().name]()}
@@ -98,6 +112,15 @@ export const Stempeln = () => {
                           )}
                         </Show>
                       </>
+                    }
+                    darunter={
+                      <Show when={amHandy}>
+                        <HeuteZeile
+                          zustand={stand().zustand}
+                          ruht={arbeitet()}
+                          onGewechselt={ruhen}
+                        />
+                      </Show>
                     }
                   />
                   <Show when={stand().ausblick}>
@@ -119,6 +142,7 @@ export const Stempeln = () => {
               <StempelListe
                 stempelungen={ansicht().stempelungen}
                 darfKorrigieren
+                eingeklappt={amHandy && buchtProjektzeit()}
                 onAendern={(stempel) => setKorrektur({ modus: "aendern", stempel })}
                 onEntfernen={(stempel) => setKorrektur({ modus: "entfernen", stempel })}
               />

@@ -14,6 +14,7 @@ import { TerminalGeraete } from "../einstellungen/terminalGeraete.tsx";
 import { TerminalKarten } from "../einstellungen/terminalKarten.tsx";
 import { TerminalPersonen } from "../einstellungen/terminalPersonen.tsx";
 import { Erinnerungen } from "../erinnerungen/erinnerungen.tsx";
+import { Anmeldung } from "../konto/anmeldung.tsx";
 import { m } from "../paraglide/messages.js";
 import { Darstellung } from "../rahmen/darstellung.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
@@ -172,28 +173,33 @@ const Einstellungen = () => {
     label: m.einstellungen_tab_konto(),
     inhalt: () => (
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:items-start">
+        <Karte>
+          <Anmeldung />
+        </Karte>
+        <div class="flex min-w-0 flex-col gap-5">
+          <Karte>
+            <section class="flex flex-col gap-3">
+              <h2 class="font-semibold">{m.darstellung_titel()}</h2>
+              <Darstellung />
+            </section>
+          </Karte>
+          <Karte>
+            <section class="flex flex-col items-start gap-3">
+              <h2 class="font-semibold">{m.konto_titel()}</h2>
+              <div class="flex flex-wrap gap-2">
+                <Link to="/export" class={knopfLink}>
+                  {m.auskunft_titel()}
+                </Link>
+                <Button variant="outline" onClick={abmelden}>
+                  {m.abmelden()}
+                </Button>
+              </div>
+              <Fehler text={fehler()} />
+            </section>
+          </Karte>
+        </div>
         <Karte voll>
           <Zugaenge />
-        </Karte>
-        <Karte>
-          <section class="flex flex-col gap-3">
-            <h2 class="font-semibold">{m.darstellung_titel()}</h2>
-            <Darstellung />
-          </section>
-        </Karte>
-        <Karte>
-          <section class="flex flex-col items-start gap-3">
-            <h2 class="font-semibold">{m.konto_titel()}</h2>
-            <div class="flex flex-wrap gap-2">
-              <Link to="/export" class={knopfLink}>
-                {m.auskunft_titel()}
-              </Link>
-              <Button variant="outline" onClick={abmelden}>
-                {m.abmelden()}
-              </Button>
-            </div>
-            <Fehler text={fehler()} />
-          </section>
         </Karte>
       </div>
     ),

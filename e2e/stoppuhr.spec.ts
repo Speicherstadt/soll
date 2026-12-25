@@ -43,6 +43,9 @@ test("books by hand, sees the hint, starts, switches in one tap and stops @phone
   await page.goto("/");
   const bereich = stoppuhr(page);
   await expect(bereich.getByText(t("stoppuhr_steht"))).toBeVisible();
+  // nothing runs, so there is nothing to stop, not even greyed out (#142)
+  const stoppen = bereich.getByRole("button", { name: t("stoppuhr_stoppen") });
+  await expect(stoppen).toHaveCount(0);
 
   // a booking by hand on yesterday, which has no stamp: more project time than working time
   await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
@@ -99,18 +102,31 @@ test("books by hand, sees the hint, starts, switches in one tap and stops @phone
   await neu.getByRole("button", { name: t("stoppuhr_wechseln") }).click();
   await expect(bereich.getByText(montage, { exact: true }).first()).toBeVisible();
 
-  await bereich.getByRole("button", { name: t("stoppuhr_stoppen") }).click();
+  // the button goes with its own press and hands the focus to the next start
+  await expect(stoppen).not.toHaveAttribute("aria-disabled", "true");
+  await stoppen.focus();
+  await page.keyboard.press("Enter");
   await expect(bereich.getByText(t("stoppuhr_steht"))).toBeVisible();
+  await expect(stoppen).toHaveCount(0);
+  await expect(neu.getByRole("button", { name: t("stoppuhr_starten") })).toBeFocused();
 
   for (const theme of ["light", "dark"] as const) {
     await thema(page, theme);
     expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
   }
 
-  // the booking feeds the order's budget
+  // the bookings feed the order's budget: the two hours by hand, and what the stopwatch booked on it
+  // just now, a minute where the clock turned meanwhile
+  const { buchungen } = (await (await page.request.get(`${PZ}/stoppuhr`)).json()) as {
+    buchungen: { projektId: string | null; minuten: number }[];
+  };
+  const gestoppt = buchungen
+    .filter((buchung) => buchung.projektId !== null)
+    .reduce((summe, buchung) => summe + buchung.minuten, 0);
+  const verbraucht = `2:${String(gestoppt).padStart(2, "0")}`;
   await page.goto("/projekte");
   await expect(page.getByRole("row", { name: /Bad Elbhof/ })).toContainText(
-    t("budget_verbraucht", { verbraucht: "2:00", budget: "40:00" }),
+    t("budget_verbraucht", { verbraucht, budget: "40:00" }),
   );
 });
 
@@ -148,6 +164,13 @@ test("starts and switches with a note, a tap without one stays a tap @phone", as
   });
   const karte = bereich.getByTestId("stoppuhr-karte");
   const hoeheRuhe = (await karte.boundingBox())?.height;
+  // where the time stands in the card, whatever is scrolled
+  const zeitStelle = async () => {
+    const zeit = await bereich.getByTestId("stoppuhr-zeit").boundingBox();
+    const rahmen = await karte.boundingBox();
+    return [(zeit?.x ?? 0) - (rahmen?.x ?? 0), (zeit?.y ?? 0) - (rahmen?.y ?? 0)];
+  };
+  const stelleRuhe = await zeitStelle();
   const notizLaufend = bereich.getByLabel(t("stoppuhr_notiz_laufend"));
   const notizStart = neu.getByLabel(t("stoppuhr_notiz"), { exact: true });
 
@@ -160,6 +183,7 @@ test("starts and switches with a note, a tap without one stays a tap @phone", as
   ]);
   // the card keeps its height from idle to running
   expect((await karte.boundingBox())?.height).toBe(hoeheRuhe);
+  expect(await zeitStelle()).toEqual(stelleRuhe);
 
   // a switch with a note puts it on the new booking and empties the field of the form
   await neu.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: t("stoppuhr_ohne_auftrag") });
@@ -180,7 +204,12 @@ test("starts and switches with a note, a tap without one stays a tap @phone", as
   await neu.getByRole("button", { name: t("stoppuhr_wechseln") }).click();
   await expect(notizLaufend).toHaveValue("Material und Werkzeug");
   await expect(notizStart).toHaveValue("");
-  expect(await laufende(page)).toEqual({ ...vorher, notiz: "Material und Werkzeug" });
+  // its minutes go on while the test runs
+  expect(await laufende(page)).toEqual({
+    ...vorher,
+    notiz: "Material und Werkzeug",
+    minuten: expect.any(Number),
+  });
 });
 
 test("changes the note of the running booking on Heute without a dialog @phone", async ({
@@ -579,4 +608,181 @@ test("names an end typed before the begin as the next day @phone", async ({ page
   await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeVisible();
   await dialog.getByLabel(t("buchung_ende")).fill("23:00");
   await expect(dialog.getByText(t("buchung_naechster_tag"))).toBeHidden();
+});
+
+/** Yesterday's shift stamped by the owner for themselves: 8:00 to 12:00 and 12:30 to 15:15 */
+const gesternGestempelt = async (page: Page) => {
+  // the offset Berlin has on that day, in winter or summer time
+  const um = (zeit: string) =>
+    ["+01:00", "+02:00"]
+      .map((zone) => Date.parse(`${gestern()}T${zeit}:00${zone}`))
+      .find(
+        (ms) =>
+          new Intl.DateTimeFormat("de", { timeZone: "Europe/Berlin", timeStyle: "short" }).format(
+            ms,
+          ) === zeit,
+      );
+  for (const [art, zeit] of [
+    ["kommen", "08:00"],
+    ["pause_beginn", "12:00"],
+    ["pause_ende", "12:30"],
+    ["gehen", "15:15"],
+  ] as const)
+    await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen/nachtrag", {
+      art,
+      zeitpunkt: um(zeit),
+      grund: "Handy war leer",
+    });
+};
+
+test("shows stamped time without a booking and books it from the row @phone", async ({ page }) => {
+  await werkstatt(page);
+  await gesternGestempelt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  const luecken = bereich.getByRole("row", { name: new RegExp(t("luecke_nicht_gebucht")) });
+  await expect(luecken).toHaveCount(2);
+  await expect(luecken.nth(0)).toContainText("08:00–12:00");
+  await expect(luecken.nth(0)).toContainText("4:00");
+  await expect(luecken.nth(1)).toContainText("12:30–15:15");
+  await expect(luecken.nth(1)).toContainText("2:45");
+  await expect(bereich.getByText(t("stoppuhr_leer"))).toHaveCount(0);
+
+  const buchen = (zeit: string) =>
+    bereich.getByRole("button", { name: t("luecke_buchen_name", { zeit }), exact: true });
+  const knopf = buchen("08:00–12:00");
+  if ((page.viewportSize()?.width ?? 0) < 768)
+    expect((await knopf.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+  await knopf.click();
+  const dialog = page.getByRole("dialog", { name: t("buchung_titel_nachtragen") });
+  await expect(dialog.getByLabel(t("buchung_datum"))).toHaveValue(gestern());
+  await expect(dialog.getByLabel(t("buchung_beginn"))).toHaveValue("08:00");
+  await expect(dialog.getByLabel(t("buchung_ende"))).toHaveValue("12:00");
+
+  // a part of the gap booked leaves the rest
+  await dialog.getByLabel(t("buchung_ende")).fill("10:15");
+  await dialog.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: "Bad Elbhof" });
+  await dialog.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: "Montage" });
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(luecken.nth(0)).toContainText("10:15–12:00");
+  // bookings and gaps fit the screen: the table does not scroll sideways
+  const rahmen = bereich.getByRole("table").locator("..");
+  expect(await rahmen.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0);
+  for (const theme of ["light", "dark"] as const) {
+    await thema(page, theme);
+    expect((await new AxeBuilder({ page }).analyze()).violations, theme).toEqual([]);
+  }
+
+  // booked as proposed, the gap is gone
+  await buchen("10:15–12:00").click();
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(luecken).toHaveCount(1);
+  await expect(luecken).toContainText("12:30–15:15");
+});
+
+test("a stamp on Heute loads the stopwatch's day again, so its gaps follow", async ({ page }) => {
+  await werkstatt(page);
+  await page.goto("/");
+  await expect(stoppuhr(page).getByText(t("stoppuhr_leer"))).toBeVisible();
+  const geladen = page.waitForResponse(
+    (antwort) =>
+      antwort.request().method() === "GET" && new URL(antwort.url()).pathname === `${PZ}/stoppuhr`,
+    { timeout: 10_000 },
+  );
+  await page.getByRole("button", { name: t("stempeln_kommen"), exact: true }).click();
+  expect((await geladen).ok()).toBe(true);
+});
+
+test("bookings and gaps stand in one list in time order", async ({ page }) => {
+  await werkstatt(page);
+  await gesternGestempelt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await bereich.getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  await bereich
+    .getByRole("button", { name: t("luecke_buchen_name", { zeit: "08:00–12:00" }), exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: t("buchung_titel_nachtragen") });
+  await dialog.getByLabel(t("buchung_beginn")).fill("10:00");
+  await dialog.getByLabel(t("buchung_ende")).fill("11:00");
+  await dialog.getByLabel(t("stoppuhr_auftrag")).selectOption({ label: "Bad Elbhof" });
+  await dialog.getByLabel(t("stoppuhr_taetigkeit")).selectOption({ label: "Montage" });
+  await dialog.getByRole("button", { name: t("buchung_speichern") }).click();
+  await expect(dialog).toBeHidden();
+  await expect(bereich.getByRole("table").locator("tbody tr td:first-child")).toHaveText([
+    "08:00–10:00",
+    "10:00–11:00",
+    "11:00–12:00",
+    "12:30–15:15",
+  ]);
+});
+
+test("takes a double tap on Starten as one and keeps the order @phone", async ({ page }) => {
+  await werkstatt(page);
+  // two orders booked before: the form would offer to switch to the other one
+  const { projekte } = await (await page.request.get(`${PZ}/projekte`)).json();
+  const { taetigkeiten } = await (await page.request.get(`${PZ}/taetigkeiten`)).json();
+  const taetigkeitId = taetigkeiten.find(
+    (x: { name: string }) => x.name === "Montage",
+  ).taetigkeitId;
+  const zweites = await senden(page, "POST", `${PZ}/projekte`, {
+    kundeId: projekte[0].kundeId,
+    name: "Küche Alster",
+  });
+  for (const projektId of [projekte[0].projektId, zweites.projektId])
+    await senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId, taetigkeitId });
+  await senden(page, "POST", `${PZ}/stoppuhr/stopp`, {});
+  const starts: string[] = [];
+  page.on("request", (anfrage) => {
+    if (anfrage.url().endsWith("/stoppuhr/start")) starts.push(anfrage.postData() ?? "");
+  });
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  const knopf = bereich.getByRole("button", { name: t("stoppuhr_starten"), exact: true });
+  await knopf.scrollIntoViewIfNeeded();
+  const feld = await knopf.boundingBox();
+  if (!feld) throw new Error("no button to tap");
+  const [x, y] = [feld.x + feld.width / 2, feld.y + feld.height / 2];
+  await page.mouse.click(x, y);
+  const wechseln = bereich.getByRole("button", { name: t("stoppuhr_wechseln"), exact: true });
+  await expect(wechseln).toHaveAttribute("aria-disabled", "true");
+  await page.mouse.click(x, y);
+  await expect(wechseln).not.toHaveAttribute("aria-disabled", "true");
+  expect(starts).toHaveLength(1);
+});
+
+test("a day that does not load says so and leaves the way back @phone", async ({ page }) => {
+  await werkstatt(page);
+  await page.goto("/");
+  const bereich = stoppuhr(page);
+  await expect(bereich.getByText(t("stoppuhr_steht"))).toBeVisible();
+  await page.route(`**${PZ}/stoppuhr?tag=*`, (route) => route.abort());
+  const datum = bereich.getByLabel(t("stoppuhr_tag"), { exact: true });
+  const heute = await datum.inputValue();
+  await datum.fill(gestern());
+  // the date asked for with the notice, and no bookings or "nothing booked" of any other day
+  await expect(bereich.getByRole("alert")).toHaveText(t("laden_fehler"));
+  await expect(datum).toHaveValue(gestern());
+  await expect(bereich.getByText(t("stoppuhr_leer"))).toHaveCount(0);
+  await expect(bereich.getByRole("button", { name: t("stoppuhr_starten") })).toBeVisible();
+  await datum.fill(heute);
+  await expect(bereich.getByText(t("stoppuhr_leer"))).toBeVisible();
+  await expect(bereich.getByRole("alert")).toHaveCount(0);
+});
+
+test("another day shows what runs now, switched on another device @phone", async ({ page }) => {
+  await werkstatt(page);
+  const starten = (taetigkeitId: string) =>
+    senden(page, "POST", `${PZ}/stoppuhr/start`, { projektId: null, taetigkeitId });
+  await starten("fahrt");
+  await page.goto("/");
+  const karte = page.getByTestId("stoppuhr-karte");
+  await expect(karte).toContainText(t("taetigkeit_fahrt"));
+  await starten("lager");
+  await stoppuhr(page).getByLabel(t("stoppuhr_tag"), { exact: true }).fill(gestern());
+  await expect(stoppuhr(page).getByText(t("stoppuhr_leer"))).toBeVisible();
+  await expect(karte).toContainText(t("taetigkeit_lager"));
 });

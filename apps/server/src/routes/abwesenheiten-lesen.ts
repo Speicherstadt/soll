@@ -1,5 +1,4 @@
 import {
-  feiertageZwischen,
   GESUNDHEIT,
   istTag,
   jahrVon,
@@ -24,8 +23,8 @@ import {
   urlaubsstand,
   urlaubstageVon,
 } from "../modules/arbeitszeit/index.ts";
-import { mitgliederMitNamen, namenVon } from "../modules/mitglieder/index.ts";
-import { standorteLesen } from "../modules/standorte/index.ts";
+import { mitgliederAm, namenVon } from "../modules/mitglieder/index.ts";
+import { feiertageAm, standorteLesen } from "../modules/standorte/index.ts";
 import { sicht, siehtGesundheit } from "./abwesenheit-sicht.ts";
 import type { Anfrage } from "./kontext.ts";
 import { liestEigene, person } from "./zeiten.ts";
@@ -93,7 +92,7 @@ const teamkalender = (
   const siehtKrank = darf(c.get("rolle"), "abwesenheiten:gesundheit");
   const ich = c.get("nutzerId");
   const betriebId = c.get("betriebId");
-  const mitglieder = new Map(mitgliederMitNamen(db, betriebId).map((m) => [m.nutzerId, m]));
+  const mitglieder = new Map(mitgliederAm(db, betriebId, von).map((m) => [m.nutzerId, m]));
   // an open end reaches no further than today, in every window: shown to the end of a window from
   // today but gone from one from tomorrow, it would tell itself apart from long leave, and only a
   // sickness has one (review S-401)
@@ -132,7 +131,8 @@ const teamkalender = (
 /**
  * The site of the team calendar (S-402): one of the business, undefined for a site it does not
  * have; without one asked for, the place the holidays of Soll come from (the first site, else the
- * Land of the business, `standortVon`), or null without either
+ * Land of the business, `standortVon`), or null without either. Everyone works at every site in
+ * Soll, so the calendar shows everyone's absences (docs/plan.md, "Teamkalender je Standort").
  */
 const standortFuer = (
   db: Db,
@@ -142,16 +142,6 @@ const standortFuer = (
   if (standortId === undefined) return { standortId: null, ort: standortVon(db, betriebId) };
   const standort = standorteLesen(db, betriebId).find((s) => s.standortId === standortId);
   return standort && { standortId: standort.standortId, ort: standort };
-};
-
-/**
- * The holidays of the site in the span (S-105), by name; none where the year is "nicht hinterlegt".
- * Everyone works at every site in Soll, so the calendar shows everyone's absences (docs/plan.md,
- * "Teamkalender je Standort").
- */
-const feiertageAm = (standort: Standort, von: Tag, bis: Tag) => {
-  const ergebnis = feiertageZwischen(standort, von, bis);
-  return ergebnis.ok ? ergebnis.feiertage.map(({ tag, name }) => ({ tag, name })) : [];
 };
 
 /**

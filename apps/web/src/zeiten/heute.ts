@@ -4,6 +4,7 @@ import { createSignal, onSettled } from "solid-js";
 import { api } from "../api.ts";
 import { offlineSchlange } from "../offline/schlange.ts";
 import { m } from "../paraglide/messages.js";
+import { ruhe } from "../rahmen/ruhe.ts";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { TAG_AENDERT, tagQuelle } from "./quelle.ts";
 
@@ -25,6 +26,9 @@ export const heuteStempeln = () => {
   const tag = tagQuelle(() => ({}), schlange.offline);
   quelle = tag;
   const [fehler, setFehler] = createSignal("");
+  // a double tap on Kommen would start a break at once; `ruhen` runs before the mutation ends, so no
+  // tap slips in between, and only for a stamp that counts: one that failed can be tapped again
+  const { ruht, ruhen } = ruhe();
 
   /** What a stamp changes: the day (here and on Zeiten) and its month */
   const neuLaden = async () => {
@@ -45,7 +49,8 @@ export const heuteStempeln = () => {
     mutationFn: async (art: Stempelart): Promise<string> => {
       const eintrag = await schlange.aufnehmen(art);
       if (eintrag) {
-        await schlange.senden(neuLaden, eintrag.nummer);
+        const abgelehnt = await schlange.senden(neuLaden, eintrag.nummer);
+        if (!abgelehnt) ruhen();
         return "";
       }
       const antwort = await api("/api/v1/arbeitszeit/stempelungen", {
@@ -53,15 +58,25 @@ export const heuteStempeln = () => {
       });
       if (!antwort.ok) return m.stempeln_fehler();
       await neuLaden();
+      ruhen();
       return "";
     },
   }));
 
-  /** The buttons stay disabled until the new state shows: the old one would offer the same step */
+  const ohneNetz = () => tag.ohneNetz() || schlange.ohneNetz();
+  /**
+   * What stands above the buttons: whether the card of the queue shows and with which text, and the
+   * one of the gaps. As it changes the buttons move under the finger, not with every reload.
+   */
+  const darueber = () =>
+    [schlange.wartende().length > 0, ohneNetz(), (tag.ansicht()?.luecken.length ?? 0) > 0].join();
+
+  /** The buttons rest until the new state shows (the old one would offer the same step) and a moment on */
+  const arbeitet = () => vorgang.isPending || ruht();
   const stempeln = async (art: Stempelart) => {
-    if (vorgang.isPending) return;
+    if (arbeitet()) return;
     setFehler(await vorgang.mutate(art));
   };
 
-  return { quelle: tag, schlange, fehler, arbeitet: () => vorgang.isPending, stempeln };
+  return { quelle: tag, schlange, fehler, arbeitet, ruhen, stempeln, ohneNetz, darueber };
 };

@@ -1,5 +1,6 @@
 import {
   arbeitstage,
+  aufMinute,
   monatVon,
   plusTage,
   type Stempelart,
@@ -8,6 +9,7 @@ import {
 } from "@soll/arbeitszeit";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 import type { Antwort } from "../api.ts";
+import { demoAuswertung, demoGebucht } from "./demoAuswertung.ts";
 import { demoBereichGet } from "./demoBereiche.ts";
 import {
   DEMO_KUNDEN,
@@ -19,6 +21,8 @@ import {
   heuteTag,
 } from "./demoDaten.ts";
 import { demoDienstplanGet, demoDienstplanWrite } from "./demoDienstplan.ts";
+import { demoAbschliessen, demoUebersicht } from "./demoMonat.ts";
+import { demoStoppuhr } from "./demoStoppuhr.ts";
 
 const zustand = demoStartzustand();
 
@@ -175,18 +179,17 @@ const getProjektzeitAntwort = (pfad: string, query: URLSearchParams): unknown =>
   if (pfad === "/api/v1/projektzeit/saetze") return { saetze: [] } satisfies Daten<R["saetze"]>;
   if (pfad === "/api/v1/projektzeit/saetze/personen")
     return { personen: [] } satisfies Daten<R["satzPersonen"]>;
-  if (pfad === "/api/v1/projektzeit/stoppuhr")
+  if (pfad === "/api/v1/projektzeit/stoppuhr") return demoStoppuhr(zustand, query);
+  if (pfad === "/api/v1/projektzeit/auswertung")
+    return demoAuswertung(query, zustand.stoppuhr.buchungen);
+  if (pfad === "/api/v1/projektzeit/auslastung/gebucht")
+    return demoGebucht(query, zustand.stoppuhr.buchungen);
+  if (pfad === "/api/v1/projektzeit/stoppuhr/notizen")
     return {
-      nutzerId: "jonas",
-      tag: query.get("datum") ?? heuteTag(),
-      jetzt: Date.now(),
-      laufend: zustand.stoppuhr.laufend,
-      buchungen: zustand.stoppuhr.buchungen,
-      gestempeltMinuten: 220,
-      gebuchtMinuten: 150,
-      hinweis: null,
-      zuletzt: [{ projektId: "p1", taetigkeitId: "t2" }],
-    } satisfies Daten<R["stoppuhr"]>;
+      notizen: zustand.stoppuhr.buchungen
+        .filter((buchung) => buchung.notiz !== "")
+        .map(({ notiz, projektId }) => ({ notiz, projektId })),
+    } satisfies Daten<R["notizen"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise")
     return { nachweise: [] } satisfies Daten<R["nachweise"]>;
   if (pfad === "/api/v1/projektzeit/stundennachweise/vorschau") {
@@ -229,6 +232,8 @@ const getAntwort = (pfad: string, query: URLSearchParams): unknown => {
     return { quellen: [], fruehestens: null } satisfies Daten<R["sollquellen"]>;
   if (pfad === "/api/v1/arbeitszeit/tag") return tagDaten(query.get("datum") ?? heuteTag());
   if (pfad === "/api/v1/arbeitszeit/monat") return monatDaten(query.get("monat") ?? "2026-11");
+  if (pfad === "/api/v1/arbeitszeit/monat/uebersicht")
+    return demoUebersicht(query.get("monat") ?? "2026-11");
   if (pfad === "/api/v1/arbeitszeit/woche") return wocheDaten(query.get("tag") ?? heuteTag());
   if (pfad === "/api/v1/arbeitszeit/abwesenheiten")
     return {
@@ -282,6 +287,8 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
     ];
     return { ok: true };
   }
+  if (pfad === "/api/v1/arbeitszeit/monat/abschliessen" && body.gesammelt)
+    return demoAbschliessen(body);
   if (pfad === "/api/v1/betrieb/module") {
     zustand.betrieb = {
       ...zustand.betrieb,
@@ -299,7 +306,7 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
       nutzerId: "jonas",
       projektId: body.projektId ? String(body.projektId) : null,
       taetigkeitId: String(body.taetigkeitId ?? "t1"),
-      beginn: Date.now(),
+      beginn: aufMinute(Date.now()),
       ende: null,
       tag: heuteTag(),
       notiz: String(body.notiz ?? ""),
@@ -313,14 +320,14 @@ const schreiben = (pfad: string, body: Record<string, unknown>, methode: string)
     return { ok: true };
   }
   if (pfad === "/api/v1/projektzeit/stoppuhr/stopp" && zustand.stoppuhr.laufend) {
-    const ende = Date.now();
-    const minuten = Math.max(1, Math.round((ende - zustand.stoppuhr.laufend.beginn) / 60000));
-    zustand.stoppuhr.buchungen = [
-      { ...zustand.stoppuhr.laufend, ende, minuten },
-      ...zustand.stoppuhr.buchungen,
-    ];
+    const { laufend } = zustand.stoppuhr;
+    const ende = aufMinute(Date.now());
+    const minuten = (ende - laufend.beginn) / 60_000;
+    // as the server: a booking without a minute yet is not booked
+    const beendet = minuten > 0 ? { ...laufend, ende, minuten } : null;
+    if (beendet) zustand.stoppuhr.buchungen = [beendet, ...zustand.stoppuhr.buchungen];
     zustand.stoppuhr.laufend = null;
-    return { ok: true };
+    return { beendet };
   }
   const dienstplan = demoDienstplanWrite(pfad, body, methode);
   if (dienstplan !== undefined) return dienstplan;

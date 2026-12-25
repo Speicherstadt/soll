@@ -1,32 +1,20 @@
-import { eingabeInBerlin, plusTage } from "@soll/arbeitszeit";
-import { DatePicker, Input, TimePicker } from "@soll/ui";
+import { Input, TimePicker } from "@soll/ui";
 import { createSignal, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
-import { minuteAus } from "../zeiten/aktionen.ts";
-import { dauerAus, endeNachDauer } from "./dauer.ts";
-
-/**
- * The instants a form names on a Berlin clock: an end before the begin lies on the next day (a
- * night shift); null for a time the day does not have
- */
-const spanneAus = (daten: FormData, laeuft: boolean) => {
-  const datum = String(daten.get("datum") ?? "");
-  const von = minuteAus(String(daten.get("beginn") ?? ""));
-  if (von === null) return null;
-  const beginn = eingabeInBerlin(datum, von);
-  if (beginn === null) return null;
-  if (laeuft) return { beginn };
-  const bis = minuteAus(String(daten.get("ende") ?? ""));
-  if (bis === null) return null;
-  const ende = eingabeInBerlin(bis <= von ? plusTage(datum, 1) : datum, bis);
-  return ende === null ? null : { beginn, ende };
-};
+import { DatePicker } from "../rahmen/datePicker.tsx";
+import {
+  dauerAus,
+  endeNachDauer,
+  endetAmNaechstenTag,
+  spanneAus,
+  type ZeitStart,
+} from "./dauer.ts";
 
 /**
  * The date and times of a booking as typed: a duration, once typed, names the end until the end is
- * typed again. `start` gives the fields to begin with (HH:MM or empty).
+ * typed again. `start` gives the fields to begin with.
  */
-export const zeitEingabe = (start: () => { tag: string; beginn: string; ende: string }) => {
+export const zeitEingabe = (start: () => ZeitStart) => {
   const [datum, setDatum] = createSignal(() => start().tag);
   const [beginn, setBeginn] = createSignal(() => start().beginn);
   const [ende, setEnde] = createSignal(() => start().ende);
@@ -42,13 +30,8 @@ export const zeitEingabe = (start: () => { tag: string; beginn: string; ende: st
     dauer,
     dauerFehler,
     endeFeld: () => nachDauer()?.feld ?? ende(),
-    naechsterTag: () => {
-      const berechnet = nachDauer();
-      if (berechnet) return berechnet.naechsterTag;
-      const von = minuteAus(beginn());
-      const bis = minuteAus(ende());
-      return von !== null && bis !== null && bis <= von;
-    },
+    naechsterTag: () =>
+      nachDauer()?.naechsterTag ?? endetAmNaechstenTag(start(), datum(), beginn(), ende()),
     endeTippen: (wert: string) => {
       setEnde(wert);
       setDauer("");
@@ -63,7 +46,7 @@ export const zeitEingabe = (start: () => { tag: string; beginn: string; ende: st
      * it cannot read (marked at its field), null for a date or time it cannot read
      */
     spanne: (daten: FormData, laeuft: boolean) => {
-      if (!mitDauer()) return spanneAus(daten, laeuft);
+      if (!mitDauer()) return spanneAus(daten, laeuft, start());
       if (dauerAus(dauer()) === null) {
         setDauerFehler(m.buchung_fehler_dauer());
         return "dauer" as const;

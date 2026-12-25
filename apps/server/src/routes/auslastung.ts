@@ -6,10 +6,11 @@ import {
   auswertungJePersonSeit,
   auswertungJePersonSetzen,
   betriebLesen,
+  modulAktiv,
 } from "../modules/betrieb/index.ts";
 import { namenVon } from "../modules/mitglieder/index.ts";
-import { auslastungImMonat, auslastungVon } from "../modules/projektzeit/index.ts";
-import { type Anfrage, recht } from "./kontext.ts";
+import { auslastungImMonat, auslastungVon, gebuchtVon } from "../modules/projektzeit/index.ts";
+import { type Anfrage, modul, recht } from "./kontext.ts";
 import { koerper, kontextVon, ungueltig } from "./projektzeit-gemeinsam.ts";
 
 export const monatSchema = z.object({ monat: z.string().refine(istMonat) }).strict();
@@ -29,16 +30,26 @@ const nurEingeschaltet =
     await next();
   };
 
+/** Where working time is recorded, one's own numbers follow the switch per person (`/ich`) */
+const nurOhneArbeitszeit =
+  (db: Db): MiddlewareHandler<Anfrage> =>
+  async (c, next) => {
+    if (modulAktiv(db, c.get("betriebId"), "arbeitszeit"))
+      return c.json({ fehler: "arbeitszeit_an" }, 403);
+    await next();
+  };
+
 /**
  * The utilisation below /api/v1/projektzeit/auslastung (S-604): stamped against booked time of a
  * month. The team for owner and planner, only for a month that has ended and only for a group of
  * at least three; per person only while the owner has switched it on, then for owner and planner
- * all, for everyone their own.
+ * all, for everyone their own. A business without Arbeitszeit has none of these: there everyone
+ * sees their own booked time (`/gebucht`, #146), nobody another's.
  */
 export const auslastungRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .use(recht("projekte:lesen"))
-    .get("/", recht("projekte:verwalten"), (c) => {
+    .get("/", recht("projekte:verwalten"), modul(db, "arbeitszeit"), (c) => {
       const eingabe = monatSchema.safeParse(c.req.query());
       if (!eingabe.success) return ungueltig(c);
       const { monat } = eingabe.data;
@@ -72,7 +83,16 @@ export const auslastungRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => numb
         eigene: auslastungVon(db, c.get("betriebId"), c.get("nutzerId"), monat, jetzt()),
       });
     })
-    .put("/einstellung", recht("betrieb:module"), async (c) => {
+    .get("/gebucht", nurOhneArbeitszeit(db), (c) => {
+      const eingabe = monatSchema.safeParse(c.req.query());
+      if (!eingabe.success) return ungueltig(c);
+      const { monat } = eingabe.data;
+      return c.json({
+        monat,
+        eigene: gebuchtVon(db, c.get("betriebId"), c.get("nutzerId"), monat, jetzt()),
+      });
+    })
+    .put("/einstellung", recht("betrieb:module"), modul(db, "arbeitszeit"), async (c) => {
       const eingabe = einstellungSchema.safeParse(await koerper(c));
       if (!eingabe.success) return ungueltig(c);
       const ergebnis = auswertungJePersonSetzen(

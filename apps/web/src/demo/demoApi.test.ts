@@ -121,6 +121,21 @@ describe("demoApi", () => {
     expect(leer.daten.buchungen).toEqual([]);
   });
 
+  test("GET /api/v1/projektzeit/auslastung/gebucht sums Jonas's own bookings of the month (#146)", async () => {
+    // yesterday 7:00 to 11:30 and today 7:15 to 9:45, both on an order with a billable activity
+    const heute = tagInBerlin(Date.now()) as Tag;
+    const monat = plusTage(heute, -1).slice(0, 7);
+    const minuten = 270 + (heute.startsWith(monat) ? 150 : 0);
+    const antwort = await anfrage(ressourcen.auslastungGebucht(monat));
+    if (!antwort.ok) throw new Error("demo");
+    expect(antwort.daten.eigene).toEqual({
+      gebuchtMinuten: minuten,
+      abrechenbarMinuten: minuten,
+      internMinuten: 0,
+      abrechenbarProzent: 100,
+    });
+  });
+
   test("GET /api/v1/projektzeit/auswertung prices like Weber in docs/demo.md: 60 €, Wartung 65 €", async () => {
     const heute = tagInBerlin(Date.now()) as Tag;
     const antwort = await anfrage(ressourcen.auswertung({ von: plusTage(heute, -7), bis: heute }));
@@ -131,6 +146,23 @@ describe("demoApi", () => {
       expect(b.centProStunde, b.taetigkeit.name).toBe(
         b.taetigkeit.name === "Wartung" ? 6_500 : 6_000,
       );
+  });
+
+  test("the stopwatch's day and the evaluation agree on Jonas's bookings, for the week of Heute (#143)", async () => {
+    const gestern = plusTage(tagInBerlin(Date.now()) as Tag, -1);
+    const tag = await anfrage(ressourcen.stoppuhr({ tag: gestern }));
+    const auswertung = await anfrage(ressourcen.auswertung({ von: gestern, bis: gestern }));
+    if (!tag.ok || !auswertung.ok) throw new Error("demo");
+    expect(tag.daten.tag).toBe(gestern);
+    expect(tag.daten.gebuchtMinuten).toBe(270);
+    // stamped that long, so the booking lies in a shift
+    expect(tag.daten.gestempeltMinuten).toBe(270);
+    expect(tag.daten.buchungen.every((b) => b.kommen !== null)).toBe(true);
+    expect(tag.daten.buchungen.map((b) => b.buchungId)).toEqual(
+      auswertung.daten.buchungen
+        .filter((b) => b.person.nutzerId === tag.daten.nutzerId)
+        .map((b) => b.buchungId),
+    );
   });
 
   test("GET /api/v1/projektzeit/stundennachweise/vorschau matches Vorschau shape", async () => {
@@ -156,6 +188,14 @@ describe("demoApi", () => {
       expect(antwort.daten.tage).toContain("2026-12-07");
       expect(antwort.daten.kw).toEqual({ jahr: 2026, nummer: 50 });
     }
+  });
+
+  test("GET /api/v1/dienstplan/woche names the holidays of the week", async () => {
+    const antwort = await anfrage(ressourcen.woche({ standortId: "st1", tag: "2026-12-25" }));
+    expect(antwort.ok && antwort.daten.feiertage).toEqual([
+      { tag: "2026-12-25", name: "1. Weihnachtstag" },
+      { tag: "2026-12-26", name: "2. Weihnachtstag" },
+    ]);
   });
 
   // tdd-review finding: `demoApi.ts:107,125` introduces unlocalized German umlaut strings
@@ -237,5 +277,41 @@ describe("demoApi", () => {
     expect(woche.daten.nichtHinterlegt).toEqual([]);
     // Soll Mo–Fr 7:48; worked 9th 7:50, 12th 8:27, 13th 7:46, 14th 7:06, 15th 8:02
     expect(woche.daten.summen).toEqual({ sollMinuten: 2340, istMinuten: 2351, saldoMinuten: 11 });
+  });
+
+  // tdd-review finding: the demo answered a stop with `{ ok: true }`, without the ended booking, so
+  // `gestopptText` (stoppuhr/text.ts) read `ende` of undefined and the bar said nothing
+  test("a stop answers with the booking it ended, on whole minutes as the server does", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.UTC(2026, 0, 5, 8, 0, 40) });
+    try {
+      const start = { projektId: "p1", taetigkeitId: "t2" };
+      await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
+      vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 10));
+      const stopp = await demoAntwort("/api/v1/projektzeit/stoppuhr/stopp", { body: {} });
+      const beginn = Date.UTC(2026, 0, 5, 8);
+      const beendet = { ...start, beginn, ende: beginn + 85 * 60_000, minuten: 85 };
+      expect(stopp).toMatchObject({ ok: true, daten: { beendet } });
+
+      await demoAntwort("/api/v1/projektzeit/stoppuhr/start", { body: start });
+      vi.setSystemTime(Date.UTC(2026, 0, 5, 9, 25, 30));
+      const kurz = await demoAntwort("/api/v1/projektzeit/stoppuhr/stopp", { body: {} });
+      expect(kurz).toMatchObject({ ok: true, daten: { beendet: null } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("the list of everyone's month closes what may be closed together (#213)", async () => {
+    const lesen = async () => {
+      const antwort = await anfrage(ressourcen.monatsuebersicht("2026-10"));
+      return antwort.ok ? antwort.daten.personen : [];
+    };
+    const bereit = (await lesen()).filter((person) => person.gesammelt);
+    expect(bereit.map((person) => person.nutzerId)).toEqual(["anna", "jonas"]);
+    await demoAntwort("/api/v1/arbeitszeit/monat/abschliessen", {
+      body: { monat: "2026-10", nutzerId: "anna", gesammelt: true },
+    });
+    const anna = (await lesen()).find((person) => person.nutzerId === "anna");
+    expect(anna).toMatchObject({ abgeschlossenAm: expect.any(Number), gesammelt: false });
   });
 });

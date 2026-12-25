@@ -8,7 +8,8 @@ import {
 } from "@soll/arbeitszeit";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
-import { mitgliederMitNamen, namenVon } from "../mitglieder/index.ts";
+import { mitgliederAm, namenVon } from "../mitglieder/index.ts";
+import { type Feiertagsname, feiertageAm, standorteLesen } from "../standorte/index.ts";
 import { bedarfeLesen } from "./bedarf.ts";
 import { type WochenBefund, wochenBefunde } from "./pruefung.ts";
 import { type Schicht, schichtenZwischen } from "./schichten.ts";
@@ -22,10 +23,24 @@ export type Wochenansicht = {
   /** the people of the rows; for whoever plans every plannable member */
   personen: Planperson[];
   schichten: Schicht[];
+  /** the holidays at the site in the week, for everyone who reads the plan */
+  feiertage: Feiertagsname[];
   /** the need per role and its coverage; only for whoever plans */
   deckung: Deckung[] | null;
   /** the findings of the rules on the shifts shown (S-502); only for whoever plans */
   befunde: WochenBefund[] | null;
+};
+
+const feiertageDerWoche = (
+  db: Db,
+  betriebId: string,
+  standortId: string,
+  tage: readonly Tag[],
+): Feiertagsname[] => {
+  const ort = standorteLesen(db, betriebId).find((s) => s.standortId === standortId);
+  const [von] = tage;
+  const bis = tage.at(-1);
+  return ort && von && bis ? feiertageAm(ort, von, bis) : [];
 };
 
 /** Only the shifts of the week itself, without the neighbouring days read for the coverage */
@@ -55,7 +70,7 @@ export const planerWoche = (
     plusTage(tage[0] ?? tag, -1),
     plusTage(tage[6] ?? tag, 1),
   );
-  const personen = mitgliederMitNamen(db, betriebId)
+  const personen = mitgliederAm(db, betriebId, tage[0] ?? tag)
     .filter(({ rolle }) => darf(rolle, "stempeln"))
     .map(({ nutzerId, name }) => ({ nutzerId, name }));
   const gezeigt = ohneAlte(alle, tage);
@@ -72,6 +87,7 @@ export const planerWoche = (
     kw,
     personen: [...personen, ...fehlende],
     schichten: gezeigt,
+    feiertage: feiertageDerWoche(db, betriebId, standortId, tage),
     deckung: bedarfsDeckung(tage, bedarfeLesen(db, betriebId, standortId), alle),
     befunde: wochenBefunde(db, betriebId, standortId, gezeigt, jetzt),
   } satisfies Wochenansicht;
@@ -105,6 +121,7 @@ export const veroeffentlichteWoche = (
     kw,
     personen: [...namen].map(([nutzerId, name]) => ({ nutzerId, name })),
     schichten,
+    feiertage: feiertageDerWoche(db, betriebId, standortId, tage),
     deckung: null,
     befunde: null,
   };

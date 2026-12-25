@@ -70,7 +70,7 @@ const NeuerZugang = (props: { onAngelegt: (name: string, token: string) => void 
       >
         {m.zugang_anlegen()}
       </Button>
-      <div class="basis-full">
+      <div class="md:basis-full">
         <Fehler text={fehler()} />
       </div>
     </form>

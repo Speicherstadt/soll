@@ -2,7 +2,9 @@
 #
 #   cp soll.env.example soll.env    # Schlüssel und Adresse eintragen, nie einchecken
 #   docker compose up -d
-#   docker compose exec soll soll backup    # Sicherung nach /data/backups im Volume
+#   docker compose exec soll soll backup    # Sicherung von Hand nach /data/backups im Volume
+#
+# Täglich sichert der Server selbst, solange SOLL_BACKUP_KEEP in soll.env steht.
 #
 # Der Schlüssel steht nur in soll.env neben dieser Datei, nicht hier und nicht im Image.
 name: soll

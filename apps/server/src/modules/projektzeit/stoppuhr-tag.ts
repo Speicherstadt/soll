@@ -1,7 +1,10 @@
 import {
+  beginnInBerlin,
   buchungZuordnen,
   type ProjektzeitHinweis,
+  plusTage,
   projektzeitHinweis,
+  projektzeitLuecken,
   type Tag,
   tagInBerlin,
 } from "@soll/arbeitszeit";
@@ -12,12 +15,16 @@ import {
   type Buchung,
   buchungAnsicht,
   buchungenAm,
+  buchungenIn,
   laufendeVon,
   stempelUmfeld,
   type Wahl,
   zuletztVon,
 } from "./buchungen-lesen.ts";
 import { erfasstArbeitszeit } from "./personen.ts";
+
+/** A span of stamped working time without a booking, in whole minutes */
+export type Luecke = { beginn: number; ende: number; minuten: number };
 
 /** The stopwatch's day of one person (GET /stoppuhr, S-602) */
 export type StoppuhrTag = {
@@ -31,6 +38,8 @@ export type StoppuhrTag = {
   /** the stamped working time of the day; null while Soll does not record the person's */
   gestempeltMinuten: number | null;
   hinweis: ProjektzeitHinweis | null;
+  /** stamped working time without a booking; null for another person's day and without recording */
+  luecken: Luecke[] | null;
   zuletzt: Wahl[];
 };
 
@@ -38,10 +47,28 @@ export type StoppuhrTag = {
 const heutigerTag = (db: Db, betriebId: string, nutzerId: string, jetzt: number): Tag =>
   buchungZuordnen(stempelUmfeld(db, betriebId, nutzerId, tagInBerlin(jetzt)), jetzt, jetzt).tag;
 
+/** Bookings count whatever day they are filed under: a later correction of a stamp does not move them */
+const lueckenAm = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  tag: Tag,
+  jetzt: number,
+  pausenabzugMinuten: number,
+): Luecke[] =>
+  projektzeitLuecken(
+    stempelUmfeld(db, betriebId, nutzerId, tag),
+    jetzt,
+    tag,
+    buchungenIn(db, betriebId, nutzerId, beginnInBerlin(tag), beginnInBerlin(plusTage(tag, 2))),
+    pausenabzugMinuten,
+  );
+
 /**
  * A working day of a person's project time: its bookings with their reference to the stamps, the
  * sums, and the hint when more project time is booked than working time stamped. Without a date the
- * day of the running booking, else the working day of now.
+ * day of the running booking, else the working day of now. Only the person themselves (`leserId`)
+ * gets the gaps: an offer to book them, not a report on someone.
  */
 export const stoppuhrTag = (
   db: Db,
@@ -49,6 +76,7 @@ export const stoppuhrTag = (
   nutzerId: string,
   datum: Tag | undefined,
   jetzt: number,
+  leserId: string,
 ): StoppuhrTag => {
   const laufend = laufendeVon(db, betriebId, nutzerId);
   const tag = datum ?? laufend?.tag ?? heutigerTag(db, betriebId, nutzerId, jetzt);
@@ -63,9 +91,8 @@ export const stoppuhrTag = (
     nutzerId,
     hatStempelungen(db, betriebId, nutzerId),
   );
-  const gestempeltMinuten = erfasst
-    ? (tagLesen(db, betriebId, nutzerId, tag, jetzt)?.stand.istMinuten ?? 0)
-    : null;
+  const stand = erfasst ? tagLesen(db, betriebId, nutzerId, tag, jetzt)?.stand : undefined;
+  const gestempeltMinuten = erfasst ? (stand?.istMinuten ?? 0) : null;
   return {
     nutzerId,
     tag,
@@ -76,6 +103,10 @@ export const stoppuhrTag = (
     gestempeltMinuten,
     hinweis:
       gestempeltMinuten === null ? null : projektzeitHinweis({ gebuchtMinuten, gestempeltMinuten }),
+    luecken:
+      erfasst && leserId === nutzerId
+        ? lueckenAm(db, betriebId, nutzerId, tag, jetzt, stand?.pausenabzugMinuten ?? 0)
+        : null,
     zuletzt: zuletztVon(db, betriebId, nutzerId),
   };
 };

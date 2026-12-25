@@ -1457,8 +1457,6 @@ Stand für den nächsten Agenten, der den Loop aufnimmt. Erledigtes hier streich
 
 - [ ] SvEV § 1: Aufteilung bei 25 €/h auf drei Teile (nur ein Test liegt vor)
 - [ ] Dienstplan zeigt „nicht hinterlegt“, wenn ein Jahreswert fehlt
-- [ ] Doppeltes Antippen beim Stempeln: kurze Sperre (Vorschlag 1,5 s), Entscheidung fehlt
-- [ ] Abgeschlossener Monat sperrt die Projektzeit nicht; entscheiden und eintragen
 - [ ] Löschen nach dem Austritt (Löschkonzept, Klasse P): Angaben für die Prüfung, Zuordnungen,
   Konten, Hinweise, Einstellungen der Erinnerungen, PIN, Geräte, Konto, wenn der letzte Monat der
   Person ausgesondert ist

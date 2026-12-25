@@ -136,8 +136,9 @@ Sitzung zur Anmeldung, ein Konto ohne Betrieb und einen Inhaber vor dem Abschlus
 (`apps/web/src/sitzung/ziel.ts`). Ist der Server nicht erreichbar, öffnet sie sich mit dem zuletzt
 gesehenen Betrieb, damit sie offline startet. Sie hat am Desktop eine Seitenleiste mit den
 Bereichen Heute, Zeiten, Abwesenheiten, Dienstplan, Projekte, Auswertungen und Einstellungen, am
-Handy eine Tab-Leiste mit Heute, Plan, Abwesenheit und Mehr; beide zeigen nur die Bereiche der
-Module des Betriebs. Unter „Mehr“ und in den Einstellungen stehen Farben (hell, dunkel, wie das
+Handy eine Tab-Leiste mit Heute, Zeiten, Plan, Abwesenheit und Mehr; beide zeigen nur die Bereiche der
+Module des Betriebs, Auswertungen nur, wem es dort etwas zeigt (`apps/web/src/rahmen/auswertungen.ts`).
+Unter „Mehr“ und in den Einstellungen stehen Farben (hell, dunkel, wie das
 Gerät) und Sprache; beides merkt sich der Browser. Die Routen liegen in `apps/web/src/routes/`, der
 Routenbaum `routeTree.gen.ts` entsteht beim Build oder im Entwicklungsserver neu und ist
 eingecheckt, damit der Typcheck ihn kennt. Jede Seite steht in `e2e/accessibility.spec.ts`.
@@ -242,19 +243,22 @@ Der Server liest seine Einstellungen aus der Umgebung:
 | `SOLL_DATA_DIR` | `data` | Datenverzeichnis mit der Datenbank `soll.db` |
 | `SOLL_WEB_DIR` | – | Build der App (`apps/web/dist`); gesetzt liefert der Server die App neben der API aus, sonst nur die API (in der Entwicklung liefert Vite die App) |
 | `SOLL_SECRET_KEY` | – (Pflicht) | 32 Bytes in Base64; ohne startet der Server nicht. Er verschlüsselt den VAPID-Schlüssel für Web Push, den die Instanz beim ersten Start erzeugt, und die Abos der Geräte: Ein anderer Schlüssel für eine bestehende Datenbank verhindert den Start ([Erinnerungen](erinnerungen.md)) |
-| `SOLL_URL` | `http://localhost:8200` | Adresse der Instanz, für Einladungslinks, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
+| `SOLL_URL` | `http://localhost:8200` | Adresse der Instanz, für Links zum Einladen und zum Zurücksetzen eines Passworts, Herkunftsprüfung (CSRF) und die Prüfseite auf dem Stundenzettel |
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:geheim@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für unverschlüsselte lokale Relays); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender der Mails, etwa `Soll <soll@example.de>`; seine Adresse ist auch der Kontakt für die Push-Dienste ([Erinnerungen](erinnerungen.md)) |
+| `SOLL_REGISTRIERUNG` | `offen` | `zu` nimmt neue Konten nur mit Einladung, das erste einer leeren Instanz ausgenommen |
+| `SOLL_BACKUP_KEEP` | – | tägliche Sicherung durch den Server, mit der Zahl der Stände, die bleiben ([Installation](installation.md#taeglich)); er startet dafür sich selbst als `soll backup`, weil `VACUUM INTO` den Prozess anhält, in dem es läuft |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IP-Adressen oder CIDR-Netze, mit Komma oder Leerzeichen getrennt), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert |
 
-Neben dem Server kennt das Binary drei Befehle für den Betrieb, die ohne `SOLL_SECRET_KEY`
-auskommen: `soll backup [ziel]`, `soll restore <quelle>` und `soll health`
+Neben dem Server kennt das Binary vier Befehle für den Betrieb, die ohne `SOLL_SECRET_KEY`
+auskommen: `soll backup [ziel]`, `soll restore <quelle>`, `soll password-link <name>` und `soll health`
 ([Installation](installation.md)). Das Container-Image entsteht aus `Containerfile`;
 `scripts/image-test.sh <image>` prüft es wie die CI (leeres Volume, `/health`, Sicherung und
 Wiederherstellung).
 
 Jede Anfrage schreibt eine Zeile JSON ins Log, mit Methode, Pfad, Status und Dauer. Die Query der
-Adresse (etwa der Token eines Kalender-Feeds) steht nur als `?…` darin, Header und Inhalte nie.
+Adresse (etwa der Token eines Kalender-Feeds) steht nur als `?…` darin, der Token eines Links zum Einladen oder
+Zurücksetzen als `…`, Header und Inhalte nie.
 
 ## Datenbank
 
@@ -328,7 +332,10 @@ Array.from; ein leeres `{} as …`, das später `Object.assign` oder Zuweisungen
 - Jede Tabelle von Soll trägt `betrieb_id`, jede Abfrage filtert danach; ein Test je Endpunkt
   zeigt, dass kein Betrieb die Daten eines anderen sieht. Die Tabellen von Better Auth (Nutzer,
   Sitzungen, Konten, Organisationen, Mitglieder) gehören Better Auth und sind ausgenommen;
-  Änderungen an Mitgliedschaft und Rolle schreiben die Hooks von Better Auth in die Audit-Kette.
+  Rolle, Austritt und das Annehmen einer Einladung schreibt `apps/server/src/auth/mitglieder.ts` in
+  einer Transaktion dort und in die Audit-Kette. Ob jemand dabei ist, entscheidet nur
+  `aktivesMitglied` (`modules/mitglieder`) mit dem letzten Tag aus `austritte`; die Routen von Better
+  Auth dafür sind aus.
 - Schreiben in die Tabellen von Soll geht durch eine Funktion, die in derselben Transaktion an die
   Audit-Kette anhängt (Akteur, Tabelle, Zeile, Hash des Inhalts, Hash des vorigen Glieds); einen
   anderen Weg zu schreiben gibt es nicht. Ein abgeschlossener Monat sperrt seine Zeilen. Die Kette

@@ -1,44 +1,22 @@
 import { Calendar, ChevronLeft, ChevronRight } from "lucide";
-import {
-  createEffect,
-  createMemo,
-  createSignal,
-  createUniqueId,
-  For,
-  onSettled,
-  Show,
-  untrack,
-} from "solid-js";
+import { createMemo, createSignal, createUniqueId, For, Show, untrack } from "solid-js";
 import { cn } from "./cn.ts";
+import { type DatumFeldProps, DatumInput, datumWert, istDatum } from "./datumFeld.tsx";
 import { Icon } from "./icon.tsx";
 import {
-  datumAnzeigen,
-  datumGueltig,
   datumLang,
   einheitName,
   heuteIso,
-  ISO_DATUM,
   type KalenderZelle,
   kalenderGitter,
   kalenderNachbar,
   monatVerschieben,
   wochentagKuerzel,
 } from "./pickerDaten.ts";
+import { pickerEreignisse } from "./pickerEreignisse.ts";
 import { verankert } from "./popover.tsx";
 
-export type DatePickerProps = {
-  id?: string;
-  name?: string;
-  value?: string;
-  defaultValue?: string;
-  min?: string;
-  max?: string;
-  required?: boolean;
-  disabled?: boolean;
-  placeholder?: string;
-  class?: string;
-  onValue?: (wert: string) => void;
-};
+export type DatePickerProps = DatumFeldProps & { class?: string };
 
 const aktuelleSprache = () =>
   (typeof document !== "undefined" && document.documentElement.lang) || "de";
@@ -181,37 +159,6 @@ const KalenderPopover = (props: {
   );
 };
 
-/** Keeps outside-click, Esc, and form-reset listeners for a popover-based picker */
-const pickerEreignisse = (
-  offen: () => boolean,
-  schliessen: () => void,
-  huelle: () => HTMLDivElement | undefined,
-  input: () => HTMLInputElement | undefined,
-  beiReset: () => void,
-) => {
-  onSettled(() => {
-    const beiKlick = (e: PointerEvent) => {
-      if (offen() && huelle() && !huelle()?.contains(e.target as Node)) schliessen();
-    };
-    const beiEsc = (e: KeyboardEvent) => {
-      if (!offen() || e.key !== "Escape") return;
-      e.preventDefault();
-      e.stopPropagation();
-      schliessen();
-      input()?.focus();
-    };
-    document.addEventListener("pointerdown", beiKlick);
-    document.addEventListener("keydown", beiEsc, true);
-    const formular = input()?.form;
-    formular?.addEventListener("reset", beiReset);
-    return () => {
-      document.removeEventListener("pointerdown", beiKlick);
-      document.removeEventListener("keydown", beiEsc, true);
-      formular?.removeEventListener("reset", beiReset);
-    };
-  });
-};
-
 const kalenderLabels = (sprache: () => string, ansicht: () => { jahr: number; monat: number }) => ({
   monatTitel: createMemo(() => monatName(sprache(), ansicht().jahr, ansicht().monat)),
   vorTitel: createMemo(() => {
@@ -231,121 +178,91 @@ const kalenderLabels = (sprache: () => string, ansicht: () => { jahr: number; mo
   wochentage: createMemo(() => wochentagKuerzel(sprache())),
 });
 
+/** Open or closed, and the month on show: that of the field's day, else of today */
+const kalenderZustand = (
+  tag: () => string,
+  gesperrt: () => boolean | undefined,
+  popover: () => HTMLDivElement | undefined,
+) => {
+  const monatVon = (wert: string) => {
+    const ref = istDatum(wert) ? wert : heuteIso();
+    return { jahr: Number(ref.slice(0, 4)), monat: Number(ref.slice(5, 7)) - 1 };
+  };
+  const [offen, setOffen] = createSignal(false);
+  const [ansicht, setAnsicht] = createSignal(untrack(() => monatVon(tag())));
+  const setzeOffen = (auf: boolean) => {
+    if (auf && gesperrt()) return;
+    if (auf) setAnsicht(monatVon(tag()));
+    setOffen(auf);
+    if (auf && !popover()?.matches(":popover-open")) popover()?.showPopover();
+    if (!auf && popover()?.matches(":popover-open")) popover()?.hidePopover();
+  };
+  return {
+    offen,
+    setzeOffen,
+    ansicht,
+    setAnsicht,
+    zeige: (wert: string) => {
+      if (istDatum(wert)) setAnsicht(monatVon(wert));
+    },
+  };
+};
+
 /**
- * Shadcn-style DatePicker: clean text input (YYYY-MM-DD, compatible with keyboard typing,
- * FormData and Playwright fill) paired with a top-layer Popover API calendar.
+ * Shadcn-style DatePicker: a text input paired with a top-layer Popover API calendar. It takes a day
+ * in the form of the language (its placeholder) or as YYYY-MM-DD. `onValue` hears every input, as
+ * YYYY-MM-DD or, while it is no day, as typed, and FormData reads the same: a form refuses such a
+ * text, a view that loads for the day has to leave it out.
  */
 export const DatePicker = (props: DatePickerProps) => {
   const popoverId = createUniqueId();
   const anker = `--date-${popoverId}`;
-  const [intern, setIntern] = createSignal(untrack(() => props.value ?? props.defaultValue ?? ""));
-  const [offen, setOffen] = createSignal(false);
-  const [fokussiert, setFokussiert] = createSignal(false);
-  const aktuell = () => (props.value !== undefined ? props.value : intern());
-  const basis = () => {
-    const ref = ISO_DATUM.test(aktuell()) ? aktuell() : heuteIso();
-    return { jahr: Number(ref.slice(0, 4)), monat: Number(ref.slice(5, 7)) - 1 };
-  };
-  const [ansicht, setAnsicht] = createSignal(untrack(() => basis()));
+  const sprache = () => aktuelleSprache();
   let huelleRef: HTMLDivElement | undefined;
   let inputRef: HTMLInputElement | undefined;
   let popoverRef: HTMLDivElement | undefined;
-
-  const setzeOffen = (auf: boolean) => {
-    if (auf && props.disabled) return;
-    if (auf) setAnsicht(basis());
-    setOffen(auf);
-    if (auf && !popoverRef?.matches(":popover-open")) popoverRef?.showPopover();
-    if (!auf && popoverRef?.matches(":popover-open")) popoverRef.hidePopover();
-  };
-
-  pickerEreignisse(
+  const [fokussiert, setFokussiert] = createSignal(false);
+  const wert = datumWert(props, sprache, () => inputRef);
+  const kalender = kalenderZustand(
+    wert.aktuell,
+    () => props.disabled,
+    () => popoverRef,
+  );
+  const { offen, setzeOffen, ansicht, setAnsicht } = kalender;
+  pickerEreignisse({
     offen,
-    () => setzeOffen(false),
-    () => huelleRef,
-    () => inputRef,
-    () => {
-      const standard = props.defaultValue ?? "";
-      setIntern(standard);
-      if (inputRef && props.value === undefined) inputRef.defaultValue = standard;
-    },
-  );
-
-  createEffect(
-    () => props.defaultValue,
-    (standard) => {
-      if (inputRef && props.value === undefined) inputRef.defaultValue = standard ?? "";
-    },
-  );
-  createEffect(
-    () => [aktuell(), props.min, props.max] as const,
-    ([wert, min, max]) => {
-      inputRef?.setCustomValidity(datumGueltig(wert, min, max));
-    },
-  );
-
-  const uebernehmen = (neu: string) => {
-    setIntern(neu);
-    if (inputRef) {
-      inputRef.value = neu;
-      inputRef.setCustomValidity(datumGueltig(neu, props.min, props.max));
-    }
-    props.onValue?.(neu);
-  };
-
-  const sprache = () => aktuelleSprache();
+    schliessen: () => setzeOffen(false),
+    huelle: () => huelleRef,
+    input: () => inputRef,
+    beiReset: wert.zuruecksetzen,
+    lesen: wert.lesen,
+  });
   const labels = kalenderLabels(sprache, ansicht);
   const zellen = createMemo(() =>
     kalenderGitter(ansicht().jahr, ansicht().monat, props.min, props.max),
   );
-  const heute = heuteIso();
 
   return (
     <div ref={huelleRef} style={{ "anchor-name": anker }} class={cn("relative", props.class)}>
-      <input
+      <DatumInput
+        feld={props}
+        wert={wert}
+        sprache={sprache()}
+        fokussiert={fokussiert()}
+        onFokus={setFokussiert}
+        onTippen={(text) => kalender.zeige(wert.tippen(text))}
+        onClick={() => setzeOffen(true)}
         ref={(el) => {
           inputRef = el;
-          if (props.value === undefined) el.defaultValue = props.defaultValue ?? "";
         }}
-        id={props.id}
-        name={props.name}
-        type="text"
-        inputmode="numeric"
-        autocomplete="off"
-        required={props.required}
-        disabled={props.disabled}
-        placeholder={props.placeholder ?? "YYYY-MM-DD"}
-        value={aktuell()}
-        dir="ltr"
-        class="h-9 w-full rounded-md border border-control-border bg-background ps-3 pe-9 font-mono text-[13px] tabular-nums transition-colors hover:border-foreground/40 outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
-        onInput={(e) => {
-          const wert = e.currentTarget.value;
-          setIntern(wert);
-          e.currentTarget.setCustomValidity(datumGueltig(wert, props.min, props.max));
-          if (ISO_DATUM.test(wert))
-            setAnsicht({ jahr: Number(wert.slice(0, 4)), monat: Number(wert.slice(5, 7)) - 1 });
-          props.onValue?.(wert);
-        }}
-        onFocus={() => setFokussiert(true)}
-        onBlur={() => setFokussiert(false)}
-        onClick={() => setzeOffen(true)}
       />
-      <Show when={!fokussiert() && ISO_DATUM.test(aktuell())}>
-        <span
-          aria-hidden="true"
-          dir="ltr"
-          class="pointer-events-none absolute inset-y-[3px] start-[3px] end-9 flex items-center rounded-sm bg-background ps-2.5 font-mono text-[13px] text-foreground tabular-nums"
-        >
-          {datumAnzeigen(aktuell(), sprache())}
-        </span>
-      </Show>
       <button
         type="button"
         disabled={props.disabled}
         aria-label={labels.monatTitel()}
         aria-expanded={offen() ? "true" : "false"}
         aria-controls={popoverId}
-        class="absolute end-1 top-1 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
+        class="absolute end-1 top-1/2 -translate-y-1/2 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
         onClick={() => setzeOffen(!offen())}
       >
         <Icon icon={Calendar} size={14} />
@@ -365,12 +282,12 @@ export const DatePicker = (props: DatePickerProps) => {
         nachTitel={labels.nachTitel()}
         wochentage={labels.wochentage()}
         zellen={zellen()}
-        aktuell={aktuell()}
-        heute={heute}
+        aktuell={wert.aktuell()}
+        heute={heuteIso()}
         onSchritt={(delta) => setAnsicht((a) => monatVerschieben(a.jahr, a.monat, delta))}
         onAnsicht={(jahr, monat) => setAnsicht({ jahr, monat })}
         onWaehlen={(tag) => {
-          uebernehmen(tag);
+          wert.waehlen(tag);
           setzeOffen(false);
           setFokussiert(false);
         }}

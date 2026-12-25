@@ -5,6 +5,7 @@ import { createSignal, For, Show } from "solid-js";
 import { einstellungenTabSetzen } from "../einstellungen/tab.ts";
 import { m } from "../paraglide/messages.js";
 import { abmeldenAusfuehren, aktuelleModule, aktuellerBetrieb } from "../sitzung/sitzung.ts";
+import { StoppuhrLeiste } from "../stoppuhr/leiste.tsx";
 import { bereicheFuer } from "./bereiche.ts";
 import { Darstellung } from "./darstellung.tsx";
 import { aktiverBereich } from "./module.ts";
@@ -67,7 +68,7 @@ export const Seitenleiste = () => {
   return (
     <nav
       aria-label={m.nav_bereiche()}
-      class="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col gap-1 border-e border-border bg-muted px-3 py-5 md:flex"
+      class="sticky top-0 hidden h-dvh w-58 shrink-0 flex-col gap-1 overflow-y-auto overscroll-contain border-e border-border bg-muted px-3 py-5 md:flex"
     >
       <div class="flex items-center gap-2.5 px-2 pb-4">
         <span
@@ -87,7 +88,7 @@ export const Seitenleiste = () => {
           </Show>
         </span>
       </div>
-      <For each={bereicheFuer(aktuelleModule())}>
+      <For each={bereicheFuer(aktuelleModule(), aktuellerBetrieb())}>
         {(bereich) => (
           <Link
             to={bereich.pfad}
@@ -100,7 +101,10 @@ export const Seitenleiste = () => {
           </Link>
         )}
       </For>
-      <div class="mt-auto border-t border-border pt-3">
+      <div class="mt-auto">
+        <StoppuhrLeiste class="mb-3 rounded-lg border border-border bg-background px-2.5 py-2" />
+      </div>
+      <div class="border-t border-border pt-3">
         <KontoFuss />
         <Darstellung />
         <p class="mt-2.5 px-1 text-[11px] text-muted-foreground tabular-nums">v{__APP_VERSION__}</p>

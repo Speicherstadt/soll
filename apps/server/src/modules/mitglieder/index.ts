@@ -1,36 +1,106 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, inArray } from "drizzle-orm";
-import type { Rolle } from "../../auth/rollen.ts";
+import { type Tag, tagInBerlin } from "@soll/arbeitszeit";
+import { and, asc, eq, gt, inArray, isNull } from "drizzle-orm";
+import { darfEinladen, type Rolle } from "../../auth/rollen.ts";
 import { user } from "../../db/auth-schema.ts";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
-import { einladungen, mitgliedschaften } from "../../db/schema.ts";
+import { austritte, einladungen, mitgliedschaften } from "../../db/schema.ts";
 import { sha256 } from "../audit/hash.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 
-export type Mitgliedschaft = typeof mitgliedschaften.$inferSelect;
+/** A membership with the last day of the person, null while nobody entered one (#180) */
+export type Mitgliedschaft = typeof mitgliedschaften.$inferSelect & { letzterTag: Tag | null };
 
+const spalten = {
+  betriebId: mitgliedschaften.betriebId,
+  nutzerId: mitgliedschaften.nutzerId,
+  rolle: mitgliedschaften.rolle,
+  seit: mitgliedschaften.seit,
+  letzterTag: austritte.letzterTag,
+};
+const austritt = and(
+  eq(austritte.betriebId, mitgliedschaften.betriebId),
+  eq(austritte.nutzerId, mitgliedschaften.nutzerId),
+);
+
+/**
+ * The membership of a person as recorded, also after they left: for reading and completing the
+ * records. Whether they may still do or get anything is `aktivesMitglied`.
+ */
 export const mitgliedschaftVon = (
   db: Db,
   betriebId: string,
   nutzerId: string,
 ): Mitgliedschaft | undefined =>
   db
-    .select()
+    .select(spalten)
     .from(mitgliedschaften)
+    .leftJoin(austritte, austritt)
     .where(and(eq(mitgliedschaften.betriebId, betriebId), eq(mitgliedschaften.nutzerId, nutzerId)))
     .get();
 
-export type MitgliedMitName = { nutzerId: string; name: string; rolle: string };
+/** Every membership of a business as recorded, also of those who left */
+export const mitgliedschaftenIn = (db: Db, betriebId: string): Mitgliedschaft[] =>
+  db
+    .select(spalten)
+    .from(mitgliedschaften)
+    .leftJoin(austritte, austritt)
+    .where(eq(mitgliedschaften.betriebId, betriebId))
+    .all();
 
-/** The members of a business with the names of their accounts, by name */
+/** Whether a person belongs to the business on a day: up to and including their last one */
+export const istDabei = ({ letzterTag }: { letzterTag: Tag | null }, tag: Tag): boolean =>
+  letzterTag === null || letzterTag >= tag;
+
+/** The membership of a person who belongs to the business now, or undefined once they left */
+export const aktivesMitglied = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  jetzt: number,
+): Mitgliedschaft | undefined => {
+  const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
+  return mitglied && istDabei(mitglied, tagInBerlin(jetzt)) ? mitglied : undefined;
+};
+
+export type MitgliedMitName = {
+  nutzerId: string;
+  name: string;
+  rolle: string;
+  letzterTag: Tag | null;
+};
+
+/** Everyone who is or was a member of a business, with the names of their accounts, by name */
 export const mitgliederMitNamen = (db: Db, betriebId: string): MitgliedMitName[] =>
   db
-    .select({ nutzerId: mitgliedschaften.nutzerId, name: user.name, rolle: mitgliedschaften.rolle })
+    .select({
+      nutzerId: mitgliedschaften.nutzerId,
+      name: user.name,
+      rolle: mitgliedschaften.rolle,
+      letzterTag: austritte.letzterTag,
+    })
     .from(mitgliedschaften)
     .innerJoin(user, eq(user.id, mitgliedschaften.nutzerId))
+    .leftJoin(austritte, austritt)
     .where(eq(mitgliedschaften.betriebId, betriebId))
     .orderBy(user.name)
     .all();
+
+/** Who belongs to the business on a day, by name */
+export const mitgliederAm = (db: Db, betriebId: string, tag: Tag): MitgliedMitName[] =>
+  mitgliederMitNamen(db, betriebId).filter((m) => istDabei(m, tag));
+
+/** The usernames people without an e-mail address sign in with, for the owner (#180) */
+export const benutzernamenIn = (db: Db, betriebId: string): Map<string, string | null> =>
+  new Map(
+    db
+      .select({ nutzerId: mitgliedschaften.nutzerId, benutzername: user.username })
+      .from(mitgliedschaften)
+      .innerJoin(user, eq(user.id, mitgliedschaften.nutzerId))
+      .where(eq(mitgliedschaften.betriebId, betriebId))
+      .all()
+      .map(({ nutzerId, benutzername }) => [nutzerId, benutzername]),
+  );
 
 /**
  * The names of accounts, for who changed what: also of someone who has left the business since,
@@ -54,7 +124,7 @@ export const adresseVon = (db: Db, nutzerId: string): string | null =>
 
 /**
  * Mirrors a member and role of Better Auth into Soll's table, so each change stands in the audit
- * chain; called by the hooks of src/auth/auth.ts
+ * chain; called wherever src/auth/ writes a member
  */
 export const mitgliedschaftSpiegeln = (
   db: Db,
@@ -75,16 +145,6 @@ export const mitgliedschaftSpiegeln = (
           seit: kontext.jetzt,
         }),
   );
-};
-
-export const mitgliedschaftEntfernen = (
-  db: Db,
-  schreibDb: SchreibDb,
-  kontext: Kontext,
-  nutzerId: string,
-): void => {
-  if (!mitgliedschaftVon(db, kontext.betriebId, nutzerId)) return;
-  schreiben(schreibDb, kontext, (s) => s.loeschen("mitgliedschaften", { nutzerId }));
 };
 
 /** An invitation is valid for a week unless the business chooses otherwise */
@@ -132,6 +192,15 @@ export type EinladungErgebnis =
   | { ok: true; einladung: Einladung }
   | { ok: false; grund: "unbekannt" | "abgelaufen" | "angenommen" };
 
+/**
+ * Whether whoever made an invitation could still make it: their leaving or a smaller role ends the
+ * links they handed out, or they could come back in through one of them (#180)
+ */
+const nochEingeladen = (db: Db, einladung: Einladung, jetzt: number): boolean => {
+  const von = aktivesMitglied(db, einladung.betriebId, einladung.erstelltVon, jetzt);
+  return von !== undefined && darfEinladen(von.rolle, einladung.rolle);
+};
+
 /** The invitation a token names, if it is still open */
 export const einladungFinden = (db: Db, token: string, jetzt: number): EinladungErgebnis => {
   const einladung = db
@@ -142,15 +211,53 @@ export const einladungFinden = (db: Db, token: string, jetzt: number): Einladung
   if (!einladung) return { ok: false, grund: "unbekannt" };
   if (einladung.angenommenVon) return { ok: false, grund: "angenommen" };
   if (einladung.gueltigBis <= jetzt) return { ok: false, grund: "abgelaufen" };
+  if (!nochEingeladen(db, einladung, jetzt)) return { ok: false, grund: "unbekannt" };
   return { ok: true, einladung };
 };
 
-export const einladungAngenommen = (
+/** The invitations someone could still accept, the next to expire first; never their links */
+export const offeneEinladungen = (db: Db, betriebId: string, jetzt: number): Einladung[] =>
+  db
+    .select()
+    .from(einladungen)
+    .where(
+      and(
+        eq(einladungen.betriebId, betriebId),
+        isNull(einladungen.angenommenVon),
+        gt(einladungen.gueltigBis, jetzt),
+      ),
+    )
+    .orderBy(asc(einladungen.gueltigBis), asc(einladungen.name))
+    .all()
+    .filter((einladung) => nochEingeladen(db, einladung, jetzt));
+
+export type WiderrufErgebnis =
+  | { ok: true }
+  | { ok: false; grund: "unbekannt" | "angenommen" | "keine_berechtigung" };
+
+/**
+ * Revokes an open invitation: the row goes, so its link names nothing any more. Caller and
+ * invitation are read while the write that deletes it holds the lock, so it comes before an acceptance or finds
+ * it accepted.
+ */
+export const einladungWiderrufen = (
+  db: Db,
   schreibDb: SchreibDb,
   kontext: Kontext,
   einladungId: string,
-  nutzerId: string,
-) =>
-  schreiben(schreibDb, kontext, (s) =>
-    s.aendern("einladungen", { einladungId }, { angenommenVon: nutzerId }),
-  );
+): WiderrufErgebnis =>
+  schreiben(schreibDb, kontext, (s): WiderrufErgebnis => {
+    const { betriebId, akteur, jetzt } = kontext;
+    const wer = aktivesMitglied(db, betriebId, akteur, jetzt);
+    const einladung = db
+      .select()
+      .from(einladungen)
+      .where(and(eq(einladungen.betriebId, betriebId), eq(einladungen.einladungId, einladungId)))
+      .get();
+    if (!einladung) return { ok: false, grund: "unbekannt" };
+    if (!wer || !darfEinladen(wer.rolle, einladung.rolle))
+      return { ok: false, grund: "keine_berechtigung" };
+    if (einladung.angenommenVon) return { ok: false, grund: "angenommen" };
+    s.loeschen("einladungen", { einladungId });
+    return { ok: true };
+  });

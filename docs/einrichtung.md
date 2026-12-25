@@ -113,13 +113,19 @@ Die Navigation zeigt nur die Bereiche deiner Module:
 | Betrieb | Module | Seitenleiste | Tab-Leiste am Handy |
 | --- | --- | --- | --- |
 | Freelancer | Projektzeit | Heute, Projekte, Auswertungen, Einstellungen | Heute, Projekte, Mehr |
-| Café | Arbeitszeit, Dienstplan | Heute, Zeiten, Abwesenheiten, Dienstplan, Auswertungen, Einstellungen | Heute, Plan, Abwesenheit, Mehr |
-| SHK-Betrieb | Arbeitszeit, Projektzeit, Terminal | Heute, Zeiten, Abwesenheiten, Projekte, Auswertungen, Einstellungen | Heute, Abwesenheit, Projekte, Mehr |
-| alle Module | alle | alle sieben Bereiche | Heute, Plan, Abwesenheit, Mehr |
+| Café | Arbeitszeit, Dienstplan | Heute, Zeiten, Abwesenheiten, Dienstplan, Auswertungen, Einstellungen | Heute, Zeiten, Plan, Abwesenheit, Mehr |
+| SHK-Betrieb | Arbeitszeit, Projektzeit, Terminal | Heute, Zeiten, Abwesenheiten, Projekte, Auswertungen, Einstellungen | Heute, Zeiten, Abwesenheit, Projekte, Mehr |
+| alle Module | alle | alle sieben Bereiche | Heute, Zeiten, Plan, Abwesenheit, Mehr |
+
+Die Tabelle zeigt, was der Inhaber sieht. **Auswertungen** steht nur bei Personen, für die dort etwas
+liegt: die [Auslastung](projektzeit.md#auslastung) (Modul Projektzeit) bei Inhaber und Planer und, solange die
+Auswertung je Person eingeschaltet ist, bei allen; ohne Modul Arbeitszeit stattdessen bei allen die eigenen
+[gebuchten Stunden](projektzeit.md#ohne-arbeitszeit); der [DATEV-Lohnexport](datev.md) (Modul Arbeitszeit)
+bei Inhaber und Lohnbüro. Wer die Adresse trotzdem öffnet, liest, warum dort nichts steht.
 
 Das Terminal hat keinen eigenen Bereich, es ist eine Ansicht auf dem Tablet. Die Tab-Leiste zeigt
-Heute, die ersten beiden Bereiche deiner Module aus Dienstplan, Abwesenheiten, Projekte und Zeiten,
-und „Mehr“ mit dem Rest. Wer eine Adresse eines abgeschalteten Moduls öffnet, landet bei Heute; der
+Heute, mit dem Modul Arbeitszeit die Zeiten, dazu die ersten beiden Bereiche deiner Module aus
+Dienstplan, Abwesenheiten und Projekte, und „Mehr“ mit dem Rest. Wer eine Adresse eines abgeschalteten Moduls öffnet, landet bei Heute; der
 Server lehnt die Aufrufe dieses Moduls ohnehin ab.
 
 Unter **Einstellungen → Module** schaltet der Inhaber die Module später um; die Navigation folgt
@@ -129,12 +135,13 @@ solange der Betrieb Beschäftigte hat.
 ## Betrieb ohne Beschäftigte
 
 Wer die erste Frage mit Nein beantwortet, arbeitet allein: Soll hat dann nur das Modul Projektzeit.
-Es gibt kein Stempeln, keine Prüfung nach dem Arbeitszeitgesetz, keine Abwesenheiten, keinen
-Dienstplan und keine Erinnerungen; als Inhaber bist du kein Arbeitnehmer, für dich gilt das
-Arbeitszeitgesetz nicht (§ 2 Abs. 2 ArbZG). Heute sagt das und schickt dich zu Projekte, wo du deine
-Stunden buchst. Solange es keinen Auftrag gibt, steht auf Heute für Inhaber und Planer ein Knopf
-zum nächsten Schritt: erst zum ersten Kunden, dann zum ersten Auftrag. Die Adressen der anderen
-Bereiche führen zu Heute, der Server lehnt ihre Aufrufe ab.
+Es gibt kein Stempeln, keine Prüfung nach dem Arbeitszeitgesetz, keine Abwesenheiten, keinen Dienstplan
+und keine Erinnerungen; als Inhaber bist du kein Arbeitnehmer, für dich gilt das Arbeitszeitgesetz nicht
+(§ 2 Abs. 2 ArbZG). Unter Heute buchst du deine Stunden mit der Stoppuhr und siehst darunter, was du in
+der laufenden Woche je Tag gebucht hast ([Projektzeit](projektzeit.md#solo-woche)). Solange es
+keinen Auftrag gibt, steht darüber für Inhaber und Planer ein Knopf zum nächsten Schritt: erst zum
+ersten Kunden, dann zum ersten Auftrag. Die Adressen der anderen Bereiche führen zu Heute, der Server
+lehnt ihre Aufrufe ab.
 
 Lädst du später die erste beschäftigte Person ein (Mitarbeiter, Planer, Lohnbüro oder
 Betriebsrat), schaltet Soll die Arbeitszeit ein, sobald sie die Einladung annimmt; ebenso, wenn eine

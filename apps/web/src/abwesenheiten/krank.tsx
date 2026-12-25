@@ -1,8 +1,9 @@
-import { Button, DatePicker } from "@soll/ui";
+import { Button } from "@soll/ui";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { api } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { fristText } from "./frist.ts";
 import { Karte } from "./karte.tsx";
 import { type AbwesenheitQuelle, BASIS } from "./quelle.ts";
@@ -153,7 +154,12 @@ export const Krank = (props: {
           <DatePicker id={`${id}-bis`} name="bis" min={props.heute} />
         </div>
         <div>
-          <Button type="submit" variant="outline" disabled={props.quelle.arbeitet()}>
+          <Button
+            class="h-auto! min-h-11 md:min-h-9 max-w-full whitespace-normal! py-1.5"
+            type="submit"
+            variant="outline"
+            disabled={props.quelle.arbeitet()}
+          >
             {m.abw_krank_melden()}
           </Button>
         </div>

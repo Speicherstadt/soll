@@ -9,7 +9,8 @@ description: >-
 
 Soll kennt die gesetzlichen Feiertage aller 16 Länder ab 1995. Für ein früheres Jahr sagt Soll
 „nicht hinterlegt“, statt mit späterem Recht zu rechnen. Ein Feiertag gilt je **Standort**: Der
-Standort hat ein Bundesland und, wo das Landesrecht es vorsieht, eine Region.
+Standort hat ein Bundesland und, wo das Landesrecht es vorsieht, eine Region. Der
+[Dienstplan](dienstplan.md#feiertage) und der Teamkalender zeigen die Feiertage des gewählten Standorts.
 
 ## Feiertage in allen Ländern
 

@@ -8,9 +8,10 @@ import { m } from "../paraglide/messages.js";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { blockText } from "./block.tsx";
 import { monatKalenderTage, schichtFarbe } from "./farben.ts";
+import { Feiertag, SPALTE } from "./feiertag.tsx";
 import { Feld } from "./felder.tsx";
 import { tagDerZahl, tagLang, wochentagKurz } from "./text.ts";
-import type { Planperson, Schicht, Vorlage } from "./typen.ts";
+import type { Planperson, Schicht, Vorlage, Woche } from "./typen.ts";
 
 const WOCHEN_SLOTS = [0, 1, 2, 3, 4, 5] as const;
 const SCROLL_RAHMEN =
@@ -21,6 +22,7 @@ const MonatsZelle = (props: {
   imMonat: boolean;
   wochenende: boolean;
   istHeute: boolean;
+  feiertage: Woche["feiertage"];
   schichten: readonly Schicht[];
   vorlagen: readonly Vorlage[];
   personenMap: ReadonlyMap<string, string>;
@@ -55,6 +57,7 @@ const MonatsZelle = (props: {
         </span>
       </Show>
     </div>
+    <Feiertag feiertage={props.feiertage} tag={props.tag} class={cn(SPALTE, "font-medium")} />
 
     <div class="flex flex-col gap-1.5">
       <For each={props.schichten.slice(0, 4)} keyed={(s) => s.schichtId}>
@@ -146,6 +149,7 @@ export const MonatsAnsicht = (props: {
     }
     return map;
   });
+  const feiertage = createMemo(() => aktiveWochen().flatMap((w) => daten(w.data)?.feiertage ?? []));
   const schichtenNachTag = createMemo(() => {
     const gesammelt = new Map<string, Schicht>();
     for (const w of aktiveWochen()) {
@@ -213,6 +217,7 @@ export const MonatsAnsicht = (props: {
                   imMonat={tag.startsWith(kalender().monat)}
                   wochenende={idx() % 7 >= 5}
                   istHeute={tag === heute}
+                  feiertage={feiertage()}
                   schichten={schichtenNachTag().get(tag) ?? []}
                   vorlagen={props.vorlagen}
                   personenMap={personenMap()}

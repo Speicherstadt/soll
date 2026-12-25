@@ -1,7 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { weberMitSandra } from "./betrieb.ts";
+import { heuteImDienst, weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
+import { stempelungenAufklappen } from "./seiten.ts";
 
 test.use({ locale: "de" });
 const de = messagesOf("de");
@@ -18,7 +19,8 @@ test("stamps a day on Heute with the minutes and the next finding @phone", async
   page,
   browser,
 }) => {
-  await weberMitSandra(page, browser, test.info());
+  const { jonas, nutzerId } = await weberMitSandra(page, browser, test.info());
+  await heuteImDienst(jonas, nutzerId);
   await page.goto("/");
   await expect(laufend(page)).toContainText(t("stempeln_zustand_aus"));
   await expect(laufend(page)).toContainText("8:00");
@@ -39,6 +41,7 @@ test("stamps a day on Heute with the minutes and the next finding @phone", async
   await expect(page.getByTestId("zustand")).toHaveText(t("stempeln_zustand_aus"));
   await expect(page.getByText(/^Ruhezeit bis /)).toBeVisible();
   await expect(page.getByText("· § 5 Abs. 1 ArbZG", { exact: false })).toBeVisible();
+  await stempelungenAufklappen(page, t("stempelungen_titel"));
   const liste = page.getByRole("list", { name: t("stempelungen_titel") });
   await expect(liste.getByRole("listitem")).toHaveCount(4);
   // the icon of an icon button keeps its 16 px (the padding of the button size once squeezed it)
@@ -86,6 +89,83 @@ test("stamps once when the button is pressed again before the day has reloaded",
   // the reload after the stamp really was the slow one
   expect(verzoegert).toBeGreaterThan(0);
   expect(stempel).toHaveLength(1);
+});
+
+for (const netz of [true, false])
+  test(`takes a double tap on Kommen as one, ${netz ? "with" : "without"} a network @phone`, async ({
+    page,
+    browser,
+  }) => {
+    await weberMitSandra(page, browser, test.info());
+    await page.goto("/");
+    const kommen = knopf(page, "stempeln_kommen");
+    await expect(kommen).toBeVisible();
+    if (!netz) await page.route("**/api/**", (route) => route.abort());
+    const feld = await kommen.boundingBox();
+    if (!feld) throw new Error("no button to tap");
+    const [x, y] = [feld.x + feld.width / 2, feld.y + feld.height / 2];
+    await kommen.focus();
+    await page.mouse.click(x, y);
+    const pause = knopf(page, "stempeln_pause_starten");
+    await expect(pause).toBeVisible();
+    // the next step now stands where Kommen stood, still held back, and keeps the focus
+    await expect(pause).toHaveAttribute("aria-disabled", "true");
+    await expect(pause).toBeFocused();
+    await page.mouse.click(x, y);
+    await page.keyboard.press("Enter");
+    // then it opens by itself, and nothing but Kommen was stamped
+    await expect(pause).not.toHaveAttribute("aria-disabled", "true");
+    await expect(page.getByTestId("zustand")).toHaveText(/^Eingestempelt seit/);
+    await stempelungenAufklappen(page, t("stempelungen_titel"));
+    const liste = page.getByRole("list", { name: t("stempelungen_titel") });
+    await expect(liste.getByRole("listitem")).toHaveCount(1);
+    await pause.click();
+    await expect(page.getByTestId("zustand")).toHaveText(/^In Pause seit/);
+  });
+
+test("a stamp the server refuses can be tapped again at once @phone", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await expect(knopf(page, "stempeln_kommen")).toBeVisible();
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) =>
+    route.fulfill({ status: 422, json: { fehler: "signatur" } }),
+  );
+  await knopf(page, "stempeln_kommen").click();
+  await expect(page.getByRole("heading", { name: t("offline_abgelehnt_titel") })).toBeVisible();
+  await expect(knopf(page, "stempeln_kommen")).not.toHaveAttribute("aria-disabled", "true", {
+    timeout: 500,
+  });
+});
+
+test("without the device's queue a failed stamp repeats at once and a double tap counts once @phone", async ({
+  page,
+  browser,
+}) => {
+  await page.addInitScript(() => Object.defineProperty(window, "indexedDB", { value: undefined }));
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  const kommen = knopf(page, "stempeln_kommen");
+  await expect(kommen).toBeVisible();
+  await page.route("**/api/v1/arbeitszeit/stempelungen", (route) => route.abort());
+  await kommen.click();
+  await expect(page.getByText(t("stempeln_fehler"))).toBeVisible();
+  await expect(kommen).not.toHaveAttribute("aria-disabled", "true", { timeout: 500 });
+  await page.unroute("**/api/v1/arbeitszeit/stempelungen");
+  await kommen.click();
+  await expect(knopf(page, "stempeln_pause_starten")).toHaveAttribute("aria-disabled", "true");
+});
+
+test("Gehen by keyboard hands the focus to the next step @phone", async ({ page, browser }) => {
+  await weberMitSandra(page, browser, test.info());
+  await page.goto("/");
+  await knopf(page, "stempeln_kommen").click();
+  const gehen = knopf(page, "stempeln_gehen");
+  await expect(gehen).toBeVisible();
+  await expect(gehen).not.toHaveAttribute("aria-disabled", "true");
+  await gehen.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("zustand")).toHaveText(t("stempeln_zustand_aus"));
+  await expect(knopf(page, "stempeln_kommen")).toBeFocused();
 });
 
 test("shows the employee a correction by the owner: who, what, when and why @phone", async ({
@@ -181,6 +261,7 @@ test("lets a person add a forgotten stamp of their own with a reason @phone", as
   await page.goto("/");
   await knopf(page, "stempeln_kommen").click();
   await expect(page.getByTestId("zustand")).toHaveText(/^Eingestempelt seit/);
+  await stempelungenAufklappen(page, t("stempelungen_titel"));
   await page.getByRole("button", { name: /Kommen um \d\d:\d\d ändern/ }).click();
   const dialog = page.getByRole("dialog", { name: t("korrektur_titel_aendern") });
   await dialog.getByLabel(t("korrektur_uhrzeit")).fill("00:00");

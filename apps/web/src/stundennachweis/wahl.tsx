@@ -1,9 +1,9 @@
 import type { JSX } from "@solidjs/web";
-import { DatePicker } from "@soll/ui";
 import { createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 import type { Person, Projekt } from "../projekte/typen.ts";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 
 export type WahlFelder = { projektId: string; von: string; bis: string; nutzerId: string };
 

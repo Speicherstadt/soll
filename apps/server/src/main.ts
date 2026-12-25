@@ -1,7 +1,7 @@
 import { befehlAusfuehren, befehlLesen } from "./cli.ts";
 import { serverStarten } from "./serve.ts";
 
-// `soll` starts the server; `soll backup|restore|health` are the operator's commands (src/cli.ts).
+// `soll` starts the server; `soll backup|restore|health|password-link` are the operator's commands (src/cli.ts).
 // In the compiled binary as under `bun src/main.ts`, the arguments start at index 2.
 const befehl = befehlLesen(process.argv.slice(2));
 if (befehl.art === "server") {

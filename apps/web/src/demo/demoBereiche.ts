@@ -1,5 +1,4 @@
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
-import { demoAuswertung } from "./demoAuswertung.ts";
 import { DEMO_PERSONEN, heuteTag } from "./demoDaten.ts";
 
 /** The resources of the app: each answer of the demo has the type the server answers with */
@@ -188,7 +187,6 @@ const konten = (query: URLSearchParams): Daten<R["konten"]> => ({
 const ANTWORTEN: Record<string, (query: URLSearchParams) => unknown> = {
   "/api/v1/projektzeit/auslastung": auslastungTeam,
   "/api/v1/projektzeit/auslastung/personen": auslastungPersonen,
-  "/api/v1/projektzeit/auswertung": demoAuswertung,
   "/api/v1/projektzeit/haben/zugang": () => ({ zugang: null }) satisfies Daten<R["habenZugang"]>,
   "/api/v1/arbeitszeit/erinnerungen": erinnerungen,
   "/api/v1/arbeitszeit/datev": datev,

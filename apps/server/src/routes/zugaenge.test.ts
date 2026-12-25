@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { kettePruefen } from "../modules/audit/index.ts";
-import { json, mitgliedId, mitToken, tokenVon, weberMitSandra } from "./zugaenge-testhilfen.ts";
+import { json, mitToken, tokenVon, weberMitSandra } from "./zugaenge-testhilfen.ts";
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 
@@ -65,14 +65,8 @@ describe("personal access tokens (S-607)", () => {
     const { token } = await tokenVon(sandra);
     const api = mitToken(server, token);
     expect((await api("/api/v1/arbeitszeit/personen")).status).toBe(403);
-    const wechsel = await jonas.anfrage("/api/auth/organization/update-member-role", {
-      body: {
-        memberId: await mitgliedId(jonas, sandra.nutzerId),
-        role: "planer",
-        organizationId: jonas.betriebId,
-      },
-    });
-    expect(wechsel.status).toBe(200);
+    const wechsel = await server.rolleAendern(jonas, sandra.nutzerId, "planer");
+    expect(wechsel.status).toBe(204);
     expect((await api("/api/v1/arbeitszeit/personen")).status).toBe(200);
   });
 
@@ -80,19 +74,19 @@ describe("personal access tokens (S-607)", () => {
     const { server, jonas, sandra } = await weberMitSandra();
     const { token } = await tokenVon(sandra);
     const api = mitToken(server, token);
-    const weg = await jonas.anfrage("/api/auth/organization/remove-member", {
-      body: {
-        memberIdOrEmail: await mitgliedId(jonas, sandra.nutzerId),
-        organizationId: jonas.betriebId,
-      },
-    });
-    expect(weg.status).toBe(200);
+    const weg = await server.ausscheiden(jonas, sandra.nutzerId);
+    expect(weg.status).toBe(204);
     expect((await api("/api/v1/betrieb")).status).toBe(403);
     server.stelleUhr(server.jetzt() + 1000);
-    await server.auth.mitgliedHinzufuegen({
-      nutzerId: sandra.nutzerId,
-      betriebId: jonas.betriebId,
-      rolle: "mitarbeiter",
+    // as before #180, when leaving removed the membership and joining again began a new one
+    server.sqlite.run("DELETE FROM austritte");
+    server.sqlite.run("DELETE FROM mitgliedschaften WHERE nutzer_id = ?", [sandra.nutzerId]);
+    server.aufnehmen(sandra.nutzerId, jonas.betriebId, "mitarbeiter");
+    await sandra.anfrage("/api/auth/sign-in/username", {
+      body: { username: "sandra", password: "lange-genug-123" },
+    });
+    await sandra.anfrage("/api/auth/organization/set-active", {
+      body: { organizationId: jonas.betriebId },
     });
     expect((await sandra.anfrage("/api/v1/betrieb")).status).toBe(200);
     const wieder = await api("/api/v1/betrieb");

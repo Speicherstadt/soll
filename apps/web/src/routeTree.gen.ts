@@ -19,6 +19,7 @@ import { Route as EinstellungenRouteImport } from './routes/einstellungen'
 import { Route as ExportRouteImport } from './routes/export'
 import { Route as MehrRouteImport } from './routes/mehr'
 import { Route as MonatRouteImport } from './routes/monat'
+import { Route as PasswortVergessenRouteImport } from './routes/passwort-vergessen'
 import { Route as ProjekteRouteImport } from './routes/projekte'
 import { Route as PruefenRouteImport } from './routes/pruefen'
 import { Route as RegistrierenRouteImport } from './routes/registrieren'
@@ -27,6 +28,7 @@ import { Route as UmzugRouteImport } from './routes/umzug'
 import { Route as VerfahrensdokuRouteImport } from './routes/verfahrensdoku'
 import { Route as ZeitenRouteImport } from './routes/zeiten'
 import { Route as EinladungTokenRouteImport } from './routes/einladung.$token'
+import { Route as PasswortTokenRouteImport } from './routes/passwort.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -78,6 +80,11 @@ const MonatRoute = MonatRouteImport.update({
   path: '/monat',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PasswortVergessenRoute = PasswortVergessenRouteImport.update({
+  id: '/passwort-vergessen',
+  path: '/passwort-vergessen',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjekteRoute = ProjekteRouteImport.update({
   id: '/projekte',
   path: '/projekte',
@@ -118,6 +125,11 @@ const EinladungTokenRoute = EinladungTokenRouteImport.update({
   path: '/einladung/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PasswortTokenRoute = PasswortTokenRouteImport.update({
+  id: '/passwort/$token',
+  path: '/passwort/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -130,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/export': typeof ExportRoute
   '/mehr': typeof MehrRoute
   '/monat': typeof MonatRoute
+  '/passwort-vergessen': typeof PasswortVergessenRoute
   '/projekte': typeof ProjekteRoute
   '/pruefen': typeof PruefenRoute
   '/registrieren': typeof RegistrierenRoute
@@ -138,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/verfahrensdoku': typeof VerfahrensdokuRoute
   '/zeiten': typeof ZeitenRoute
   '/einladung/$token': typeof EinladungTokenRoute
+  '/passwort/$token': typeof PasswortTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -150,6 +164,7 @@ export interface FileRoutesByTo {
   '/export': typeof ExportRoute
   '/mehr': typeof MehrRoute
   '/monat': typeof MonatRoute
+  '/passwort-vergessen': typeof PasswortVergessenRoute
   '/projekte': typeof ProjekteRoute
   '/pruefen': typeof PruefenRoute
   '/registrieren': typeof RegistrierenRoute
@@ -158,6 +173,7 @@ export interface FileRoutesByTo {
   '/verfahrensdoku': typeof VerfahrensdokuRoute
   '/zeiten': typeof ZeitenRoute
   '/einladung/$token': typeof EinladungTokenRoute
+  '/passwort/$token': typeof PasswortTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -171,6 +187,7 @@ export interface FileRoutesById {
   '/export': typeof ExportRoute
   '/mehr': typeof MehrRoute
   '/monat': typeof MonatRoute
+  '/passwort-vergessen': typeof PasswortVergessenRoute
   '/projekte': typeof ProjekteRoute
   '/pruefen': typeof PruefenRoute
   '/registrieren': typeof RegistrierenRoute
@@ -179,6 +196,7 @@ export interface FileRoutesById {
   '/verfahrensdoku': typeof VerfahrensdokuRoute
   '/zeiten': typeof ZeitenRoute
   '/einladung/$token': typeof EinladungTokenRoute
+  '/passwort/$token': typeof PasswortTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -193,6 +211,7 @@ export interface FileRouteTypes {
     | '/export'
     | '/mehr'
     | '/monat'
+    | '/passwort-vergessen'
     | '/projekte'
     | '/pruefen'
     | '/registrieren'
@@ -201,6 +220,7 @@ export interface FileRouteTypes {
     | '/verfahrensdoku'
     | '/zeiten'
     | '/einladung/$token'
+    | '/passwort/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -213,6 +233,7 @@ export interface FileRouteTypes {
     | '/export'
     | '/mehr'
     | '/monat'
+    | '/passwort-vergessen'
     | '/projekte'
     | '/pruefen'
     | '/registrieren'
@@ -221,6 +242,7 @@ export interface FileRouteTypes {
     | '/verfahrensdoku'
     | '/zeiten'
     | '/einladung/$token'
+    | '/passwort/$token'
   id:
     | '__root__'
     | '/'
@@ -233,6 +255,7 @@ export interface FileRouteTypes {
     | '/export'
     | '/mehr'
     | '/monat'
+    | '/passwort-vergessen'
     | '/projekte'
     | '/pruefen'
     | '/registrieren'
@@ -241,6 +264,7 @@ export interface FileRouteTypes {
     | '/verfahrensdoku'
     | '/zeiten'
     | '/einladung/$token'
+    | '/passwort/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -254,6 +278,7 @@ export interface RootRouteChildren {
   ExportRoute: typeof ExportRoute
   MehrRoute: typeof MehrRoute
   MonatRoute: typeof MonatRoute
+  PasswortVergessenRoute: typeof PasswortVergessenRoute
   ProjekteRoute: typeof ProjekteRoute
   PruefenRoute: typeof PruefenRoute
   RegistrierenRoute: typeof RegistrierenRoute
@@ -262,6 +287,7 @@ export interface RootRouteChildren {
   VerfahrensdokuRoute: typeof VerfahrensdokuRoute
   ZeitenRoute: typeof ZeitenRoute
   EinladungTokenRoute: typeof EinladungTokenRoute
+  PasswortTokenRoute: typeof PasswortTokenRoute
 }
 
 declare module '@tanstack/solid-router' {
@@ -336,6 +362,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof MonatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/passwort-vergessen': {
+      id: '/passwort-vergessen'
+      path: '/passwort-vergessen'
+      fullPath: '/passwort-vergessen'
+      preLoaderRoute: typeof PasswortVergessenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projekte': {
       id: '/projekte'
       path: '/projekte'
@@ -392,6 +425,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof EinladungTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/passwort/$token': {
+      id: '/passwort/$token'
+      path: '/passwort/$token'
+      fullPath: '/passwort/$token'
+      preLoaderRoute: typeof PasswortTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -406,6 +446,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExportRoute: ExportRoute,
   MehrRoute: MehrRoute,
   MonatRoute: MonatRoute,
+  PasswortVergessenRoute: PasswortVergessenRoute,
   ProjekteRoute: ProjekteRoute,
   PruefenRoute: PruefenRoute,
   RegistrierenRoute: RegistrierenRoute,
@@ -414,6 +455,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerfahrensdokuRoute: VerfahrensdokuRoute,
   ZeitenRoute: ZeitenRoute,
   EinladungTokenRoute: EinladungTokenRoute,
+  PasswortTokenRoute: PasswortTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

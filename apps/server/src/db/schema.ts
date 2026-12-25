@@ -14,12 +14,14 @@ import {
 
 export * from "./schema/abwesenheiten.ts";
 export * from "./schema/aussonderung.ts";
+export * from "./schema/austritte.ts";
 export * from "./schema/datev.ts";
 export * from "./schema/dienstplan.ts";
 export * from "./schema/erinnerungen.ts";
 export * from "./schema/haben.ts";
 export * from "./schema/importe.ts";
 export * from "./schema/konten.ts";
+export * from "./schema/passwort.ts";
 export * from "./schema/personenangaben.ts";
 export * from "./schema/projektzeit.ts";
 export * from "./schema/schichttausch.ts";

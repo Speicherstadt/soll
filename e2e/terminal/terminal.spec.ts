@@ -42,6 +42,34 @@ test("pairs a tablet, recognises Sandra by PIN, stamps and goes back to the cloc
   await expect(tablet.getByRole("region", { name: t("kiosk_pin_eingeben") })).toBeVisible();
 });
 
+test("a double tap on OK recognises Sandra and stamps nothing @terminal", async ({
+  page: jonas,
+  browser,
+}) => {
+  await weberMitTerminal(jonas, browser, test.info());
+  await pinSetzen(jonas, "Sandra Kühn", "471100");
+  const tablet = await tabletOeffnen(browser, test.info());
+  await koppeln(jonas, tablet);
+  await pinTippen(tablet, "471100");
+  await tablet.getByRole("button", { name: t("stempeln_kommen"), exact: true }).click();
+  const ok = tablet.getByRole("button", { name: t("kiosk_ok") });
+  await expect(ok).toBeVisible({ timeout: 10_000 });
+  const feld = await ok.boundingBox();
+  if (!feld) throw new Error("no button to tap");
+  const gestempelt: string[] = [];
+  tablet.on("request", (anfrage) => {
+    if (anfrage.url().endsWith("/kiosk/stempeln")) gestempelt.push(anfrage.postData() ?? "");
+  });
+  await pinTippen(tablet, "471100");
+  const gehen = tablet.getByRole("button", { name: t("stempeln_gehen"), exact: true });
+  // Gehen now stands where OK stood
+  await expect(gehen).toHaveAttribute("aria-disabled", "true");
+  await tablet.mouse.click(feld.x + feld.width / 2, feld.y + feld.height / 2);
+  // a moment later it opens, and nothing was stamped
+  await expect(gehen).not.toHaveAttribute("aria-disabled", "true");
+  expect(gestempelt).toEqual([]);
+});
+
 test("recognises Max by the QR code the owner printed @terminal", async ({
   page: jonas,
   browser,
@@ -63,8 +91,13 @@ test("recognises Max by the QR code the owner printed @terminal", async ({
   await dialog.getByRole("button", { name: t("terminal_schliessen") }).click();
 
   const tablet = await tabletOeffnen(browser, test.info());
+  // the terminal keeps its own, larger sizes on its wide screen (#186)
+  await tablet.goto("/terminal");
+  expect((await tablet.getByLabel(t("kiosk_code")).boundingBox())?.height).toBe(56);
   await koppeln(jonas, tablet);
-  await tablet.getByRole("button", { name: t("kiosk_qr_zeigen") }).click();
+  const qrZeigen = tablet.getByRole("button", { name: t("kiosk_qr_zeigen") });
+  expect((await qrZeigen.boundingBox())?.height).toBe(64);
+  await qrZeigen.click();
   await expect(tablet.getByText(t("kiosk_qr_text"))).toBeVisible();
   await tablet.evaluate((qr) => {
     window.__qr = qr;
@@ -72,9 +105,12 @@ test("recognises Max by the QR code the owner printed @terminal", async ({
   await expect(
     tablet.getByRole("heading", { name: t("kiosk_hallo", { name: "Max Peters" }) }),
   ).toBeVisible();
+  // nothing was tapped before, so the first tap counts at once: no rest as after a PIN
+  const kommen = tablet.getByRole("button", { name: t("stempeln_kommen"), exact: true });
+  expect(await kommen.getAttribute("aria-disabled")).toBeNull();
   // the camera is off again once the code is read
   expect(await tablet.locator("video").count()).toBe(0);
-  await tablet.getByRole("button", { name: t("stempeln_kommen"), exact: true }).click();
+  await kommen.click();
   await expect(tablet.getByRole("status", { name: t("kiosk_gestempelt") })).toBeVisible();
 
   const { nutzerId } = await jonas.evaluate(async () => {

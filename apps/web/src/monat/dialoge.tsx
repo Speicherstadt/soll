@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { ersterTag, type Monat } from "@soll/arbeitszeit";
-import { Button, DatePicker, Dialog } from "@soll/ui";
+import { Button, Dialog } from "@soll/ui";
 import { createSignal, createUniqueId } from "solid-js";
 import type { monatRouten } from "../../../server/src/routes/monat.ts";
 import { aenderung } from "../abfragen/abfrage.ts";
@@ -8,6 +8,7 @@ import { PFAD, type Schluessel } from "../abfragen/schluessel.ts";
 import { anfrage, type Route, route } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { ABSCHLIESSEN, type Gemeldet, MONAT_AENDERT } from "./quelle.ts";
 import { FEHLER } from "./text.ts";

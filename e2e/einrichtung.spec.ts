@@ -205,8 +205,8 @@ const CAFE: Fall = {
     "nav_auswertungen",
     "nav_einstellungen",
   ],
-  tabs: ["nav_heute", "nav_plan", "nav_abwesenheit", "nav_mehr"],
-  mehr: ["nav_zeiten", "nav_auswertungen", "nav_einstellungen"],
+  tabs: ["nav_heute", "nav_zeiten", "nav_plan", "nav_abwesenheit", "nav_mehr"],
+  mehr: ["nav_auswertungen", "nav_einstellungen"],
   module: {
     modul_arbeitszeit: true,
     modul_dienstplan: true,
@@ -234,8 +234,8 @@ const SHK: Fall = {
     "nav_auswertungen",
     "nav_einstellungen",
   ],
-  tabs: ["nav_heute", "nav_abwesenheit", "nav_projekte", "nav_mehr"],
-  mehr: ["nav_zeiten", "nav_auswertungen", "nav_einstellungen"],
+  tabs: ["nav_heute", "nav_zeiten", "nav_abwesenheit", "nav_projekte", "nav_mehr"],
+  mehr: ["nav_auswertungen", "nav_einstellungen"],
   module: {
     modul_arbeitszeit: true,
     modul_dienstplan: false,
@@ -272,8 +272,8 @@ const ALLE: Fall = {
     "nav_auswertungen",
     "nav_einstellungen",
   ],
-  tabs: ["nav_heute", "nav_plan", "nav_abwesenheit", "nav_mehr"],
-  mehr: ["nav_zeiten", "nav_projekte", "nav_auswertungen", "nav_einstellungen"],
+  tabs: ["nav_heute", "nav_zeiten", "nav_plan", "nav_abwesenheit", "nav_mehr"],
+  mehr: ["nav_projekte", "nav_auswertungen", "nav_einstellungen"],
   module: {
     modul_arbeitszeit: true,
     modul_dienstplan: true,
@@ -314,7 +314,10 @@ test("a café sets up working time and the rota, and a link leads to an account 
   await gast.getByLabel(t("einladung_benutzername")).fill(`tom.${crypto.randomUUID().slice(0, 8)}`);
   await gast.getByLabel(t("passwort_label")).fill(PASSWORT);
   await gast.getByRole("button", { name: t("einladung_knopf") }).click();
-  await navigationPruefen(gast, CAFE, isMobile);
+  // no payroll rights and no project time: nothing under Auswertungen for a colleague (#216)
+  const ohne = (keys: Fall["navigation"]) => keys.filter((key) => key !== "nav_auswertungen");
+  const kollege = { ...CAFE, navigation: ohne(CAFE.navigation), mehr: ohne(CAFE.mehr) };
+  await navigationPruefen(gast, kollege, isMobile);
   await gast.close();
 });
 

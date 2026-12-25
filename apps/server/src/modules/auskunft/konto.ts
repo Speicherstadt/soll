@@ -1,7 +1,14 @@
 import { and, eq } from "drizzle-orm";
 import { account, passkey, session, user } from "../../db/auth-schema.ts";
 import type { Db } from "../../db/oeffnen.ts";
-import { apiZugaenge, einladungen, kalenderAbos, mitgliedschaften, pins } from "../../db/schema.ts";
+import {
+  apiZugaenge,
+  einladungen,
+  kalenderAbos,
+  passwortVorgaenge,
+  pins,
+} from "../../db/schema.ts";
+import { mitgliedschaftVon } from "../mitglieder/index.ts";
 import { iso } from "./zeit.ts";
 
 /*
@@ -58,13 +65,12 @@ const anmeldewegeVon = (db: Db, nutzerId: string) => ({
     })),
 });
 
-const mitgliedschaftVon = (db: Db, betriebId: string, nutzerId: string) => {
-  const zeile = db
-    .select()
-    .from(mitgliedschaften)
-    .where(and(eq(mitgliedschaften.betriebId, betriebId), eq(mitgliedschaften.nutzerId, nutzerId)))
-    .get();
-  return zeile ? { rolle: zeile.rolle, seit: iso(zeile.seit) } : null;
+/** Role, joining and, once entered, the last day in the business (#180) */
+const mitgliedschaftTeil = (db: Db, betriebId: string, nutzerId: string) => {
+  const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
+  return mitglied
+    ? { rolle: mitglied.rolle, seit: iso(mitglied.seit), letzterTag: mitglied.letzterTag }
+    : null;
 };
 
 const pinVon = (db: Db, betriebId: string, nutzerId: string) => {
@@ -107,6 +113,30 @@ const zugaengeVon = (db: Db, betriebId: string, nutzerId: string) =>
       zuletztGenutzt: zeile.zuletztGenutzt,
     }));
 
+/** New passwords and the links made for them (#208): how, when and by whom, never the link */
+const passwortVorgaengeVon = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  name: (nutzerId: string) => string,
+) =>
+  db
+    .select()
+    .from(passwortVorgaenge)
+    .where(
+      and(eq(passwortVorgaenge.betriebId, betriebId), eq(passwortVorgaenge.nutzerId, nutzerId)),
+    )
+    .orderBy(passwortVorgaenge.erstelltAm)
+    .all()
+    .map((zeile) => ({
+      vorgangId: zeile.vorgangId,
+      art: zeile.art,
+      erstelltVon: name(zeile.erstelltVon),
+      erstelltAm: iso(zeile.erstelltAm),
+      gueltigBis: zeile.gueltigBis === null ? null : iso(zeile.gueltigBis),
+      gesetztAm: zeile.gesetztAm === null ? null : iso(zeile.gesetztAm),
+    }));
+
 /** The person's calendar feed (S-503): when it was issued and its language, never the hash */
 const kalenderVon = (db: Db, betriebId: string, nutzerId: string) => {
   const zeile = db
@@ -118,13 +148,19 @@ const kalenderVon = (db: Db, betriebId: string, nutzerId: string) => {
 };
 
 /** The account in the person's own copy; the owner's copy picks from it (inhaber.ts) */
-export const kontoteil = (db: Db, betriebId: string, nutzerId: string) => ({
+export const kontoteil = (
+  db: Db,
+  betriebId: string,
+  nutzerId: string,
+  name: (nutzerId: string) => string,
+) => ({
   konto: kontoVon(db, nutzerId),
   anmeldung: anmeldewegeVon(db, nutzerId),
   sitzungen: sitzungenVon(db, betriebId, nutzerId),
-  mitgliedschaft: mitgliedschaftVon(db, betriebId, nutzerId),
+  mitgliedschaft: mitgliedschaftTeil(db, betriebId, nutzerId),
   pin: pinVon(db, betriebId, nutzerId),
   einladungen: einladungenVon(db, betriebId, nutzerId),
   zugaenge: zugaengeVon(db, betriebId, nutzerId),
+  passwortVorgaenge: passwortVorgaengeVon(db, betriebId, nutzerId, name),
   kalender: kalenderVon(db, betriebId, nutzerId),
 });

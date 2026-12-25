@@ -43,7 +43,7 @@ export const DIENSTPLAN: readonly Operation[] = unter("/api/v1/dienstplan", "Die
   {
     methode: "get",
     pfad: "/woche",
-    zusammenfassung: "Eine Woche des Plans an einem Standort",
+    zusammenfassung: "Eine Woche des Plans an einem Standort, mit seinen Feiertagen",
     abfrage: dienstplan.wocheSchema,
   },
   { methode: "get", pfad: "/vorlagen", zusammenfassung: "Die Schichtvorlagen" },

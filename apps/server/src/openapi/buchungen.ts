@@ -15,6 +15,11 @@ export const BUCHUNGEN: readonly Operation[] = unter("/api/v1/projektzeit", "Pro
     abfrage: stoppuhr.tagSchema,
   },
   {
+    methode: "get",
+    pfad: "/stoppuhr/notizen",
+    zusammenfassung: "Die Notizen der letzten eigenen Buchungen, als Vorschläge beim Tippen",
+  },
+  {
     methode: "post",
     pfad: "/stoppuhr/start",
     zusammenfassung: "Die Stoppuhr starten oder auf einen anderen Auftrag wechseln",
@@ -64,6 +69,12 @@ export const AUSLASTUNG: readonly Operation[] = unter("/api/v1/projektzeit", "Pr
     methode: "get",
     pfad: "/auslastung/ich",
     zusammenfassung: "Die eigene Auslastung, nur wenn der Betrieb sie je Person eingeschaltet hat",
+    abfrage: auslastung.monatSchema,
+  },
+  {
+    methode: "get",
+    pfad: "/auslastung/gebucht",
+    zusammenfassung: "Die eigenen gebuchten Stunden eines Monats, nur ohne Modul Arbeitszeit",
     abfrage: auslastung.monatSchema,
   },
   {

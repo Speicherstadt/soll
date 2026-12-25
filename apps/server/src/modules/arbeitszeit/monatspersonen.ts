@@ -1,0 +1,124 @@
+import {
+  beginnInBerlin,
+  ersterTag,
+  letzterTag,
+  type Monat,
+  monatVon,
+  plusTage,
+} from "@soll/arbeitszeit";
+import { and, eq, gte, lt } from "drizzle-orm";
+import { darf } from "../../auth/rollen.ts";
+import type { Db } from "../../db/oeffnen.ts";
+import { abwesenheiten, stempelungen } from "../../db/schema.ts";
+import { istDabei, mitgliederMitNamen, namenVon } from "../mitglieder/index.ts";
+import { abwesenheitenIn } from "./abwesenheiten/lesen.ts";
+import { beschaeftigungVon } from "./grundlagen.ts";
+import type { MonatStatus } from "./monatsabschluss.ts";
+
+/** A person of the month; `frueher`: listed for its records alone, as they left or no longer stamp */
+export type MonatsPerson = { nutzerId: string; name: string; frueher: boolean };
+
+/** Who has stamps with an instant in a month, also corrected ones and the end of a night shift */
+const gestempeltIn = (db: Db, betriebId: string, monat: Monat): string[] =>
+  db
+    .selectDistinct({ nutzerId: stempelungen.nutzerId })
+    .from(stempelungen)
+    .where(
+      and(
+        eq(stempelungen.betriebId, betriebId),
+        gte(stempelungen.zeitpunkt, beginnInBerlin(ersterTag(monat))),
+        lt(stempelungen.zeitpunkt, beginnInBerlin(plusTage(letzterTag(monat), 1))),
+      ),
+    )
+    .all()
+    .map(({ nutzerId }) => nutzerId);
+
+/**
+ * Who had an approved absence in a month, for a month someone who left spent on leave or sick. One
+ * with an open end counts in the month it began, or it would name them in every month after.
+ */
+export const abwesendIn = (db: Db, betriebId: string, monat: Monat): string[] => {
+  const zeitraum = { von: ersterTag(monat), bis: letzterTag(monat) };
+  return abwesenheitenIn(db, betriebId, { ...zeitraum, status: ["genehmigt"] })
+    .filter(({ von, bis }) => bis !== null || von >= zeitraum.von)
+    .map(({ nutzerId }) => nutzerId);
+};
+
+/**
+ * Whose times the business keeps: whoever has a stamp or an approved absence in it, also after they
+ * left or no longer stamp (§ 16 Abs. 2 ArbZG); with `nutzerId` only whether that person does
+ */
+export const mitAufzeichnungen = (db: Db, betriebId: string, nutzerId?: string): string[] => {
+  const gestempelt = db
+    .selectDistinct({ nutzerId: stempelungen.nutzerId })
+    .from(stempelungen)
+    .where(
+      and(
+        eq(stempelungen.betriebId, betriebId),
+        nutzerId === undefined ? undefined : eq(stempelungen.nutzerId, nutzerId),
+      ),
+    );
+  const abwesend = db
+    .selectDistinct({ nutzerId: abwesenheiten.nutzerId })
+    .from(abwesenheiten)
+    .where(
+      and(
+        eq(abwesenheiten.betriebId, betriebId),
+        eq(abwesenheiten.status, "genehmigt"),
+        nutzerId === undefined ? undefined : eq(abwesenheiten.nutzerId, nutzerId),
+      ),
+    );
+  return [...new Set([...gestempelt.all(), ...abwesend.all()].map((zeile) => zeile.nutzerId))];
+};
+
+/**
+ * The people whose month the business closes (#213), by name: who stamps and was employed in it,
+ * and whoever stamped in it, whose records are kept as well (§ 16 Abs. 2 ArbZG), or, no member any
+ * more and without a last day (before #180), was absent in it
+ */
+export const personenDesMonats = (db: Db, betriebId: string, monat: Monat): MonatsPerson[] => {
+  const mitglieder = mitgliederMitNamen(db, betriebId);
+  const angestellt = mitglieder
+    .filter((mitglied) => darf(mitglied.rolle, "stempeln") && istDabei(mitglied, ersterTag(monat)))
+    .map(({ nutzerId }) => nutzerId)
+    .filter((nutzerId) => {
+      const eintritt = beschaeftigungVon(db, betriebId, nutzerId)?.eintritt;
+      return eintritt !== undefined && monatVon(eintritt) <= monat;
+    });
+  const vorherGegangen = new Set(
+    mitglieder.filter((m) => !istDabei(m, ersterTag(monat))).map(({ nutzerId }) => nutzerId),
+  );
+  const abwesend = abwesendIn(db, betriebId, monat).filter((id) => !vorherGegangen.has(id));
+  const ids = [...new Set([...angestellt, ...gestempeltIn(db, betriebId, monat), ...abwesend])];
+  const namen = namenVon(db, ids);
+  return ids
+    .map((nutzerId) => ({
+      nutzerId,
+      name: namen.get(nutzerId) ?? "",
+      frueher: !angestellt.includes(nutzerId),
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, "de") || a.nutzerId.localeCompare(b.nutzerId));
+};
+
+/** Whether a month records anything: a former employee's month without records is nobody's to close */
+export const hatAufzeichnungen = (status: MonatStatus): boolean =>
+  status.abschluss !== null ||
+  status.ausgesondert !== null ||
+  status.inhalt.tage.some((tag) => tag.stempel.length > 0 || tag.abwesenheiten !== undefined);
+
+/** Whether the owner should look at a month before closing it: a finding, or Soll not known */
+export const auffaellig = ({ inhalt }: Pick<MonatStatus, "inhalt">): boolean =>
+  inhalt.befunde.length > 0 || inhalt.summen === null;
+
+/**
+ * Whether an open month may be closed together with others (#213): the person confirmed it as it
+ * stands and nothing about it needs a look; every other month is opened and closed on its own
+ */
+export const gesammeltAbschliessbar = (status: MonatStatus): boolean =>
+  status.vorbei &&
+  status.abschluss === null &&
+  status.ausgesondert === null &&
+  status.offeneTage.length === 0 &&
+  status.abschliessbarAb === null &&
+  status.bestaetigung?.gueltig === true &&
+  !auffaellig(status);

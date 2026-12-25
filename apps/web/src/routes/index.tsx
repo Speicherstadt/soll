@@ -4,47 +4,46 @@ import { m } from "../paraglide/messages.js";
 import { ErsterSchritt } from "../projekte/ersterSchritt.tsx";
 import { Leer, Seite } from "../rahmen/seite.tsx";
 import { aktuelleModule, aktuellerBetrieb } from "../sitzung/sitzung.ts";
+import { buchtProjektzeit } from "../stoppuhr/bucht.ts";
 import { Stoppuhr } from "../stoppuhr/stoppuhr.tsx";
 import { Stempeln } from "../zeiten/stempeln.tsx";
 
-const rollen = () => (aktuellerBetrieb()?.rolle ?? "").split(",").map((rolle) => rolle.trim());
-
-/** Whoever books project time: every role but a device (rollen.ts on the server, "projekte:lesen") */
-const buchtProjektzeit = () => rollen().some((rolle) => rolle !== "" && rolle !== "geraet");
-
 /** Owner and planner keep customers and orders (rollen.ts on the server) */
-const verwaltet = () => rollen().some((rolle) => rolle === "inhaber" || rolle === "planer");
+const verwaltet = () =>
+  (aktuellerBetrieb()?.rolle ?? "")
+    .split(",")
+    .some((rolle) => rolle.trim() === "inhaber" || rolle.trim() === "planer");
 
 /**
  * Heute: the stamp button and the running day with working time, the stopwatch with project time
- * (S-602); without working time (a business without employees, S-603) the page says so
+ * (S-602) beside it; without working time (a business without employees, S-603) the stopwatch has
+ * the whole width, with the running week (#143)
  */
-const Heute = () => {
-  const stoppuhr = () => aktuelleModule().projektzeit && buchtProjektzeit();
-  return (
-    <Seite titel={m.nav_heute()}>
-      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-stretch">
-        <Show
-          when={aktuelleModule().arbeitszeit}
-          fallback={
-            <div class="flex flex-col items-start gap-3">
-              <Leer text={m.heute_ohne_arbeitszeit()} />
-              <Show when={stoppuhr() && verwaltet()}>
-                <Loading>
-                  <ErsterSchritt />
-                </Loading>
-              </Show>
-            </div>
-          }
-        >
-          <Stempeln />
+const Heute = () => (
+  <Seite titel={m.nav_heute()}>
+    <Show
+      when={aktuelleModule().arbeitszeit}
+      fallback={
+        <Show when={buchtProjektzeit()} fallback={<Leer text={m.heute_ohne_arbeitszeit()} />}>
+          <div class="flex flex-col gap-6">
+            <Show when={verwaltet()}>
+              <Loading>
+                <ErsterSchritt />
+              </Loading>
+            </Show>
+            <Stoppuhr mitWoche />
+          </div>
         </Show>
-        <Show when={stoppuhr()}>
+      }
+    >
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:items-stretch">
+        <Stempeln />
+        <Show when={buchtProjektzeit()}>
           <Stoppuhr />
         </Show>
       </div>
-    </Seite>
-  );
-};
+    </Show>
+  </Seite>
+);
 
 export const Route = createFileRoute("/")({ component: Heute });

@@ -1,4 +1,10 @@
-import type { Land, Region } from "@soll/arbeitszeit";
+import {
+  feiertageZwischen,
+  type Land,
+  type Standort as Ort,
+  type Region,
+  type Tag,
+} from "@soll/arbeitszeit";
 import { and, eq } from "drizzle-orm";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { standorte } from "../../db/schema.ts";
@@ -25,6 +31,15 @@ export const standorteLesen = (db: Db, betriebId: string): Standort[] =>
     .orderBy(standorte.angelegtAm, standorte.name)
     .all()
     .map(alsStandort);
+
+/** A holiday as the team calendar and the plan show it */
+export type Feiertagsname = { tag: Tag; name: string };
+
+/** The holidays at a place in a span (S-105), by name; none where the year is "nicht hinterlegt" */
+export const feiertageAm = (ort: Ort, von: Tag, bis: Tag): Feiertagsname[] => {
+  const ergebnis = feiertageZwischen(ort, von, bis);
+  return ergebnis.ok ? ergebnis.feiertage.map(({ tag, name }) => ({ tag, name })) : [];
+};
 
 export const standortAnlegen = (
   schreibDb: SchreibDb,

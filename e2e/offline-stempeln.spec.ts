@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import { weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
+import { stempelungenAufklappen } from "./seiten.ts";
 
 test.use({ locale: "de" });
 const de = messagesOf("de");
@@ -55,6 +56,7 @@ test("stamps without a network, sends it when the network is back and marks it o
   await knopf(page, "stempeln_pause_starten").click();
   await expect(page.getByTestId("zustand")).toHaveText(/^In Pause seit \d\d:\d\d$/);
   await expect(wartend(page)).toHaveText(t("offline_wartend", { anzahl: "2" }));
+  await stempelungenAufklappen(page, t("stempelungen_titel"));
   await expect(liste(page).getByText(t("stempel_wartet"), { exact: true })).toHaveCount(2);
   // a stamp that is not on the server yet cannot be changed there
   await expect(liste(page).getByRole("button")).toHaveCount(0);

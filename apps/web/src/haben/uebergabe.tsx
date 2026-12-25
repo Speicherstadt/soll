@@ -1,4 +1,4 @@
-import { tagInBerlin } from "@soll/arbeitszeit";
+import { istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { Badge, Button, Table, Tbody, Td, Th, Thead, Tr } from "@soll/ui";
 import { createMemo, createSignal, For, Loading, Show } from "solid-js";
 import { dauerText } from "../einrichtung/werte.ts";
@@ -88,7 +88,7 @@ export const Uebergabe = (props: { projekte: Projekt[] }) => {
   }));
   const wahl = createMemo(() => {
     const { projektId, von, bis } = werte();
-    return projektId && von && bis ? { projektId, von, bis } : null;
+    return projektId && istTag(von) && istTag(bis) ? { projektId, von, bis } : null;
   });
   const quelle = uebergabeQuelle(wahl);
   const senden = uebergeben();

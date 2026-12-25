@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { darf } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { mitgliedschaftVon, namenVon } from "../modules/mitglieder/index.ts";
+import { aktivesMitglied, namenVon } from "../modules/mitglieder/index.ts";
 import {
   type KartenEingabe,
   karteEintragen,
@@ -77,7 +77,7 @@ export const kartenRouten = (
     .post("/", async (c) => {
       const eingabe = karteSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
-      const mitglied = mitgliedschaftVon(db, c.get("betriebId"), eingabe.data.nutzerId);
+      const mitglied = aktivesMitglied(db, c.get("betriebId"), eingabe.data.nutzerId, jetzt());
       if (!mitglied || !darf(mitglied.rolle, "stempeln"))
         return c.json({ fehler: "unbekannt" }, 404);
       const ergebnis = karteEintragen(

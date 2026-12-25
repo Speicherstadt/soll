@@ -10,7 +10,7 @@ import type { TagAnsicht } from "./typen.ts";
 const TAKT_MS = 15_000;
 
 /** What a change to stamps changes: every day shown and its month */
-export const TAG_AENDERT = [alle(PFAD.tag), alle(PFAD.monat)];
+export const TAG_AENDERT = [alle(PFAD.tag), alle(PFAD.monat), alle(PFAD.stoppuhr)];
 
 export type Anfrage = { datum?: string | undefined; nutzerId?: string | undefined };
 

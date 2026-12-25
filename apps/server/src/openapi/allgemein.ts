@@ -2,6 +2,8 @@ import * as auskunft from "../routes/auskunft.ts";
 import * as betrieb from "../routes/betrieb.ts";
 import * as einladungen from "../routes/einladungen.ts";
 import * as einrichtung from "../routes/einrichtung.ts";
+import * as mitglieder from "../routes/mitglieder.ts";
+import * as passwort from "../routes/passwort.ts";
 import * as personen from "../routes/personen.ts";
 import * as pruefen from "../routes/pruefen.ts";
 import * as standorte from "../routes/standorte.ts";
@@ -21,6 +23,14 @@ export const ALLGEMEIN: readonly Operation[] = [
   },
   {
     methode: "get",
+    pfad: `${V1}/anmeldung`,
+    zusammenfassung:
+      "Ob sich ein Konto ohne Einladung anlegen lässt und ob ein Link zum Zurücksetzen per Mail kommt",
+    bereich: "Öffentlich",
+    oeffentlich: true,
+  },
+  {
+    methode: "get",
     pfad: `${V1}/einladung/:token`,
     zusammenfassung: "Eine Einladung lesen: Betrieb, Name und Rolle",
     bereich: "Öffentlich",
@@ -32,6 +42,30 @@ export const ALLGEMEIN: readonly Operation[] = [
     zusammenfassung: "Eine Einladung mit Benutzername und Passwort annehmen",
     bereich: "Öffentlich",
     koerper: einladungen.annehmenSchema,
+    oeffentlich: true,
+  },
+  {
+    methode: "get",
+    pfad: `${V1}/passwort/:token`,
+    zusammenfassung: "Einen Link zum Zurücksetzen lesen: womit sich die Person anmeldet",
+    bereich: "Öffentlich",
+    oeffentlich: true,
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/passwort/:token`,
+    zusammenfassung: "Mit einem Link ein neues Passwort setzen",
+    bereich: "Öffentlich",
+    koerper: passwort.setzenSchema,
+    oeffentlich: true,
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/passwort-vergessen`,
+    zusammenfassung:
+      "Einen Link zum Zurücksetzen per Mail anfordern; die Antwort sagt nie, ob es ein Konto gibt",
+    bereich: "Öffentlich",
+    koerper: passwort.vergessenSchema,
     oeffentlich: true,
   },
   {
@@ -151,9 +185,57 @@ export const ALLGEMEIN: readonly Operation[] = [
   },
   {
     methode: "get",
+    pfad: `${V1}/einladungen`,
+    zusammenfassung: "Die offenen Einladungen: wer, Rolle, bis wann und von wem, ohne ihren Link",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "delete",
+    pfad: `${V1}/einladungen/:einladungId`,
+    zusammenfassung: "Eine offene Einladung widerrufen; ihr Link gilt sofort nicht mehr",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "get",
     pfad: `${V1}/mitglieder`,
     zusammenfassung: "Die Personen des Betriebs mit Name und Rolle, ohne E-Mail-Adresse",
     bereich: "Einrichtung",
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/mitglieder/:nutzerId/passwortlink`,
+    zusammenfassung:
+      "Einen Link erzeugen, mit dem eine Person ihr Passwort zurücksetzt (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "put",
+    pfad: `${V1}/mitglieder/:nutzerId/rolle`,
+    zusammenfassung:
+      "Die Rolle einer Person ändern: Inhaber jede, Planer nur zwischen Mitarbeiter und Extern (nur mit Sitzung)",
+    bereich: "Einrichtung",
+    koerper: mitglieder.rolleSchema,
+  },
+  {
+    methode: "put",
+    pfad: `${V1}/mitglieder/:nutzerId/austritt`,
+    zusammenfassung:
+      "Den letzten Tag einer Person im Betrieb eintragen oder ändern (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+    koerper: mitglieder.austrittSchema,
+  },
+  {
+    methode: "delete",
+    pfad: `${V1}/mitglieder/:nutzerId/austritt`,
+    zusammenfassung: "Den Austritt einer Person zurücknehmen (Inhaber, nur mit Sitzung)",
+    bereich: "Einrichtung",
+  },
+  {
+    methode: "post",
+    pfad: `${V1}/konto/passwort`,
+    zusammenfassung: "Das eigene Passwort ändern; andere Sitzungen enden (nur mit Sitzung)",
+    bereich: "Betrieb",
+    koerper: passwort.aendernSchema,
   },
   {
     methode: "get",

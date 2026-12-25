@@ -25,6 +25,9 @@ dabei erhalten. Gebucht wird mit der [Stoppuhr](#stoppuhr) unter **Heute**.
 | Mitarbeiter, Lohnbüro, Betriebsrat, Externe | lesen | lesen (über die API) | nein | nein | eigene | eigene, ohne Geld | eigene, wenn eingeschaltet | eigene | nein |
 | Gerät (Terminal) | nein | nein | nein | nein | nein | nein | nein | nein | nein |
 
+Ohne Modul Arbeitszeit gibt es keine Auslastung; dort sieht jede Rolle, auch der Inhaber, nur die
+[eigenen gebuchten Stunden](#ohne-arbeitszeit).
+
 Wer bucht, muss Aufträge und Tätigkeiten sehen. Geld (Budget in Euro, Stundensätze) braucht nur, wer
 die Aufträge führt.
 
@@ -105,10 +108,15 @@ Satz, der an ihrem Arbeitstag gilt. Minuten ohne Satz („nicht hinterlegt“) z
 Die Liste der Aufträge zeigt „verbraucht von Budget“ je Budget, dazu „Warnung“ oder „aufgebraucht“;
 den Teil in Euro sehen nur Inhaber und Planer.
 
+Über den Reitern steht ein Ring mit dem Anteil aller Stundenbudgets zusammen. Er nennt auch mehr als
+100 %; dann ist er voll. Er ist rot, wenn die Stunden zusammen aufgebraucht sind, und gelb, solange
+ein einzelnes Budget warnt oder aufgebraucht ist.
+
 ## Stoppuhr
 
 Unter **Heute** steht die Stoppuhr, für alle, die Projektzeit buchen (alle Rollen außer Geräten); mit
-Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
+Arbeitszeit neben dem Stempelknopf, am Handy darunter; ohne (Solo) allein über die volle Breite, mit der
+[laufenden Woche](#solo-woche).
 
 - **Eine je Person.** Je Person läuft höchstens eine Stoppuhr. Der Server erzwingt das, auch bei zwei
   Tipps zugleich: Ein eindeutiger Index über die laufenden Buchungen einer Person lässt keine zweite
@@ -126,6 +134,10 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
   wo sie sich ohne Dialog ändern lässt (Enter oder das Feld verlassen speichert). Wählt das Formular
   dieselbe Auftrag-Tätigkeit-Kombination wie die laufende Buchung, startet nichts Neues, die Notiz
   kommt dann an die laufende Buchung.
+- **Frühere Notizen.** Beim Tippen schlägt jedes Notizfeld (Start, laufende Buchung, Dialog) bis zu
+  fünf eigene Notizen vor, die den Text enthalten, die des gewählten Auftrags zuerst. Gesucht wird in
+  den letzten 100 eigenen Buchungen; auch Inhaber und Planer sehen dort nur ihre eigenen. Ein Vorschlag
+  füllt nur den Text, Auftrag und Tätigkeit bleiben.
 - **Ganze Minuten.** Beginn und Ende gelten auf die volle Minute (die Sekunden fallen weg), die Dauer
   hat ganze Minuten. Eine Buchung, die in ihrer ersten Minute gestoppt oder gewechselt wird, hat keine
   Minute und wird nicht gebucht. Die Nacht der Zeitumstellung zählt ihre echten Minuten.
@@ -133,6 +145,31 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
   sieht, dass sie läuft; der Punkt daneben pulsiert, außer das Gerät bittet um weniger Bewegung. Die
   Sekunden zählen ab dem auf die Minute abgerundeten Beginn der Buchung, Stunden und Minuten der Anzeige
   sind also genau die, die gebucht werden.
+- **Auf jeder Seite.** Läuft eine Buchung, steht sie auch außerhalb von **Heute**: am Desktop in der
+  Seitenleiste, am Handy über der Tab-Leiste, mit Farbe und Name des Auftrags, laufender Zeit und
+  „Stoppen“. Nach dem Stoppen steht dort kurz, was gebucht ist. Ein Tipp auf den Namen führt zu Heute, wo man startet und wechselt. Am Terminal fehlt die
+  Anzeige.
+- **Am Handy unter den Stempelknöpfen.**{ #am-handy } Unter **Heute** steht dort die Stoppuhr als kurze Zeile,
+  ohne Scrollen erreichbar: Läuft eine Buchung, mit Zeit, „Stoppen“ und „Wechseln“; ist man eingestempelt
+  und läuft nichts, mit der zuletzt gebuchten Kombination aus Auftrag und Tätigkeit. Morgens startet also
+  nach „Kommen“ ein zweiter Tipp die Arbeit von gestern. Ohne den Tipp bucht Soll nichts.
+    - Ist der Auftrag, sein Kunde oder die Tätigkeit inzwischen archiviert, steht nur „Auftrag wählen“
+      da. Eine ältere Buchung schlägt Soll dort nicht vor, sie wäre nicht die letzte.
+    - In der Pause bietet die Zeile nichts an, sonst wäre die Pause gebucht. Was läuft, bleibt auch in
+      der Pause und nach „Gehen“ zu sehen: Soll stoppt die Stoppuhr nicht von selbst.
+    - Nach jedem Tipp ruhen die Knöpfe zwei Sekunden, wie beim
+      [Stempeln](stempeln.md#der-knopf). Ohne Netz bucht die Stoppuhr nicht, anders als das Stempeln:
+      Die Zeile meldet „Keine Verbindung zum Server“, und man tippt später noch einmal.
+- **Ohne Modul Arbeitszeit: die laufende Woche.**{ #solo-woche } Unter der Stoppuhr stehen Montag bis Sonntag
+  mit der gebuchten Zeit je Tag und der Summe der Woche. Ein Tipp auf einen Tag zeigt darunter seine
+  Buchungen; andere Wochen öffnet das Datumsfeld.
+    - Gezählt wird wie in der [Auswertung](#auswertung): Eine laufende Buchung zählt erst, wenn sie gestoppt
+      ist (die Karte sagt das, solange eine läuft), denn dieselben Tage sollen auf beiden Seiten dieselbe
+      Summe haben. Eine Buchung über Mitternacht gehört ganz zu dem Tag, an dem sie beginnt, die Nacht der
+      Zeitumstellung zählt ihre echten Minuten.
+    - Es sind nur die eigenen Buchungen, auch wenn eine externe Person im Betrieb Zeit bucht.
+    - Nach Mitternacht zeigt eine offene Seite den neuen Tag, außer man hat selbst einen anderen gewählt.
+      Lädt ein gewählter Tag nicht, steht das bei seinem Datum; Woche und Stoppuhr bleiben bedienbar.
 - **Verweis auf die Stempelung.** Jede Buchung gehört zu einem Arbeitstag: dem Tag der Schicht, in die
   ihr Beginn fällt (eine Buchung nach Mitternacht in einer Nachtschicht zum Tag, an dem die Schicht
   beginnt), außerhalb jeder Schicht zum Kalendertag ihres Beginns. Der Arbeitstag wird beim Schreiben
@@ -144,6 +181,20 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
   Hinweis mit beiden Summen und der Differenz. Projektzeit ist Teil der Arbeitszeit; mehr davon heißt,
   eine Buchung oder eine Stempelung stimmt nicht. Soll ändert nichts und sperrt nichts. Ohne Modul
   Arbeitszeit oder für jemanden, der in Soll nicht stempelt, gibt es keinen Hinweis.
+
+- **Lücken füllen.** In der Liste der Buchungen steht gestempelte Arbeitszeit, die noch nicht gebucht
+  ist, als ruhige Zeile („10:15–11:00 · nicht gebucht · 0:45“). „Buchen“ öffnet „Buchung nachtragen“
+  mit diesem Beginn und Ende; Auftrag und Tätigkeit wählt man selbst. Es ist ein Angebot, keine
+  Warnung, und nichts wird von selbst gebucht.
+    - Ruhepausen sind keine Lücke; eine Unterbrechung unter 15 Minuten zählt als Arbeitszeit
+      (§ 4 Satz 2 ArbZG).
+    - Lücken unter 5 Minuten fehlen, sie entstehen beim Wechseln und Stempeln von selbst.
+    - Zieht das Arbeitszeitmodell die Pause automatisch ab, zeigt die Zeile die ganze gestempelte Zeit,
+      denn Soll weiß nicht, wann die Pause lag. Man lässt sie beim Buchen selbst weg, sonst erscheint der
+      Hinweis auf mehr Projektzeit. Fehlen nur noch die abgezogenen Minuten, gibt es keine Lücke
+      mehr; Lücken unter 5 Minuten zählen dabei nicht mit.
+    - Jede Person sieht nur ihre eigenen Lücken, auch Inhaber und Planer. Ohne gestempelte Zeit (Solo)
+      gibt es keine.
 
 | Beispiel (Sandra, 20.11.2026) | gestempelt | gebucht | Hinweis |
 | --- | --- | --- | --- |
@@ -320,6 +371,13 @@ steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
   Betrieb nicht abrechnet, hat keinen Betrag. Dazu kommen die Summe und die Summe **offen**: alles,
   was noch nicht abgerechnet ist, auch was schon im Nachweis steht. Fehlt einer Buchung der Satz,
   steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
+- **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl,
+  abrechenbar und intern wie in der [Auslastung](#auslastung) gestapelt; ist der Zeitraum länger als 31 Tage, ein Balken je Woche ab Montag.
+  Die Balken ergeben zusammen die Stundensumme, ein Tag ohne Buchung bleibt leer. „Werte als Tabelle“
+  zeigt dieselben Zahlen als Text. Geld und Personen stehen nicht im Diagramm. Über Buchungen anderer
+  erscheint es nur, solange die [Auswertung je Person](#je-person) eingeschaltet ist: Bucht nur eine
+  Person auf einen Auftrag, wäre es ihr Verlauf (§ 87 Abs. 1 Nr. 6 BetrVG). Sind alle Buchungen der
+  Auswahl die eigenen, wie im Solo-Betrieb, erscheint es immer.
 - **Wer was sieht.** Inhaber und Planer sehen die Buchungen aller Personen, mit Namen je Buchung wie
   im Nachweis. Nach einer Person filtern können sie nur, solange die
   [Auswertung je Person](#je-person) eingeschaltet ist (§ 87 Abs. 1 Nr. 6 BetrVG); sonst lehnt der
@@ -340,8 +398,8 @@ schreibt [Haben](#ubergabe-an-haben). Er ist auf Deutsch; dieselbe Auswahl ergib
 
 ## Auslastung
 
-Unter **Auswertungen** zeigt Soll, wie sich die gestempelte Arbeitszeit eines Monats auf die
-gebuchte Projektzeit verteilt:
+Unter **Auswertungen** zeigt Soll in einem Betrieb mit dem Modul Arbeitszeit, wie sich die gestempelte
+Arbeitszeit eines Monats auf die gebuchte Projektzeit verteilt:
 
 | Wert | Was zählt |
 | --- | --- |
@@ -368,7 +426,9 @@ erkennbar wird (§ 87 Abs. 1 Nr. 6 BetrVG, Art. 5 Abs. 1 lit. c DSGVO), gilt:
   was eine einzelne Person in der Zwischenzeit gestempelt oder gebucht hat.
 - **Keine Tage, keine Namen.** Das Team ist eine Summe über den ganzen Monat.
 
-Andere Rollen sehen die Auslastung des Teams nicht.
+Andere Rollen sehen die Auslastung des Teams nicht. Der Menüpunkt **Auswertungen** steht bei ihnen
+erst, wenn die Auswertung je Person eingeschaltet ist, oder beim Lohnbüro wegen des
+[Lohnexports](datev.md).
 
 ### Je Person
 
@@ -381,12 +441,38 @@ schaltet der Inhaber sie erneut ein, bleibt der erste Zeitpunkt.
 Solange sie an ist,
 
 - sehen Inhaber und Planer die Zahlen jeder Person, auch für den laufenden Monat;
+- sehen Inhaber und Planer in der [Auswertung](#auswertung) Filter und Summen je Person und den Verlauf
+  der Stunden über Buchungen anderer;
 - sieht jede Person unter **Auswertungen** ihre eigenen;
 - steht auf jeder Seite der App für alle: „Auswertung je Person ist eingeschaltet seit …“ mit der
   Norm.
 
 Solange sie aus ist, lehnt der Server jede Zahl je Person ab (`403 auswertung_aus`), auch die
 eigenen.
+
+### Ohne Arbeitszeit
+
+Ein Betrieb ohne Modul Arbeitszeit, etwa ein Freelancer, hat keine gestempelte Zeit, gegen die eine
+Auslastung rechnen könnte. Dort stehen unter **Auswertungen** die eigenen **gebuchten Stunden** eines
+Monats, zuerst des laufenden:
+
+| Wert | Was zählt |
+| --- | --- |
+| Gebucht | alle eigenen Buchungen des Monats |
+| Abrechenbar, Intern | wie in der Auslastung |
+| Anteil abrechenbar | abrechenbar von gebucht, in ganzen Prozent (kaufmännisch gerundet) |
+
+Der Monat einer Buchung und die laufende Stoppuhr zählen wie in der Auslastung. Mindestgröße, Schalter
+und Hinweis gibt es hier nicht, denn jede Person sieht nur sich selbst: Bucht auch eine externe Person,
+sieht der Inhaber hier weder ihre Zahlen noch eine Summe mit ihr. Ihre Buchungen stehen weiter in der
+[Auswertung](#auswertung) der Projekte, dort aber ohne Filter und Summen je Person. Die Stunden einer
+externen Person stehen im [Stundennachweis](#stundennachweis), der sich auf eine Person beschränken lässt,
+und in der CSV der Auswertung mit ihrem Namen in der Spalte Person.
+
+War die Auswertung je Person eingeschaltet, bevor der Betrieb die Arbeitszeit abschaltet, ruht sie. Geht
+die Arbeitszeit wieder an, auch weil die erste beschäftigte Person dazukommt, ist sie aus: Der Inhaber
+entscheidet neu (§ 87 Abs. 1 Nr. 6 BetrVG). Soll schreibt das mit dem Modul in die
+[Audit-Kette](audit-kette.md).
 
 ## API
 
@@ -399,7 +485,8 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /saetze`, `POST /saetze`, `DELETE /saetze/{id}` | Inhaber, Planer | Stundensätze |
 | `GET /saetze/personen` | Inhaber, Planer | die Personen, die ein Satz nennen kann |
 | `GET /saetze/gilt?projektId=&taetigkeitId=&nutzerId=&tag=` | Inhaber, Planer | der Satz, der für eine Buchung gilt, oder `nicht_hinterlegt` |
-| `GET /stoppuhr?tag=&nutzerId=` | alle außer Geräten (eine andere Person nur Inhaber und Planer) | der Arbeitstag (ohne `tag` der der laufenden Buchung, sonst der heutige): `laufend`, `buchungen` mit `minuten` und `kommen`, `gebuchtMinuten`, `gestempeltMinuten` (`null` ohne Erfassung), `hinweis`, `zuletzt` |
+| `GET /stoppuhr?tag=&nutzerId=` | alle außer Geräten (eine andere Person nur Inhaber und Planer) | der Arbeitstag (ohne `tag` der der laufenden Buchung, sonst der heutige): `laufend`, `buchungen` mit `minuten` und `kommen`, `gebuchtMinuten`, `gestempeltMinuten` (`null` ohne Erfassung), `hinweis`, `luecken` mit `beginn`, `ende` und `minuten` (`null` ohne Erfassung und für eine andere Person), `zuletzt` |
+| `GET /stoppuhr/notizen` | alle außer Geräten | `notizen`: Notizen der letzten 100 eigenen Buchungen mit `notiz` und `projektId`, neueste zuerst, je Auftrag einmal; nie die einer anderen Person |
 | `POST /stoppuhr/start` | alle außer Geräten | `{ projektId, taetigkeitId, notiz? }`: startet die eigene Stoppuhr, `201` mit `laufend` und der beendeten Buchung `beendet`; dieselbe Kombination noch einmal ändert nichts (`200`) |
 | `POST /stoppuhr/stopp` | alle außer Geräten | stoppt die eigene Stoppuhr; `beendet` ist `null` für eine Buchung ohne Minute, `409 laeuft_nicht` ohne laufende |
 | `POST /buchungen` | alle außer Geräten (`nutzerId` einer anderen Person nur Inhaber und Planer) | `{ projektId, taetigkeitId, beginn, ende, notiz? }` in UTC-Millisekunden auf der vollen Minute: eine Buchung von Hand |
@@ -415,6 +502,7 @@ Alle Routen liegen unter `/api/v1/projektzeit` und verlangen eine Sitzung im Bet
 | `GET /auslastung?monat=JJJJ-MM` | Inhaber, Planer | das Team eines abgelaufenen Monats: `team` mit `art: "team"`, `personen` und den Werten, oder `art: "zu_klein"` mit `personen` und `mindestens`; `422 monat_laeuft` für einen laufenden Monat; dazu `jePersonSeit` |
 | `GET /auslastung/personen?monat=JJJJ-MM` | Inhaber, Planer, nur eingeschaltet | `personen` mit `nutzerId`, `name` und den Werten; sonst `403 auswertung_aus` |
 | `GET /auslastung/ich?monat=JJJJ-MM` | alle außer Geräten, nur eingeschaltet | `eigene`: die Werte der Person selbst; sonst `403 auswertung_aus` |
+| `GET /auslastung/gebucht?monat=JJJJ-MM` | alle außer Geräten, nur ohne Modul Arbeitszeit | `eigene`: `gebuchtMinuten`, `abrechenbarMinuten`, `internMinuten` und `abrechenbarProzent` (von gebucht, `null` ohne Buchung) der Person selbst; sonst `403 arbeitszeit_an` |
 | `PUT /auslastung/einstellung` | Inhaber | `{ jePerson }`: schaltet die Auswertung je Person ein oder aus, Antwort `{ jePersonSeit }` (`null`: aus) |
 | `GET /haben/zugang` | Inhaber, Planer | `zugang`: `adresse`, `tokenGesetzt`, `geaendertAm`, oder `null`; nie das Token |
 | `PUT /haben/zugang` | Inhaber | `{ adresse, token? }`: hinterlegt den Zugang; ohne `token` bleibt das hinterlegte (`422 token_fehlt` beim ersten Mal) |
@@ -437,7 +525,9 @@ und `stufe` (`ok`, `warnung`, `aufgebraucht`), die Zeile in Cent nur für Inhabe
 
 Die Werte der Auslastung heißen `anwesendMinuten`, `abrechenbarMinuten`, `internMinuten`,
 `ohneBuchungMinuten` und `abrechenbarProzent` (`null` ohne gestempelte Zeit). `GET /api/v1/betrieb`
-nennt allen Mitgliedern `auswertungJePersonSeit` (`null`: aus oder Modul Projektzeit aus).
+nennt allen Mitgliedern `auswertungJePersonSeit` (`null`: aus oder eines der Module Projektzeit und
+Arbeitszeit aus). Ohne Modul Arbeitszeit antworten `GET /auslastung` und `PUT /auslastung/einstellung`
+mit `403 modul_aus`, `/personen` und `/ich` mit `403 auswertung_aus`.
 
 Antworten: `400 ungueltig` bei falschen Angaben (auch Bruchteile von Minuten oder Cent, ein Zeitpunkt
 außerhalb der vollen Minute), `404 unbekannt` (auch für die Buchung einer anderen Person ohne Recht

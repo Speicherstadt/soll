@@ -1,10 +1,17 @@
 import { createSignal, createUniqueId, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
-import type { Buchung } from "./typen.ts";
+import { NotizEingabe } from "./notizEingabe.tsx";
+import type { Buchung, FruehereNotiz } from "./typen.ts";
 
 type Speichern = (buchungId: string, notiz: string) => Promise<boolean>;
 
-const NotizFeld = (props: { buchungId: string; notiz: string; onSpeichern: Speichern }) => {
+const NotizFeld = (props: {
+  buchungId: string;
+  projektId: string | null;
+  notiz: string;
+  notizen: readonly FruehereNotiz[];
+  onSpeichern: Speichern;
+}) => {
   const id = createUniqueId();
   // the note as saved last: follows a change elsewhere (the dialog), and is set at once on saving so
   // the field does not fall back to the old note until the day has loaded again
@@ -27,15 +34,16 @@ const NotizFeld = (props: { buchungId: string; notiz: string; onSpeichern: Speic
       <label for={id} class="sr-only">
         {m.stoppuhr_notiz_laufend()}
       </label>
-      <input
+      <NotizEingabe
         id={id}
-        maxlength={500}
-        autocomplete="off"
         placeholder={m.stoppuhr_notiz_laufend_platzhalter()}
         class="h-full w-full min-w-0 text-ellipsis rounded-md border border-control-border bg-background px-2 outline-hidden placeholder:text-muted-foreground focus-visible:outline-2 focus-visible:outline-foreground focus-visible:outline-solid"
         value={getippt() ?? gespeichert()}
-        onInput={(event) => setGetippt(event.currentTarget.value)}
-        onChange={(event) => speichern(event.currentTarget.value)}
+        notizen={props.notizen}
+        projektId={props.projektId}
+        onText={setGetippt}
+        onChange={speichern}
+        onWaehlen={speichern}
       />
     </>
   );
@@ -46,13 +54,19 @@ const NotizFeld = (props: { buchungId: string; notiz: string; onSpeichern: Speic
  * nothing runs, so the card does not move when a booking starts. The field starts anew with each
  * booking and keeps to one line, a long note is cut off.
  */
-export const LaufendNotiz = (props: { laufend: Buchung | null; onSpeichern: Speichern }) => (
+export const LaufendNotiz = (props: {
+  laufend: Buchung | null;
+  notizen: readonly FruehereNotiz[];
+  onSpeichern: Speichern;
+}) => (
   <div class="h-11 md:h-9">
     <Show when={props.laufend?.buchungId} keyed>
       {(buchungId) => (
         <NotizFeld
           buchungId={buchungId}
+          projektId={props.laufend?.projektId ?? null}
           notiz={props.laufend?.notiz ?? ""}
+          notizen={props.notizen}
           onSpeichern={props.onSpeichern}
         />
       )}

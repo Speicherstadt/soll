@@ -8,7 +8,7 @@ import { kalenderAbos, schichten } from "../../db/schema.ts";
 import { type Kontext, schreiben, sha256, verlaufVon } from "../audit/index.ts";
 import { betriebLesen, modulAktiv } from "../betrieb/index.ts";
 import { type Sprache, spracheVon } from "../erinnerungen/index.ts";
-import { mitgliedschaftVon } from "../mitglieder/index.ts";
+import { aktivesMitglied } from "../mitglieder/index.ts";
 import { standorteLesen } from "../standorte/index.ts";
 import { terminBeschreibung, terminTitel } from "./texte.ts";
 
@@ -139,7 +139,7 @@ export const kalenderFeed = (db: Db, token: string, jetzt: number): FeedErgebnis
     .where(eq(kalenderAbos.tokenHash, sha256(token)))
     .get();
   if (!abo) return { ok: false, grund: "unbekannt" };
-  const mitglied = mitgliedschaftVon(db, abo.betriebId, abo.nutzerId);
+  const mitglied = aktivesMitglied(db, abo.betriebId, abo.nutzerId, jetzt);
   if (!mitglied || !darf(mitglied.rolle, "plan:lesen")) return { ok: false, grund: "unbekannt" };
   if (!modulAktiv(db, abo.betriebId, "dienstplan")) return { ok: false, grund: "modul_aus" };
   return { ok: true, ics: feedVon(db, abo, jetzt) };

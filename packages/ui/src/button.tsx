@@ -4,7 +4,7 @@ import { cn } from "./cn.ts";
 import { variants } from "./variants.ts";
 
 const knopf = variants({
-  base: "inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50",
+  base: "inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50 aria-disabled:cursor-default aria-disabled:opacity-50",
   variants: {
     variant: {
       primary: "bg-primary text-primary-foreground hover:opacity-90",
@@ -12,12 +12,20 @@ const knopf = variants({
       ghost: "hover:bg-accent",
       icon: "hover:bg-accent",
     },
-    size: { sm: "h-8 px-3 text-[12px]", md: "h-9 px-4", lg: "h-11 px-5 text-[15px]" },
+    size: {
+      sm: "h-8 px-3 text-[12px]",
+      md: "h-9 px-4 max-md:min-h-11",
+      lg: "h-11 px-5 text-[15px]",
+    },
   },
   defaults: { variant: "primary", size: "md" },
 });
 
-const iconGroesse = { sm: "size-8", md: "size-9", lg: "size-11" } as const;
+const iconGroesse = {
+  sm: "size-8",
+  md: "size-9 max-md:min-h-11 max-md:min-w-11",
+  lg: "size-11",
+} as const;
 
 type Basis = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "class"> & {
   size?: "sm" | "md" | "lg";

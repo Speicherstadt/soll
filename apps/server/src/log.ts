@@ -28,13 +28,13 @@ const entschluesselt = (teil: string): string =>
   });
 
 /** The path segments whose next segment is a secret */
-const GEHEIM_DAHINTER: readonly string[] = ["einladung", "ics"];
+const GEHEIM_DAHINTER: readonly string[] = ["einladung", "ics", "passwort"];
 
 export const redactUrl = (url: string): string => {
   const parsed = new URL(url, "http://soll.invalid");
-  // the token of an invitation link is the only key to it (routes/einladungen.ts), and so is the
-  // token of a calendar feed (S-503); Hono routes the decoded path, so `/%65inladung/<token>`
-  // reaches the same route and must be redacted as well
+  // the token of an invitation link is the only key to it (routes/einladungen.ts), and so are the
+  // tokens of a calendar feed (S-503) and of a password link (#208); Hono routes the decoded path,
+  // so `/%65inladung/<token>` reaches the same route and must be redacted as well
   const teile = parsed.pathname.split("/");
   const pfad = teile
     .map((teil, i) =>

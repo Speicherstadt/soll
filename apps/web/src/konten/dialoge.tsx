@@ -1,5 +1,5 @@
 import { jahrVon } from "@soll/arbeitszeit";
-import { Button, DatePicker, Dialog } from "@soll/ui";
+import { Button, Dialog } from "@soll/ui";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import type { kontenRouten } from "../../../server/src/routes/konten.ts";
 import { aenderung } from "../abfragen/abfrage.ts";
@@ -8,6 +8,7 @@ import { api, route } from "../api.ts";
 import { feld } from "../einrichtung/stil.ts";
 import { GrundDialog } from "../monat/dialoge.tsx";
 import { m } from "../paraglide/messages.js";
+import { DatePicker } from "../rahmen/datePicker.tsx";
 import { Fehler } from "../rahmen/karte.tsx";
 import { halbtageAus, minutenAus } from "./eingabe.ts";
 import { ART, FEHLER } from "./text.ts";

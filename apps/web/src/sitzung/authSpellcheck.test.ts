@@ -19,7 +19,7 @@ const spellcheckWert = (datei: string): string | boolean | undefined => {
 };
 
 describe("auth forms disable spellcheck in Solid 2.0 (#118)", () => {
-  for (const datei of ["anmelden.tsx", "registrieren.tsx"] as const) {
+  for (const datei of ["anmelden.tsx", "registrieren.tsx", "passwort-vergessen.tsx"] as const) {
     it(`${datei} renders spellcheck="false" instead of removing the attribute`, () => {
       // In Solid 2.0 (@solidjs/web), boolean `false` is RemoveAttribute (calls removeAttribute /
       // emits ""), which leaves HTML spellchecking enabled by default. Enumerated `spellcheck`

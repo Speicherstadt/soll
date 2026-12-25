@@ -9,6 +9,8 @@ import { dauerText, euroText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
 import { getLocale } from "../paraglide/runtime.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
+import { AuswertungChart } from "./auswertungChart.tsx";
 import {
   type Auswertung,
   type AuswertungSuche,
@@ -17,11 +19,13 @@ import {
   gruppieren,
   jePerson,
   ohneSatz,
+  type SetzeSuche,
   spanneVon,
   zuruecksetzen,
 } from "./auswertungDaten.ts";
 import { AuswertungFilter, AuswertungMonat } from "./auswertungFilter.tsx";
 import { AuswertungListe, Summe } from "./auswertungListe.tsx";
+import { verlaufSichtbar } from "./auswertungVerlauf.ts";
 import type { ProjektQuelle } from "./quelle.ts";
 
 /**
@@ -126,7 +130,7 @@ const Export = (props: {
 export const ProjektAuswertung = (props: {
   quelle: ProjektQuelle;
   suche: AuswertungSuche;
-  setze: (teil: AuswertungSuche) => void;
+  setze: SetzeSuche;
 }) => {
   const id = createUniqueId();
   const heute = tagInBerlin(Date.now());
@@ -152,6 +156,11 @@ export const ProjektAuswertung = (props: {
           {(a) => (
             <>
               <Summen auswertung={a()} />
+              <Show
+                when={verlaufSichtbar(a().buchungen, aktuellerBetrieb()?.nutzerId, jePersonAn())}
+              >
+                <AuswertungChart auswertung={a()} />
+              </Show>
               <Show when={mitPerson() && a().buchungen.length > 0}>
                 <JePerson auswertung={a()} />
               </Show>

@@ -9,9 +9,10 @@ import { feld } from "../einrichtung/stil.ts";
 import { saldoText } from "../monat/zeilen.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { personText } from "../zeiten/personText.ts";
 import type { Person } from "../zeiten/typen.ts";
 import { AnpassungDialog, HinweisDialog } from "./dialoge.tsx";
-import { anpassungText, befundZeilen, hinweisText, lueckeText } from "./text.ts";
+import { anpassungText, befundZeilen, fehltText, hinweisText, lueckeText } from "./text.ts";
 import type { Konten as KontenDaten, Urlaub } from "./typen.ts";
 import { UeberstundenChart } from "./ueberstundenChart.tsx";
 
@@ -28,6 +29,8 @@ export const Wert = (props: {
   mono?: boolean;
   /** Optional 0..100 fill bar rendered aria-hidden inside <dd> (keeps dd text exact) */
   fortschritt?: number | null;
+  /** Why there is no value and what to do about it, in small below it */
+  hinweis?: string | null;
   children: JSX.Element;
 }) => (
   <div class="flex h-full flex-col gap-1.5 rounded-xl border border-border bg-background p-4">
@@ -44,6 +47,9 @@ export const Wert = (props: {
       dir={props.mono ? "ltr" : undefined}
     >
       <span>{props.children}</span>
+      <Show when={props.hinweis}>
+        <span class="font-normal text-[12px] text-muted-foreground">{props.hinweis}</span>
+      </Show>
       <Show when={props.fortschritt !== undefined && props.fortschritt !== null}>
         <div aria-hidden="true" class="h-1.5 w-full overflow-hidden rounded-full bg-muted">
           <div
@@ -86,6 +92,10 @@ const Stand = (props: { k: KontenDaten; zusatz?: JSX.Element }) => {
           name={m.konten_resturlaub()}
           icon={Palmtree}
           fortschritt={urlaubFortschritt(urlaub())}
+          hinweis={(() => {
+            const u = urlaub();
+            return u.ok ? null : fehltText(u, props.k.rechte.pflegen);
+          })()}
         >
           {(() => {
             const u = urlaub();
@@ -165,7 +175,11 @@ const Pflege = (props: { k: KontenDaten; onMeldung: (text: string) => void }) =>
   return (
     <>
       <div class="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => setDialog("hinweis")}>
+        <Button
+          variant="outline"
+          class="h-auto! min-h-11 md:min-h-9 max-w-full whitespace-normal! py-1.5"
+          onClick={() => setDialog("hinweis")}
+        >
           {m.konten_hinweis_geben()}
         </Button>
         <Button variant="outline" onClick={() => setDialog("anpassung")}>
@@ -209,7 +223,7 @@ const PersonWahl = (props: {
         onChange={(event) => props.onPerson(event.currentTarget.value)}
       >
         <For each={props.personen}>
-          {(person) => <option value={person.nutzerId}>{person.name}</option>}
+          {(person) => <option value={person.nutzerId}>{personText(person)}</option>}
         </For>
       </select>
     </div>

@@ -1,8 +1,18 @@
-import { betragCent, plusTage, type Tag } from "@soll/arbeitszeit";
+import {
+  betragCent,
+  ersterTag,
+  gebuchtImMonat,
+  letzterTag,
+  monatVon,
+  plusTage,
+  type Tag,
+} from "@soll/arbeitszeit";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
+import type { Buchung } from "../stoppuhr/typen.ts";
 import { heuteTag } from "./demoDaten.ts";
 
-type Antwort = Daten<(typeof ressourcen)["auswertung"]>;
+type R = typeof ressourcen;
+type Antwort = Daten<R["auswertung"]>;
 type Zeile = Antwort["buchungen"][number];
 
 const KUNDEN = {
@@ -34,8 +44,8 @@ const mitGeld = (zeile: Omit<Zeile, "cent">): Zeile => ({
       : betragCent(zeile.minuten, zeile.centProStunde),
 });
 
-/** Weber's last three working days: open, in a report and billed, with rates for Montage and Wartung */
-const buchungen = (): Zeile[] => {
+/** The others' last three working days: open, in a report and billed, with rates for Montage and Wartung */
+const andere = (): Zeile[] => {
   const tag = (zurueck: number) => plusTage(heuteTag() as Tag, -zurueck);
   const person = (nutzerId: string, name: string) => ({ nutzerId, name });
   return [
@@ -62,17 +72,6 @@ const buchungen = (): Zeile[] => {
       centProStunde: 6_000,
     },
     {
-      buchungId: "a3",
-      ...um(tag(1), "07:00", "11:30"),
-      notiz: "Vorwand gesetzt",
-      person: person("jonas", "Jonas Weber"),
-      kunde: KUNDEN.k1,
-      auftrag: AUFTRAEGE.p1,
-      taetigkeit: MONTAGE,
-      stand: "offen" as const,
-      centProStunde: 6_000,
-    },
-    {
       buchungId: "a4",
       ...um(tag(1), "11:30", "12:00"),
       notiz: "",
@@ -86,14 +85,39 @@ const buchungen = (): Zeile[] => {
   ].map(mitGeld);
 };
 
+const AUFTRAG_KUNDE: Record<string, Pick<Zeile, "auftrag" | "kunde">> = {
+  p1: { auftrag: AUFTRAEGE.p1, kunde: KUNDEN.k1 },
+  p2: { auftrag: AUFTRAEGE.p2, kunde: KUNDEN.k2 },
+  p3: { auftrag: AUFTRAEGE.p3, kunde: KUNDEN.k3 },
+};
+const TAETIGKEITEN = [FAHRT, MONTAGE, WARTUNG];
+
+/** What Jonas booked with the stopwatch, as the evaluation shows it */
+const eigeneZeile = (buchung: Buchung): Zeile => {
+  const taetigkeit = TAETIGKEITEN.find((t) => t.taetigkeitId === buchung.taetigkeitId) ?? FAHRT;
+  return mitGeld({
+    ...(AUFTRAG_KUNDE[buchung.projektId ?? ""] ?? { auftrag: null, kunde: null }),
+    buchungId: buchung.buchungId,
+    tag: buchung.tag,
+    beginn: buchung.beginn,
+    ende: buchung.ende ?? buchung.beginn,
+    minuten: buchung.minuten,
+    notiz: buchung.notiz,
+    person: { nutzerId: "jonas", name: "Jonas Weber" },
+    taetigkeit,
+    stand: "offen",
+    centProStunde: taetigkeit.abrechenbar ? (taetigkeit === WARTUNG ? 6_500 : 6_000) : null,
+  });
+};
+
 /** The evaluation of project time in the demo (#140), filtered as the server filters */
-export const demoAuswertung = (query: URLSearchParams): Antwort => {
+export const demoAuswertung = (query: URLSearchParams, eigene: readonly Buchung[]): Antwort => {
   const frage = Object.fromEntries(query);
   const von = frage.von ?? heuteTag();
   const bis = frage.bis ?? heuteTag();
   const passt = (wert: string | undefined, name: string) =>
     !query.get(name) || wert === query.get(name);
-  const zeilen = buchungen().filter(
+  const zeilen = [...andere(), ...eigene.map(eigeneZeile)].filter(
     (b) =>
       b.tag >= von &&
       b.tag <= bis &&
@@ -103,6 +127,7 @@ export const demoAuswertung = (query: URLSearchParams): Antwort => {
       passt(b.person.nutzerId, "nutzerId") &&
       passt(b.stand, "stand"),
   );
+  zeilen.sort((a, b) => a.beginn - b.beginn);
   const cent = (liste: Zeile[]) => liste.reduce((summe, b) => summe + (b.cent ?? 0), 0);
   return {
     von,
@@ -114,4 +139,23 @@ export const demoAuswertung = (query: URLSearchParams): Antwort => {
       offenCent: cent(zeilen.filter((b) => b.stand !== "abgerechnet")),
     },
   };
+};
+
+/** Jonas's own booked month (#146), once the visitor switches Arbeitszeit off in the demo */
+export const demoGebucht = (
+  query: URLSearchParams,
+  eigene: readonly Buchung[],
+): Daten<R["auslastungGebucht"]> => {
+  const monat = query.get("monat") ?? monatVon(heuteTag());
+  const frage = new URLSearchParams({
+    von: ersterTag(monat),
+    bis: letzterTag(monat),
+    nutzerId: "jonas",
+  });
+  const buchungen = demoAuswertung(frage, eigene).buchungen.map((b) => ({
+    ...b,
+    nutzerId: b.person.nutzerId,
+    abrechenbar: b.auftrag !== null && b.taetigkeit.abrechenbar,
+  }));
+  return { monat, eigene: gebuchtImMonat({ monat, jetzt: Date.now(), buchungen }) };
 };

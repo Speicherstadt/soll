@@ -30,9 +30,19 @@ Monats gibt dieselbe Datei.
 
 Solange eine Person mit Arbeitszeitmodell den Monat nicht abgeschlossen hat, gibt es keine Datei:
 Ihre Zahlen könnten sich noch ändern, und eine Datei ohne sie wäre unvollständig. Das gilt auch für
-jemanden, der den Betrieb inzwischen verlassen, im Monat aber gestempelt hat, auch ohne
-Arbeitszeitmodell; Inhaber schließen seinen Monat mit einem Grund ab. Fehlt ihm das Modell, ist es
-danach „nicht hinterlegt“, mit den Tagen, an denen er gearbeitet hat.
+jemanden mit Arbeitszeitmodell, der den Betrieb inzwischen verlassen hat; Inhaber schließen seinen
+Monat mit einem Grund ab. Ein letzter Tag in der Zukunft ändert noch nichts.
+
+Wer im Monat gestempelt hat, Urlaub hatte oder krank war, aber **kein Arbeitszeitmodell** hat, steht
+nicht in der Datei und hält sie auch nicht auf. Damit kein Lohn unbemerkt fehlt, nennt Soll diese
+Personen beim Herunterladen, die API im Kopf `X-Soll-Ohne-Modell` (die Namen als JSON,
+URL-kodiert). Solange der Monat offen ist, kann der Inhaber das Modell über die API mit einem
+früheren `gueltigAb` nachtragen; danach klärt er den Lohn mit dem Lohnbüro, denn ein abgeschlossener Monat bekommt kein Modell mehr. Schließt er den Monat von
+jemandem ohne Modell ab, der noch im Betrieb ist, ist das Modell „nicht hinterlegt“, und es gibt keine
+Datei.
+
+Wer früher ganz aus dem Betrieb entfernt wurde, hat keinen letzten Tag. Hat diese Person im
+Monat gestempelt oder war abwesend, wartet die Datei immer auf den Abschluss ihres Monats.
 
 ## Was in der Datei steht
 
@@ -104,7 +114,7 @@ Die API dazu (Rolle Inhaber oder Lohnbüro, Modul Arbeitszeit eingeschaltet):
 | --- | --- |
 | `GET /api/v1/arbeitszeit/datev` | Zuordnung, Posten und Personen mit Personalnummer |
 | `PUT /api/v1/arbeitszeit/datev` | Zuordnung setzen; eine Personalnummer `null` entfernt sie |
-| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend` |
+| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend`; Kopf `X-Soll-Ohne-Modell` nennt, wer ohne Modell fehlt |
 
 ## LODAS
 

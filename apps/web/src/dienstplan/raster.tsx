@@ -5,6 +5,8 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import { befundeDer } from "./befunde.ts";
 import { Block, GRIFF_HINWEIS } from "./block.tsx";
+import { Feiertag, SPALTE } from "./feiertag.tsx";
+import { feiertagName } from "./feiertage.ts";
 import { type Zelle, zielNach } from "./tastatur.ts";
 import { spanneText, tagDerZahl, tagLang, wochentagKurz } from "./text.ts";
 import type { Schicht, Vorlage, Woche, Ziel } from "./typen.ts";
@@ -23,6 +25,10 @@ export type RasterProps = {
 };
 
 const WOCHENENDE = new Set([5, 6]);
+
+/** Weekends and holidays share the tint of the column, as in the team calendar */
+const getoent = (woche: Woche, spalte: number): boolean =>
+  WOCHENENDE.has(spalte) || feiertagName(woche.feiertage, woche.tage[spalte] ?? "") !== "";
 
 /**
  * The week grid at the desktop (DESIGN.md, "Dienstplan"): people as rows, days as columns, shifts as
@@ -99,8 +105,8 @@ export const WochenRaster = (props: RasterProps) => {
                   <th
                     scope="col"
                     class={cn(
-                      "px-2 py-2.5 text-start font-semibold",
-                      WOCHENENDE.has(spalte()) && "bg-muted",
+                      "px-2 py-2.5 text-start align-top font-semibold",
+                      getoent(props.woche, spalte()) && "bg-muted",
                     )}
                   >
                     <div class="flex items-center justify-between gap-1">
@@ -114,6 +120,11 @@ export const WochenRaster = (props: RasterProps) => {
                         </span>
                       </Show>
                     </div>
+                    <Feiertag
+                      feiertage={props.woche.feiertage}
+                      tag={tag}
+                      class={cn(SPALTE, "mt-0.5 font-medium")}
+                    />
                   </th>
                 );
               }}
@@ -182,7 +193,7 @@ const Zeile = (props: {
             data-zelle={zielSchluessel(ziel())}
             class={cn(
               "group p-1.5 align-top",
-              WOCHENENDE.has(spalte) && "bg-muted",
+              getoent(props.raster.woche, spalte) && "bg-muted",
               props.istZiel(zelle()) && "outline-2 outline-foreground -outline-offset-2",
             )}
             onDragOver={(event) => {

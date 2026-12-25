@@ -122,13 +122,15 @@ describe("demoApi", () => {
   });
 
   test("GET /api/v1/projektzeit/auslastung/gebucht sums Jonas's own bookings of the month (#146)", async () => {
-    // his booking of yesterday, 7:00 to 11:30 on an order with a billable activity
-    const gestern = plusTage(tagInBerlin(Date.now()) as Tag, -1);
-    const antwort = await anfrage(ressourcen.auslastungGebucht(gestern.slice(0, 7)));
+    // yesterday 7:00 to 11:30 and today 7:15 to 9:45, both on an order with a billable activity
+    const heute = tagInBerlin(Date.now()) as Tag;
+    const monat = plusTage(heute, -1).slice(0, 7);
+    const minuten = 270 + (heute.startsWith(monat) ? 150 : 0);
+    const antwort = await anfrage(ressourcen.auslastungGebucht(monat));
     if (!antwort.ok) throw new Error("demo");
     expect(antwort.daten.eigene).toEqual({
-      gebuchtMinuten: 270,
-      abrechenbarMinuten: 270,
+      gebuchtMinuten: minuten,
+      abrechenbarMinuten: minuten,
       internMinuten: 0,
       abrechenbarProzent: 100,
     });
@@ -144,6 +146,23 @@ describe("demoApi", () => {
       expect(b.centProStunde, b.taetigkeit.name).toBe(
         b.taetigkeit.name === "Wartung" ? 6_500 : 6_000,
       );
+  });
+
+  test("the stopwatch's day and the evaluation agree on Jonas's bookings, for the week of Heute (#143)", async () => {
+    const gestern = plusTage(tagInBerlin(Date.now()) as Tag, -1);
+    const tag = await anfrage(ressourcen.stoppuhr({ tag: gestern }));
+    const auswertung = await anfrage(ressourcen.auswertung({ von: gestern, bis: gestern }));
+    if (!tag.ok || !auswertung.ok) throw new Error("demo");
+    expect(tag.daten.tag).toBe(gestern);
+    expect(tag.daten.gebuchtMinuten).toBe(270);
+    // stamped that long, so the booking lies in a shift
+    expect(tag.daten.gestempeltMinuten).toBe(270);
+    expect(tag.daten.buchungen.every((b) => b.kommen !== null)).toBe(true);
+    expect(tag.daten.buchungen.map((b) => b.buchungId)).toEqual(
+      auswertung.daten.buchungen
+        .filter((b) => b.person.nutzerId === tag.daten.nutzerId)
+        .map((b) => b.buchungId),
+    );
   });
 
   test("GET /api/v1/projektzeit/stundennachweise/vorschau matches Vorschau shape", async () => {

@@ -115,7 +115,8 @@ ein einzelnes Budget warnt oder aufgebraucht ist.
 ## Stoppuhr
 
 Unter **Heute** steht die Stoppuhr, für alle, die Projektzeit buchen (alle Rollen außer Geräten); mit
-Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
+Arbeitszeit neben dem Stempelknopf, am Handy darunter; ohne (Solo) allein über die volle Breite, mit der
+[laufenden Woche](#solo-woche).
 
 - **Eine je Person.** Je Person läuft höchstens eine Stoppuhr. Der Server erzwingt das, auch bei zwei
   Tipps zugleich: Ein eindeutiger Index über die laufenden Buchungen einer Person lässt keine zweite
@@ -159,6 +160,16 @@ Arbeitszeit unter dem Stempelknopf, ohne (Solo) allein.
     - Nach jedem Tipp ruhen die Knöpfe zwei Sekunden, wie beim
       [Stempeln](stempeln.md#der-knopf). Ohne Netz bucht die Stoppuhr nicht, anders als das Stempeln:
       Die Zeile meldet „Keine Verbindung zum Server“, und man tippt später noch einmal.
+- **Ohne Modul Arbeitszeit: die laufende Woche.**{ #solo-woche } Unter der Stoppuhr stehen Montag bis Sonntag
+  mit der gebuchten Zeit je Tag und der Summe der Woche. Ein Tipp auf einen Tag zeigt darunter seine
+  Buchungen; andere Wochen öffnet das Datumsfeld.
+    - Gezählt wird wie in der [Auswertung](#auswertung): Eine laufende Buchung zählt erst, wenn sie gestoppt
+      ist (die Karte sagt das, solange eine läuft), denn dieselben Tage sollen auf beiden Seiten dieselbe
+      Summe haben. Eine Buchung über Mitternacht gehört ganz zu dem Tag, an dem sie beginnt, die Nacht der
+      Zeitumstellung zählt ihre echten Minuten.
+    - Es sind nur die eigenen Buchungen, auch wenn eine externe Person im Betrieb Zeit bucht.
+    - Nach Mitternacht zeigt eine offene Seite den neuen Tag, außer man hat selbst einen anderen gewählt.
+      Lädt ein gewählter Tag nicht, steht das bei seinem Datum; Woche und Stoppuhr bleiben bedienbar.
 - **Verweis auf die Stempelung.** Jede Buchung gehört zu einem Arbeitstag: dem Tag der Schicht, in die
   ihr Beginn fällt (eine Buchung nach Mitternacht in einer Nachtschicht zum Tag, an dem die Schicht
   beginnt), außerhalb jeder Schicht zum Kalendertag ihres Beginns. Der Arbeitstag wird beim Schreiben

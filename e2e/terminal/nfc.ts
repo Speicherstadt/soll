@@ -32,7 +32,7 @@ export const GEFAELSCHT_URL =
  * is refused, as Chrome refuses one without a tap before the permission is granted; the next, from
  * the tap on the kiosk's button, goes through.
  */
-const ersatzFuerNfc = (anfangsErlaubt: boolean) => {
+export const ersatzFuerNfc = (anfangsErlaubt: boolean) => {
   let erlaubt = anfangsErlaubt;
   window.__nfcLeser = [];
   class NDEFReader extends EventTarget {

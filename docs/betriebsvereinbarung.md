@@ -83,11 +83,11 @@ sind. Neue Arten von Daten braucht eine Änderung dieser Vereinbarung (§ 12).
 („Kommen“, „Pause“, „Gehen“). Ohne Netz merkt sich das Gerät die Stempelung und sendet sie später;
 die Uhrzeit des Geräts wird dann als solche gekennzeichnet.
 
-(2) [Falls Terminal an] Am Terminal (Tablet am Eingang) erkennt Soll die Person an
+(2) [Falls Terminal an] Am Terminal (Tablet oder PC am Eingang) erkennt Soll die Person an
 
 - [ ] einer PIN aus 6 bis 8 Ziffern, die der Arbeitgeber setzt und die nur als Hash gespeichert wird,
 - [ ] einem QR-Code, den der Arbeitgeber ausstellt,
-- [ ] einer NFC-Karte (mit PIN, oder eine NTAG 424 DNA allein).
+- [ ] einer NFC-Karte oder einem Transponder am USB-Leser (mit PIN; nur eine NTAG 424 DNA allein).
 
 Ein Kästchen, das nicht angekreuzt ist, wird nicht genutzt. Nach fünf falschen PINs in Folge ist die
 PIN gesperrt, bis der Arbeitgeber eine neue setzt; falsche Versuche am Terminal sperren das Terminal.
@@ -135,7 +135,7 @@ festgelegt; eine Änderung braucht die Zustimmung des Betriebsrats.
 | Modul Projektzeit | Zeit auf Aufträge buchen, Stoppuhr, Stundennachweis mit Unterschrift des Kunden | [ ] an [ ] aus |
 | Auslastung des Teams | anwesend gegen gebucht als Summe über den ganzen Betrieb, nur für abgelaufene Monate, erst ab drei Personen | [ ] genutzt [ ] nicht genutzt |
 | Auswertung je Person | Auslastung jeder Person für Inhaber und Planer, in der Auswertung der Projektzeit Filter und Summen je Person und der Verlauf der Stunden über Buchungen anderer; jede Person sieht ihre eigene; ein Hinweis mit Datum steht auf jeder Seite für alle | [ ] aus [ ] an ab [Datum], nur für [Zweck], nur Monate ab [Datum] |
-| Modul Terminal | Tablet am Eingang, PIN, QR-Code, NFC-Karte (§ 4 Abs. 2) | [ ] an [ ] aus |
+| Modul Terminal | Tablet oder PC am Eingang, PIN, QR-Code, NFC-Karte oder Transponder (§ 4 Abs. 2) | [ ] an [ ] aus |
 | Erinnerungen | Hinweis per Push oder Mail: Ausstempeln vergessen, Pause fällig, Monat bestätigen; jede Person schaltet sie für sich ab | [ ] an mit den Zeiten [Zeiten] |
 | Zugänge zur API und MCP-Server | eine Person legt Tokens an, die mit den Rechten ihrer Rolle lesen und stempeln; ein Token von Inhaber, Planer oder Lohnbüro liest die Daten anderer | [ ] für alle Rollen [ ] nur für die eigene Person; Tokens von Inhaber, Planer und Lohnbüro nur für [Zweck, etwa Lohnabrechnung] |
 | Kalender-Feed | jede Person abonniert ihre eigenen Schichten in ihrem Kalender | freiwillig für jede Person |

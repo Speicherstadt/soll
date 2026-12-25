@@ -49,7 +49,7 @@ Datenschutzbeauftragten benennen (§ 38 BDSG); Ihre Ansprechperson für den Date
 | [falls Dienstplan] Ihre Schichten im Dienstplan | Planung, Information an Sie |
 | [falls Projektzeit] Zeit, die Sie auf Aufträge buchen, mit Notiz | Abrechnung beim Kunden |
 | Name, E-Mail-Adresse oder Benutzername, Passwort (nur als Hash), Passkeys, Sitzungen mit IP-Adresse und Browser | Anmeldung und Sicherheit |
-| [falls Terminal] PIN (nur als Hash), QR-Code oder NFC-Karte (nur als Hash) | Stempeln am Terminal |
+| [falls Terminal] PIN (nur als Hash), QR-Code, NFC-Karte oder Transponder (nur als Hash) | Stempeln am Terminal |
 | [falls genutzt] Abo für Benachrichtigungen, Erinnerungen, die an Sie gingen | Erinnerung an vergessenes Ausstempeln, fällige Pause, Bestätigung des Monats |
 | Protokoll: wer wann welche Zeile geschrieben hat | Unveränderbarkeit der Aufzeichnungen (GoBD) und Ihr Prüfwert |
 

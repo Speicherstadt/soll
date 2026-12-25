@@ -1,9 +1,9 @@
 import { Button, Icon } from "@soll/ui";
 import { Nfc, QrCode } from "lucide";
-import { createSignal, For, onSettled, Show } from "solid-js";
+import { createSignal, For, flush, onSettled, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import type { Nfc as NfcStand } from "./ablauf.ts";
-import { PIN_MIN, pinNach, pinVollstaendig, type Taste, tasteAus } from "./eingabe.ts";
+import { PIN_MIN, pinNach, pinVollstaendig, type Taste } from "./eingabe.ts";
 import type { Meldung } from "./meldung.ts";
 import { meldungText } from "./text.ts";
 import { Ziffernfeld } from "./ziffernfeld.tsx";
@@ -32,7 +32,8 @@ const Punkte = (props: { anzahl: number }) => (
  * The right half while nobody is recognised: the PIN with the number pad, the QR code button where
  * the browser reads QR codes, and what went wrong last. A lock disables the pad until it ends. With
  * a plain card held to the tablet the PIN goes with the card (S-802); where Chrome waits for a tap to
- * allow NFC, a button asks for it.
+ * allow NFC, a button asks for it. The keyboard comes in through `tastatur`, which keeps a USB
+ * reader's number out of the PIN (leser.ts).
  */
 export const Bereit = (props: {
   meldung: Meldung | null;
@@ -41,6 +42,7 @@ export const Bereit = (props: {
   beschaeftigt: boolean;
   karte: boolean;
   nfc: NfcStand;
+  tastatur: (ziffernfeld: (taste: Taste) => void) => () => void;
   onPin: (pin: string) => void;
   onScannen: () => void;
   onNfc: () => void;
@@ -50,6 +52,8 @@ export const Bereit = (props: {
   const taste = (t: Taste) => {
     if (gesperrt() || props.beschaeftigt) return;
     if (t.art === "ok") {
+      // the digits before an Enter may have come out in the same event (leser.ts)
+      flush();
       if (!pinVollstaendig(pin())) return;
       const eingabe = pin();
       setPin("");
@@ -57,23 +61,14 @@ export const Bereit = (props: {
     }
     setPin((alt) => pinNach(alt, t));
   };
-  onSettled(() => {
-    const tastatur = (event: KeyboardEvent) => {
-      const t = tasteAus(event.key);
-      if (!t || (event.target as HTMLElement | null)?.closest("button")) return;
-      event.preventDefault();
-      taste(t);
-    };
-    window.addEventListener("keydown", tastatur);
-    return () => window.removeEventListener("keydown", tastatur);
-  });
+  onSettled(() => props.tastatur(taste));
   return (
     <section
       aria-label={m.kiosk_pin_eingeben()}
       class="flex flex-col items-center justify-center gap-8 p-12"
     >
       <div class="flex flex-col items-center gap-4">
-        <span class="text-[22px] text-muted-foreground">
+        <span aria-live="polite" class="text-[22px] text-muted-foreground">
           {props.karte ? m.kiosk_karte_pin() : m.kiosk_pin()}
         </span>
         <Punkte anzahl={pin().length} />

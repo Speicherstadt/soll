@@ -1,6 +1,7 @@
+import type { Tag } from "@soll/arbeitszeit";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
-import { mitgliedschaftVon } from "../mitglieder/index.ts";
+import { istDabei, mitgliedschaftVon } from "../mitglieder/index.ts";
 import { standorteLesen } from "../standorte/index.ts";
 import { vorlageLesen } from "./vorlagen.ts";
 
@@ -10,10 +11,10 @@ export type Verweisfehler = "standort_unbekannt" | "person_unbekannt" | "vorlage
 export const standortVorhanden = (db: Db, betriebId: string, standortId: string): boolean =>
   standorteLesen(db, betriebId).some((standort) => standort.standortId === standortId);
 
-/** Who can be planned: a member of the business who works for it and stamps (rollen.ts) */
-export const planbar = (db: Db, betriebId: string, nutzerId: string): boolean => {
+/** Who can be planned on a day: a member of the business then, who works for it and stamps */
+const planbar = (db: Db, betriebId: string, nutzerId: string, tag: Tag): boolean => {
   const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
-  return mitglied !== undefined && darf(mitglied.rolle, "stempeln");
+  return mitglied !== undefined && istDabei(mitglied, tag) && darf(mitglied.rolle, "stempeln");
 };
 
 /**
@@ -23,11 +24,17 @@ export const planbar = (db: Db, betriebId: string, nutzerId: string): boolean =>
 export const verweisFehler = (
   db: Db,
   betriebId: string,
-  verweise: { standortId?: string | null; nutzerId?: string | null; vorlageId?: string | null },
+  verweise: {
+    standortId?: string | null;
+    /** the person of a shift, with the shift's day */
+    schicht?: { nutzerId: string | null; tag: Tag };
+    vorlageId?: string | null;
+  },
 ): Verweisfehler | null => {
   if (verweise.standortId && !standortVorhanden(db, betriebId, verweise.standortId))
     return "standort_unbekannt";
-  if (verweise.nutzerId && !planbar(db, betriebId, verweise.nutzerId)) return "person_unbekannt";
+  const { nutzerId, tag } = verweise.schicht ?? { nutzerId: null, tag: "" };
+  if (nutzerId && !planbar(db, betriebId, nutzerId, tag)) return "person_unbekannt";
   if (verweise.vorlageId && !vorlageLesen(db, betriebId, verweise.vorlageId))
     return "vorlage_unbekannt";
   return null;

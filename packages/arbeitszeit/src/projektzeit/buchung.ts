@@ -50,8 +50,9 @@ export const buchungZuordnen = <S extends Stempelung>(
       (kandidat.ende === null ? beginn <= jetzt : beginn < kandidat.ende),
   );
   if (!schicht) return { tag: tagInBerlin(beginn), kommen: null };
+  // a shift begins on the minute, its Kommen keeps the seconds
   const kommen = stempelungen.find(
-    (stempel) => stempel.art === "kommen" && stempel.zeitpunkt === schicht.beginn,
+    (stempel) => stempel.art === "kommen" && aufMinute(stempel.zeitpunkt) === schicht.beginn,
   );
   return { tag: schicht.tag, kommen: kommen ?? null };
 };

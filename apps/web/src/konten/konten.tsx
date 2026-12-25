@@ -9,6 +9,7 @@ import { feld } from "../einrichtung/stil.ts";
 import { saldoText } from "../monat/zeilen.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
+import { personText } from "../zeiten/personText.ts";
 import type { Person } from "../zeiten/typen.ts";
 import { AnpassungDialog, HinweisDialog } from "./dialoge.tsx";
 import { anpassungText, befundZeilen, fehltText, hinweisText, lueckeText } from "./text.ts";
@@ -176,7 +177,7 @@ const Pflege = (props: { k: KontenDaten; onMeldung: (text: string) => void }) =>
       <div class="flex flex-wrap gap-2">
         <Button
           variant="outline"
-          class="h-auto! min-h-9 max-w-full whitespace-normal! py-1.5"
+          class="h-auto! min-h-11 md:min-h-9 max-w-full whitespace-normal! py-1.5"
           onClick={() => setDialog("hinweis")}
         >
           {m.konten_hinweis_geben()}
@@ -222,7 +223,7 @@ const PersonWahl = (props: {
         onChange={(event) => props.onPerson(event.currentTarget.value)}
       >
         <For each={props.personen}>
-          {(person) => <option value={person.nutzerId}>{person.name}</option>}
+          {(person) => <option value={person.nutzerId}>{personText(person)}</option>}
         </For>
       </select>
     </div>

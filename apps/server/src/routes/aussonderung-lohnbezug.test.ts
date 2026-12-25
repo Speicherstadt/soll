@@ -98,7 +98,7 @@ describe("September (8 years) kept, October (2 years) removed (S-901)", () => {
   it("keeps October for 8 years when payroll posts hours from it through a counter-entry", async () => {
     const { server, jonas, sandra } = await mitStundenlohnImSeptember(true);
     // payroll books hours from October: the counter-entry goes to September's hourly model
-    const [oktober] = lohndaten(server.db, jonas.betriebId, "2026-10").monate.filter(
+    const [oktober] = lohndaten(server.db, jonas.betriebId, "2026-10", "2026-12-01").monate.filter(
       (m) => m.nutzerId === sandra.nutzerId,
     );
     const lohn = lohnmonat(oktober as NonNullable<typeof oktober>);

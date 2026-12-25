@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { heuteImDienst, weberMitSandra } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
+import { stempelungenAufklappen } from "./seiten.ts";
 
 test.use({ locale: "de" });
 const de = messagesOf("de");
@@ -40,6 +41,7 @@ test("stamps a day on Heute with the minutes and the next finding @phone", async
   await expect(page.getByTestId("zustand")).toHaveText(t("stempeln_zustand_aus"));
   await expect(page.getByText(/^Ruhezeit bis /)).toBeVisible();
   await expect(page.getByText("· § 5 Abs. 1 ArbZG", { exact: false })).toBeVisible();
+  await stempelungenAufklappen(page, t("stempelungen_titel"));
   const liste = page.getByRole("list", { name: t("stempelungen_titel") });
   await expect(liste.getByRole("listitem")).toHaveCount(4);
   // the icon of an icon button keeps its 16 px (the padding of the button size once squeezed it)
@@ -114,6 +116,7 @@ for (const netz of [true, false])
     // then it opens by itself, and nothing but Kommen was stamped
     await expect(pause).not.toHaveAttribute("aria-disabled", "true");
     await expect(page.getByTestId("zustand")).toHaveText(/^Eingestempelt seit/);
+    await stempelungenAufklappen(page, t("stempelungen_titel"));
     const liste = page.getByRole("list", { name: t("stempelungen_titel") });
     await expect(liste.getByRole("listitem")).toHaveCount(1);
     await pause.click();
@@ -258,6 +261,7 @@ test("lets a person add a forgotten stamp of their own with a reason @phone", as
   await page.goto("/");
   await knopf(page, "stempeln_kommen").click();
   await expect(page.getByTestId("zustand")).toHaveText(/^Eingestempelt seit/);
+  await stempelungenAufklappen(page, t("stempelungen_titel"));
   await page.getByRole("button", { name: /Kommen um \d\d:\d\d ändern/ }).click();
   const dialog = page.getByRole("dialog", { name: t("korrektur_titel_aendern") });
   await dialog.getByLabel(t("korrektur_uhrzeit")).fill("00:00");

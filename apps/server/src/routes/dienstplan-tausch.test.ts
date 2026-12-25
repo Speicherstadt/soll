@@ -168,18 +168,8 @@ describe("deciding a swap", () => {
     const c = await elbblickZumTausch();
     const tausch = await angeboten(c.tom, c.schichtId);
     await schritt(c.yusuf, tausch.tauschId, "uebernehmen");
-    const organisation = await json(
-      await c.mia.anfrage(
-        `/api/auth/organization/get-full-organization?organizationId=${c.mia.betriebId}`,
-      ),
-    );
-    const memberId = (organisation.members as { id: string; userId: string }[]).find(
-      (m) => m.userId === c.yusuf.nutzerId,
-    )?.id;
-    const weg = await c.mia.anfrage("/api/auth/organization/remove-member", {
-      body: { memberIdOrEmail: memberId, organizationId: c.mia.betriebId },
-    });
-    expect(weg.status).toBe(200);
+    const weg = await c.server.ausscheiden(c.mia, c.yusuf.nutzerId);
+    expect(weg.status).toBe(204);
     const frei = await schritt(c.lea, tausch.tauschId, "freigeben");
     expect([frei.status, (await json(frei)).fehler]).toEqual([404, "person_unbekannt"]);
     expect((await personDer(c.lea, c.standortId, c.schichtId))?.nutzerId).toBe(c.tom.nutzerId);

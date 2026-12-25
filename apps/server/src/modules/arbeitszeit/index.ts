@@ -51,6 +51,7 @@ export {
   gesammeltAbschliessbar,
   hatAufzeichnungen,
   type MonatsPerson,
+  mitAufzeichnungen,
   personenDesMonats,
 } from "./monatspersonen.ts";
 export { pruefexportPerson } from "./pruefexport.ts";

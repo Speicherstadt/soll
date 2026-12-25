@@ -1,21 +1,24 @@
 import { istTag, tagInBerlin } from "@soll/arbeitszeit";
 import { Button, Dialog, Icon } from "@soll/ui";
+import { useQueryClient } from "@tanstack/solid-query";
 import { CircleAlert, Plus } from "lucide";
 import { createSignal, createUniqueId, Loading, latest, Show } from "solid-js";
-import type { Antwort } from "../api.ts";
+import { alle, PFAD } from "../abfragen/schluessel.ts";
 import { dauerText } from "../einrichtung/werte.ts";
 import { m } from "../paraglide/messages.js";
+import { BeiWechsel } from "../rahmen/beiWechsel.tsx";
 import { DatePicker } from "../rahmen/datePicker.tsx";
+import { mitFokus } from "../rahmen/fokus.ts";
 import { Fehler } from "../rahmen/karte.tsx";
-import { ruhe } from "../rahmen/ruhe.ts";
 import { beginnVorschlag } from "./dauer.ts";
 import { type BuchungBearbeiten, BuchungDialog } from "./dialog.tsx";
 import { LaufendKarte, Wechsel } from "./laufend.tsx";
 import { BuchungListe } from "./liste.tsx";
-import { stoppuhrAktionen, stoppuhrQuelle } from "./quelle.ts";
-import { notizAn } from "./start.ts";
-import { buchungFehler, wahlText } from "./text.ts";
-import type { Buchung, StoppuhrTag, Wahl } from "./typen.ts";
+import { type StoppuhrQuelle, stoppuhrAktionen, stoppuhrQuelle } from "./quelle.ts";
+import { stoppuhrSteuern } from "./steuern.ts";
+import { wahlText } from "./text.ts";
+import type { Buchung, StoppuhrTag } from "./typen.ts";
+import { WochenKarte, WochenPlatz } from "./wochenKarte.tsx";
 
 /** More project time than stamped working time on the day: a hint with both sums, never a block */
 const HinweisKarte = (props: { tag: StoppuhrTag }) => (
@@ -38,17 +41,20 @@ const HinweisKarte = (props: { tag: StoppuhrTag }) => (
   </Show>
 );
 
-const summeText = (tag: StoppuhrTag) =>
-  tag.gestempeltMinuten === null
-    ? m.stoppuhr_summe({ gebucht: dauerText(tag.gebuchtMinuten) })
-    : m.stoppuhr_summe_gestempelt({
-        gebucht: dauerText(tag.gebuchtMinuten),
-        gestempelt: dauerText(tag.gestempeltMinuten),
-      });
+/** The sums of the day on screen; none, in the same height, for a day that did not load */
+const summeText = (tag: StoppuhrTag | null) =>
+  tag === null
+    ? "\u00A0"
+    : tag.gestempeltMinuten === null
+      ? m.stoppuhr_summe({ gebucht: dauerText(tag.gebuchtMinuten) })
+      : m.stoppuhr_summe_gestempelt({
+          gebucht: dauerText(tag.gebuchtMinuten),
+          gestempelt: dauerText(tag.gestempeltMinuten),
+        });
 
 const BuchungLoeschenDialog = (props: {
   ziel: Buchung | null;
-  quelle: ReturnType<typeof stoppuhrQuelle>;
+  quelle: StoppuhrQuelle;
   arbeitet: boolean;
   onAbbrechen: () => void;
   onBestaetigen: (buchungId: string) => void;
@@ -87,6 +93,60 @@ const BuchungLoeschenDialog = (props: {
   </Dialog>
 );
 
+/**
+ * The day to look at with its bookings, the hint, changes and the offer to book its gaps; a day that
+ * does not load says so below its date, never beside another day's bookings
+ */
+const TagBuchungen = (props: {
+  quelle: StoppuhrQuelle;
+  tag: string;
+  onTag: (tag: string) => void;
+  onBearbeiten: (bearbeiten: BuchungBearbeiten) => void;
+  onEntfernen: (buchung: Buchung) => void;
+}) => {
+  const id = createUniqueId();
+  return (
+    <div class="flex flex-col gap-4 border-border border-t pt-4">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div class="flex flex-col gap-1.5">
+          <label for={id} class="font-medium text-[13px]">
+            {m.stoppuhr_tag()}
+          </label>
+          <DatePicker
+            id={id}
+            value={props.tag}
+            onValue={(wert) => {
+              // cleared: today; half typed: nothing yet
+              if (wert === "" || istTag(wert)) props.onTag(wert);
+            }}
+          />
+        </div>
+      </div>
+      <Show when={props.quelle.ansicht()} fallback={<Fehler text={m.laden_fehler()} />}>
+        {(ansicht) => (
+          <>
+            <HinweisKarte tag={ansicht()} />
+            <Show
+              when={ansicht().buchungen.length + (ansicht().luecken?.length ?? 0) > 0}
+              fallback={<p class="text-muted-foreground">{m.stoppuhr_leer()}</p>}
+            >
+              <BuchungListe
+                quelle={props.quelle}
+                buchungen={ansicht().buchungen}
+                luecken={ansicht().luecken ?? []}
+                mitSchicht={ansicht().gestempeltMinuten !== null}
+                onAendern={(buchung) => props.onBearbeiten({ modus: "aendern", buchung })}
+                onEntfernen={(buchung) => props.onEntfernen(buchung)}
+                onBuchen={(luecke) => props.onBearbeiten({ modus: "luecke", luecke })}
+              />
+            </Show>
+          </>
+        )}
+      </Show>
+    </div>
+  );
+};
+
 /** Adds a booking by hand; disabled until the stopwatch is loaded, a press before would be lost */
 const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => (
   <Button
@@ -100,41 +160,27 @@ const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => 
   </Button>
 );
 
-/** Starts or switches; then „Wechseln“ rests in the place of „Starten“, or a double tap would switch */
-const startMitRuhe = (
-  aktionen: ReturnType<typeof stoppuhrAktionen>,
-  nach: (schreiben: Promise<Antwort<unknown>>) => Promise<boolean>,
-) => {
-  const { ruht, ruhen } = ruhe();
-  const starten = async (laufend: Buchung | null, wahl: Wahl, notiz: string) => {
-    const buchungId = notizAn(laufend, wahl, notiz);
-    const ok = await nach(
-      buchungId ? aktionen.aendern(buchungId, { notiz }) : aktionen.starten(wahl, notiz),
-    );
-    if (ok) ruhen();
-    return ok;
-  };
-  return { ruht, starten };
-};
-
 /**
  * The stopwatch (S-602) on Heute: the running booking with Stoppen, the switch in one tap, and the
- * bookings of a day with their sums, the hint, changes and bookings by hand
+ * bookings of a day with their sums, the hint, changes and bookings by hand. `mitWoche` adds the
+ * running week (#143), for Heute without working time.
  */
-export const Stoppuhr = () => {
+export const Stoppuhr = (props: { mitWoche?: boolean }) => {
   const id = createUniqueId();
   const [tag, setTag] = createSignal<string | undefined>(undefined);
-  const [fehler, setFehler] = createSignal("");
   const [bearbeiten, setBearbeiten] = createSignal<BuchungBearbeiten | null>(null);
   const [loeschen, setLoeschen] = createSignal<Buchung | null>(null);
   const quelle = stoppuhrQuelle(tag);
-  const aktionen = stoppuhrAktionen();
-  const nach = async (schreiben: Promise<Antwort<unknown>>) => {
-    const antwort = await schreiben;
-    setFehler(antwort.ok ? "" : buchungFehler(antwort.fehler));
-    return antwort.ok;
+  const client = useQueryClient();
+  // today chosen is no choice: a page left open goes on with the new day after midnight
+  const waehlen = (wert: string) => {
+    const heute = tagInBerlin(quelle.jetzt());
+    const folgt = wert === heute && quelle.aktuell()?.tag === heute;
+    setTag(folgt ? undefined : wert || undefined);
   };
-  const { ruht, starten } = startMitRuhe(aktionen, nach);
+  const neuerTag = () => void client.invalidateQueries({ queryKey: alle(PFAD.stoppuhr) });
+  const aktionen = stoppuhrAktionen();
+  const { fehler, haelt, leeren, nach, starten, stoppen } = stoppuhrSteuern(aktionen);
   const nachtragen = () => {
     const tagNeu = latest(tag) ?? tagInBerlin(quelle.jetzt());
     const geladen = quelle.ansicht();
@@ -160,61 +206,49 @@ export const Stoppuhr = () => {
       </div>
       <Loading>
         <Show
-          when={quelle.ansicht()}
+          when={quelle.aktuell()}
           fallback={<Fehler text={quelle.fehler() ? m.laden_fehler() : ""} />}
         >
-          {(ansicht) => (
+          {(aktuell) => (
             <>
               <LaufendKarte
                 quelle={quelle}
-                laufend={ansicht().laufend}
-                gebuchtMinuten={ansicht().gebuchtMinuten}
-                gestempeltMinuten={ansicht().gestempeltMinuten}
-                summe={summeText(ansicht())}
+                laufend={aktuell().laufend}
+                gebuchtMinuten={quelle.ansicht()?.gebuchtMinuten ?? 0}
+                gestempeltMinuten={quelle.ansicht()?.gestempeltMinuten ?? null}
+                summe={summeText(quelle.ansicht())}
                 arbeitet={aktionen.arbeitet()}
-                onStoppen={() => nach(aktionen.stoppen())}
+                onStoppen={() => mitFokus(stoppen, () => document.getElementById(`${id}-start`))}
                 onNotiz={(buchungId, notiz) => nach(aktionen.notizAendern(buchungId, notiz))}
               />
               <Wechsel
+                startId={`${id}-start`}
                 quelle={quelle}
-                zuletzt={ansicht().zuletzt}
-                laufend={ansicht().laufend}
-                arbeitet={aktionen.arbeitet() || ruht()}
-                onStarten={(wahl, notiz) => starten(ansicht().laufend, wahl, notiz)}
+                zuletzt={aktuell().zuletzt}
+                laufend={aktuell().laufend}
+                arbeitet={haelt()}
+                onStarten={(wahl, notiz) => starten(aktuell().laufend, wahl, notiz)}
               />
+              <BeiWechsel wert={aktuell().laufend?.buchungId ?? ""} onWechsel={leeren} />
               <Fehler text={fehler()} />
-              <div class="flex flex-col gap-4 border-border border-t pt-4">
-                <div class="flex flex-wrap items-end justify-between gap-3">
-                  <div class="flex flex-col gap-1.5">
-                    <label for={`${id}-tag`} class="font-medium text-[13px]">
-                      {m.stoppuhr_tag()}
-                    </label>
-                    <DatePicker
-                      id={`${id}-tag`}
-                      value={ansicht().tag}
-                      onValue={(wert) => {
-                        // cleared: today
-                        if (wert === "" || istTag(wert)) setTag(wert || undefined);
-                      }}
-                    />
-                  </div>
-                </div>
-                <HinweisKarte tag={ansicht()} />
-                <Show
-                  when={ansicht().buchungen.length + (ansicht().luecken?.length ?? 0) > 0}
-                  fallback={<p class="text-muted-foreground">{m.stoppuhr_leer()}</p>}
-                >
-                  <BuchungListe
-                    quelle={quelle}
-                    buchungen={ansicht().buchungen}
-                    luecken={ansicht().luecken ?? []}
-                    mitSchicht={ansicht().gestempeltMinuten !== null}
-                    onAendern={(buchung) => setBearbeiten({ modus: "aendern", buchung })}
-                    onEntfernen={(buchung) => setLoeschen(buchung)}
-                    onBuchen={(luecke) => setBearbeiten({ modus: "luecke", luecke })}
+              <Show when={props.mitWoche}>
+                <Loading fallback={<WochenPlatz />}>
+                  <WochenKarte
+                    jetzt={quelle.jetzt()}
+                    aktuell={aktuell()}
+                    gewaehlt={tag() ?? aktuell().tag}
+                    onTag={waehlen}
                   />
-                </Show>
-              </div>
+                </Loading>
+              </Show>
+              <TagBuchungen
+                quelle={quelle}
+                tag={tag() ?? aktuell().tag}
+                onTag={waehlen}
+                onBearbeiten={setBearbeiten}
+                onEntfernen={setLoeschen}
+              />
+              <BeiWechsel wert={tagInBerlin(quelle.jetzt())} onWechsel={neuerTag} />
             </>
           )}
         </Show>

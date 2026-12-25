@@ -33,7 +33,9 @@ Uhr eingestempelt, auch wenn das Handy falsch geht. Die Zeit des Geräts speiche
 das [Stempeln ohne Netz](#ohne-netz).
 
 Nach jeder Stempelung ruhen die Knöpfe zwei Sekunden. Der nächste Schritt steht an derselben Stelle, und ein
-versehentlicher Doppeltipp auf „Kommen“ würde sonst gleich eine Pause beginnen. Aus demselben Grund
+versehentlicher Doppeltipp auf „Kommen“ würde sonst gleich eine Pause beginnen. Die Zeile der
+[Stoppuhr am Handy](projektzeit.md#am-handy) darunter ruht mit. Die Knöpfe ruhen auch, wenn über ihnen
+eine Karte erscheint oder verschwindet, etwa „noch nicht übertragen“: Dabei verrutschen sie unter dem Finger. Aus demselben Grund
 ruht am Terminal die Auswahl nach einer getippten PIN eine Sekunde, nach QR-Code oder Karte nicht.
 
 Soll stempelt **nie selbst aus**. Wer das Gehen vergisst, bleibt eingestempelt; ab Mitternacht (bei
@@ -101,6 +103,9 @@ dem Gerät und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
 - Lehnt der Server eine Stempelung ab (etwa weil der Monat schon abgeschlossen ist), bleibt sie unter
   **Nicht angenommen** sichtbar; sie wird nicht noch einmal gesendet und lässt sich mit Grund
   nachtragen.
+- Nach dem [letzten Tag im Betrieb](anmeldung.md#austritt) nimmt der Server nichts mehr an, auch keine
+  älteren Stempelungen. Was noch wartet, bleibt auf dem Gerät; der Betrieb trägt die Zeiten mit Grund
+  nach.
 
 Soll stempelt auch ohne Netz **nie selbst aus**: In der Warteschlange steht nur, was die Person
 getippt hat.
@@ -141,7 +146,8 @@ Gerät bekommt dann einen neuen und zählt wieder ab 1.
 
 ## Nachtragen und Ändern
 
-Unter dem Knopf stehen die Stempelungen des Tages. Jede lässt sich **ändern** (Art, Tag, Uhrzeit)
+Unter dem Knopf stehen die Stempelungen des Tages; am Handy sind sie mit dem Modul Projektzeit
+eingeklappt, ein Tipp auf „Stempelungen“ öffnet sie. Hinweise und Änderungen klappen nie mit ein. Jede lässt sich **ändern** (Art, Tag, Uhrzeit)
 oder **entfernen**; mit **Nachtragen** kommt eine vergessene dazu. Jede dieser Änderungen braucht
 einen **Grund**, ohne Grund speichert Soll nichts.
 
@@ -193,7 +199,7 @@ aus ist:
 | `POST /stempelungen/nachtrag` | `{ nutzerId?, art, zeitpunkt, grund }` | selbst; andere: Inhaber, Planer |
 | `PATCH /stempelungen/:id` | `{ art, zeitpunkt, grund }`, hängt eine neue Zeile an | selbst; andere: Inhaber, Planer |
 | `POST /stempelungen/:id/entfernen` | `{ grund }`, hängt eine Entfernung an | selbst; andere: Inhaber, Planer |
-| `GET /personen` | wer stempelt, mit dem Modell von heute | Inhaber, Planer, Lohnbüro |
+| `GET /personen` | wer stempelt, mit dem Modell von heute, dazu mit `frueher: true`, wer nicht mehr stempelt oder ausgeschieden ist, aber Zeiten oder Abwesenheiten hat | Inhaber, Planer, Lohnbüro |
 | `PUT /personen/:nutzerId/modell` | `{ modellId, gueltigAb? }` | Inhaber |
 
 Die Tabelle `stempelungen` hat `betrieb_id`, die Person, Art, Zeitpunkt (Server) und Zeitpunkt des

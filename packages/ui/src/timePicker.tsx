@@ -235,7 +235,7 @@ export const TimePicker = (props: TimePickerProps) => {
         placeholder={props.placeholder ?? "HH:MM"}
         value={aktuell()}
         dir="ltr"
-        class="h-9 w-full rounded-md border border-control-border bg-background ps-3 pe-9 rtl:ps-9 rtl:pe-3 font-mono text-[13px] tabular-nums outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
+        class="h-9 max-md:min-h-11 w-full rounded-md border border-control-border bg-background ps-3 pe-9 rtl:ps-9 rtl:pe-3 font-mono text-[13px] tabular-nums outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
         onInput={(e) => {
           const wert = e.currentTarget.value;
           setIntern(wert);
@@ -249,7 +249,7 @@ export const TimePicker = (props: TimePickerProps) => {
         aria-label={zeitLabel()}
         aria-expanded={offen() ? "true" : "false"}
         aria-controls={popoverId}
-        class="absolute end-1 top-1 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
+        class="absolute end-1 top-1/2 -translate-y-1/2 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
         onClick={() => setzeOffen(!offen())}
       >
         <Icon icon={Clock} size={14} />

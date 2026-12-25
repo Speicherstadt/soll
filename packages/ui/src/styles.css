@@ -110,6 +110,12 @@
     background-color: var(--background);
     color: var(--foreground);
   }
+  /* DESIGN.md: touch targets of at least 44 px on a phone; every native select, on any page */
+  @media (width < 768px) {
+    select {
+      min-height: 2.75rem;
+    }
+  }
   @media (min-width: 768px) {
     body {
       font-size: 13px;

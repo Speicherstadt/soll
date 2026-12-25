@@ -4,7 +4,7 @@ import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { schichtGesperrt } from "../arbeitszeit/index.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 import { benachrichtigen, type Kanal, type ZustellDeps } from "../erinnerungen/index.ts";
-import { mitgliedschaftVon } from "../mitglieder/index.ts";
+import { aktivesMitglied } from "../mitglieder/index.ts";
 import { type Meldung, veroeffentlichungsMeldungen } from "./meldungen.ts";
 import { schichtenZwischen } from "./schichten.ts";
 import { meldungTag, meldungText, meldungZiel } from "./texte.ts";
@@ -70,7 +70,7 @@ export const planMelden = async (
   if (deps === null) return [];
   const an = meldungen.filter((meldung) => {
     if (meldung.nutzerId === kontext.akteur) return false;
-    const mitglied = mitgliedschaftVon(deps.db, kontext.betriebId, meldung.nutzerId);
+    const mitglied = aktivesMitglied(deps.db, kontext.betriebId, meldung.nutzerId, kontext.jetzt);
     return mitglied !== undefined && darf(mitglied.rolle, "plan:lesen");
   });
   return Promise.all(

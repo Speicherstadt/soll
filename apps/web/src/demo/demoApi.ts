@@ -9,6 +9,7 @@ import {
 } from "@soll/arbeitszeit";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 import type { Antwort } from "../api.ts";
+import { demoAuswertung, demoGebucht } from "./demoAuswertung.ts";
 import { demoBereichGet } from "./demoBereiche.ts";
 import {
   DEMO_KUNDEN,
@@ -18,10 +19,10 @@ import {
   DEMO_TAETIGKEITEN,
   demoStartzustand,
   heuteTag,
-  mitUhr,
 } from "./demoDaten.ts";
 import { demoDienstplanGet, demoDienstplanWrite } from "./demoDienstplan.ts";
 import { demoAbschliessen, demoUebersicht } from "./demoMonat.ts";
+import { demoStoppuhr } from "./demoStoppuhr.ts";
 
 const zustand = demoStartzustand();
 
@@ -178,22 +179,11 @@ const getProjektzeitAntwort = (pfad: string, query: URLSearchParams): unknown =>
   if (pfad === "/api/v1/projektzeit/saetze") return { saetze: [] } satisfies Daten<R["saetze"]>;
   if (pfad === "/api/v1/projektzeit/saetze/personen")
     return { personen: [] } satisfies Daten<R["satzPersonen"]>;
-  if (pfad === "/api/v1/projektzeit/stoppuhr")
-    return {
-      nutzerId: "jonas",
-      tag: query.get("datum") ?? heuteTag(),
-      jetzt: Date.now(),
-      laufend: zustand.stoppuhr.laufend,
-      buchungen: zustand.stoppuhr.buchungen,
-      gestempeltMinuten: 220,
-      gebuchtMinuten: 150,
-      hinweis: null,
-      luecken: [
-        { beginn: mitUhr(7, 3), ende: mitUhr(7, 15), minuten: 12 },
-        { beginn: mitUhr(9, 45), ende: mitUhr(10, 43), minuten: 58 },
-      ],
-      zuletzt: [{ projektId: "p1", taetigkeitId: "t2" }],
-    } satisfies Daten<R["stoppuhr"]>;
+  if (pfad === "/api/v1/projektzeit/stoppuhr") return demoStoppuhr(zustand, query);
+  if (pfad === "/api/v1/projektzeit/auswertung")
+    return demoAuswertung(query, zustand.stoppuhr.buchungen);
+  if (pfad === "/api/v1/projektzeit/auslastung/gebucht")
+    return demoGebucht(query, zustand.stoppuhr.buchungen);
   if (pfad === "/api/v1/projektzeit/stoppuhr/notizen")
     return {
       notizen: zustand.stoppuhr.buchungen

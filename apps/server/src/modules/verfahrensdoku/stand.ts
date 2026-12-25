@@ -1,3 +1,4 @@
+import { tagInBerlin } from "@soll/arbeitszeit";
 import type { DokuStandDaten, DokuTerminal } from "@soll/export";
 import { and, asc, count, eq, gt, gte, isNull, or } from "drizzle-orm";
 import { ROLLEN, rechteDerRolle, rollenVon } from "../../auth/rollen.ts";
@@ -6,6 +7,7 @@ import {
   apiZugaenge,
   auditKoepfe,
   aussonderungen,
+  austritte,
   ausweise,
   datevEinstellungen,
   datevPersonalnummern,
@@ -21,6 +23,7 @@ import {
 } from "../../db/schema.ts";
 import { aktuellerPruefwert, kettePruefen } from "../audit/index.ts";
 import { betriebLesen, moduleVon } from "../betrieb/index.ts";
+import { istDabei, mitgliedschaftenIn } from "../mitglieder/index.ts";
 import { angabenAenderungen, angabenLesen } from "./angaben.ts";
 
 /*
@@ -29,12 +32,9 @@ import { angabenAenderungen, angabenLesen } from "./angaben.ts";
  * the business (CLAUDE.md); nothing secret leaves here, not even a hash.
  */
 
-const rollen = (db: Db, betriebId: string): DokuStandDaten["rollen"] => {
-  const gespeichert = db
-    .select({ rolle: mitgliedschaften.rolle })
-    .from(mitgliedschaften)
-    .where(eq(mitgliedschaften.betriebId, betriebId))
-    .all()
+const rollen = (db: Db, betriebId: string, jetzt: number): DokuStandDaten["rollen"] => {
+  const gespeichert = mitgliedschaftenIn(db, betriebId)
+    .filter((mitglied) => istDabei(mitglied, tagInBerlin(jetzt)))
     .flatMap(({ rolle }) => rollenVon(rolle));
   return ROLLEN.map((rolle) => ({
     rolle,
@@ -121,7 +121,8 @@ const aufbewahrung = (db: Db, betriebId: string): DokuStandDaten["aufbewahrung"]
 
 /**
  * The tokens that would sign in now, as `tokenAnmelden` decides (routes/zugang-anmeldung.ts): not
- * expired, of a member, made since the current membership began; a revoked token has no row
+ * expired, of a member who has not left, made since the current membership began; a revoked token has
+ * no row
  */
 const gueltigeZugaenge = (db: Db, betriebId: string, jetzt: number): number =>
   db
@@ -134,11 +135,19 @@ const gueltigeZugaenge = (db: Db, betriebId: string, jetzt: number): number =>
         eq(mitgliedschaften.nutzerId, apiZugaenge.nutzerId),
       ),
     )
+    .leftJoin(
+      austritte,
+      and(
+        eq(austritte.betriebId, apiZugaenge.betriebId),
+        eq(austritte.nutzerId, apiZugaenge.nutzerId),
+      ),
+    )
     .where(
       and(
         eq(apiZugaenge.betriebId, betriebId),
         or(isNull(apiZugaenge.gueltigBis), gt(apiZugaenge.gueltigBis, jetzt)),
         gte(apiZugaenge.angelegtAm, mitgliedschaften.seit),
+        or(isNull(austritte.letzterTag), gte(austritte.letzterTag, tagInBerlin(jetzt))),
       ),
     )
     .get()?.n ?? 0;
@@ -182,7 +191,7 @@ export const standLesen = (
       .orderBy(asc(standorte.name), asc(standorte.standortId))
       .all()
       .map((s) => ({ name: s.name, land: s.land, regionen: JSON.parse(s.regionen) as string[] })),
-    rollen: rollen(db, betriebId),
+    rollen: rollen(db, betriebId, jetzt),
     apiZugaenge: gueltigeZugaenge(db, betriebId, jetzt),
     kette: kette(db, betriebId),
     aufbewahrung: aufbewahrung(db, betriebId),

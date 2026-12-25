@@ -6,6 +6,7 @@ import type { auswertungRouten } from "../../../server/src/routes/auswertung.ts"
 import type { betriebRouten } from "../../../server/src/routes/betrieb.ts";
 import type { datevRouten } from "../../../server/src/routes/datev.ts";
 import type { dienstplanRouten } from "../../../server/src/routes/dienstplan.ts";
+import type { einladungRouten } from "../../../server/src/routes/einladungen.ts";
 import type { erinnerungRouten } from "../../../server/src/routes/erinnerungen.ts";
 import type { habenRouten } from "../../../server/src/routes/haben.ts";
 import type { importRouten } from "../../../server/src/routes/importe.ts";
@@ -82,6 +83,8 @@ export const PFAD = {
   zugaenge: "/api/v1/zugaenge",
   // the business's people with name and role, for inviting after the setup (#152)
   mitglieder: "/api/v1/mitglieder",
+  // the open invitations, without their links (#180)
+  einladungen: "/api/v1/einladungen",
   // what the sign-in page offers, asked without a session
   anmeldung: "/api/v1/anmeldung",
   terminalGeraete: `${TERMINAL}/geraete`,
@@ -190,6 +193,7 @@ export const ressourcen = {
   satzPersonen: () => einfach(route<typeof satzRouten, "/personen">(PFAD.satzPersonen)),
   zugaenge: () => einfach(route<typeof zugangRouten, "/">(PFAD.zugaenge)),
   mitglieder: () => einfach(route<typeof mitgliederRouten, "/">(PFAD.mitglieder)),
+  einladungen: () => einfach(route<typeof einladungRouten, "/">(PFAD.einladungen)),
   terminalGeraete: () => einfach(route<typeof terminalRouten, "/geraete">(PFAD.terminalGeraete)),
   terminalPersonen: () => einfach(route<typeof terminalRouten, "/personen">(PFAD.terminalPersonen)),
   terminalKarten: () => einfach(route<typeof kartenRouten, "/">(PFAD.terminalKarten)),

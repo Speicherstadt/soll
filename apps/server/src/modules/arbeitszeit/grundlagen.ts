@@ -34,14 +34,16 @@ export const standortVon = (db: Db, betriebId: string): Standort | null => {
 
 /**
  * The employment as Soll knows it: from the first of joining the business, the first stamp, the
- * first model and the first published shift; Soll has no date of leaving yet
+ * first model and the first published shift, up to the last day entered for them (#180); one before
+ * the first leaves no day at all
  */
 export const beschaeftigungVon = (
   db: Db,
   betriebId: string,
   nutzerId: string,
 ): Beschaeftigung | null => {
-  const seit = mitgliedschaftVon(db, betriebId, nutzerId)?.seit;
+  const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
+  const seit = mitglied?.seit;
   const ersterStempel = db
     .select({ zeitpunkt: min(stempelungen.zeitpunkt) })
     .from(stempelungen)
@@ -72,8 +74,12 @@ export const beschaeftigungVon = (
     ersteSchicht ?? null,
   ].filter((tag): tag is Tag => tag !== null);
   const [eintritt] = tage.sort();
-  return eintritt === undefined ? null : { eintritt };
+  return eintritt === undefined ? null : { eintritt, austritt: mitglied?.letzterTag ?? null };
 };
+
+/** Whether a day lies in the employment, first and last day included */
+export const imArbeitsverhaeltnis = ({ eintritt, austritt }: Beschaeftigung, tag: Tag): boolean =>
+  tag >= eintritt && (austritt == null || tag <= austritt);
 
 /** Place, employment, models and (for `tage`) plan-based Soll of a person; null while unknown */
 export const sollGrundlagen = (

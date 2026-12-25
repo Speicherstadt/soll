@@ -35,7 +35,7 @@ const NeuerLink = (props: { url: string }) => {
           aria-label={m.plan_kalender_link()}
           value={props.url}
           dir="ltr"
-          class="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-[12px]"
+          class="h-9 max-md:min-h-11 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-[12px]"
           onFocus={(event) => event.currentTarget.select()}
         />
         <Button variant="icon" aria-label={m.plan_kalender_kopieren()} onClick={kopieren}>

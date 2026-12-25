@@ -104,6 +104,20 @@ test("the owner maps the wage types and downloads the LODAS file of the closed m
   expect(text).toContain("BeraterNr=1234567\r\n");
   expect(text).toContain(`1;01.${mm}.${jahr};101;1000;1;8,00;\r\n`);
   await expect(page.getByRole("alert")).toHaveCount(0);
+
+  // whoever worked without a model is not in the file, so the page names them
+  await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen/nachtrag", {
+    art: "kommen",
+    zeitpunkt: Date.parse(`${monat}-07T07:00:00Z`),
+    grund: "Stundenzettel auf Papier",
+  });
+  await page.getByRole("button", { name: t("datev_herunterladen") }).click();
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: t("datev_ohne_modell", { namen: "Jonas" }).slice(0, 20) }),
+  ).toBeVisible();
+  await axeGruen(page);
 });
 
 test("the export and its mapping pass axe in the dark theme", async ({ page, browser }) => {

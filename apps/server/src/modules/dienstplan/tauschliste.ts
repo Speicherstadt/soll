@@ -1,4 +1,4 @@
-import type { PlanBefund, Tag } from "@soll/arbeitszeit";
+import { type PlanBefund, type Tag, tagInBerlin } from "@soll/arbeitszeit";
 import { and, eq, gt, isNotNull } from "drizzle-orm";
 import { darf } from "../../auth/rollen.ts";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
@@ -83,7 +83,7 @@ export const tauschbuch = (
   jetzt: number,
 ): Tauschbuch => {
   const planer = darf(leser.rolle, "plan:planen");
-  const kann = kannUebernehmen(db, betriebId, leser.nutzerId);
+  const kann = kannUebernehmen(db, betriebId, leser.nutzerId, tagInBerlin(jetzt));
   const alle = kommendeTausche(db, betriebId, jetzt).filter(
     ({ tausch }) => planer || sichtbarFuer(tausch, leser.nutzerId, kann),
   );
@@ -107,7 +107,9 @@ export const tauschbuch = (
     anbietbar: eigeneKommende(db, betriebId, leser.nutzerId, jetzt)
       .filter((schicht) => !angeboten.has(schicht.schichtId))
       .map(kopf),
-    kollegen: uebernehmende(db, betriebId).filter(({ nutzerId }) => nutzerId !== leser.nutzerId),
+    kollegen: uebernehmende(db, betriebId, tagInBerlin(jetzt)).filter(
+      ({ nutzerId }) => nutzerId !== leser.nutzerId,
+    ),
     ohneFreigabe: ohneFreigabe(db, betriebId),
   };
 };

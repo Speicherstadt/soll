@@ -262,7 +262,7 @@ export const DatePicker = (props: DatePickerProps) => {
         aria-label={labels.monatTitel()}
         aria-expanded={offen() ? "true" : "false"}
         aria-controls={popoverId}
-        class="absolute end-1 top-1 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
+        class="absolute end-1 top-1/2 -translate-y-1/2 inline-flex size-7 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-2 focus-visible:outline-foreground disabled:opacity-50"
         onClick={() => setzeOffen(!offen())}
       >
         <Icon icon={Calendar} size={14} />

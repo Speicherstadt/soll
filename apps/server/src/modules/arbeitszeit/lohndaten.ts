@@ -1,16 +1,24 @@
-import { beginnInBerlin, ersterTag, letzterTag, type Monat, plusMonate } from "@soll/arbeitszeit";
+import {
+  beginnInBerlin,
+  ersterTag,
+  letzterTag,
+  type Monat,
+  plusMonate,
+  type Tag,
+} from "@soll/arbeitszeit";
 import type { LohnmonatEingabe } from "@soll/export";
 import { and, eq, gte, lt, lte } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import {
   aussonderungen,
-  mitgliedschaften,
   modellzuordnungen,
   monatsabschluesse,
   stempelungen,
 } from "../../db/schema.ts";
+import { istDabei, mitgliedschaftenIn } from "../mitglieder/index.ts";
 import { standortVon } from "./grundlagen.ts";
 import type { Monatsinhalt } from "./monatsinhalt.ts";
+import { abwesendIn } from "./monatspersonen.ts";
 import { lohnmodelle } from "./zuordnungen.ts";
 
 /*
@@ -56,16 +64,6 @@ const mitModell = (db: Db, betriebId: string, monat: Monat): string[] =>
     .all()
     .map(({ nutzerId }) => nutzerId);
 
-const mitglieder = (db: Db, betriebId: string): Set<string> =>
-  new Set(
-    db
-      .select({ nutzerId: mitgliedschaften.nutzerId })
-      .from(mitgliedschaften)
-      .where(eq(mitgliedschaften.betriebId, betriebId))
-      .all()
-      .map(({ nutzerId }) => nutzerId),
-  );
-
 /** Persons who stamped in the month: someone who left since worked in it all the same */
 const mitStempeln = (db: Db, betriebId: string, monat: Monat): Set<string> =>
   new Set(
@@ -85,16 +83,23 @@ const mitStempeln = (db: Db, betriebId: string, monat: Monat): Set<string> =>
   );
 
 /**
- * Persons whose month is payroll's business: the members with a model by the month's end, and
- * whoever left since but stamped in it, with a model or without, so a file never leaves out someone
- * who worked (docs/plan.md, "Was der DATEV-Export liest"); a month without a model is then "nicht
- * hinterlegt" once it is closed
+ * Persons whose month has to be closed before payroll gets a file: the members of the month with a
+ * model by its end, and whoever left before it but stamped in it, with a model. Of a person whose
+ * membership is gone (removed before Soll knew a last day) every record counts, as nobody could say
+ * later whether there was a model. Who has records but no model is named by `ohneModell`.
  */
 const beschaeftigt = (db: Db, betriebId: string, monat: Monat): string[] => {
-  const dabei = mitglieder(db, betriebId);
-  const gegangen = [...mitStempeln(db, betriebId, monat)].filter((id) => !dabei.has(id));
-  const mitgliederMitModell = mitModell(db, betriebId, monat).filter((id) => dabei.has(id));
-  return [...mitgliederMitModell, ...gegangen];
+  const mitglieder = new Map(mitgliedschaftenIn(db, betriebId).map((m) => [m.nutzerId, m]));
+  const mitglied = (id: string) => mitglieder.get(id);
+  const gestempelt = mitStempeln(db, betriebId, monat);
+  const modell = mitModell(db, betriebId, monat).filter((id) => {
+    const m = mitglied(id);
+    return m !== undefined && (istDabei(m, ersterTag(monat)) || gestempelt.has(id));
+  });
+  const entfernt = [...gestempelt, ...abwesendIn(db, betriebId, monat)].filter(
+    (id) => mitglied(id) === undefined,
+  );
+  return [...new Set([...modell, ...entfernt])];
 };
 
 /** Whether a month of the person was ever closed in the business, also after they left */
@@ -125,30 +130,64 @@ export const mitAbschluss = (db: Db, betriebId: string): string[] =>
     .all()
     .map(({ nutzerId }) => nutzerId);
 
+/** Who left the business before a day */
+const ausgeschieden = (db: Db, betriebId: string, tag: Tag): Set<string> =>
+  new Set(
+    mitgliedschaftenIn(db, betriebId)
+      .filter((m) => !istDabei(m, tag))
+      .map(({ nutzerId }) => nutzerId),
+  );
+
+/** Who was absent in the month; leave planned past the last day is nothing of the months after it */
+const abwesendImBetrieb = (db: Db, betriebId: string, monat: Monat): string[] => {
+  const vorher = ausgeschieden(db, betriebId, ersterTag(monat));
+  return abwesendIn(db, betriebId, monat).filter((id) => !vorher.has(id));
+};
+
 /**
- * The closed months of a business as `datevExport` takes them, and the persons with a model whose
- * month is not closed yet
+ * What payroll takes of a month: the closed months as `datevExport` takes them; `offen`, whose
+ * month is not closed yet; and `ohneModell`, who has records in it but no model, so nothing of them
+ * is in the file. Someone who left without a model never holds the file up, also with their month
+ * closed: a model can no longer be assigned to it.
  */
 export const lohndaten = (
   db: Db,
   betriebId: string,
   monat: Monat,
-): { monate: LohnmonatEingabe[]; offen: string[] } => {
+  heute: Tag,
+): { monate: LohnmonatEingabe[]; offen: string[]; ohneModell: string[] } => {
   const standort = standortVon(db, betriebId);
-  const monate = abgeschlossene(db, betriebId, monat).map(
-    ({ nutzerId, inhalt }): LohnmonatEingabe => ({
-      nutzerId,
-      monat,
-      tage: inhalt.tage,
-      gegeneintraege: inhalt.gegeneintraege.map(({ tag, minuten }) => ({ tag, minuten })),
-      modelle: lohnmodelle(db, betriebId, nutzerId),
-      standort,
-    }),
-  );
+  const modell = new Set(mitModell(db, betriebId, monat));
+  const gegangen = ausgeschieden(db, betriebId, heute);
+  const alle = abgeschlossene(db, betriebId, monat);
+  const zahlbar = (id: string) => modell.has(id) || !gegangen.has(id);
+  const monate = alle
+    .filter(({ nutzerId }) => zahlbar(nutzerId))
+    .map(
+      ({ nutzerId, inhalt }): LohnmonatEingabe => ({
+        nutzerId,
+        monat,
+        tage: inhalt.tage,
+        gegeneintraege: inhalt.gegeneintraege.map(({ tag, minuten }) => ({ tag, minuten })),
+        modelle: lohnmodelle(db, betriebId, nutzerId),
+        standort,
+      }),
+    );
   const geschlossen = new Set([
-    ...monate.map((m) => m.nutzerId),
+    ...alle.map((m) => m.nutzerId),
     ...ausgesondert(db, betriebId, monat),
   ]);
   const offen = beschaeftigt(db, betriebId, monat).filter((id) => !geschlossen.has(id));
-  return { monate, offen: offen.sort() };
+  const aufgezeichnet = new Set([
+    ...mitStempeln(db, betriebId, monat),
+    ...abwesendImBetrieb(db, betriebId, monat),
+    ...alle
+      .filter(({ nutzerId, inhalt }) => !zahlbar(nutzerId) && inhalt.gegeneintraege.length > 0)
+      .map(({ nutzerId }) => nutzerId),
+  ]);
+  return {
+    monate,
+    offen: offen.sort(),
+    ohneModell: [...aufgezeichnet].filter((id) => !modell.has(id)).sort(),
+  };
 };

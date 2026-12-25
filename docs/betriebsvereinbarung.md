@@ -227,7 +227,7 @@ Terminal prüft nur PINs (`pin:pruefen`) und ist keine Person.
 
 | Rolle | Rechte in Soll |
 | --- | --- |
-| Inhaber | `betrieb:lesen`, `betrieb:module`, `betrieb:einrichten`, `modelle:lesen`, `mitglieder:lesen`, `mitglieder:einladen`, `mitglieder:rolle`, `pin:setzen`, `stempeln`, `zeiten:alle`, `zeiten:korrigieren`, `modelle:zuordnen`, `monat:abschliessen`, `abwesenheiten:freigeben`, `abwesenheiten:gesundheit`, `abwesenheiten:einstellen`, `konten:pflegen`, `projekte:lesen`, `projekte:verwalten`, `erinnerungen:regeln`, `plan:lesen`, `plan:planen`, `personen:angaben`, `terminal:verwalten`, `lohn:datev`, `auskunft:erteilen`, `verfahrensdoku:verwalten`, `umzug:importieren`, `api:zugang` |
+| Inhaber | `betrieb:lesen`, `betrieb:module`, `betrieb:einrichten`, `modelle:lesen`, `mitglieder:lesen`, `mitglieder:einladen`, `mitglieder:rolle`, `mitglieder:passwort`, `pin:setzen`, `stempeln`, `zeiten:alle`, `zeiten:korrigieren`, `modelle:zuordnen`, `monat:abschliessen`, `abwesenheiten:freigeben`, `abwesenheiten:gesundheit`, `abwesenheiten:einstellen`, `konten:pflegen`, `projekte:lesen`, `projekte:verwalten`, `erinnerungen:regeln`, `plan:lesen`, `plan:planen`, `personen:angaben`, `terminal:verwalten`, `lohn:datev`, `auskunft:erteilen`, `verfahrensdoku:verwalten`, `umzug:importieren`, `api:zugang` |
 | Planer | `betrieb:lesen`, `mitglieder:lesen`, `mitglieder:einladen`, `stempeln`, `zeiten:alle`, `zeiten:korrigieren`, `abwesenheiten:freigeben`, `projekte:lesen`, `projekte:verwalten`, `plan:lesen`, `plan:planen`, `api:zugang` |
 | Mitarbeiter | `betrieb:lesen`, `stempeln`, `projekte:lesen`, `plan:lesen`, `api:zugang` |
 | Lohnbüro | `betrieb:lesen`, `modelle:lesen`, `mitglieder:lesen`, `stempeln`, `zeiten:alle`, `abwesenheiten:gesundheit`, `projekte:lesen`, `plan:lesen`, `lohn:datev`, `api:zugang` |
@@ -244,7 +244,8 @@ Was die Rechte bedeuten:
 | `modelle:lesen` | Arbeitszeitmodelle mit Lohn sehen |
 | `mitglieder:lesen` | die Mitgliederliste mit Namen, E-Mail-Adressen und Rollen sehen |
 | `mitglieder:einladen` | einladen (der Planer nur Mitarbeiter und Externe) |
-| `mitglieder:rolle` | Rollen ändern, Mitglieder entfernen |
+| `mitglieder:rolle` | Rollen ändern, den letzten Tag einer Person eintragen |
+| `mitglieder:passwort` | einen einmaligen Link erzeugen, mit dem ein neues Passwort gesetzt wird; er ist nur für die Person bestimmt. Wer ihn öffnet, bestimmt das Passwort; Erzeugen und Einlösen stehen in der Audit-Kette |
 | `pin:setzen` | PINs für das Terminal setzen |
 | `pin:pruefen` | eine PIN am Terminal prüfen (nur das Gerät) |
 | `stempeln` | selbst stempeln |

@@ -27,8 +27,19 @@ const OHNE_MODUL: readonly string[] = [
   "DELETE /api/v1/standorte/:standortId",
   "POST /api/v1/einladungen",
   "POST /api/v1/einladungen/liste",
-  // who belongs to the business, for inviting after the setup (#152)
+  "GET /api/v1/einladungen",
+  "DELETE /api/v1/einladungen/:einladungId",
+  // who belongs to the business, for inviting after the setup (#152), their role and last day (#180)
   "GET /api/v1/mitglieder",
+  "PUT /api/v1/mitglieder/:nutzerId/rolle",
+  "PUT /api/v1/mitglieder/:nutzerId/austritt",
+  "DELETE /api/v1/mitglieder/:nutzerId/austritt",
+  // passwords belong to the account, whatever the business switched on (#208)
+  "POST /api/v1/mitglieder/:nutzerId/passwortlink",
+  "POST /api/v1/konto/passwort",
+  "GET /api/v1/passwort/:token",
+  "POST /api/v1/passwort/:token",
+  "POST /api/v1/passwort-vergessen",
   // a person's own tokens for the API serve every module (S-607)
   "GET /api/v1/zugaenge",
   "POST /api/v1/zugaenge",

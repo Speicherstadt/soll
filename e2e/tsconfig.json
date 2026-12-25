@@ -9,6 +9,8 @@
     "*.ts",
     "**/*.ts",
     "../playwright.config.ts",
+    "../packages/arbeitszeit/src/kalender/tag.ts",
+    "../packages/arbeitszeit/src/kalender/zeit.ts",
     "../packages/import/src/xlsx-schreiben.ts",
     "../packages/import/src/zeiterfasser/fixtures/versatz.ts"
   ]

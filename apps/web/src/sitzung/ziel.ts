@@ -20,9 +20,11 @@ export type Zustand =
   | { art: "offline"; betrieb: Betrieb | null };
 
 /** Pages for people without a session */
-export const OFFEN = ["/anmelden", "/registrieren"];
+export const OFFEN = ["/anmelden", "/registrieren", "/passwort-vergessen"];
 export const EINRICHTUNG = "/einrichtung";
-const istEinladung = (pfad: string) => pfad.startsWith("/einladung/");
+/** The page of a link someone was given: an invitation, or a new password (#208); for everyone */
+export const istLinkSeite = (pfad: string) =>
+  pfad.startsWith("/einladung/") || pfad.startsWith("/passwort/");
 /** The check page of a Prüfwert: for everyone, signed in or not (S-306) */
 export const PRUEFSEITE = "/pruefen";
 /** The terminal on a tablet: no session at all, only the device token of its pairing (S-801) */
@@ -41,7 +43,7 @@ const imBetrieb = (betrieb: Betrieb, pfad: string): string | null => {
 
 /** The page to go to instead of `pfad`, or null to stay (pure, so the router only asks) */
 export const zielFuer = (zustand: Zustand, pfad: string): string | null => {
-  if (zustand.art === "offline" || istEinladung(pfad) || pfad === PRUEFSEITE || pfad === TERMINAL)
+  if (zustand.art === "offline" || istLinkSeite(pfad) || pfad === PRUEFSEITE || pfad === TERMINAL)
     return null;
   if (zustand.art === "abgemeldet") return OFFEN.includes(pfad) ? null : "/anmelden";
   if (zustand.art === "ohne_betrieb") return pfad === EINRICHTUNG ? null : EINRICHTUNG;

@@ -22,6 +22,7 @@ export const RECHTE = [
   "mitglieder:lesen",
   "mitglieder:einladen",
   "mitglieder:rolle",
+  "mitglieder:passwort",
   "pin:setzen",
   "pin:pruefen",
   "stempeln",
@@ -58,6 +59,8 @@ const RECHTE_JE_ROLLE: Record<Rolle, readonly Recht[]> = {
     "mitglieder:lesen",
     "mitglieder:einladen",
     "mitglieder:rolle",
+    // a link to reset someone's password opens their account, so only the owner makes one (#208)
+    "mitglieder:passwort",
     "pin:setzen",
     "stempeln",
     "zeiten:alle",
@@ -160,6 +163,14 @@ export const rollenVon = (rolle: string): string[] => rolle.split(",").map((teil
 /** A member with several roles has the rights of each */
 export const darf = (rolle: string, recht: Recht): boolean =>
   rollenVon(rolle).some((teil) => istRolle(teil) && RECHTE_JE_ROLLE[teil].includes(recht));
+
+/** Roles whoever may invite but is no owner may give; the owner gives all of them (S-106) */
+const PLANER_DARF: readonly string[] = ["mitarbeiter", "extern"];
+
+/** Whether someone may invite people with a role, and change people to it who have such a role */
+export const darfEinladen = (rolleDesAufrufers: string, rolle: string): boolean =>
+  darf(rolleDesAufrufers, "mitglieder:einladen") &&
+  (rollenVon(rolleDesAufrufers).includes("inhaber") || PLANER_DARF.includes(rolle));
 
 /**
  * Roles of people who work for the business: while one of them is a member, working time cannot be

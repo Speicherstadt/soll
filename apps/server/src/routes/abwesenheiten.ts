@@ -90,7 +90,7 @@ const meldeRouten = ({ db, schreibDb, jetzt, optionen }: Deps) => {
       const ergebnis = beantragen(db, schreibDb, kontext, { ...eingabe.data, nutzerId });
       if (!ergebnis.ok) return fehlerAntwort(c, ergebnis);
       const { zeile } = ergebnis;
-      await antragMelden(db, optionen.mail, zeile);
+      await antragMelden(db, optionen.mail, zeile, kontext.jetzt);
       const heute = tagInBerlin(kontext.jetzt);
       const jahr = jahrVon(zeile.von);
       const imJahr = abwesenheitenIn(db, kontext.betriebId, {
@@ -139,10 +139,13 @@ const meldeRouten = ({ db, schreibDb, jetzt, optionen }: Deps) => {
       // (a sickness begins today, so its certificate is never due before today)
       const bis = zeile.bis ?? frist?.faelligAm ?? heute;
       const geplant = schichten(kontext.betriebId, zeile.nutzerId, zeile.von, bis, true);
-      await krankheitMelden(db, optionen.mail, zeile, {
-        faelligAm: frist?.faelligAm ?? null,
-        offeneSchichten: geplant,
-      });
+      await krankheitMelden(
+        db,
+        optionen.mail,
+        zeile,
+        { faelligAm: frist?.faelligAm ?? null, offeneSchichten: geplant },
+        kontext.jetzt,
+      );
       const offeneSchichten = geplant.filter((schicht) => !schicht.entwurf);
       return c.json({ ...sicht(zeile, true, heute), frist, offeneSchichten }, 201);
     });

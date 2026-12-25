@@ -29,6 +29,12 @@ const NeuesKonto = () => {
   );
 };
 
+/** The refusals the person can do something with; a wrong password stays as vague as an unknown name */
+const FEHLER: Record<string, () => string> = {
+  netz: m.fehler_netz,
+  AUSGESCHIEDEN: m.anmelden_ausgeschieden,
+};
+
 const Anmelden = () => {
   const navigate = useNavigate();
   const [fehler, setFehler] = createSignal("");
@@ -44,8 +50,7 @@ const Anmelden = () => {
         String(daten.get("kennung")).trim(),
         String(daten.get("passwort")),
       );
-      if (!antwort.ok)
-        return setFehler(antwort.status === 0 ? m.fehler_netz() : m.anmelden_fehler());
+      if (!antwort.ok) return setFehler((FEHLER[antwort.fehler] ?? m.anmelden_fehler)());
       await sitzungNeu();
       // the router leads on: to the setup, or to Heute
       await navigate({ to: "/" });
@@ -76,6 +81,14 @@ const Anmelden = () => {
           {m.anmelden_knopf()}
         </Button>
       </form>
+      <p>
+        <Link
+          to="/passwort-vergessen"
+          class="font-medium text-foreground underline underline-offset-2"
+        >
+          {m.anmelden_vergessen()}
+        </Link>
+      </p>
       <Loading>
         <NeuesKonto />
       </Loading>

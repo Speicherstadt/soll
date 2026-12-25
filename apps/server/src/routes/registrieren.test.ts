@@ -24,9 +24,9 @@ describe("signing up", () => {
 
   it("closed, takes the first account of an empty instance and then only invited people", async () => {
     const server = testServer({ registrierungOffen: false });
-    expect(await darf(server)).toEqual({ registrierung: true });
+    expect(await darf(server)).toMatchObject({ registrierung: true });
     const mia = await server.inhaberMitBetrieb("Café Elbblick", "elbblick");
-    expect(await darf(server)).toEqual({ registrierung: false });
+    expect(await darf(server)).toMatchObject({ registrierung: false });
     const fremd = await konto(server, "fremd");
     expect(fremd.status).toBe(403);
     expect(await fremd.json()).toMatchObject({ code: "REGISTRIERUNG_ZU" });
@@ -60,7 +60,7 @@ describe("signing up", () => {
   it("open, stays as it was", async () => {
     const server = testServer();
     expect((await konto(server, "mia")).status).toBe(200);
-    expect(await darf(server)).toEqual({ registrierung: true });
+    expect(await darf(server)).toMatchObject({ registrierung: true });
     expect((await konto(server, "tom")).status).toBe(200);
   });
 

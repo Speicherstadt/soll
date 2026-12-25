@@ -26,7 +26,8 @@ describe("the types of the API's answers", () => {
     expectTypeOf<Person>().toEqualTypeOf<{
       nutzerId: string;
       name: string;
-      rolle: MitgliedMitName["rolle"];
+      frueher: boolean;
+      rolle: MitgliedMitName["rolle"] | null;
       modellId: string | null;
     }>();
   });

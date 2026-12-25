@@ -7,11 +7,12 @@ import { m } from "../paraglide/messages.js";
 import { FarbPunkt, farbeVon } from "../projekte/farbe.tsx";
 import { uhrzeitText } from "../zeiten/text.ts";
 import { Auswahl, wahlAus } from "./auswahl.tsx";
+import { buchbar } from "./buchbar.ts";
 import { LaufendNotiz } from "./notiz.tsx";
 import { NotizEingabe } from "./notizEingabe.tsx";
 import type { StoppuhrQuelle } from "./quelle.ts";
 import { notizAus } from "./start.ts";
-import { buchbar, wahlText } from "./text.ts";
+import { projektText, taetigkeitText } from "./text.ts";
 import type { Buchung, Wahl } from "./typen.ts";
 
 /**
@@ -32,10 +33,6 @@ export const LaufendKarte = (props: {
   // are the ones the booking counts
   const dauer = () =>
     laufzeitText(props.laufend ? props.quelle.jetztGenau() - props.laufend.beginn : 0);
-  const beschreibung = () =>
-    props.laufend
-      ? wahlText(props.quelle.projekte(), props.quelle.taetigkeiten(), props.laufend)
-      : "\u00A0";
   const anteil = () => {
     const ziel = props.gestempeltMinuten ?? 0;
     if (ziel <= 0) return 0;
@@ -44,53 +41,69 @@ export const LaufendKarte = (props: {
 
   return (
     <div data-testid="stoppuhr-karte" class="flex flex-col gap-3">
-      <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div class="flex min-w-0 flex-col gap-1.5">
-          <div class="inline-flex w-fit items-center gap-2 rounded-full bg-muted px-2.5 py-1 text-[13px]">
-            <span
-              aria-hidden="true"
-              data-testid="stoppuhr-punkt"
-              class={[
-                "size-2 rounded-full",
-                props.laufend ? "bg-success motion-safe:animate-pulse" : "bg-muted-foreground/50",
-              ]}
-            />
-            <Show
-              when={props.laufend}
-              fallback={<span class="text-muted-foreground">{m.stoppuhr_steht()}</span>}
-            >
-              {(laufend) => (
-                <span data-testid="stoppuhr-laufend">
-                  {m.stoppuhr_laeuft({ uhrzeit: uhrzeitText(laufend().beginn) })}
-                </span>
-              )}
-            </Show>
-          </div>
-          <p
-            data-testid="stoppuhr-zeit"
+      {/* on phones Stoppen shares the line of the order; without it the line keeps the height */}
+      <div class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5">
+        <div class="col-span-2 inline-flex w-fit items-center gap-2 rounded-full bg-muted px-2.5 py-1 text-[13px] sm:col-span-1 sm:col-start-1">
+          <span
+            aria-hidden="true"
+            data-testid="stoppuhr-punkt"
             class={[
-              "font-mono font-semibold text-[42px] tabular-nums leading-none tracking-tight",
-              props.laufend ? "text-foreground" : "text-muted-foreground",
+              "size-2 rounded-full",
+              props.laufend ? "bg-success motion-safe:animate-pulse" : "bg-muted-foreground/50",
             ]}
+          />
+          <Show
+            when={props.laufend}
+            fallback={<span class="text-muted-foreground">{m.stoppuhr_steht()}</span>}
           >
-            {dauer()}
-          </p>
-          <p class="flex min-w-0 items-center gap-1.5 font-medium text-[13px] text-muted-foreground leading-5">
-            <FarbPunkt
-              farbe={props.laufend && farbeVon(props.quelle.projekte(), props.laufend.projektId)}
-            />
-            <span class="truncate">{beschreibung()}</span>
-          </p>
+            {(laufend) => (
+              <span data-testid="stoppuhr-laufend">
+                {m.stoppuhr_laeuft({ uhrzeit: uhrzeitText(laufend().beginn) })}
+              </span>
+            )}
+          </Show>
         </div>
-        <Button
-          variant="outline"
-          class="h-11 w-full shrink-0 sm:w-auto sm:px-5"
-          disabled={!props.laufend || props.arbeitet}
-          onClick={() => props.onStoppen()}
+        <p
+          data-testid="stoppuhr-zeit"
+          class={[
+            "col-span-2 font-mono font-semibold text-[42px] tabular-nums leading-none tracking-tight sm:col-span-1 sm:col-start-1",
+            props.laufend ? "text-foreground" : "text-muted-foreground",
+          ]}
         >
-          <Icon icon={Square} size={16} />
-          {m.stoppuhr_stoppen()}
-        </Button>
+          {dauer()}
+        </p>
+        <p class="flex min-h-11 min-w-0 items-center gap-1.5 font-medium text-[13px] text-muted-foreground leading-5 sm:col-start-1 sm:min-h-0">
+          <FarbPunkt
+            farbe={props.laufend && farbeVon(props.quelle.projekte(), props.laufend.projektId)}
+          />
+          {/* a long order is cut off, never the activity after it; idle, the line keeps its height */}
+          <Show when={props.laufend} fallback={"\u00A0"}>
+            {(laufend) => (
+              <span class="flex min-w-0 flex-col sm:flex-row">
+                <span class="truncate">
+                  {projektText(props.quelle.projekte(), laufend().projektId)}
+                </span>
+                <span class="truncate sm:max-w-2/3 sm:shrink-0">
+                  <span class="whitespace-pre max-sm:sr-only"> · </span>
+                  {taetigkeitText(props.quelle.taetigkeiten(), laufend().taetigkeitId)}
+                </span>
+              </span>
+            )}
+          </Show>
+        </p>
+        <Show when={props.laufend}>
+          <Button
+            variant="outline"
+            class="h-11 sm:col-start-2 sm:row-span-3 sm:row-start-1 sm:px-5"
+            aria-disabled={props.arbeitet ? "true" : undefined}
+            onClick={() => {
+              if (!props.arbeitet) props.onStoppen();
+            }}
+          >
+            <Icon icon={Square} size={16} />
+            {m.stoppuhr_stoppen()}
+          </Button>
+        </Show>
       </div>
       <LaufendNotiz
         laufend={props.laufend}
@@ -124,6 +137,8 @@ export const Wechsel = (props: {
   arbeitet: boolean;
   /** resolves with whether it was done, so the note field empties after a start only */
   onStarten: (wahl: Wahl, notiz: string) => Promise<boolean>;
+  /** the id of the button that starts, for the focus */
+  startId?: string;
 }) => {
   const id = createUniqueId();
   // what the form proposes: the choice booked last that is not the running one, so one tap on
@@ -131,7 +146,12 @@ export const Wechsel = (props: {
   const vorschlag = () =>
     props.zuletzt.find(
       (wahl) =>
-        buchbar(props.quelle.projekte(), props.quelle.taetigkeiten(), wahl) &&
+        buchbar(
+          props.quelle.projekte(),
+          props.quelle.kunden(),
+          props.quelle.taetigkeiten(),
+          wahl,
+        ) &&
         !(
           props.laufend &&
           wahl.projektId === props.laufend.projektId &&
@@ -154,6 +174,7 @@ export const Wechsel = (props: {
     >
       <Auswahl
         projekte={props.quelle.projekte()}
+        kunden={props.quelle.kunden()}
         taetigkeiten={props.quelle.taetigkeiten()}
         zuletzt={props.zuletzt}
         projektId={vorschlag()?.projektId ?? null}
@@ -172,6 +193,7 @@ export const Wechsel = (props: {
         />
       </div>
       <Button
+        id={props.startId}
         type="submit"
         variant="outline"
         class="min-h-11 w-full sm:col-span-2 sm:w-auto sm:justify-self-end sm:px-4 md:h-9 md:min-h-9"

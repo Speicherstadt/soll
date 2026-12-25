@@ -21,7 +21,7 @@ import { and, eq, gte, lte } from "drizzle-orm";
 import type { Db } from "../../db/oeffnen.ts";
 import { korrekturen } from "../../db/schema.ts";
 import { abwesenheitstage } from "./abwesenheiten/lesen.ts";
-import { beschaeftigungVon, standortVon } from "./grundlagen.ts";
+import { beschaeftigungVon, imArbeitsverhaeltnis, standortVon } from "./grundlagen.ts";
 import { startsaldenIm } from "./konten/stichtag.ts";
 import {
   type Aufzeichnung,
@@ -162,7 +162,7 @@ const summenDesMonats = (
       befunde: [],
     };
   // a day of the employment without a model is never counted as 0 (CLAUDE.md, "Never")
-  const fehlend = ohneModell.filter((tag) => tag >= beschaeftigung.eintritt);
+  const fehlend = ohneModell.filter((tag) => imArbeitsverhaeltnis(beschaeftigung, tag));
   if (fehlend.length > 0) return { summen: null, nichtHinterlegt: fehlend, befunde: [] };
   const {
     sollMinuten,

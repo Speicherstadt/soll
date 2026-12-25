@@ -147,27 +147,13 @@ describe("GET /api/v1/auskunft", () => {
 
   it("is given by the owner for someone who left, and by nobody else for another person", async () => {
     const w = await weber();
-    const organisation = await json(
-      await w.jonas.anfrage(
-        `/api/auth/organization/get-full-organization?organizationId=${w.jonas.betriebId}`,
-      ),
-    );
-    const memberId = (organisation.members as { id: string; userId: string }[]).find(
-      (m) => m.userId === w.sandra.nutzerId,
-    )?.id;
     for (const wer of [w.anna, w.lohn])
       expect((await auskunft(wer, w.sandra.nutzerId)).status).toBe(403);
-    expect(
-      (
-        await w.jonas.anfrage("/api/auth/organization/remove-member", {
-          body: { memberIdOrEmail: memberId, organizationId: w.jonas.betriebId },
-        })
-      ).status,
-    ).toBe(200);
+    expect((await w.server.ausscheiden(w.jonas, w.sandra.nutzerId)).status).toBe(204);
     const antwort = await auskunft(w.jonas, w.sandra.nutzerId);
     expect(antwort.status).toBe(200);
     const daten = await json(antwort);
-    expect(daten.mitgliedschaft).toBeNull();
+    expect(daten.mitgliedschaft).toMatchObject({ rolle: "mitarbeiter", letzterTag: "2026-11-19" });
     expect(liste(daten, "stempelungen")).toHaveLength(6);
     expect((await auskunft(w.jonas, "niemand")).status).toBe(404);
     expect((await w.jonas.anfrage("/api/v1/auskunft?anders=1")).status).toBe(400);

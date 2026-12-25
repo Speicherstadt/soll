@@ -1,9 +1,15 @@
+import type { Tag } from "@soll/arbeitszeit";
 import { and, eq, gt, inArray } from "drizzle-orm";
 import { darf } from "../../auth/rollen.ts";
 import type { Db } from "../../db/oeffnen.ts";
 import { schichten, schichttausche, tauschregeln } from "../../db/schema.ts";
 import type { Schreiber } from "../audit/index.ts";
-import { mitgliederMitNamen, mitgliedschaftVon } from "../mitglieder/index.ts";
+import {
+  istDabei,
+  mitgliederAm,
+  mitgliederMitNamen,
+  mitgliedschaftVon,
+} from "../mitglieder/index.ts";
 import type { Schicht } from "./schichten.ts";
 import type { Tausch } from "./tausch.ts";
 
@@ -51,23 +57,26 @@ export const kommendeTausche = (
     .all();
 
 /**
- * Whether a person can take over a shift: a member who works in shifts (`stempeln`) and reads the
+ * Whether a person can take over a shift of a day: a member then who works in shifts (`stempeln`) and reads the
  * plan, as the rows of the plan are made (woche.ts)
  */
-export const kannUebernehmen = (db: Db, betriebId: string, nutzerId: string): boolean => {
+export const kannUebernehmen = (db: Db, betriebId: string, nutzerId: string, tag: Tag): boolean => {
   const mitglied = mitgliedschaftVon(db, betriebId, nutzerId);
   return (
-    mitglied !== undefined && darf(mitglied.rolle, "stempeln") && darf(mitglied.rolle, "plan:lesen")
+    mitglied !== undefined &&
+    istDabei(mitglied, tag) &&
+    darf(mitglied.rolle, "stempeln") &&
+    darf(mitglied.rolle, "plan:lesen")
   );
 };
 
-/** The colleagues who can take over a shift, by name; names only (docs/plan.md, "Schichttausch") */
-export const uebernehmende = (db: Db, betriebId: string) =>
-  mitgliederMitNamen(db, betriebId)
+/** Who can take over a shift of a day, by name; names only (docs/plan.md, "Schichttausch") */
+export const uebernehmende = (db: Db, betriebId: string, tag: Tag) =>
+  mitgliederAm(db, betriebId, tag)
     .filter(({ rolle }) => darf(rolle, "stempeln") && darf(rolle, "plan:lesen"))
     .map(({ nutzerId, name }) => ({ nutzerId, name }));
 
-/** Who approves a swap: owner and planner */
+/** Who approves a swap: owner and planner; `planMelden` leaves out who is gone */
 export const freigebende = (db: Db, betriebId: string): string[] =>
   mitgliederMitNamen(db, betriebId)
     .filter(({ rolle }) => darf(rolle, "plan:planen"))

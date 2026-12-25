@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Zuordnung, zuordnungAus } from "./formular.ts";
-import { dateinameAus } from "./herunterladen.ts";
+import { dateinameAus, ohneModellAus } from "./herunterladen.ts";
 
 const ANSICHT: Zuordnung = {
   postenarten: ["stunden", "minijob", "sonntag_steuerfrei"],
@@ -45,5 +45,12 @@ describe("dateinameAus", () => {
       "DATEV_LODAS_2026-10.txt",
     );
     expect(dateinameAus(null)).toBeNull();
+  });
+});
+
+describe("ohneModellAus", () => {
+  it("reads the names the server encodes, and none without the header", () => {
+    expect(ohneModellAus(encodeURIComponent('["Müller, Eva"]'))).toEqual(["Müller, Eva"]);
+    expect(ohneModellAus(null)).toEqual([]);
   });
 });

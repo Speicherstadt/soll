@@ -7,6 +7,7 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
   // Soll's tables (db/schema.ts)
   betriebe: "verantwortlicher",
   mitgliedschaften: "mitgliedschaft",
+  austritte: "mitgliedschaft (letzter Tag im Betrieb)",
   einladungen: "einladungen",
   pins: "pin",
   stempelungen: "stempelungen",
@@ -41,6 +42,8 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
   datev_einstellungen:
     "ausgenommen: Berater, Mandant und Lohnarten des Betriebs, keine Daten der Person",
   datev_personalnummern: "personalnummer",
+  passwort_vorgaenge:
+    "passwortVorgaenge (wann ein Passwort gesetzt oder ein Link dafür erzeugt wurde und von wem, ohne den Link)",
   api_zugaenge: "zugaenge (ohne Hash und Anfang des Tokens)",
   kalender_abos: "kalender (wann ausgestellt und in welcher Sprache, ohne Hash des Tokens)",
   terminals: "ausgenommen: Tablets des Betriebs am Eingang, keine Daten der Person",
@@ -74,7 +77,8 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
   organization: "verantwortlicher",
   member: "mitgliedschaft (Spiegel in mitgliedschaften)",
   invitation: "ausgenommen: Einladungen per Mail kennt Soll nicht, es lädt per Link ein (S-106)",
-  verification: "ausgenommen: kurzlebige Codes zum Bestätigen, kein Teil der Aufzeichnungen",
+  verification:
+    "ausgenommen: kurzlebige Codes zum Bestätigen und der Hash eines offenen Links zum Zurücksetzen (er schützt das Konto), kein Teil der Aufzeichnungen",
 };
 
 /** Whether the owner's copy of someone else's Auskunft holds a table's rows, and why */
@@ -93,6 +97,7 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
   // Soll's tables (db/schema.ts)
   betriebe: frei("der eigene Betrieb als Verantwortlicher"),
   mitgliedschaften: frei("Rolle und Beginn, wie die Mitgliederliste sie zeigt"),
+  austritte: frei("letzter Tag, den der Inhaber selbst einträgt"),
   einladungen: frei("Name und Rolle, auf die der Betrieb selbst eingeladen hat"),
   pins: aus("der Inhaber setzt die PIN, Fehlversuche und Sperre sieht er sonst nirgends"),
   stempelungen: frei(
@@ -133,6 +138,7 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
   datev_personalnummern: frei(
     "Personalnummer, die der Inhaber in den Einstellungen für DATEV festlegt",
   ),
+  passwort_vorgaenge: aus("wann die Person selbst ihr Passwort ändert, sieht der Inhaber nirgends"),
   api_zugaenge: aus("Zugänge der Person zur API sieht der Inhaber sonst nirgends"),
   kalender_abos: aus("ob die Person ihre Schichten abonniert, sieht der Inhaber sonst nirgends"),
   terminals: aus("keine Daten der Person (Tablets des Betriebs)"),

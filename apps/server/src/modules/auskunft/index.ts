@@ -56,6 +56,7 @@ const zeilenVon = (
   tausch: Tauschteil,
   einladungen: { einladungId: string }[],
   zugaenge: { zugangId: string }[],
+  passwoerter: { vorgangId: string }[],
   kalender: unknown,
 ) =>
   ({
@@ -70,12 +71,14 @@ const zeilenVon = (
     schichten: arbeit.schichten.map(({ schichtId }) => ({ schichtId })),
     geraete: arbeit.geraete.map(({ geraetId }) => ({ geraetId })),
     mitgliedschaften: [{ nutzerId }],
+    austritte: [{ nutzerId }],
     pins: [{ nutzerId }],
     einladungen: einladungen.map(({ einladungId }) => ({ einladungId })),
     stundensaetze: projekt.stundensaetze.map(({ satzId }) => ({ satzId })),
     projektzeiten: projekt.projektzeiten.map(({ buchungId }) => ({ buchungId })),
     datevPersonalnummern: lohn.personalnummer === null ? [] : [{ nutzerId }],
     apiZugaenge: zugaenge.map(({ zugangId }) => ({ zugangId })),
+    passwortVorgaenge: passwoerter.map(({ vorgangId }) => ({ vorgangId })),
     kalenderAbos: kalender === null ? [] : [{ nutzerId }],
     ausweise: terminal.ausweis === null ? [] : [{ nutzerId }],
     karten: terminal.karten.map(({ karteId }) => ({ karteId })),
@@ -88,7 +91,11 @@ const zeilenVon = (
 
 /** The names of who made an entry; the sign-in itself and a deleted account by what they are */
 const namensgeber = (db: Db) => {
-  const namen = new Map<string, string>();
+  // the actors that are no account (auth/passwort.ts)
+  const namen = new Map([
+    ["anmeldung", "jemand ohne Anmeldung, etwa mit einem Link"],
+    ["betreiber", "Betreiber des Servers"],
+  ]);
   return (nutzerId: string) => {
     if (!namen.has(nutzerId))
       namen.set(nutzerId, namenVon(db, [nutzerId]).get(nutzerId) ?? "nicht mehr vorhanden");
@@ -99,7 +106,7 @@ const namensgeber = (db: Db) => {
 /** The person's own copy: complete, everything Soll keeps about them in this business */
 const eigeneAuskunft = (db: Db, betriebId: string, nutzerId: string, jetzt: number) => {
   const name = namensgeber(db);
-  const konto = kontoteil(db, betriebId, nutzerId);
+  const konto = kontoteil(db, betriebId, nutzerId, name);
   const arbeit = arbeitsteil(db, betriebId, nutzerId, name);
   const erinnerung = erinnerungsteil(db, betriebId, nutzerId);
   const projekt = projektteil(db, betriebId, nutzerId);
@@ -126,6 +133,7 @@ const eigeneAuskunft = (db: Db, betriebId: string, nutzerId: string, jetzt: numb
       tausch,
       konto.einladungen,
       konto.zugaenge,
+      konto.passwortVorgaenge,
       konto.kalender,
     ),
     name,

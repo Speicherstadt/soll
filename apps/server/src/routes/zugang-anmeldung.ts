@@ -1,5 +1,5 @@
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { mitgliedschaftVon } from "../modules/mitglieder/index.ts";
+import { aktivesMitglied } from "../modules/mitglieder/index.ts";
 import { nutzungMerken, type RatenGrenze, zugangFinden } from "../modules/zugaenge/index.ts";
 
 /** What the sign-in with a personal access token needs (S-607) */
@@ -19,6 +19,7 @@ export type Angemeldet = {
   betriebId: string;
   rolle: string;
   zugangId: string | null;
+  sitzungId: string | null;
 };
 
 /**
@@ -50,7 +51,7 @@ export const tokenAnmelden = (
   if (!gefunden.ok)
     return { ok: false, status: 401, fehler: `zugang_${gefunden.grund}`, kopf: UNGUELTIG };
   const { zugang } = gefunden;
-  const mitglied = mitgliedschaftVon(db, zugang.betriebId, zugang.nutzerId);
+  const mitglied = aktivesMitglied(db, zugang.betriebId, zugang.nutzerId, jetzt);
   if (!mitglied) return { ok: false, status: 403, fehler: "kein_mitglied" };
   if (zugang.angelegtAm < mitglied.seit)
     return { ok: false, status: 401, fehler: "zugang_ungueltig", kopf: UNGUELTIG };
@@ -69,5 +70,6 @@ export const tokenAnmelden = (
     betriebId: zugang.betriebId,
     rolle: mitglied.rolle,
     zugangId: zugang.zugangId,
+    sitzungId: null,
   };
 };

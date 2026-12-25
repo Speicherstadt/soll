@@ -33,6 +33,18 @@ const axe = async (page: Page) => {
 const weiter = (page: Page) =>
   page.getByRole("button", { name: t("einrichtung_weiter"), exact: true }).click();
 
+/** The month of the closed past is a field like any other on a phone (#186) */
+const monatsfeldAmHandy = async (page: Page) => {
+  const vorher = page.viewportSize() ?? { width: 1280, height: 720 };
+  await page.setViewportSize({ width: 412, height: 915 });
+  const abgeschlossen = page.getByRole("checkbox", { name: t("umzug_abgeschlossen_an") });
+  await abgeschlossen.check();
+  const monat = page.getByLabel(t("umzug_abgeschlossen_bis"), { exact: true });
+  expect((await monat.boundingBox())?.height).toBe(44);
+  await abgeschlossen.uncheck();
+  await page.setViewportSize(vorher);
+};
+
 /** Goes through the steps up to the takeover with the file above */
 const bisZurUebernahme = async (page: Page, pruefen = false) => {
   await expect(page.getByRole("radio", { name: "Soll-CSV" })).toBeChecked();
@@ -60,6 +72,7 @@ const bisZurUebernahme = async (page: Page, pruefen = false) => {
   // the kind of absence "Urlaub", not the column "Resturlaub" of the balances (S-708)
   await expect(page.getByLabel(/^Urlaub/)).toHaveValue("urlaub");
   if (pruefen) await axe(page);
+  if (pruefen) await monatsfeldAmHandy(page);
   await weiter(page);
   // 11:30 without a break on 2 September: shown with its norm, not changed
   await expect(page.getByText("R-04 · § 4 Satz 3 ArbZG")).toBeVisible();

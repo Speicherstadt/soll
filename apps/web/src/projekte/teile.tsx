@@ -20,7 +20,7 @@ export const Aktionen = (props: {
   archivieren: (archiviert: boolean) => void;
   entfernen: () => void;
 }) => (
-  <div class="flex justify-end gap-1">
+  <div class="flex justify-end md:gap-1">
     <Show
       when={props.archiviertAm === null}
       fallback={

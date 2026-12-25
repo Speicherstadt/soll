@@ -64,3 +64,42 @@ test("fields with their own height keep it, buttons and icons sit right @phone",
   });
   expect(versatz).toBe(0);
 });
+
+// the wider icon buttons must not take the width of the color below the name
+for (const locale of ["de", "tr", "uk"] as const)
+  test.describe(`in ${locale}`, () => {
+    test.use({ locale });
+    test("every color of an order is readable at 390 px @phone", async ({ page, isMobile }) => {
+      test.skip(!isMobile, "the color stands below the name on a phone only");
+      await page.setViewportSize({ width: 390, height: 844 });
+      await betriebAnlegen(page);
+      const { kundeId } = await senden(page, "POST", "/api/v1/projektzeit/kunden", {
+        name: "Elbhof",
+      });
+      await senden(page, "POST", "/api/v1/projektzeit/projekte", {
+        kundeId,
+        name: "Bad Elbhof",
+        farbe: "blau",
+        budgetMinuten: 2400,
+      });
+      await page.goto("/projekte");
+      const farbe = page.getByRole("row", { name: /Bad Elbhof/ }).locator("select:visible");
+      await expect(farbe).toHaveValue("blau");
+      await page.evaluate(() => document.fonts.ready);
+      const abgeschnitten = await farbe.evaluate((element) => {
+        const feld = element as HTMLSelectElement;
+        const stil = getComputedStyle(feld);
+        const stift = document.createElement("canvas").getContext("2d");
+        if (!stift) return ["no canvas"];
+        stift.font = stil.font;
+        const platz =
+          feld.clientWidth -
+          Number.parseFloat(stil.paddingInlineStart) -
+          Number.parseFloat(stil.paddingInlineEnd);
+        return [...feld.options]
+          .map((option) => option.text)
+          .filter((text) => stift.measureText(text).width > platz);
+      });
+      expect(abgeschnitten).toEqual([]);
+    });
+  });

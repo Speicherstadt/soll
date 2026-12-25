@@ -72,6 +72,24 @@ describe("the access to Haben: address and token, the token encrypted", () => {
     expect((await w.weber.anfrage(`${HB}/kontakte`)).status).toBe(200);
   });
 
+  it("never sends the token kept to another address: that one needs its own", async () => {
+    const haben = neuesHaben();
+    const w = await baustelle({ habenFetch: haben.fetch });
+    await zugangSetzen(w.weber, haben);
+    for (const adresse of [
+      "https://fremd.test",
+      "http://haben.test",
+      "https://haben.test/anders",
+    ]) {
+      const antwort = await w.weber.anfrage(`${HB}/zugang`, { method: "PUT", body: { adresse } });
+      expect(antwort.status, adresse).toBe(422);
+      expect(await json(antwort)).toEqual({ fehler: "token_fehlt" });
+    }
+    expect(await json(await w.weber.anfrage(`${HB}/zugang`))).toMatchObject({
+      zugang: { adresse: haben.basis },
+    });
+  });
+
   it("refuses an address that is no web address or carries a secret", async () => {
     const w = await baustelle();
     for (const adresse of [

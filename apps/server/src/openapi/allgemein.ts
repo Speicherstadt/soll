@@ -173,14 +173,14 @@ export const ALLGEMEIN: readonly Operation[] = [
   {
     methode: "post",
     pfad: `${V1}/einladungen`,
-    zusammenfassung: "Eine Person per Link einladen",
+    zusammenfassung: "Eine Person per Link einladen (nur mit Sitzung)",
     bereich: "Einrichtung",
     koerper: einladungen.einladenSchema,
   },
   {
     methode: "post",
     pfad: `${V1}/einladungen/liste`,
-    zusammenfassung: "Eine Liste von Personen auf einmal einladen",
+    zusammenfassung: "Eine Liste von Personen auf einmal einladen (nur mit Sitzung)",
     bereich: "Einrichtung",
     koerper: einladungen.listeSchema,
   },
@@ -193,7 +193,8 @@ export const ALLGEMEIN: readonly Operation[] = [
   {
     methode: "delete",
     pfad: `${V1}/einladungen/:einladungId`,
-    zusammenfassung: "Eine offene Einladung widerrufen; ihr Link gilt sofort nicht mehr",
+    zusammenfassung:
+      "Eine offene Einladung widerrufen; ihr Link gilt sofort nicht mehr (nur mit Sitzung)",
     bereich: "Einrichtung",
   },
   {

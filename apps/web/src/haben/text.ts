@@ -11,6 +11,7 @@ const FEHLER: Record<string, () => string> = {
   kontakt_unbekannt: m.haben_fehler_kontakt,
   abgerechnet: m.haben_fehler_abgerechnet,
   doppelt: m.haben_fehler_doppelt,
+  adresse_intern: m.haben_fehler_intern,
   nicht_erreichbar: m.haben_fehler_erreichbar,
   zugang_abgelehnt: m.haben_fehler_zugang,
   recht_fehlt: m.haben_fehler_recht,

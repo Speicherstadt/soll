@@ -4,10 +4,14 @@ import type { Db } from "../db/oeffnen.ts";
 import { pruefwertEinesMonats } from "../modules/arbeitszeit/index.ts";
 import { betriebLesen } from "../modules/betrieb/index.ts";
 import { namenVon } from "../modules/mitglieder/index.ts";
+import { jeAdresse } from "./passwort.ts";
 
 export const pruefSchema = z
   .object({ betriebId: z.string().min(1).max(100), pruefwert: z.string().min(1).max(500) })
   .strict();
+
+/** Each check recomputes a month without a sign-in; an inspector with a pile of sheets stays below */
+const PRUEFUNGEN_JE_MINUTE = 60;
 
 /**
  * The check page's API, without sign-in (S-306, docs/plan.md "Prüfseite"): a person, also one who
@@ -17,7 +21,7 @@ export const pruefSchema = z
  * closed months by switching working time off.
  */
 export const pruefRouten = (db: Db, now: () => number) =>
-  new Hono().post("/", async (c) => {
+  new Hono().post("/", jeAdresse(now, PRUEFUNGEN_JE_MINUTE), async (c) => {
     const eingabe = pruefSchema.safeParse(await c.req.json().catch(() => null));
     if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
     const betrieb = betriebLesen(db, eingabe.data.betriebId);

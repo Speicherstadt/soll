@@ -11,7 +11,7 @@ import {
   type TerminalSchluessel,
   uidNormalisieren,
 } from "../modules/terminal/index.ts";
-import { type Anfrage, recht } from "./kontext.ts";
+import { type Anfrage, nurSitzung, recht } from "./kontext.ts";
 import { kontextVon } from "./stempel-antwort.ts";
 
 const uid = z
@@ -74,7 +74,7 @@ export const kartenRouten = (
           .sort((a, b) => a.name.localeCompare(b.name, "de")),
       });
     })
-    .post("/", async (c) => {
+    .post("/", nurSitzung, async (c) => {
       const eingabe = karteSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       const mitglied = aktivesMitglied(db, c.get("betriebId"), eingabe.data.nutzerId, jetzt());
@@ -90,7 +90,7 @@ export const kartenRouten = (
       if (!ergebnis.ok) return c.json({ fehler: "karte_vergeben" }, 409);
       return c.json({ karteId: ergebnis.karteId }, 201);
     })
-    .delete("/:karteId", (c) =>
+    .delete("/:karteId", nurSitzung, (c) =>
       karteEntziehen(db, schreibDb, kontextVon(c, jetzt), c.req.param("karteId"))
         ? c.body(null, 204)
         : c.json({ fehler: "unbekannt" }, 404),

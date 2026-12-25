@@ -109,6 +109,11 @@ const Ergebnis = (props: { pruefung: Pruefung }) => {
   );
 };
 
+const fehlerText = (status: number) => {
+  if (status === 0) return m.fehler_netz();
+  return status === 429 ? m.fehler_zu_viele() : m.pruefen_fehler();
+};
+
 /**
  * Prüfseite (S-306): a person, also one who left, or an inspector types the Prüfwert of a time sheet
  * and learns whether the month is still as it was closed. Open without signing in (docs/plan.md).
@@ -127,7 +132,7 @@ const PruefSeite = () => {
         pruefwert: String(daten.get("pruefwert") ?? "").trim(),
       },
     });
-    setFehler(antwort.ok ? "" : antwort.status === 0 ? m.fehler_netz() : m.pruefen_fehler());
+    setFehler(antwort.ok ? "" : fehlerText(antwort.status));
     setPruefung(antwort.ok ? antwort.daten : null);
   };
   return (

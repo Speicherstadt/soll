@@ -26,8 +26,8 @@ const server = Bun.spawn(
       SOLL_URL: "http://localhost:5178",
       // imports from Clockodo fetch from its stand-in (S-703), never from Clockodo itself
       SOLL_CLOCKODO_API: "http://127.0.0.1:28211/api",
-      // imports from Kimai fetch from its stand-in on this machine (S-705), allowed by its origin
-      SOLL_IMPORT_ALLOWED_ORIGINS: "http://127.0.0.1:28213",
+      // Kimai (S-705) and Haben (S-606) are stand-ins on this machine, allowed by their origins
+      SOLL_IMPORT_ALLOWED_ORIGINS: "http://127.0.0.1:28213,http://127.0.0.1:28210",
       // imports from Personio fetch from its stand-in (S-704), never from api.personio.de
       SOLL_PERSONIO_API: "http://127.0.0.1:28214",
       // imports from MOCO fetch from its stand-in, never from mocoapp.com

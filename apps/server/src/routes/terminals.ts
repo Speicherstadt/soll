@@ -15,7 +15,7 @@ import {
   terminalsVon,
   terminalWiderrufen,
 } from "../modules/terminal/index.ts";
-import { type Anfrage, recht } from "./kontext.ts";
+import { type Anfrage, nurSitzung, recht } from "./kontext.ts";
 import { kontextVon } from "./stempel-antwort.ts";
 
 export const kopplungSchema = z.object({ name: z.string().trim().min(1).max(80) }).strict();
@@ -51,22 +51,22 @@ export const terminalRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
         }));
       return c.json({ personen });
     })
-    .post("/geraete", async (c) => {
+    .post("/geraete", nurSitzung, async (c) => {
       const eingabe = kopplungSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       return c.json(kopplungAnlegen(schreibDb, kontextVon(c, jetzt), eingabe.data.name), 201);
     })
-    .delete("/geraete/:terminalId", (c) =>
+    .delete("/geraete/:terminalId", nurSitzung, (c) =>
       terminalWiderrufen(db, schreibDb, kontextVon(c, jetzt), c.req.param("terminalId"))
         ? c.body(null, 204)
         : c.json({ fehler: "unbekannt" }, 404),
     )
-    .post("/geraete/:terminalId/entsperren", (c) =>
+    .post("/geraete/:terminalId/entsperren", nurSitzung, (c) =>
       terminalEntsperren(db, schreibDb, kontextVon(c, jetzt), c.req.param("terminalId"))
         ? c.body(null, 204)
         : c.json({ fehler: "unbekannt" }, 404),
     )
-    .post("/ausweise/:nutzerId", (c) => {
+    .post("/ausweise/:nutzerId", nurSitzung, (c) => {
       const nutzerId = c.req.param("nutzerId");
       const mitglied = aktivesMitglied(db, c.get("betriebId"), nutzerId, jetzt());
       if (!mitglied || !darf(mitglied.rolle, "stempeln"))
@@ -76,7 +76,7 @@ export const terminalRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
         201,
       );
     })
-    .delete("/ausweise/:nutzerId", (c) =>
+    .delete("/ausweise/:nutzerId", nurSitzung, (c) =>
       ausweisEntziehen(db, schreibDb, kontextVon(c, jetzt), c.req.param("nutzerId"))
         ? c.body(null, 204)
         : c.json({ fehler: "unbekannt" }, 404),

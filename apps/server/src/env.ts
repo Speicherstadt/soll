@@ -82,7 +82,7 @@ const envSchema = betriebsSchema
       .url({ protocol: /^https?$/ })
       .optional()
       .transform((url) => url?.replace(/\/+$/, "")),
-    // origins an import may call although http or private (S-705): a Kimai in the own network
+    // origins an import or the link to Haben may call although http or private (S-705, S-606)
     SOLL_IMPORT_ALLOWED_ORIGINS: z.string().optional(),
     // who may create an account without an invitation; "zu" still lets an empty instance start
     SOLL_REGISTRIERUNG: z.enum(["offen", "zu"]).default("offen"),
@@ -125,7 +125,7 @@ export type Env = {
   /** Stand-ins for Toggl Track and Clockify, or null for their real addresses (S-707) */
   togglApi: string | null;
   clockifyApi: string | null;
-  /** Origins an import may call although http or private (S-705) */
+  /** Origins an import or the link to Haben may call although http or private (S-705, S-606) */
   importErlaubt: ReadonlySet<string>;
   /** Whether anyone may create an account, not only the first and the invited (SOLL_REGISTRIERUNG) */
   registrierungOffen: boolean;

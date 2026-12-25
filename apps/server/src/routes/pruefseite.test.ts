@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { CLIENT_IP_HEADER } from "../auth/client-ip.ts";
+import { TEST_URL } from "../test-server.ts";
 import { abgeschlossen, JETZT, pruefen, um } from "./monat-testhilfen.ts";
 
 describe("the check page", () => {
@@ -100,5 +102,22 @@ describe("the check page", () => {
     expect((await pruefen(server, mia.betriebId, "hallo")).ergebnis).toBe("unlesbar");
     const leer = await server.browser().anfrage("/api/v1/pruefen", { body: { betriebId: "x" } });
     expect(leer.status).toBe(400);
+  });
+});
+
+describe("the check page's limit", () => {
+  it("answers one address 60 times a minute, others go on", async () => {
+    const { server, jonas } = await abgeschlossen();
+    const fragen = (ip: string) =>
+      server.app.request(`${TEST_URL}/api/v1/pruefen`, {
+        method: "POST",
+        headers: { "content-type": "application/json", [CLIENT_IP_HEADER]: ip },
+        body: JSON.stringify({ betriebId: jonas.betriebId, pruefwert: "geraten" }),
+      });
+    for (let i = 0; i < 60; i++) expect((await fragen("203.0.113.7")).status).toBe(200);
+    const zuViel = await fragen("203.0.113.7");
+    expect(zuViel.status).toBe(429);
+    expect(Number(zuViel.headers.get("retry-after"))).toBeGreaterThan(0);
+    expect((await fragen("203.0.113.8")).status).toBe(200);
   });
 });

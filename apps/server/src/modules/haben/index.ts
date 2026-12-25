@@ -1,5 +1,6 @@
 export { adresseNormalisieren } from "./adresse.ts";
 export type { HabenFehler } from "./haben-api.ts";
+export { habenHolen } from "./holen.ts";
 export { habenKontakte, type Kontakt, kontaktVerbinden } from "./kontakte.ts";
 export type { Stand, UebergabeStand } from "./stand.ts";
 export {

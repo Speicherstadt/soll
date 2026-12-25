@@ -605,7 +605,7 @@ Die Fälle ohne Angabe der Reaktionszeit haben eine Reaktionszeit von 30 min ode
 | geändert nach einer offenen Schicht | Kommen am Mo 2.11. offen, Mo 16.11. vollständig erfasst, Gehen am Mo 30.11. geändert | 16.11. als nachgetragen gekennzeichnet | R-13, Regel |
 | Branche | Vollzeit in einer Gaststätte, offen am 10.11. | Verstoß „Aufzeichnung verspätet“ | § 17 Abs. 1 Satz 1 MiLoG; § 2a Abs. 1 Nr. 2 SchwarzArbG |
 | andere Branche | Vollzeit, Betrieb in keiner Branche des § 2a SchwarzArbG, offen am 10.11. | nur R-01 | § 17 Abs. 1 Satz 1 MiLoG |
-| Branche nicht eingestellt | Vollzeit, Branche am Betrieb nicht eingestellt, offen am 10.11. | Verstoß „Aufzeichnung verspätet“ | nie weniger streng als das Gesetz (BAULISTE.md, S-204) |
+| Branche nicht eingestellt | Vollzeit, Branche am Betrieb nicht eingestellt, offen am 10.11. | Verstoß „Aufzeichnung verspätet“ | nie weniger streng als das Gesetz |
 | Zeitumstellung | Arbeitstag Mo 19.10.2026, noch offen am Di 27.10. um 0:00 (MEZ, nach dem 25.10.) | Verstoß „Aufzeichnung verspätet“ | § 17 Abs. 1 Satz 1 MiLoG |
 
 Ob ein Tag rechtzeitig aufgezeichnet ist, entscheidet sein Stand zum Ablauf der Frist: Jede
@@ -645,7 +645,7 @@ Pflicht.
 | Nachtzuschlag | 590,00 € und 7,70 € Nachtzuschlag für 43 h | Verstoß „unter dem Mindestlohn“, es fehlen 7,70 € | BAG, 25.05.2016, 5 AZR 135/16 |
 | Jahreswechsel | Dezember 2026: Nachtschicht 31.12. 22:00 bis 1.1. 6:00 zu 13,90 € je Stunde, Mindestlohn 2027 14,60 € | Verstoß „unter dem Mindestlohn“: 120 min zu 13,90 €, 360 min zu 14,60 €, es fehlen 4,20 € | § 1 Abs. 2 MiLoG; MiLoV5 |
 | Ausnahme | Auszubildender, 500,00 € für 43 h | kein Befund | § 22 Abs. 3 MiLoG |
-| Ausnahme endet im Monat | langzeitarbeitslos, Ausnahme bis 15.11., 500,00 € für 43 h | Verstoß „unter dem Mindestlohn“: der Monat wird ganz geprüft | § 22 Abs. 4 MiLoG; nie weniger streng als das Gesetz (BAULISTE.md, S-204) |
+| Ausnahme endet im Monat | langzeitarbeitslos, Ausnahme bis 15.11., 500,00 € für 43 h | Verstoß „unter dem Mindestlohn“: der Monat wird ganz geprüft | § 22 Abs. 4 MiLoG; nie weniger streng als das Gesetz |
 | Ausnahme ohne Ende | langzeitarbeitslos ohne Ende der Ausnahme, 500,00 € für 43 h | Verstoß „unter dem Mindestlohn“ | § 22 Abs. 4 MiLoG („in den ersten sechs Monaten“) |
 | Ausnahme Jugendliche ohne Ende | Jugendlicher ohne Berufsabschluss ohne Ende der Ausnahme, 500,00 € für 43 h | Verstoß „unter dem Mindestlohn“ | § 22 Abs. 2 MiLoG mit § 2 Abs. 1 und 2 JArbSchG: nur bis zum 18. Geburtstag |
 

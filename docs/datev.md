@@ -178,6 +178,5 @@ Deshalb folgt das Format öffentlichen Dateien, die LODAS und Lohn und Gehalt ei
 - huskycare/odoo_german_wage_supplements, `hr_attendance_export.py`: Kopf und Tabelle;
 - replikativ/kontor, `payroll_de_datev/emit.clj`: CR LF, Feldtrennzeichen.
 
-Ein Testimport bei einer Steuerberatung steht unter den Schritten für Menschen in der
-[Bauliste](https://github.com/Speicherstadt/soll/blob/main/BAULISTE.md); bis dahin ist der Export
-gegen diese Quellen gebaut, nicht gegen das Handbuch selbst.
+Ein Testimport bei einer Steuerberatung steht noch aus; bis dahin ist der Export gegen diese Quellen
+gebaut, nicht gegen das Handbuch selbst.

@@ -10,7 +10,7 @@ description: >-
 Soll ist ein Monorepo mit Bun-Workspaces. Wie ein Beitrag entsteht, steht unter
 [Mitwirken](mitwirken.md), was Agenten zusätzlich beachten, in
 [AGENTS.md](https://github.com/Speicherstadt/soll/blob/main/AGENTS.md), was als Nächstes gebaut
-wird, in der [Bauliste](https://github.com/Speicherstadt/soll/blob/main/BAULISTE.md). Wie gebaut
+wird, im [Board](https://github.com/orgs/Speicherstadt/projects/11). Wie gebaut
 wird, steht unten unter [Konventionen](#konventionen), worauf sich Details stützen, unter
 [Quellen](#quellen).
 
@@ -373,8 +373,8 @@ Array.from; ein leeres `{} as …`, das später `Object.assign` oder Zuweisungen
   Yusuf in Schichten; Olena und Piotr im Minijob). Adressen unter `.test`.
 - Bildschirmgrößen: Desktop ab `md` (768 px), Handys ein Bildschirm nach dem anderen mit Tab-Leiste,
   das Terminal auf einem Tablet quer (1280 × 800).
-- Die Übersetzungen nach `tr`, `pl`, `uk` und `ar` schreibt der Loop selbst; Muttersprachler prüfen
-  sie später (Bauliste, „Schritte für Menschen“).
+- Die Übersetzungen nach `tr`, `pl`, `uk` und `ar` schreiben Agenten; die Prüfung durch
+  Muttersprachler steht noch aus.
 
 ## Quellen { #quellen }
 

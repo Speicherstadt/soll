@@ -56,7 +56,7 @@ describe("checking the norms", () => {
     expect(stand[0]?.zustand).toBe("geaendert");
   });
 
-  it("treats a norm without a hash as no state yet: no finding, and --schreiben takes the hash over", async () => {
+  it("treats a norm without a hash as no state yet, and --schreiben takes the hash over", async () => {
     const { ergebnis, stand } = await pruefeNormen(
       [norm("")],
       REGELN,

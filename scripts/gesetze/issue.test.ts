@@ -93,6 +93,19 @@ describe("the one issue of the Gesetzeswächter", () => {
     expect(api.schreibend[1]?.daten).toEqual({ title: TITEL, body: issueText([norm, lohn]) });
   });
 
+  it("names in the comment what an open issue listed and the run no longer has", async () => {
+    const api = githubImSpeicher({
+      issues: [{ number: 7, title: TITEL, body: issueText([norm, lohn]) }],
+    });
+    const blind: Befund = { schluessel: "normen-nicht-erreicht", titel: "Blind", text: "…" };
+    await issueAbgleichen(api.gh, REPO, [blind, lohn]);
+    const kommentar = api.schreibend[0]?.daten as { body: string } | undefined;
+    const [jetzt, weg] = (kommentar?.body ?? "").split("Nicht mehr dabei");
+    expect(jetzt).toContain("- Blind\n- Mindestlohn 2028 nicht hinterlegt");
+    expect(weg).toContain("- § 3 ArbZG geändert");
+    expect(weg).not.toContain("Mindestlohn");
+  });
+
   it("opens no issue and calls no API when nothing changed", async () => {
     const gh: GitHub = async () => {
       throw new Error("nicht erwartet");

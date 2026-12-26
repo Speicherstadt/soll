@@ -98,6 +98,36 @@ export async function pruefeNormen(
   };
 }
 
+/**
+ * What keeps the watch itself from seeing a change: most norms not reached, or a norm without a hash
+ * to compare with. Findings, not warnings: a run that sees nothing must not look like one that found
+ * nothing. The texts hold no counts, so the same trouble does not comment on the issue every week.
+ */
+export const blind = (stand: readonly NormStand[]): Befund[] => {
+  const nichtErreicht = stand.filter((s) => s.zustand === "fehler").length;
+  const ohneStand = stand.filter((s) => s.norm.sha256 === "").map((s) => s.norm.norm);
+  return [
+    ...(nichtErreicht > stand.length / 2
+      ? [
+          {
+            schluessel: "normen-nicht-erreicht",
+            titel: "Die meisten Normen sind nicht erreichbar",
+            text: `Die meisten Abrufe von gesetze-im-internet.de sind gescheitert (Gründe im Lauf unter „Warnungen“). Solange das so ist, bemerkt er keine Gesetzesänderung.\n\nZu tun: \`bun run gesetze\` auf einem eigenen Rechner ausführen und die Befunde von dort bearbeiten. Dieses Issue offen lassen, bis der Workflow die Seite wieder erreicht. Schritte: ${DOKU}`,
+          },
+        ]
+      : []),
+    ...(ohneStand.length > 0
+      ? [
+          {
+            schluessel: "normen-ohne-stand",
+            titel: "Normen ohne Stand",
+            text: `Diese Normen haben keinen Hash in scripts/gesetze/normen.json, eine Änderung fiele nicht auf: ${ohneStand.join(", ")}.\n\nZu tun: den Text mit den Regeln vergleichen, die ihn nennen, und den Hash übernehmen (\`bun run gesetze --schreiben\`). Schritte: ${DOKU}`,
+          },
+        ]
+      : []),
+  ];
+};
+
 /** The watch list with the current hashes; a norm that could not be read keeps its old one */
 export const mitAktuellenHashes = (stand: readonly NormStand[]): Norm[] =>
   stand.map(({ norm, sha256 }) => ({ ...norm, sha256: sha256 ?? norm.sha256 }));

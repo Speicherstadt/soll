@@ -3,7 +3,7 @@ name: Gesetzeswächter
 # Watches the norms Soll relies on (scripts/gesetze/normen.json: SHA-256 of the normalised text on
 # gesetze-im-internet.de) and the yearly values in packages/arbeitszeit. Opens or
 # updates one issue with the label "gesetzeswaechter" listing every finding; no finding, no issue. A
-# source that does not answer is only a warning. After firsttris/haben, .github/workflows/jahreswerte.yml.
+# source that does not answer is a warning, most of them a finding. After firsttris/haben, .github/workflows/jahreswerte.yml.
 # What to do with a finding: docs/gesetzeswaechter.md.
 on:
   schedule:

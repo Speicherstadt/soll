@@ -62,21 +62,21 @@ describe("a run of the Gesetzeswächter", () => {
 
   it("reports that it is blind when most norms do not answer, the same way every week", async () => {
     const HASH = "0".repeat(64);
-    const drei = ["3", "4", "5"].map((p) => norm(`arbzg-${p}`, p, HASH));
+    const vier = ["3", "4", "5", "6"].map((p) => norm(`arbzg-${p}`, p, HASH));
     const ohne = (...stumm: string[]) =>
       Object.fromEntries(
-        ["3", "4", "5"].map((p) => [
+        ["3", "4", "5", "6"].map((p) => [
           `${GII}/arbzg/__${p}.html`,
           stumm.includes(p) ? antwort(503) : seite,
         ]),
       );
     const befund = async (...stumm: string[]) =>
-      (await lauf("2026-11-21", drei, ohne(...stumm))).ergebnis.befunde.find(
+      (await lauf("2026-11-21", vier, ohne(...stumm))).ergebnis.befunde.find(
         (b) => b.schluessel === "normen-nicht-erreicht",
       );
-    expect(await befund("3")).toBeUndefined();
-    expect(await befund("3", "4")).toBeDefined();
-    expect(await befund("3", "4", "5")).toEqual(await befund("3", "4"));
+    expect(await befund("3", "4")).toBeUndefined();
+    expect(await befund("3", "4", "5")).toBeDefined();
+    expect(await befund("3", "4", "5", "6")).toEqual(await befund("3", "4", "5"));
   });
 
   it("names in the report a norm that could not be fetched yet and has no state", async () => {

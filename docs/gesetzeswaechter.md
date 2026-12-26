@@ -71,7 +71,7 @@ Warnung im Lauf.
 
 Alle Befunde eines Laufs stehen in **einem** Issue mit dem Label `gesetzeswaechter`. Ist es schon
 offen und die Befunde sind dieselben, passiert nichts; haben sie sich geändert, bekommt es einen
-Kommentar und den neuen Text. Ohne Befund entsteht kein Issue. Der Workflow braucht dafür nur den
+Kommentar und den neuen Text; der Kommentar nennt auch, was nicht mehr dabei ist. Ohne Befund entsteht kein Issue. Der Workflow braucht dafür nur den
 `GITHUB_TOKEN` mit `issues: write`.
 
 ## Was dann zu tun ist
@@ -86,13 +86,15 @@ Kommentar und den neuen Text. Ohne Befund entsteht kein Issue. Der Workflow brau
 3. **Neue MiLoV**: Mindestlohn und Minijob-Grenze eintragen und § 1 der neuen Verordnung in
    `normen.json` aufnehmen.
 4. **Normen nicht erreichbar**: `bun run gesetze` auf einem eigenen Rechner ausführen und dessen Befunde
-   bearbeiten.
+   bearbeiten. Das Issue offen lassen, bis der Workflow die Seite wieder erreicht: Sonst öffnet er jede
+   Woche ein neues.
 5. **Normen ohne Stand**: den Text lesen, mit den Regeln vergleichen und den Hash übernehmen.
-6. Das Issue schließen. Besteht ein Befund beim nächsten Lauf noch, öffnet der Workflow ein neues.
+6. Das Issue schließen, wenn kein Befund mehr besteht; der Workflow schließt es nicht selbst. Besteht ein Befund beim nächsten Lauf noch, öffnet der Workflow ein neues.
 
 Hashes übernehmen: lokal mit `bun run gesetze --schreiben`, oder aus dem Artefakt
 `gesetze-stand` des letzten Laufs, das `normen.json` mit den Hashes dieses Laufs enthält. Der
-erste Stand stammt aus dem Lauf vom 30. November 2026; der vom 23. November ergab dieselben Hashes.
+erste Stand stammt aus dem Lauf vom 30. November 2026; der vom 23. November
+ergab für seine 73 Normen dieselben Hashes (§ 147 AO kam danach dazu).
 
 ## Lokal
 

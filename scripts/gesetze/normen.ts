@@ -112,7 +112,7 @@ export const blind = (stand: readonly NormStand[]): Befund[] => {
           {
             schluessel: "normen-nicht-erreicht",
             titel: "Die meisten Normen sind nicht erreichbar",
-            text: `gesetze-im-internet.de hat dem Workflow auf die meisten Abrufe nicht geantwortet (Gründe im Lauf unter „Warnungen“). Solange das so ist, bemerkt er keine Gesetzesänderung.\n\nZu tun: \`bun run gesetze\` auf einem eigenen Rechner ausführen und die Befunde von dort bearbeiten. Schritte: ${DOKU}`,
+            text: `Die meisten Abrufe von gesetze-im-internet.de sind gescheitert (Gründe im Lauf unter „Warnungen“). Solange das so ist, bemerkt er keine Gesetzesänderung.\n\nZu tun: \`bun run gesetze\` auf einem eigenen Rechner ausführen und die Befunde von dort bearbeiten. Dieses Issue offen lassen, bis der Workflow die Seite wieder erreicht. Schritte: ${DOKU}`,
           },
         ]
       : []),

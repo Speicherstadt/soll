@@ -6,7 +6,7 @@ import { offlineSchlange } from "../offline/schlange.ts";
 import { m } from "../paraglide/messages.js";
 import { ruhe } from "../rahmen/ruhe.ts";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
-import { TAG_AENDERT, tagQuelle } from "./quelle.ts";
+import { betriebVeraltet, TAG_AENDERT, tagQuelle } from "./quelle.ts";
 
 /** How long a tap waits for the server before the stamp shows as waiting and the buttons go on */
 const GEDULD_MS = 3_000;
@@ -36,6 +36,7 @@ export const heuteStempeln = () => {
 
   /** What a stamp changes: the day (here and on Zeiten) and its month */
   const neuLaden = async () => {
+    betriebVeraltet(client);
     await Promise.all(TAG_AENDERT.map((queryKey) => client.invalidateQueries({ queryKey })));
   };
   // what waits from before (another visit, another tab) goes out once Heute shows

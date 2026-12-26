@@ -1590,5 +1590,18 @@
   "passkey_entfernt": "“{name}” kaldırıldı.",
   "anmelden_passkey": "Geçiş anahtarıyla giriş yap",
   "anmelden_passkey_abgebrochen": "Geçiş anahtarı kullanılmadı. Şifrenle de giriş yapabilirsin.",
-  "anmelden_passkey_unbekannt": "Soll bu geçiş anahtarını artık tanımıyor. Şifrenle giriş yap."
+  "anmelden_passkey_unbekannt": "Soll bu geçiş anahtarını artık tanımıyor. Şifrenle giriş yap.",
+  "betrieb_heute_titel": "Bugün işletmede",
+  "betrieb_todo_titel": "Yapılacaklar",
+  "betrieb_todo_nichts": "Yapılacak bir şey yok.",
+  "betrieb_todo_offen": "Açık kayıtlar ({anzahl})",
+  "betrieb_todo_befunde": "Son 7 günün bulguları ({anzahl})",
+  "betrieb_todo_antraege": "Açık izin talepleri: {anzahl}",
+  "betrieb_todo_unbestaetigt": "{monat} için onay vermeyen kişi: {anzahl}",
+  "betrieb_stand_arbeitet": "{zeit} saatinden beri çalışıyor",
+  "betrieb_stand_pause": "{zeit} saatinden beri molada",
+  "betrieb_stand_gegangen": "{zeit} saatinde çıktı",
+  "betrieb_stand_abwesend": "Yok",
+  "betrieb_stand_erwartet": "{zeit} için planlandı, henüz gelmedi",
+  "betrieb_todo_weitere": "{anzahl} kayıt daha"
 }

@@ -1590,5 +1590,18 @@
   "passkey_entfernt": "“{name}” has been removed.",
   "anmelden_passkey": "Sign in with a passkey",
   "anmelden_passkey_abgebrochen": "No passkey was used. Your password works too.",
-  "anmelden_passkey_unbekannt": "Soll no longer knows this passkey. Sign in with your password."
+  "anmelden_passkey_unbekannt": "Soll no longer knows this passkey. Sign in with your password.",
+  "betrieb_heute_titel": "Today at work",
+  "betrieb_todo_titel": "To do",
+  "betrieb_todo_nichts": "Nothing to do.",
+  "betrieb_todo_offen": "Open clockings ({anzahl})",
+  "betrieb_todo_befunde": "Findings of the last 7 days ({anzahl})",
+  "betrieb_todo_antraege": "Open absence requests: {anzahl}",
+  "betrieb_todo_unbestaetigt": "People without confirmation for {monat}: {anzahl}",
+  "betrieb_stand_arbeitet": "Clocked in since {zeit}",
+  "betrieb_stand_pause": "On break since {zeit}",
+  "betrieb_stand_gegangen": "Left at {zeit}",
+  "betrieb_stand_abwesend": "Absent",
+  "betrieb_stand_erwartet": "Planned from {zeit}, not here yet",
+  "betrieb_todo_weitere": "{anzahl} more"
 }

@@ -220,7 +220,7 @@ Ladern aus Effekt und Signal:
   Wiederholen, Abfragen auch offline (sie kommen als „kein Netz“ zurück), kein Neuladen bei Fokus
   oder Netzwechsel, weil ein Terminal den Fokus ständig wechselt. Nur der Tag auf Heute und unter
   Zeiten (`zeiten/quelle.ts`) lädt neu, sobald die App wieder zu sehen ist, damit ein Stempel vom
-  Terminal erscheint, und nach einem Laden ohne Netz, sobald das Netz zurück ist, sonst alle 15
+  Terminal erscheint („Heute im Betrieb“ ebenso, `zeiten/imBetrieb.tsx`), und nach einem Laden ohne Netz, sobald das Netz zurück ist, sonst alle 15
   Sekunden; das Terminal selbst fragt ihn nie ab. Der Cache gehört einer Person in
   einem Betrieb; beim Abmelden oder Wechsel leert ihn `sitzung.ts`.
 - Die Offline-Warteschlange von Heute (`apps/web/src/offline/`) bleibt eigen; nach dem

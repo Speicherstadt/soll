@@ -71,6 +71,8 @@ Bereich.
 Abwesenheit, Mehr. Zeiten hat mit dem Modul Arbeitszeit einen festen Platz; fehlt der Dienstplan,
 rückt Projekte nach. Höchstens fünf Einträge.
 „Heute“ zeigt den Stempelknopf, die laufende Zeit, Soll und Ist des Tages und den nächsten Befund.
+Inhaber und Planer sehen darunter „Zu tun“ (Befunde mit Norm) und „Heute im Betrieb“, nach Namen, ohne
+Rangfolge und Kennzahlen je Person.
 Berührungsziele mindestens 44 px. In der Liste der Buchungen steht gestempelte Zeit ohne Buchung als
 Zeile in `--muted-foreground` mit dem umrandeten Knopf „Buchen“: ein Angebot, kein Befund, also ohne
 Farbe und Icon.

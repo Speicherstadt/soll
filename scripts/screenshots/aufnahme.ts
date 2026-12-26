@@ -131,6 +131,9 @@ const schrittAusfuehren = async (u: Umgebung, seite: Page, schritt: Schritt) => 
     if (!u.stand.pruefwert) throw new Error("the demo closed no month for the Prüfseite");
     await seite.getByLabel(text(u.texte, "pruefen_wert")).fill(u.stand.pruefwert.pruefwert);
     await seite.getByRole("button", { name: text(u.texte, "pruefen_knopf") }).click();
+  } else if ("zeigen" in schritt) {
+    const stelle = seite.getByText(festerTeil(text(u.texte, schritt.zeigen))).first();
+    await stelle.evaluate((element) => element.scrollIntoView());
   } else {
     await seite
       .getByText(festerTeil(text(u.texte, schritt.warten)))

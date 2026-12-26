@@ -27,10 +27,14 @@ export const behalten = <T>(neu: Antwort<T>, vorher: Abgefragt<T> | undefined): 
  * keeps the data last loaded through a failed load again. Without a resource (nothing chosen yet)
  * nothing is asked; such a read waits, so it belongs behind a `Show`.
  */
-export const abfrage = <T>(ressource: () => Ressource<T> | null) =>
+export const abfrage = <T>(
+  ressource: () => Ressource<T> | null,
+  optionen: { refetchOnWindowFocus?: boolean } = {},
+) =>
   useQuery(() => {
     const r = ressource();
     return {
+      ...optionen,
       queryKey: r?.schluessel ?? ["-"],
       queryFn: r
         ? async ({ client, queryKey }: { client: QueryClient; queryKey: readonly unknown[] }) =>

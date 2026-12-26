@@ -82,7 +82,9 @@ describe("the screens of the screenshots", () => {
     for (const b of BILDSCHIRME) {
       expect(festerTeil(texte[b.titel] ?? ""), b.titel).not.toBe("");
       for (const s of b.schritte ?? [])
-        if (typeof s === "object") expect(texte[s.warten], s.warten).toBeDefined();
+        if (typeof s === "object")
+          for (const schluessel of Object.values(s))
+            expect(texte[schluessel], schluessel).toBeDefined();
     }
     expect(festerTeil("Monatsabschluss {monat} · {name}")).toBe("Monatsabschluss");
   });

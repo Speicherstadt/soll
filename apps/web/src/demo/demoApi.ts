@@ -21,7 +21,7 @@ import {
   heuteTag,
 } from "./demoDaten.ts";
 import { demoDienstplanGet, demoDienstplanWrite } from "./demoDienstplan.ts";
-import { demoAbschliessen, demoUebersicht } from "./demoMonat.ts";
+import { demoAbschliessen, demoHeute, demoUebersicht } from "./demoMonat.ts";
 import { demoPasskeys, demoPasskeyWrite } from "./demoPasskeys.ts";
 import { demoStoppuhr } from "./demoStoppuhr.ts";
 
@@ -232,6 +232,7 @@ const getAntwort = (pfad: string, query: URLSearchParams): unknown => {
     return { modelle: DEMO_MODELLE } satisfies Daten<R["modelle"]>;
   if (pfad === "/api/v1/arbeitszeit/sollquellen")
     return { quellen: [], fruehestens: null } satisfies Daten<R["sollquellen"]>;
+  if (pfad === "/api/v1/arbeitszeit/heute") return demoHeute();
   if (pfad === "/api/v1/arbeitszeit/tag") return tagDaten(query.get("datum") ?? heuteTag());
   if (pfad === "/api/v1/arbeitszeit/monat") return monatDaten(query.get("monat") ?? "2026-11");
   if (pfad === "/api/v1/arbeitszeit/monat/uebersicht")

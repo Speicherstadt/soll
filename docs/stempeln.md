@@ -78,6 +78,26 @@ Schichtende fehlende gesetzliche Ruhepausen (§ 4 ArbZG) ab, ohne die Arbeitszei
 6- bzw. 9-Stunden-Grenze zu kürzen. Die abgezogenen Minuten stehen transparent am Tag und am Monat;
 eine nicht gestempelte Pause wird trotzdem als Befund gemeldet ([R-04](regeln.md)).
 
+## Heute im Betrieb
+
+Inhaber und Planer sehen unter **Heute**, unter Stempeluhr und Stoppuhr, den ganzen Betrieb:
+
+![„Heute“ der Inhaberrolle: „Zu tun“ und daneben „Heute im Betrieb“ mit dem Stand jeder Person](assets/screenshots/heute-betrieb-light-desktop.png#only-light)
+![„Heute“ der Inhaberrolle: „Zu tun“ und daneben „Heute im Betrieb“ mit dem Stand jeder Person](assets/screenshots/heute-betrieb-dark-desktop.png#only-dark)
+
+- **Heute im Betrieb** nennt jede Person, die stempelt, nach Namen: eingestempelt seit, in Pause seit,
+  gegangen um, abwesend (ohne die Art, die eine Krankheit verraten könnte), geplant laut
+  veröffentlichtem Dienstplan, aber noch nicht da, oder nicht eingestempelt. Ein Tipp auf den Namen
+  öffnet **Zeiten** der Person.
+- **Zu tun** nennt offene Stempelungen aus diesem und dem vorigen Monat, Befunde der letzten sieben
+  Tage, offene Anträge auf Abwesenheit und wie viele Personen den vorigen Monat noch nicht bestätigt
+  haben. Jeder Eintrag führt zur Stelle.
+
+Die Übersicht zeigt nur, was diese Rollen unter **Zeiten**, **Dienstplan** und **Abwesenheiten**
+ohnehin sehen, ohne Verlauf, Rangliste
+oder Kennzahlen je Person. Es gibt sie nur mit dem Modul Arbeitszeit. Für Betriebe mit Betriebsrat
+steht sie in der [Betriebsvereinbarung](betriebsvereinbarung.md).
+
 ## Ohne Netz
 
 Im Keller, auf der Baustelle oder im Funkloch stempelt Soll trotzdem. Jeder Tipp landet zuerst auf

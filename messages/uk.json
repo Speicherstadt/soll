@@ -1590,5 +1590,18 @@
   "passkey_entfernt": "«{name}» видалено.",
   "anmelden_passkey": "Увійти з ключем доступу",
   "anmelden_passkey_abgebrochen": "Ключ доступу не використано. Можна ввійти і з паролем.",
-  "anmelden_passkey_unbekannt": "Soll більше не знає цього ключа доступу. Увійди з паролем."
+  "anmelden_passkey_unbekannt": "Soll більше не знає цього ключа доступу. Увійди з паролем.",
+  "betrieb_heute_titel": "Сьогодні на роботі",
+  "betrieb_todo_titel": "Треба зробити",
+  "betrieb_todo_nichts": "Нічого робити не потрібно.",
+  "betrieb_todo_offen": "Незавершені відмітки ({anzahl})",
+  "betrieb_todo_befunde": "Зауваження за останні 7 днів ({anzahl})",
+  "betrieb_todo_antraege": "Відкриті заяви про відсутність: {anzahl}",
+  "betrieb_todo_unbestaetigt": "Осіб без підтвердження за {monat}: {anzahl}",
+  "betrieb_stand_arbeitet": "На роботі з {zeit}",
+  "betrieb_stand_pause": "Перерва з {zeit}",
+  "betrieb_stand_gegangen": "Пішов(-ла) о {zeit}",
+  "betrieb_stand_abwesend": "Відсутній(-я)",
+  "betrieb_stand_erwartet": "Заплановано з {zeit}, ще немає",
+  "betrieb_todo_weitere": "Ще {anzahl}"
 }

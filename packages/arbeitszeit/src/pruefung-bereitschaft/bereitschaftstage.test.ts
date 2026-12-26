@@ -20,8 +20,10 @@ import {
 } from "./testhilfen.ts";
 
 /*
- * The working days with Bereitschaft (S-206): shifts cut as S-201 cuts stamped work, nothing counted
- * twice, minutes in the employee's favour, and days of S-201 unchanged when nothing is added.
+ * The working days with Bereitschaft: shifts cut as `arbeitstag/` cuts stamped work, nothing
+ * counted
+ * twice, minutes in the employee's favour, and days of `arbeitstag/` unchanged when nothing is
+ * added.
  */
 const alsPruefTag = (tag: Arbeitstag) => ({
   tag: tag.tag,
@@ -39,7 +41,7 @@ const alsPruefTag = (tag: Arbeitstag) => ({
 });
 
 describe("bereitschaftstage", () => {
-  it("leaves the days of S-201 as they are when nothing is added", () => {
+  it("leaves the days of `arbeitstag/` as they are when nothing is added", () => {
     const stempel = [
       kommen(uhr(MO, "8:00")),
       pause(uhr(MO, "10:00")),

@@ -38,7 +38,7 @@ export type ZuschlagGrenzen = {
 };
 
 /**
- * The limits per rule version (docs/plan.md, Entscheidungen, "Regeln"). Text of § 3b EStG on
+ * The limits per rule version (Entscheidungen, "Regeln"). Text of § 3b EStG on
  * gesetze-im-internet.de/estg/__3b.html, as of 20.11.2026.
  */
 export const ZUSCHLAG_GRENZEN: Readonly<Record<string, ZuschlagGrenzen>> = {

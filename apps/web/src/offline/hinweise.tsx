@@ -10,7 +10,7 @@ import type { Eintrag } from "./warteschlange.ts";
 const geraetName = (geraetId: string) => geraetId.slice(0, 8);
 
 /**
- * Heute without a network or with stamps not sent yet (S-305): how many wait, and that they go out
+ * Heute without a network or with stamps not sent yet: how many wait, and that they go out
  * by themselves; read out when it appears
  */
 export const WartendKarte = (props: { anzahl: number; ohneNetz: boolean }) => (

@@ -3,7 +3,7 @@ import { TEST_URL, testServer } from "../test-server.ts";
 import { OPERATIONEN, openapiPfad } from "./index.ts";
 
 /**
- * The description covers the API (BAULISTE.md S-607): the routes are read from the app itself, as in
+ * The description covers the API: the routes are read from the app itself, as in
  * module-aus.test.ts, so a route added later fails here until it is described
  */
 

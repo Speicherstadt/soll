@@ -4,11 +4,11 @@ import { anpassen, hinweis, type Json, json, konten } from "./konten-testhilfen.
 import { abschliessen, bestaetigen } from "./monat-testhilfen.ts";
 
 /*
- * Findings of the independent review of S-402. Sandra joined on 1 October 2026 (her model starts
+ * Findings of the independent review. Sandra joined on 1 October 2026 (her model starts
  * then, she stamped on 6 October); today is 20 November 2026.
  */
 
-describe("review S-402: the start balance", () => {
+describe("review: the start balance", () => {
   it("keeps the overtime account computable when a start balance precedes closing an earlier open month", async () => {
     const w = await weberMitAbwesenheiten();
     const start = await anpassen(w.jonas, w.sandra, {
@@ -30,7 +30,7 @@ describe("review S-402: the start balance", () => {
   });
 });
 
-describe("review S-402: the notice on leave expiring", () => {
+describe("review: the notice on leave expiring", () => {
   it("refuses a notice on a day before the person joined: it could not have been given", async () => {
     const { jonas, sandra, server } = await weberMitAbwesenheiten();
     const antwort = await hinweis(jonas, sandra, "2026-01-05");
@@ -44,7 +44,7 @@ describe("review S-402: the notice on leave expiring", () => {
   });
 });
 
-describe("review S-402: what a planner reads", () => {
+describe("review: what a planner reads", () => {
   it("does not show a planner another person's payout", async () => {
     const w = await weberMitAbwesenheiten();
     expect(
@@ -59,7 +59,7 @@ describe("review S-402: what a planner reads", () => {
   });
 });
 
-describe("review S-402: plausible years of a change of the leave account", () => {
+describe("review: plausible years of a change of the leave account", () => {
   it("refuses years before the person joined and after next year", async () => {
     const { jonas, sandra, server } = await weberMitAbwesenheiten();
     for (const body of [

@@ -12,7 +12,7 @@ import { bereinigt, ohneBom, schluessel, textAusBytes } from "./text.ts";
 import { istZip, xlsxLesen } from "./xlsx.ts";
 
 /*
- * Any spreadsheet of times (BAULISTE.md S-702): a CSV or the first sheet of an Excel workbook, its
+ * Any spreadsheet of times: a CSV or the first sheet of an Excel workbook, its
  * first line the header, each further line a span of work of one person. Soll proposes the column
  * of each field from its header; the owner chooses each one in the mapping (`wahl`, "" for none),
  * and the server reads the file again with that choice.
@@ -52,7 +52,7 @@ const kopfAus = (titel: string[], wahl: Spaltenwahl): Kopf => {
   return kopf;
 };
 
-/** The fields the owner chose a column for that the file does not have (review S-702) */
+/** The fields the owner chose a column for that the file does not have (review) */
 const nichtGefunden = (kopf: Kopf, wahl: Spaltenwahl): TabelleFeld[] =>
   TABELLE_FELDER.filter((feld) => (wahl[feld] ?? "") !== "" && kopf[feld] === undefined);
 

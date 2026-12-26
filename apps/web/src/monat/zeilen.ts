@@ -26,12 +26,12 @@ export type Zeile = {
   gutschriftMinuten: number;
   befunde: Blattbefund[];
   geaendert: boolean;
-  /** the day's approved absences (S-401) */
+  /** the day's approved absences */
   abwesenheiten: ZeilenAbwesenheit[];
 };
 
 /**
- * The rows of a month from its records, with the same functions as the server (S-201): a night
+ * The rows of a month from its records, with the same functions as the server: a night
  * shift stays on the day it began, a shift still open has no end. Soll, holiday and credit of each
  * day come from the server by R-33, so the rows add up to the sums (#183).
  */

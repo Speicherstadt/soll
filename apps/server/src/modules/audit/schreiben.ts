@@ -34,7 +34,7 @@ export type Schreiber = {
     werte: Partial<Neu<N>>,
   ) => { zeile: Zeile<N>; inhalte: number };
   /**
-   * Deletes a row after its retention period (S-901) and the stored contents of every link that
+   * Deletes a row after its retention period and the stored contents of every link that
    * wrote it; the links stay, as they hold only the contents' hashes, and the removal is a link of
    * its own. `inhalte` counts the contents removed.
    */

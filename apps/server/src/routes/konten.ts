@@ -36,7 +36,7 @@ export const anpassungSchema = z.discriminatedUnion("art", [
     .strict(),
   z.object({ art: z.literal("auszahlung"), monat, minuten: minuten.positive(), grund }).strict(),
   z.object({ art: z.literal("urlaub_start"), jahr, halbtage: halbtage.min(0), grund }).strict(),
-  // the leave open on a cut-off date, never negative (§ 5 Abs. 3 BUrlG; S-708, R-34)
+  // the leave open on a cut-off date, never negative (§ 5 Abs. 3 BUrlG; the cut-off balances, R-34)
   z.object({ art: z.literal("urlaub_stichtag"), monat, halbtage: halbtage.min(0), grund }).strict(),
   z
     .object({
@@ -58,7 +58,7 @@ const STATUS: Record<KontoFehler, 409 | 422> = {
 /**
  * The leave account as a reader may see it: whoever does not see sickness gets of another person
  * only what is left and planned, as the years with leave taken would tell sickness in leave (§ 9
- * BUrlG, Art. 9 DSGVO; docs/plan.md, "Wer krank sieht")
+ * BUrlG, Art. 9 DSGVO)
  */
 const urlaubSicht = (stand: UrlaubskontoStand, voll: boolean) => {
   if (!stand.ok) return stand;
@@ -80,7 +80,7 @@ const urlaubSicht = (stand: UrlaubskontoStand, voll: boolean) => {
 /**
  * The overtime account as a reader may see it: whoever does not see everything of another person
  * (a planner) gets only the balance and the open months, as the months would show a payout, which
- * is payroll's (review S-402)
+ * is payroll's (review)
  */
 const ueberstundenSicht = (stand: UeberstundenStand, voll: boolean) => {
   if (!stand.ok) return stand;
@@ -123,7 +123,7 @@ const konten = (db: Db, c: Context<Anfrage>, nutzerId: string, heute: Tag) => {
 const ziel = (db: Db, c: Context<Anfrage>) => person(db, c, c.req.param("nutzerId"), "zeiten:alle");
 
 /**
- * The accounts below /api/v1/arbeitszeit/konten (S-402): leave and overtime of a person, computed;
+ * The accounts below /api/v1/arbeitszeit/konten: leave and overtime of a person, computed;
  * the owner changes them by hand and records the notice on leave expiring
  */
 export const kontenRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>

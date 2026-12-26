@@ -8,7 +8,7 @@ description: >-
 
 Auf denselben [Arbeitstagen](arbeitstag.md) wie die [Prüfung nach §§ 3 bis 5 ArbZG](pruefung.md)
 prüft Soll die Nachtarbeit, die Sonn- und Feiertagsruhe, die freien Sonntage und den Ersatzruhetag.
-Geplante Schichten (S-502) haben dieselbe Form. Jeder Befund nennt Regel, Norm auf Deutsch, Schwere
+Geplante Schichten haben dieselbe Form. Jeder Befund nennt Regel, Norm auf Deutsch, Schwere
 und die betroffenen Tage. Grenzwerte und Testfälle stehen im
 [Regelwerk](regeln.md#r-06-arbeitszeit-der-nachtarbeitnehmer) unter R-06 bis R-09. Ein Tag vor der
 ersten Regelversion (1.1.2026) wird nicht geprüft, sondern als „nicht hinterlegt“ genannt.

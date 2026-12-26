@@ -16,7 +16,7 @@ const balkenFarbe = (stufe: BudgetZeile["stufe"]): string => {
 };
 
 /**
- * What the bookings used of an order's budget (S-602): used of budget per line, visual progress
+ * What the bookings used of an order's budget: used of budget per line, visual progress
  * bar, and the warning or "aufgebraucht" in words, never by color alone (DESIGN.md, "Farben")
  */
 export const BudgetVerbrauch = (props: { zeilen: BudgetZeile[] }) => (

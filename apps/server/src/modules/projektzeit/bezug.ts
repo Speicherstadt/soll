@@ -11,7 +11,7 @@ export type Bezug = { projektId: string | null; taetigkeitId: string };
 
 /**
  * Whether a new booking (or a change to what one is on) may name the order and activity: both known
- * to the business and not archived, an order of an archived customer counting as archived (S-601)
+ * to the business and not archived, an order of an archived customer counting as archived
  */
 export const bezugPruefen = (db: Db, betriebId: string, bezug: Bezug): Grund | null => {
   if (bezug.projektId !== null) {
@@ -32,7 +32,7 @@ export const bezugPruefen = (db: Db, betriebId: string, bezug: Bezug): Grund | n
 export const spannePruefen = (beginn: number, ende: number, jetzt: number): Grund | null =>
   ende > beginn && ende <= jetzt && ende - beginn <= LAENGSTE_SCHICHT ? null : "spanne";
 
-/** The working day a booking falls in, fixed when it is written (docs/plan.md, "Projektzeit") */
+/** The working day a booking falls in, fixed when it is written */
 export const tagFuer = (
   db: Db,
   betriebId: string,

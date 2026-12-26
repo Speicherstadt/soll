@@ -3,7 +3,7 @@ import { schichtMinuten } from "../dienstplan/zeiten.ts";
 import type { Tag } from "../kalender/tag.ts";
 
 /**
- * Where the Soll of a business comes from from a day on (S-505): the working-time model, or the
+ * Where the Soll of a business comes from from a day on: the working-time model, or the
  * published plan. A list in the order of their days; the entry on or before a day decides it.
  */
 export type Sollquelle = { ab: Tag; quelle: "modell" | "plan" };
@@ -18,7 +18,7 @@ export const sollquelleAm = (quellen: readonly Sollquelle[], tag: Tag): Sollquel
 /**
  * The planned minutes of a person per working day (the day a shift begins on): real minutes from
  * beginning to end without the break, so a night shift 22:00 to 6:00 has 7 or 9 hours in the
- * nights the clocks change. Pass only published shifts: a draft is no instruction yet (S-503). A
+ * nights the clocks change. Pass only published shifts: a draft is no instruction yet. A
  * break longer than its shift gives no negative Soll.
  */
 export const planMinutenJeTag = (schichten: readonly PlanSchicht[]): Map<Tag, number> => {

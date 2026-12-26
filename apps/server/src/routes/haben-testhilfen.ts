@@ -3,7 +3,7 @@ import { json, PZ } from "./projektzeit-testhilfen.ts";
 import type { Person } from "./stoppuhr-testhilfen.ts";
 import { baustelle } from "./stundennachweis-testhilfen.ts";
 
-/** Helpers for the tests of the link to Haben (S-606), against the stand-in of docs/api.md */
+/** Helpers for the tests of the link to Haben, against the stand-in of docs/api.md */
 
 export const HB = `${PZ}/haben`;
 

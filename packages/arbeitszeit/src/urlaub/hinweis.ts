@@ -11,7 +11,7 @@ export type HinweisErgebnis =
   | { ok: false; grund: "ungueltig" };
 
 /**
- * What a notice on leave expiring given on `tag` names (BAULISTE.md S-402): all leave open on that
+ * What a notice on leave expiring given on `tag` names: all leave open on that
  * day, per year, and the day it expires at the end of once the notice is given; a year an earlier
  * notice already named keeps the day that one set (§ 7 Abs. 3 BUrlG; EuGH C-684/16 Max-Planck; BAG,
  * 19.02.2019, 9 AZR 541/15 and 9 AZR 423/16: the notice must be concrete, naming the days and the
@@ -33,7 +33,7 @@ export const verfallHinweis = (e: UrlaubskontoEingaben, tag: Tag): HinweisErgebn
         jahr: topf.jahr,
         halbtage: topf.restHalbtage,
         // the day an earlier notice set, while it is to come; else the day this notice sets, never
-        // one already past (review S-708; BAG, 19.02.2019, 9 AZR 423/16)
+        // one already past (review; BAG, 19.02.2019, 9 AZR 423/16)
         verfaelltAm:
           topf.verfaelltAm !== null && topf.verfaelltAm >= tag
             ? topf.verfaelltAm

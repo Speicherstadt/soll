@@ -44,7 +44,7 @@ const ausliefern = (datei: string, cache: string): Response => {
 };
 
 /**
- * Serves the static build of apps/web next to the API (S-905): a file of the build with its type, a
+ * Serves the static build of apps/web next to the API: a file of the build with its type, a
  * route of the SPA (a path without a file extension) with index.html, anything else 404. The
  * server stays one binary plus one directory, and the browser sees one origin for app and API.
  */

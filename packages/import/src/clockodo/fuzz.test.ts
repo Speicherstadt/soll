@@ -4,7 +4,7 @@ import { MAX_DATENSAETZE } from "../modell.ts";
 import { clockodoLesen } from "./index.ts";
 
 /*
- * No file breaks or hangs the Clockodo reader (BAULISTE.md S-703): fast-check over any text, over
+ * No file breaks or hangs the Clockodo reader: fast-check over any text, over
  * lines of the CSV backup with valid and broken fields, and over JSON Lines with wrong types, and the
  * largest files the server accepts within 1 s.
  */

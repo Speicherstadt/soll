@@ -34,7 +34,7 @@ const abwesenheitText = (
         .join(", ");
 
 /**
- * The time sheet of a month (S-306) from its content: the closed content once closed, so the sheet
+ * The time sheet of a month from its content: the closed content once closed, so the sheet
  * shows what the Prüfwert covers. `name` gives the names of the people who confirmed and closed.
  */
 export const stundenzettelAus = (
@@ -45,7 +45,7 @@ export const stundenzettelAus = (
     name: (nutzerId: string) => string;
     pruefseite: string;
     jetzt: number;
-    /** whether the reader may see sickness; otherwise „abwesend“ and no R-24 (S-401) */
+    /** whether the reader may see sickness; otherwise „abwesend“ and no R-24 */
     gesundheit?: boolean;
     /** each day's Soll, holiday and credit by R-33, so the rows add up to the sums (#183) */
     tageswerte: readonly Tageswert[];
@@ -94,7 +94,7 @@ export const stundenzettelAus = (
     nichtHinterlegt: inhalt.nichtHinterlegt,
     befunde,
     gegeneintraege: inhalt.gegeneintraege,
-    // the start balances its Prüfwert covers (S-708); a month without has none
+    // the start balances its Prüfwert covers; a month without has none
     ...(inhalt.startsalden === undefined ? {} : { startsalden: inhalt.startsalden }),
     bestaetigt:
       status.bestaetigung?.gueltig === true

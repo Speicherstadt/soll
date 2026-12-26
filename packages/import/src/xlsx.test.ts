@@ -12,7 +12,7 @@ const zeilenVon = (bytes: Uint8Array, max = 100) => {
   return gelesen;
 };
 
-describe("the first sheet of an Excel workbook (S-702)", () => {
+describe("the first sheet of an Excel workbook", () => {
   it("reads shared and inline strings, dates, times and plain numbers by cell", () => {
     const blatt = blattXml(
       [
@@ -77,7 +77,7 @@ describe("the first sheet of an Excel workbook (S-702)", () => {
   });
 });
 
-describe("a workbook that would harm the server is refused (S-702)", () => {
+describe("a workbook that would harm the server is refused", () => {
   it("cuts a zip bomb off at the budget, before it is inflated whole", () => {
     // 51 MiB of zeros pack into about 50 KiB
     const bombe = mappe(blattXml(""), [], {
@@ -129,7 +129,7 @@ describe("a workbook that would harm the server is refused (S-702)", () => {
   });
 });
 
-describe("review of S-702: the Excel reader", () => {
+describe("review: the Excel reader", () => {
   it("refuses a DTD in the styles or the relationships of a workbook", () => {
     for (const pfad of ["xl/styles.xml", "xl/_rels/workbook.xml.rels"]) {
       const b = mappe(blattXml('<row r="1"><c><v>1</v></c></row>'), [], {

@@ -25,7 +25,7 @@ const fensterVon = (monat: Monat) => ({
 
 /**
  * The bookings of a month by their working day, each billable when it names an order and an
- * activity the business bills (docs/plan.md, "Abrechenbar und intern in der Auslastung"); of one
+ * activity the business bills; of one
  * person when `nutzerId` is given
  */
 const buchungenIm = (
@@ -78,7 +78,7 @@ const stempelndeIm = (db: Db, betriebId: string, monat: Monat): string[] => {
 };
 
 /**
- * The utilisation of a month per person of the business (S-604): stamped working time against
+ * The utilisation of a month per person of the business: stamped working time against
  * booked project time. Who may see which of it the routes decide: the team sum always, the people
  * only while the business has switched it on.
  */

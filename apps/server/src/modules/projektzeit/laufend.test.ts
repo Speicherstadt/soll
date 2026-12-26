@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { testDatenbank } from "../../db/test-db.ts";
 import { schreiben } from "../audit/index.ts";
 
-/** The database itself keeps one running booking per person (S-602), whatever the code above it does */
+/** The database itself keeps one running booking per person, whatever the code above it does */
 describe("the partial unique index projektzeiten_laeuft", () => {
   const zeile = (buchungId: string, nutzerId: string, ende: number | null) => ({
     betriebId: "weber",

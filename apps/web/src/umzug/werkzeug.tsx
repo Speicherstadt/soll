@@ -16,7 +16,7 @@ const vorlageLaden = (inhalt: string, name: string) => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-/** The templates the server makes for a tool (S-702), as links to download */
+/** The templates the server makes for a tool, as links to download */
 const Vorlagen = (props: { quelle: string }) => (
   <ul class="flex flex-wrap gap-x-4 gap-y-2">
     <For each={WERKZEUGE.find((w) => w.id === props.quelle)?.vorlagen ?? []}>
@@ -70,7 +70,7 @@ export const WerkzeugSchritt = (props: { quelle: string; waehlen: (quelle: strin
               >
                 {m.umzug_vorlage()}
               </Button>
-              {/* the balances on a cut-off date (S-708) */}
+              {/* the balances on a cut-off date */}
               <Button
                 variant="outline"
                 onClick={() => vorlageLaden(SOLL_SALDEN_VORLAGE, "soll-salden.csv")}

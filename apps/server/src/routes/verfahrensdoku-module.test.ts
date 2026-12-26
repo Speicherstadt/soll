@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { testServer } from "../test-server.ts";
 import { type Doku, text } from "./verfahrensdoku-testhilfen.ts";
 
-/** Review round 3 of S-902 */
+/** Review round 3 */
 
 const doku = async (module: Record<string, boolean>, mitPersonen: boolean) => {
   const server = testServer();
@@ -13,7 +13,7 @@ const doku = async (module: Record<string, boolean>, mitPersonen: boolean) => {
 };
 
 describe("Verfahrensdokumentation by module (review round 3)", () => {
-  it("describes the shift swap (S-504) while the shift plan is on: employees change who holds a published shift", async () => {
+  it("describes the shift swap while the shift plan is on: employees change who holds a published shift", async () => {
     const inhalt = await doku(
       { arbeitszeit: true, dienstplan: true, projektzeit: false, terminal: false },
       true,

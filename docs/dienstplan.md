@@ -232,7 +232,7 @@ nur Stempelungen betreffen (R-01, R-10, R-13), und Bereitschaft (R-11, R-12).
   Tages.
 - **Wer sie sieht**: Befunde sehen nur Inhaber und Planer, nie die Kollegen; ein Befund zum
   Mutterschutz verrät sonst eine Schwangerschaft.
-- **Arbeit auf Abruf**: Mitgeteilt ist eine Schicht mit ihrer Veröffentlichung (S-503); ein Entwurf
+- **Arbeit auf Abruf**: Mitgeteilt ist eine Schicht mit ihrer Veröffentlichung; ein Entwurf
   frühestens heute. Liegen zwischen dem Tag der Mitteilung und dem Tag der Schicht keine vier vollen
   Tage, ist das ein Hinweis: Die Person muss dann nicht kommen.
 

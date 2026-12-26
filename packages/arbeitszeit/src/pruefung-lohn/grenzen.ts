@@ -69,7 +69,7 @@ export type LohnGrenzen = {
 };
 
 /**
- * The limits per rule version (docs/plan.md, Entscheidungen, "Regeln"). Text of § 17 MiLoG and § 8
+ * The limits per rule version (Entscheidungen, "Regeln"). Text of § 17 MiLoG and § 8
  * SGB IV on gesetze-im-internet.de, as of 20.11.2026.
  */
 export const LOHN_GRENZEN: Readonly<Record<string, LohnGrenzen>> = {

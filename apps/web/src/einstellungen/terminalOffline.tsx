@@ -4,7 +4,7 @@ import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 import { m } from "../paraglide/messages.js";
 import { ART_NAMEN, zeitpunktText } from "../zeiten/text.ts";
 
-/** What the server kept of a terminal's offline queue (GET /api/v1/terminal/geraete, S-803) */
+/** What the server kept of a terminal's offline queue (GET /api/v1/terminal/geraete) */
 type OfflineStand = Daten<typeof ressourcen.terminalGeraete>["terminals"][number]["offline"];
 
 const GRUENDE: Record<string, () => string> = {
@@ -18,7 +18,7 @@ const GRUENDE: Record<string, () => string> = {
 /**
  * Below a terminal in the owner's list: a gap in the numbers of its offline queue (an entry that
  * never arrived) and every entry the server refused, with its reason, so the owner can ask and add
- * a stamp by hand with a reason (docs/plan.md, "Warteschlange am Terminal")
+ * a stamp by hand with a reason
  */
 export const TerminalOffline = (props: { stand: OfflineStand }) => (
   <>

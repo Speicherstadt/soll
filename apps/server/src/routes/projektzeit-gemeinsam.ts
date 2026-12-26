@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Ergebnis, Grund } from "../modules/projektzeit/index.ts";
 import type { Anfrage } from "./kontext.ts";
 
-/** The parts the routes of the module Projektzeit share (S-601) */
+/** The parts the routes of the module Projektzeit share */
 
 export const name = z.string().trim().min(1).max(100);
 export const nummer = z.string().trim().max(40);

@@ -4,7 +4,7 @@ import type { Operation } from "./dokument.ts";
 const VD = "/api/v1/verfahrensdoku";
 const bereich = "Verfahrensdokumentation";
 
-/** The Verfahrensdokumentation of the business (S-902), for the owner only */
+/** The Verfahrensdokumentation of the business, for the owner only */
 export const VERFAHRENSDOKU: readonly Operation[] = [
   {
     methode: "get",

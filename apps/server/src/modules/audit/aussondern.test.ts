@@ -31,7 +31,7 @@ const inhalte = (sqlite: ReturnType<typeof testDatenbank>["sqlite"], betriebId: 
     .all(betriebId)
     .map((zeile) => (zeile as { seq: number }).seq);
 
-describe("removing a row after its retention period (S-901)", () => {
+describe("removing a row after its retention period", () => {
   it("deletes the row and the stored contents of its links, appends a link, and the chain verifies", () => {
     const { db, sqlite, schreibDb, gehalten } = zweiBetriebe();
     const ergebnis = schreiben(schreibDb, { ...weber, akteur: "system" }, (s) =>

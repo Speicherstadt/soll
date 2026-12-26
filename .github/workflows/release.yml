@@ -7,8 +7,8 @@ name: Release
 # the GitHub release; a tag vX.Y.Z-rc.N pushes :x.y.z-rc.N and :next. Started by hand on main: the
 # same checks, then the image as :edge, no release.
 #
-# Nothing is published without the Docker Hub token: while the secret DOCKER_PAT is missing (BAULISTE.md,
-# "Schritte für Menschen"), the run stops after the checks and says so in its summary.
+# Nothing is published without the Docker Hub token: while the secret DOCKER_PAT is missing,
+# the run stops after the checks and says so in its summary.
 on:
   push:
     tags: ["v*"]

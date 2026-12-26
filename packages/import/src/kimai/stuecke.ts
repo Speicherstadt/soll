@@ -2,10 +2,10 @@ import type { LeseFehler } from "../modell.ts";
 import type { Zeitbuchung } from "./bestand.ts";
 
 /*
- * The pieces of work of Kimai's timesheets (BAULISTE.md S-705). Kimai keeps a break per timesheet
+ * The pieces of work of Kimai's timesheets. Kimai keeps a break per timesheet
  * as a number of seconds (`break`, Entity/Timesheet.php since migration Version20240926111739),
  * not when it was; so the break lies in the middle of the timesheet, as Soll places a break it
- * does not know the time of (S-502, S-701). Begin rounded down to the minute, end up, the break
+ * does not know the time of. Begin rounded down to the minute, end up, the break
  * down: the time never shrinks (CLAUDE.md: never round to the employee's disadvantage).
  */
 

@@ -34,12 +34,12 @@ import type { Anfrage } from "./kontext.ts";
 import { koerper, ungueltig } from "./projektzeit-gemeinsam.ts";
 
 /*
- * The fetch of a tool's data over its API (BAULISTE.md S-703 Clockodo, S-705 Kimai, S-704 Personio,
- * S-706 Papershift, Planday, Crewmeister):
+ * The fetch of a tool's data over its API (the Clockodo import Clockodo, the Kimai import Kimai,
+ * the Personio import Personio,
+ * the shift planner imports Papershift, Planday, Crewmeister):
  * POST /api/v1/importe/abruf with the access and a period answers with the file the fetch became,
  * which the app then sends to preview, dry run and takeover like any file. The access is used for
- * this one request: it is not stored, not logged and in no answer (docs/plan.md, "API-Zugang eines
- * Werkzeugs").
+ * this one request: it is not stored, not logged and in no answer.
  */
 
 const zeitraum = { von: z.string().refine(istTag), bis: z.string().refine(istTag) };
@@ -101,7 +101,7 @@ export const abrufSchema = z.discriminatedUnion("quelle", [
       ...zeitraum,
     })
     .strict(),
-  // S-706: the shift planners, each at its own address
+  // the shift planners, each at its own address
   z
     .object({
       quelle: z.literal("papershift"),
@@ -134,7 +134,7 @@ export const abrufSchema = z.discriminatedUnion("quelle", [
       ...zeitraum,
     })
     .strict(),
-  // S-707: solo time trackers
+  // solo time trackers
   z
     .object({
       quelle: z.literal("toggl"),
@@ -168,7 +168,7 @@ export type AbrufDeps = {
 
 /** The longest period of one fetch: a year; a longer one is fetched in parts */
 const MAX_TAGE = 366;
-/** How far a shift planner's period may reach ahead: the coming plan and approved leave (S-706) */
+/** How far a shift planner's period may reach ahead: the coming plan and approved leave */
 const VORAUS_TAGE = 92;
 const SCHICHTPLANER = new Set(["papershift", "planday", "crewmeister"]);
 
@@ -194,7 +194,7 @@ const alsDatei = <T>(
   text: (wert: T) => string,
 ) => (abruf.ok ? { ok: true as const, text: text(abruf.wert) } : abruf);
 
-/** The fetch of the tool chosen; the shift planners give the same kind of file (S-706) */
+/** The fetch of the tool chosen; the shift planners give the same kind of file */
 const abrufen = async (deps: AbrufDeps, eingabe: Eingabe, heute: string) => {
   const zeitraum = { von: eingabe.von, bis: eingabe.bis };
   const bisHeute = { ...zeitraum, heute };

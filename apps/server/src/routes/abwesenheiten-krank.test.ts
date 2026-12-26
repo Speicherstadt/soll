@@ -28,7 +28,7 @@ const DIENSTAG = um("2026-11-24T09:00:00+01:00");
 const eintrag = async (wer: Parameters<typeof liste>[0], abfrage = "") =>
   ((await liste(wer, abfrage)).abwesenheiten as Json[])[0] ?? {};
 
-describe("Krankmeldung (S-401)", () => {
+describe("Krankmeldung", () => {
   it("reports sickness from today, without a diagnosis, counted at once", async () => {
     const { sandra } = await weberMitAbwesenheiten();
     const antwort = await krank(sandra);
@@ -157,7 +157,7 @@ describe("R-27: Frist am 4. Tag und Erinnerung an die eAU (§ 5 EntgFG, § 109 S
     expect(an("anna@weber.test")?.text).not.toContain("krank");
   });
 
-  it("reports the planned shifts of a sickness as open (S-501)", async () => {
+  it("reports the planned shifts of a sickness as open", async () => {
     const w = await weberMitAbwesenheiten({
       schichten: (_, nutzerId, von) => [
         {
@@ -231,7 +231,7 @@ describe("Sichtbarkeit von „krank“ je Rolle (Art. 9 DSGVO)", () => {
           name: "sandra",
           art: "abwesend",
           von: "2026-11-20",
-          // an open end reads as today (review S-401, round 3)
+          // an open end reads as today (review, round 3)
           bis: "2026-11-20",
         }),
       ]);

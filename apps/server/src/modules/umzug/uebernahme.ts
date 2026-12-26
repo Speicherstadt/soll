@@ -25,7 +25,7 @@ import type { Abgelehnt, Monatssperre, NeuerSaldo, Plan, Zahlen } from "./plan-t
 import { standLesen } from "./stand.ts";
 
 /*
- * The dry run and the takeover of an import (BAULISTE.md S-701). Both read the file with the tool's
+ * The dry run and the takeover of an import. Both read the file with the tool's
  * reader and plan against the business as it stands; the dry run stops there, the takeover keeps
  * the file under its SHA-256 and writes the plan and the row of `importe` in one transaction. Then
  * it closes the months the old tool had closed, each as its own closing; a run cut off there is
@@ -93,7 +93,7 @@ export type Uebernahme = Probelauf & {
 const herkunftsGrund = (eingabe: Eingabe, importId: string) =>
   `übernommen aus ${eingabe.quelle.name} (Import ${importId.slice(0, 8)})`;
 
-/** A start balance of the plan as a change of the accounts (S-708) */
+/** A start balance of the plan as a change of the accounts */
 const alsAnpassung = (saldo: NeuerSaldo, grund: string): UebernommeneAnpassung => ({
   nutzerId: saldo.nutzerId,
   externId: saldo.externId,
@@ -105,7 +105,7 @@ const alsAnpassung = (saldo: NeuerSaldo, grund: string): UebernommeneAnpassung =
 
 /**
  * The plan and its row in `importe`, all or nothing; the start balances go in before the months are
- * closed as taken over, so the content of the month of their cut-off date carries them (S-708)
+ * closed as taken over, so the content of the month of their cut-off date carries them
  */
 const schreibenAlles = (
   deps: UmzugDeps,
@@ -167,8 +167,7 @@ type UebernahmeErgebnis = { ok: true; wert: Uebernahme } | { ok: false; grund: "
 /**
  * Takes an import over; `gleichzeitig` when another import of the same rows came first. The file is
  * kept first; planning and writing follow without an `await` between them, so no other request runs
- * in between: a second takeover plans against the rows of the first and refuses what overlaps
- * (docs/plan.md, "Zwei Übernahmen zugleich").
+ * in between: a second takeover plans against the rows of the first and refuses what overlaps.
  */
 export const uebernehmen = (
   deps: UmzugDeps,

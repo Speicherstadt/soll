@@ -9,7 +9,7 @@ const zwei = async () => {
   return { ...weber, mia };
 };
 
-describe("no business sees another's utilisation or changes its setting (S-604)", () => {
+describe("no business sees another's utilisation or changes its setting", () => {
   it("GET /auslastung counts one's own people only", async () => {
     const { mia } = await zwei();
     expect((await json(await team(mia))).team).toEqual({

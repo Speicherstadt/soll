@@ -17,7 +17,7 @@ die die Änderung berühren.
 
 | Was | Wo |
 | --- | --- |
-| Was als Nächstes gebaut wird | die offenen Issues und das [Board](https://github.com/orgs/Speicherstadt/projects/11) |
+| Was als Nächstes gebaut wird, was bewusst nicht kommt | [Board](https://github.com/orgs/Speicherstadt/projects/11), `docs/roadmap.md` |
 | Aufbau, Befehle, Datenbank, Konventionen, Quellen | `docs/entwicklung.md` |
 | Aussehen und Verhalten der Oberfläche | `DESIGN.md`, das Mockup in `design/mockup/` (den Bildschirm lesen, bevor er gebaut wird) |
 | Solid 2.0 (vor jedem Solid-Code; das Gedächtnis kennt meist 1.x) | `docs/solid-2.0/MIGRATION.md`, `docs/solid-2.0/CHEATSHEET.md`, die verbotenen Formen in `docs/entwicklung.md`, „Solid 2.0“ |

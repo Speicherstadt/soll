@@ -12,13 +12,14 @@ import { TAG_AENDERT, tagQuelle } from "./quelle.ts";
 const GEDULD_MS = 3_000;
 
 /**
- * Stamping on Heute: the running day from the server, the device's offline queue beside it (S-305),
+ * Stamping on Heute: the running day from the server, the device's offline queue beside it,
  * and one function for a tap on a button. Soll never stamps by itself (CLAUDE.md).
  */
 export const heuteStempeln = () => {
   const client = useQueryClient();
   // the person and business of the session, never of a day kept on the device: on a shared browser
-  // that day may be the previous person's (a business kept from before S-305 names no person)
+  // that day may be the previous person's (a business kept from before the offline queue names no
+  // person)
   const konto = () => {
     const betrieb = aktuellerBetrieb();
     return betrieb?.nutzerId ? { betriebId: betrieb.betriebId, nutzerId: betrieb.nutzerId } : null;
@@ -46,7 +47,8 @@ export const heuteStempeln = () => {
   /**
    * A stamp goes into the device's queue first, numbered and signed, and out at once if the network
    * allows; without a network it waits and Heute counts on with it. Without the queue (no WebCrypto
-   * or IndexedDB) a stamp goes live only, as before S-305. Resolves with the error to show, if any.
+   * or IndexedDB) a stamp goes live only, as before the offline queue. Resolves with the error to
+   * show, if any.
    */
   const vorgang = useMutation(() => ({
     mutationFn: async (art: Stempelart): Promise<string> => {

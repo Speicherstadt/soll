@@ -96,7 +96,7 @@ const kontextVon = (c: Context<Anfrage>, jetzt: () => number) => ({
 });
 
 /**
- * The DATEV payroll export below /api/v1/arbeitszeit/datev (S-308), refused while working time is
+ * The DATEV payroll export below /api/v1/arbeitszeit/datev, refused while working time is
  * off: the mapping and the file of a closed month, for the owner and the payroll office.
  */
 export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>

@@ -88,7 +88,7 @@ const einfrieren = (b: BuchungMitBezug, centProStunde: number | null): Eingefror
 /**
  * Bills the bookings not billed yet and notes each for Haben as it is billed, in one transaction:
  * every try sends that, so a later change of an activity, an order or a rate changes nothing
- * already billed (docs/plan.md, "Keine Leistung doppelt")
+ * already billed
  */
 const abrechnenFuerHaben = (
   deps: HabenDeps,
@@ -153,7 +153,7 @@ const senden = async (
 };
 
 /**
- * Hands bookings over to Haben as Leistungen (S-606), on demand of owner or planner: the ones not
+ * Hands bookings over to Haben as Leistungen, on demand of owner or planner: the ones not
  * billed yet are billed (and so locked) together with a note for Haben, then every one Haben has
  * not confirmed yet is sent, with the booking's id as `externalId`, so a repeat (a lost answer, a
  * second click, a retry after a failure) updates the same entry instead of adding one. Sending stops

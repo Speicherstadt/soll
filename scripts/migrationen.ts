@@ -1,6 +1,6 @@
 /**
  * Writes apps/server/src/db/migrationen.gen.ts from the migrations drizzle-kit generated, with the
- * SQL as strings, so `bun build --compile` embeds them in the binary (BAULISTE.md S-102).
+ * SQL as strings, so `bun build --compile` embeds them in the binary.
  * Run by `bun run db:generate`; a test fails when the file is out of date.
  */
 import { readFileSync, writeFileSync } from "node:fs";

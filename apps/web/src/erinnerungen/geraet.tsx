@@ -12,7 +12,7 @@ const FEHLER = {
   server: m.fehler_speichern,
 } as const;
 
-/** Notifications on this device: on or off, with the browser's permission (S-307) */
+/** Notifications on this device: on or off, with the browser's permission */
 export const GeraetSchalter = (props: { vapidSchluessel: string; onGeaendert: () => void }) => {
   const umgebung = browserUmgebung(api);
   const [stand, setStand] = createSignal<Stand | null>(null);

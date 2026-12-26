@@ -10,7 +10,7 @@ import { iso } from "./zeit.ts";
  * other parts show each row as it is now, so without this part the copy would leave out what Soll
  * still stores (Art. 15 Abs. 3 DSGVO). A content belongs to the person by the person it names, not by
  * the row, so a shift that went to someone else gives only the versions that were the person's. What
- * the retention period removed (S-901) is gone here too, and no version says who wrote it.
+ * the retention period removed is gone here too, and no version says who wrote it.
  */
 
 /** A stored content with the link that followed it on the same row; null while it is the current one */

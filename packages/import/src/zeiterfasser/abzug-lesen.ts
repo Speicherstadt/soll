@@ -9,7 +9,7 @@ import { zeitpunktLesen } from "./werte.ts";
 /*
  * Reads the JSONL file of a fetch from Toggl Track or Clockify (abzug.ts) line by line into the
  * flat entries and master records of eintraege.ts. Every error names its line and reason; no input
- * makes the reader throw (BAULISTE.md S-707, fuzzed).
+ * makes the reader throw (fuzzed).
  */
 
 export type Anbieter = "toggl" | "clockify";

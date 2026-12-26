@@ -5,7 +5,7 @@ import { art } from "../routes/stempel-antwort.ts";
 import * as zeiten from "../routes/zeiten.ts";
 
 /*
- * The tools of Soll's MCP server (S-607). Each is one call of the REST API under /api/v1, made with
+ * The tools of Soll's MCP server. Each is one call of the REST API under /api/v1, made with
  * the caller's own token: the same rights of the role, the same module switches, the same business,
  * and nothing the API itself would not answer. Their input is the route's Zod schema, with words
  * for the model where the schema alone says only "string".

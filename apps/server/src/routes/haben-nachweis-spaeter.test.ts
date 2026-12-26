@@ -3,7 +3,7 @@ import { mitHaben, uebergeben } from "./haben-testhilfen.ts";
 import { tageFrage, unterschreiben } from "./stundennachweis-testhilfen.ts";
 
 /**
- * docs/plan.md, "Stundennachweis und Haben": "jede Leistung nennt ihren Nachweis im Text". A booking
+ * The Stundennachweis and Haben: "jede Leistung nennt ihren Nachweis im Text". A booking
  * billed for Haben whose send failed, then signed in a Stundennachweis, is sent on retry from the
  * stored inhalt, which was frozen before the signature: Haben never learns the number.
  */

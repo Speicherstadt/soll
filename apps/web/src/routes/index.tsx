@@ -11,7 +11,7 @@ import { Stempeln } from "../zeiten/stempeln.tsx";
 
 /**
  * Heute: the stamp button and the running day with working time, the stopwatch with project time
- * (S-602) beside it; without working time (a business without employees, S-603) the stopwatch has
+ * beside it; without working time (a business without employees) the stopwatch has
  * the whole width, with the running week (#143)
  */
 const Heute = () => (

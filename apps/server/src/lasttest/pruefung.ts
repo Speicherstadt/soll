@@ -5,7 +5,7 @@ import { kettePruefen } from "../modules/audit/index.ts";
 import type { Person } from "./lauf.ts";
 
 /**
- * What the database holds after the load test (BAULISTE.md S-904): every person's stamp landed
+ * What the database holds after the load test: every person's stamp landed
  * exactly once, and each business's audit chain verifies without a finding.
  */
 export type Pruefung = {

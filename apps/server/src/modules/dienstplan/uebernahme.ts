@@ -5,10 +5,10 @@ import { schichten } from "../../db/schema.ts";
 import type { Kontext, Schreiber } from "../audit/index.ts";
 
 /*
- * Shifts taken over from a shift planner (BAULISTE.md S-706): written by an import in its one
+ * Shifts taken over from a shift planner: written by an import in its one
  * transaction, each with the import, the tool and its id there, so a second import finds them.
  * They come as drafts (`veroeffentlicht_am` null): the owner publishes a week when it is right, and
- * only then are the people told (S-503).
+ * only then are the people told.
  */
 
 /** Where the rows come from: the import and the tool (its id, `extern_quelle`) */

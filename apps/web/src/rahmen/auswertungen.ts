@@ -7,7 +7,7 @@ import type { Betrieb } from "../sitzung/ziel.ts";
 const hatRolle = (betrieb: Betrieb | null, ...rollen: string[]): boolean =>
   (betrieb?.rolle ?? "").split(",").some((rolle) => rollen.includes(rolle.trim()));
 
-/** Owner and planner see the utilisation of the team and, switched on, of the people (S-604) */
+/** Owner and planner see the utilisation of the team and, switched on, of the people */
 export const verwaltetAuslastung = (betrieb: Betrieb | null): boolean =>
   hatRolle(betrieb, "inhaber", "planer");
 
@@ -24,7 +24,7 @@ export const hatAuslastung = (betrieb: Betrieb | null): boolean =>
   betrieb.module.arbeitszeit &&
   (verwaltetAuslastung(betrieb) || (betrieb.auswertungJePersonSeit ?? null) !== null);
 
-/** The DATEV payroll export (S-308), "lohn:datev" on the server */
+/** The DATEV payroll export, "lohn:datev" on the server */
 export const hatDatev = (betrieb: Betrieb | null): boolean =>
   betrieb?.module.arbeitszeit === true && hatRolle(betrieb, "inhaber", "lohnbuero");
 

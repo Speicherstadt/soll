@@ -9,17 +9,17 @@ export type Grund =
   | "projekt_unbekannt"
   | "taetigkeit_unbekannt"
   | "person_unbekannt"
-  // S-602: the stopwatch and the bookings
+  // the stopwatch and the bookings
   | "laeuft"
   | "laeuft_nicht"
   | "ueberschneidung"
   | "abgerechnet"
   | "spanne"
-  // S-605: the Stundennachweis
+  // the Stundennachweis
   | "unterschrieben"
   | "abweichung"
   | "leer"
-  // S-606: the transfer to Haben
+  // the transfer to Haben
   | "ohne_auftrag";
 
 export type Ergebnis<T> = { ok: true; wert: T } | { ok: false; grund: Grund };

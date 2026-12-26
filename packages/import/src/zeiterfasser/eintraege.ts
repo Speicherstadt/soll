@@ -6,13 +6,14 @@ import { leer } from "../modell.ts";
 import { berlinerUhr } from "../uhr.ts";
 
 /*
- * One way for Toggl Track and Clockify (BAULISTE.md S-707): their CSV exports and the files of their
+ * One way for Toggl Track and Clockify: their CSV exports and the files of their
  * APIs become the same flat entries (person, client, project, task, begin, end), and this function
- * makes the records of S-701 of them. Ids do not depend on the way: customers by name, projects by
+ * makes the records of the import of them. Ids do not depend on the way: customers by name,
+ * projects by
  * customer and name, activities by name (both tools keep tasks per project, Soll's activities are
  * the business's), bookings by person, begin and end on the minute, so the history of an export
  * and a fetch of the last weeks recognise each other. Times become bookings of project time only,
- * no stamps (docs/plan.md, "Toggl und Clockify: Zeiten als Projektzeit").
+ * no stamps.
  */
 
 const MINUTE = 60_000;
@@ -56,7 +57,7 @@ const buchungVon = (
   uhr: ReturnType<typeof berlinerUhr>,
 ): (ImportBuchung & { id: string }) | LeseFehler => {
   if (e.ende === null) return { zeile: e.zeile, grund: "laeuft_noch", feld: "ende" };
-  // both cut to the minute: entries that follow each other still follow each other (S-602)
+  // both cut to the minute: entries that follow each other still follow each other
   const beginn = Math.floor(e.beginn / MINUTE) * MINUTE;
   const ende = Math.floor(e.ende / MINUTE) * MINUTE;
   if (ende <= beginn || ende - beginn >= TAG)

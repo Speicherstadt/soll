@@ -1,6 +1,6 @@
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-/* The personal access tokens of the REST API and the MCP server (S-607); re-exported by ../schema.ts */
+/* The personal access tokens of the REST API and the MCP server; re-exported by ../schema.ts */
 
 /**
  * A personal access token of a member in one business. Only the SHA-256 of the token is kept

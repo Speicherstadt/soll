@@ -6,10 +6,10 @@ import { Feld } from "./abruf.tsx";
 import type { Abruf } from "./typen.ts";
 
 /*
- * The way in over Kimai's API (S-705): the instance, the token and the period of one fetch, like
- * Clockodo's form (abruf.tsx, S-703).
+ * The way in over Kimai's API: the instance, the token and the period of one fetch, like
+ * Clockodo's form (abruf.tsx).
  * The token lives in this form only while it is typed and is cleared once the fetch is done; Soll
- * keeps it nowhere (docs/plan.md, "API-Zugang eines Werkzeugs").
+ * keeps it nowhere.
  */
 
 export const KimaiAbrufFormular = (props: {

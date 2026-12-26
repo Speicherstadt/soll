@@ -29,7 +29,7 @@ export type Beschaeftigung = {
   ruhend?: readonly Tagesspanne[];
 };
 
-/** The kinds of absence (BAULISTE.md S-401) */
+/** The kinds of absence */
 export const ABWESENHEITSARTEN = [
   "urlaub",
   "krank",
@@ -42,7 +42,7 @@ export type Abwesenheitsart = (typeof ABWESENHEITSARTEN)[number];
 
 /**
  * An absence on one day, a whole or a half one. Sickness carries only whether a certificate is
- * there (Art. 9 DSGVO, docs/plan.md "Bescheinigungen"), Kind krank which child it is for (R-28).
+ * there (Art. 9 DSGVO), Kind krank which child it is for (R-28).
  */
 export type Abwesenheit = {
   tag: Tag;

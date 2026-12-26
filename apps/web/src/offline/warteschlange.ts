@@ -3,7 +3,7 @@ import { type Antwort, vonSoll } from "../api.ts";
 import type { Stempel } from "../zeiten/typen.ts";
 
 /**
- * The offline queue of a device (S-305), as data: what waits, how an entry goes to the server, what
+ * The offline queue of a device, as data: what waits, how an entry goes to the server, what
  * an answer means, and how a waiting entry shows on Heute. The effects live in dienst.ts.
  */
 

@@ -27,7 +27,7 @@ export const SOLL_CSV_FELDER = [
   "kunde",
   "name",
   "nummer",
-  // the balances on a cut-off date (S-708)
+  // the balances on a cut-off date
   "ueberstunden",
   "resturlaub",
 ] as const;
@@ -163,7 +163,7 @@ const saldoWert = (
 };
 
 /**
- * The balances of a person on a cut-off date (S-708): the column Datum is the cut-off date, the
+ * The balances of a person on a cut-off date: the column Datum is the cut-off date, the
  * first day of a month; overtime, leave or both
  */
 const saldoLesen = (externalId: string, zeile: number, felder: Felder): ImportSaldo | Fehler => {

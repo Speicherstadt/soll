@@ -1,11 +1,11 @@
 import { istMonat, type Monat, plusMonate } from "../kalender/monat.ts";
 
-/** A closed month (S-306): its Soll and Ist in whole minutes, as `monatsstand` gave them */
+/** A closed month: its Soll and Ist in whole minutes, as `monatsstand` gave them */
 export type Abschluss = { monat: Monat; sollMinuten: number; istMinuten: number };
 
 /**
- * A change of the account by hand, the only thing stored (docs/plan.md, "Konten",
- * `konto_anpassungen`): the balance at the start of a month when Soll begins (`startsaldo`, signed),
+ * A change of the account by hand, the only thing stored (`konto_anpassungen`): the balance at the
+ * start of a month when Soll begins (`startsaldo`, signed),
  * overtime paid out (`auszahlung`, taken off), or a correction (`korrektur`, signed)
  */
 export type KontoAnpassung = {
@@ -72,8 +72,8 @@ const lueckenZwischen = (monate: readonly Monat[], ab: Monat | undefined): Monat
 };
 
 /**
- * The overtime account (BAULISTE.md S-208): computed from the closed months, with the adjustments
- * by hand; nothing else is stored (docs/plan.md, "Konten": keine doppelte Wahrheit). In a month the
+ * The overtime account: computed from the closed months, with the adjustments
+ * by hand; nothing else is stored (keine doppelte Wahrheit). In a month the
  * closing counts first, then its adjustments. `bis` stops at the end of a month.
  */
 export const ueberstundenkonto = (

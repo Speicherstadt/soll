@@ -3,7 +3,7 @@ import type { AbwesenheitSatz, ArbeitSatz, PersonSatz, SchichtplanerAbzug } from
 import { idText, namenNachId, objekte, type Roh, text, vollerName, zeitpunkt } from "./werte.ts";
 
 /*
- * Papershift's public API v1 answers as the records of a shift planner (BAULISTE.md S-706).
+ * Papershift's public API v1 answers as the records of a shift planner.
  * Sources, as developers.papershift.com is not reachable: Papershift's own
  * github.com/Papershift/hosted_pages_template (`/working_sessions` with `starts_at`, `ends_at`),
  * github.com/maluramichael/papershift-cli (`user_id`, `breaks` with `starts_at` and `ends_at`),
@@ -11,7 +11,7 @@ import { idText, namenNachId, objekte, type Roh, text, vollerName, zeitpunkt } f
  * `absence_type_id`, `starts_at`, `ends_at` until "T24:00", `full_day`), and the excerpts of the
  * documentation a web search shows (`confirmed_at`, `break_duration` in seconds). Papershift's
  * shifts are places of a working area with a number of employees; who is planned on them no source
- * names, so they are not read (docs/plan.md, "Schichten aus Papershift").
+ * names, so they are not read.
  */
 
 /** What a fetch got from Papershift, list by list */
@@ -49,14 +49,14 @@ const pausen = (s: Roh, beginn: number, ende: number): Luecke[] | null => {
 /**
  * A break of which only the length is known (`break_duration`, seconds) in the middle of the
  * session, its length rounded down to the minute and its place on whole minutes: the work never
- * shrinks (as Kimai's break, S-705) and the break the person took stays whole
+ * shrinks (as Kimai's break) and the break the person took stays whole
  */
 const mittlerePause = (s: Roh, beginn: number, ende: number): Luecke[] => {
   const sekunden = s.break_duration;
   if (typeof sekunden !== "number" || !Number.isSafeInteger(sekunden) || sekunden <= 0) return [];
   const pause = Math.floor(sekunden / 60) * MINUTE;
   // on whole minutes from the first one after the begin, so rounding the work outwards keeps the
-  // whole break (review S-706: from 08:00:30 a break off the minute shrank to 29 minutes, § 4 ArbZG)
+  // whole break (review: from 08:00:30 a break off the minute shrank to 29 minutes, § 4 ArbZG)
   const ab = Math.ceil(beginn / MINUTE) * MINUTE;
   if (pause === 0 || ab + pause >= ende) return [];
   const start = ab + Math.floor((ende - ab - pause) / 2 / MINUTE) * MINUTE;

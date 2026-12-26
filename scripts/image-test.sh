@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks a built image the way an operator uses it (BAULISTE.md S-905; CI job "image"):
+# Checks a built image the way an operator uses it (CI job "image"):
 #   bash scripts/image-test.sh soll:ci
 # Empty volume and a key made for this run only; never a volume with real data (CLAUDE.md).
 set -euo pipefail

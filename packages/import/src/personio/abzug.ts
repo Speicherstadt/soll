@@ -1,8 +1,8 @@
 import { jsonlText } from "../abzug-gemeinsam.ts";
 
 /*
- * The file a fetch from Personio's API v2 becomes (BAULISTE.md S-704): JSON Lines, a head line and
- * one flat record per line, so every record has a line a finding can name (as Kimai's, S-705). It
+ * The file a fetch from Personio's API v2 becomes: JSON Lines, a head line and
+ * one flat record per line, so every record has a line a finding can name (as Kimai's). It
  * holds exactly the fields Soll reads, under the names of Personio's API, a nested field by its path
  * (`person.id`, `start.date_time`, `approval.status`; persons-service-api-v2 for persons, the v2
  * clients PK-Consulting/n8n-nodes-personio-hr and ninjaneers-team/pysonio for the periods): no

@@ -5,7 +5,7 @@ import { Lesefehler } from "./datei.tsx";
 import { ART_NAMEN, abgelehntText } from "./texte.ts";
 import { PLAN_ARTEN, type PlanArt, type Probelauf, type Uebernahme } from "./typen.ts";
 
-/** Kinds shown only when a file has any: bookings, activities (S-702, S-705), balances (S-708) */
+/** Kinds shown only when a file has any: bookings, activities, balances */
 const NUR_MIT_INHALT: ReadonlySet<PlanArt> = new Set(["buchungen", "taetigkeiten", "salden"]);
 
 /** The kinds a result shows */

@@ -61,7 +61,7 @@ export type ErinnerungDeps = {
 };
 
 /**
- * The reminders of the person signed in and the times of the business (S-307), below the module
+ * The reminders of the person signed in and the times of the business, below the module
  * working time, so a business that switched it off is refused
  */
 export const erinnerungRouten = (

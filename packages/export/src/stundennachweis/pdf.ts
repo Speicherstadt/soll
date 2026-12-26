@@ -29,7 +29,7 @@ export type NachweisZeile = {
 };
 
 /**
- * What a signed Stundennachweis shows (S-605); the server freezes it at the signature and keeps it
+ * What a signed Stundennachweis shows; the server freezes it at the signature and keeps it
  * as canonical JSON, whose SHA-256 the PDF prints
  */
 export type Stundennachweis = {
@@ -106,7 +106,7 @@ const zeilenZeichnen = (s: Schreiber, zellen: Zelle[], ab: number, anzahl: numbe
 
 /**
  * A booking as a row of the table: each cell wraps over as many lines as it needs, so the customer
- * signs every word of activity and note (S-605). The row grows with its tallest cell and stays on
+ * signs every word of activity and note. The row grows with its tallest cell and stays on
  * one page when it fits on one; a taller row goes on on the next pages, so nothing signed is drawn
  * below the bottom
  */
@@ -210,9 +210,9 @@ const unterschrift = (s: Schreiber, nachweis: Stundennachweis, hash: string) => 
 };
 
 /**
- * The signed Stundennachweis (Regiebericht) as a PDF with pdf-lib, A4, German like the time sheet
- * (docs/plan.md, "Sprache des Stundenzettels"); fixed metadata, so the same content gives the same
- * file and S-606 can attach it to Haben again and again
+ * The signed Stundennachweis (Regiebericht) as a PDF with pdf-lib, A4, German like the time sheet;
+ * fixed metadata, so the same content gives the same
+ * file and the transfer to Haben can attach it to Haben again and again
  */
 export const stundennachweisPdf = async (
   nachweis: Stundennachweis,

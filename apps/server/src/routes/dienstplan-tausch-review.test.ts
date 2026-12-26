@@ -8,9 +8,9 @@ import {
 } from "./dienstplan-tausch-testhilfen.ts";
 import { json, planen, schichtVon } from "./dienstplan-testhilfen.ts";
 
-/* Findings of the independent review of S-504: a draft of the taker, the other person in the Auskunft */
+/* Findings of the independent review: a draft of the taker, the other person in the Auskunft */
 
-describe("review of S-504", () => {
+describe("review", () => {
   it("does not swap at once onto a draft of the taker at the same time (as approval would not)", async () => {
     const c = await elbblickZumTausch();
     await c.mia.anfrage(`${TAUSCH}/regel`, { method: "PUT", body: { ohneFreigabe: true } });

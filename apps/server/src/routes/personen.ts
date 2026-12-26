@@ -25,7 +25,7 @@ export const angabenSchema = z
   .strict();
 
 /**
- * What the rules need of a person (S-502), below /api/v1/personen: only the owner reads and writes
+ * What the rules need of a person, below /api/v1/personen: only the owner reads and writes
  * it; a person of another business is unknown (404), never read or written
  */
 export const personenRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>

@@ -1,4 +1,4 @@
-# Soll as a container image (BAULISTE.md S-905, docs/installation.md). Two stages: Bun builds the web
+# Soll as a container image (docs/installation.md). Two stages: Bun builds the web
 # app and compiles the server into one binary (migrations embedded); the runtime image holds only
 # that binary and the static build, no Bun, no sources, no node_modules.
 #

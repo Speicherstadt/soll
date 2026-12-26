@@ -22,7 +22,7 @@ const betriebMitPlan = async () => {
   return { ...w, standortId, schichtAnlegen, veroeffentlichen, quelleSetzen };
 };
 
-describe("TDD review S-505: absences, leave account and R-27 use plan-based Soll", () => {
+describe("TDD review: absences, leave account and R-27 use plan-based Soll", () => {
   it("charges leave on planned Saturday and not on unplanned Tuesday in abwesenheiten and konten", async () => {
     const { jonas, sandra, schichtAnlegen, veroeffentlichen, quelleSetzen } =
       await betriebMitPlan();

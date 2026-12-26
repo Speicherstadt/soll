@@ -12,7 +12,7 @@ export type Quelle = Zeile["quelle"];
 /**
  * A stamp in force as the API shows it; `korrigiert` when a person entered or changed it by hand,
  * `offline` when it came late from a device's queue (its instant is the device's), `nummer` its
- * number on the device (S-305), `uebernommenAus` the tool an import took it over from (S-701)
+ * number on the device, `uebernommenAus` the tool an import took it over from
  */
 export type Stempel = Pick<
   Zeile,
@@ -107,7 +107,7 @@ type Optional =
 type Neu = Omit<Zeile, "betriebId" | "stempelId" | "erstelltVon" | "erstelltAm" | Optional> &
   Partial<Pick<Zeile, Optional>>;
 
-/** What else is written in the same transaction as a new stamp, e.g. the terminal's entry (S-803) */
+/** What else is written in the same transaction as a new stamp, e.g. the terminal's entry */
 export type Dazu = (s: Schreiber, stempel: Stempel) => void;
 
 const einfuegen = (schreibDb: SchreibDb, kontext: Kontext, neu: Neu, dazu?: Dazu): Zeile =>
@@ -124,7 +124,7 @@ const einfuegen = (schreibDb: SchreibDb, kontext: Kontext, neu: Neu, dazu?: Dazu
   });
 
 /**
- * Whether a change would touch a month closed for the person (S-306): `weg` leaves force, `neu`
+ * Whether a change would touch a month closed for the person: `weg` leaves force, `neu`
  * comes in. The stamps around are read only when a month is closed.
  */
 const gesperrt = (
@@ -147,8 +147,8 @@ const gesperrt = (
 };
 
 /**
- * Whether stamps taken over from another tool (S-701) would change the records of a month closed
- * for the person, as a stamp entered by hand would (S-306)
+ * Whether stamps taken over from another tool would change the records of a month closed
+ * for the person, as a stamp entered by hand would
  */
 export const neueGesperrt = (
   db: Db,
@@ -163,7 +163,7 @@ export const neueGesperrt = (
   });
 
 export type StempelErgebnis =
-  /** `vorhanden`: the same entry of a device's queue came again and changed nothing (S-305) */
+  /** `vorhanden`: the same entry of a device's queue came again and changed nothing */
   | { ok: true; stempel: Stempel; vorhanden?: true }
   | {
       ok: false;
@@ -195,8 +195,7 @@ const nummerLesen = (db: Db, betriebId: string, geraetId: string, nummer: number
 
 /**
  * A number of a device that has arrived before: the same entry again (the answer was lost on the
- * way) changes nothing; another entry under the same number is refused (docs/plan.md,
- * "Offline-Stempeln")
+ * way) changes nothing; another entry under the same number is refused
  */
 const schonDa = (
   db: Db,
@@ -213,9 +212,9 @@ const schonDa = (
 };
 
 /**
- * A live stamp of the person who is signed in: the server's clock decides its instant (S-304), the
+ * A live stamp of the person who is signed in: the server's clock decides its instant, the
  * device's clock is kept beside it. Any kind is taken, also one that does not fit the state: an
- * offline queue may deliver late (S-305), and R-01 reports what does not fit; nothing is refused or
+ * offline queue may deliver late, and R-01 reports what does not fit; nothing is refused or
  * guessed. A stamp signed by a device keeps its number, so the numbers of the device stay without
  * gaps whether an entry went live or through the queue.
  */
@@ -228,7 +227,7 @@ export const stempeln = (
     geraetZeitpunkt: number | null;
     quelle: Quelle;
     signiert?: Signiert | undefined;
-    /** the terminal the person stamped at (S-801) */
+    /** the terminal the person stamped at */
     terminalId?: string | undefined;
   },
 ): StempelErgebnis => {
@@ -255,10 +254,10 @@ export const stempeln = (
 };
 
 /**
- * An entry of a device's queue that arrives late (S-305): its instant is the device's, moved by the
+ * An entry of a device's queue that arrives late: its instant is the device's, moved by the
  * error of the device's clock (`offlineZeitpunkt`), and it is marked offline; the server's clock at
  * receipt is `erstellt_am`. Never in a closed month, never in the future. An entry of a terminal's
- * queue (S-803) names the terminal instead of a device of the person; the terminal keeps its own
+ * queue names the terminal instead of a device of the person; the terminal keeps its own
  * numbers (`dazu`, in the same transaction).
  */
 export const offlineStempeln = (
@@ -340,7 +339,7 @@ type Ersetzen = {
 
 /**
  * Appends a row that replaces a stamp in force: a change with a new kind and instant, or a removal.
- * The stamp replaced stays as it was (docs/plan.md, "Änderungen an Stempelungen").
+ * The stamp replaced stays as it was.
  */
 const ersetzen = (
   db: Db,

@@ -45,7 +45,7 @@ describe("citations docs/regeln.md writes that the parser drops", () => {
   });
 });
 
-describe("chains and ranges that are not citations (review S-906, round 2)", () => {
+describe("chains and ranges that are not citations (review, round 2)", () => {
   it.each([
     ["§ 5 Abs. 2 wie oben, § 7 ArbZG", ["§ 7 ArbZG"]],
     ["Einstellung nach § 7 im Tarifvertrag, § 5 Abs. 1 ArbZG", ["§ 5 ArbZG"]],

@@ -32,7 +32,7 @@ import { buchendeMitglieder, erfassteMitglieder } from "./stand.ts";
 import { MAX_LISTE } from "./uebernahme.ts";
 
 /*
- * The preview of an import (BAULISTE.md S-701): what the reader found in the file, the lines it could
+ * The preview of an import: what the reader found in the file, the lines it could
  * not read, what the mapping needs (persons, kinds, customers, orders, activities, columns) with Soll's proposal,
  * and the findings of the rules on the file's times. Nothing is written.
  */
@@ -55,10 +55,10 @@ export type Vorschau = {
   /** the business's own activities, not the four fixed ones (they have no name of their own) */
   vorhandeneTaetigkeiten: { taetigkeitId: string; name: string }[];
   module: { arbeitszeit: boolean; projektzeit: boolean; dienstplan: boolean };
-  /** the sites of the business, one of which the planned shifts of a shift planner go to (S-706) */
+  /** the sites of the business, one of which the planned shifts of a shift planner go to */
   standorte: { standortId: string; name: string }[];
   befunde: { anzahl: number; liste: Vorschaubefund[] };
-  /** the balances on a cut-off date of the file, as the owner checks them before the takeover (S-708) */
+  /** the balances on a cut-off date of the file, as the owner checks them before the takeover */
   salden: { anzahl: number; liste: Omit<ImportSaldo, "externalId">[] };
   /** the projects and activities the times name, with Soll's proposal, and what may be booked */
   buchung: {
@@ -71,7 +71,7 @@ export type Vorschau = {
 
 type Wertvorschlag = { wert: string; datensaetze: number; vorschlag: string | null };
 
-/** The projects and activities of a spreadsheet's times, proposed by name or number (S-702) */
+/** The projects and activities of a spreadsheet's times, proposed by name or number */
 const buchungVon = (db: Db, betriebId: string, daten: ImportDaten): Vorschau["buchung"] => {
   const moeglich = buchbar(db, betriebId);
   const projekte = moeglich.projekte.map((p) => ({ id: p.projektId, woerter: [p.name, p.nummer] }));

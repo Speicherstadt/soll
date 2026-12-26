@@ -17,7 +17,7 @@ export type Auswahl = { projektId: string; von: string; bis: string; nutzerId: s
 export type VorschauZeile = NachweisZeile & { buchungId: string };
 
 /**
- * What the customer sees before signing (S-605). `stand` is the SHA-256 of the rows: signing names
+ * What the customer sees before signing. `stand` is the SHA-256 of the rows: signing names
  * it, so a booking that changed, came or went since the preview refuses the signature
  */
 export type Vorschau = {
@@ -30,7 +30,7 @@ export type Vorschau = {
   stand: string;
 };
 
-/** The fixed activities in German, as the PDF and the text for Haben write them (docs/plan.md, "Sprache des Stundenzettels") */
+/** The fixed activities in German, as the PDF and the text for Haben write them */
 const FESTE_NAMEN: Record<FesteTaetigkeit, string> = {
   fahrt: "Fahrt",
   werkstatt: "Werkstatt",

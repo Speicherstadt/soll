@@ -8,7 +8,7 @@ export const json = async (antwort: Response) => (await antwort.json()) as Recor
 /** A Friday morning in Hamburg */
 export const JETZT = Date.parse("2026-11-20T07:58:00+01:00");
 
-/** The tablet: no cookies, only its device token in `Authorization` (S-801) */
+/** The tablet: no cookies, only its device token in `Authorization` */
 export const tablet = (server: Server, token = "") => ({
   token,
   anfrage: (pfad: string, init: { method?: string; body?: unknown } = {}) =>

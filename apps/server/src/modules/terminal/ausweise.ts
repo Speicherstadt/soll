@@ -15,7 +15,7 @@ const ausweisVon = (db: Db, betriebId: string, nutzerId: string) =>
     .get();
 
 /**
- * Issues a person's QR code, replacing the one before (S-801). The value is shown once, for
+ * Issues a person's QR code, replacing the one before. The value is shown once, for
  * printing; the server keeps its SHA-256 only, so a lost card is replaced, not printed again.
  */
 export const ausweisAusstellen = (

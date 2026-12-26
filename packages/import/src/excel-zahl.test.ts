@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { formatArt, seriellAus, tagAusSeriell, uhrAusSekunden, zellText } from "./excel-zahl.ts";
 
-describe("Excel serial numbers (ECMA-376 Part 1, 18.17.4; S-702)", () => {
+describe("Excel serial numbers (ECMA-376 Part 1, 18.17.4)", () => {
   it.each([
     [1, "1900-01-01"],
     [59, "1900-02-28"],

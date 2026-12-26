@@ -102,7 +102,7 @@ const aufbau = (antworten: (aufruf: Aufruf) => number | [number, string] = () =>
 
 const PIN = { pin: "471100" };
 
-describe("the tablet's offline queue (S-803)", () => {
+describe("the tablet's offline queue", () => {
   it("makes a key on the first start, registers it once and keeps the server's key", async () => {
     const a = aufbau();
     const server = await serverSchluessel();
@@ -255,7 +255,7 @@ const nein = (status: number, fehler = "ungueltig"): Antwort<unknown> => ({
   koerper: { fehler },
 });
 
-describe("the queue as data (S-803)", () => {
+describe("the queue as data", () => {
   it("keeps every credential but the 20-second receipt", () => {
     expect(offlineAusweis(PIN)).toEqual(PIN);
     expect(offlineAusweis({ sun: { e: "a", c: "b" } })).toEqual({ sun: { e: "a", c: "b" } });

@@ -253,7 +253,7 @@ const zusatzurlaub = (e: UrlaubsEingaben, spanne: Spanne, zwoelftel: number) => 
 };
 
 /**
- * The leave of one year (BAULISTE.md S-208, docs/regeln.md R-23, R-25, R-26), in half days: the
+ * The leave of one year (docs/regeln.md R-23, R-25, R-26), in half days: the
  * model's leave, at least the statutory minimum (§ 3 Abs. 1 BUrlG), a twelfth per full month where
  * § 5 Abs. 1 BUrlG says so, less a declared reduction for parental leave (§ 17 Abs. 1 BEEG), plus the
  * additional leave of § 208 SGB IX. A day of the employment without a model is "nicht hinterlegt".

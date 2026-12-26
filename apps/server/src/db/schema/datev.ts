@@ -1,6 +1,6 @@
 import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-/* The tables of the DATEV payroll export (S-308); re-exported by ../schema.ts */
+/* The tables of the DATEV payroll export; re-exported by ../schema.ts */
 
 /**
  * What a business set up with its payroll office for DATEV: consultant and client number and the

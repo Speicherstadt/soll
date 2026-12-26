@@ -57,7 +57,7 @@ export const aenderungSchema = z
   .refine(nichtLeer);
 
 /**
- * An order with what its bookings used of its budget (S-602), a line per budget that is set, and the
+ * An order with what its bookings used of its budget, a line per budget that is set, and the
  * value of its color (#156)
  */
 const mitBudget = (projekt: Projekt, verbrauch: Verbrauch | undefined) => ({
@@ -78,7 +78,7 @@ const ohneGeld = ({ budgetCent: _cent, budget, ...projekt }: ReturnType<typeof m
  */
 type Gelistet = ReturnType<typeof ohneGeld> & { budgetCent?: number | null };
 
-/** The orders of the caller's business, below /api/v1/projektzeit (S-601) */
+/** The orders of the caller's business, below /api/v1/projektzeit */
 export const projektRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .get("/", recht("projekte:lesen"), (c) => {

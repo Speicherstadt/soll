@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { weberMitAbwesenheiten } from "./abwesenheit-testhilfen.ts";
 import { anpassen, hinweis, type Json, json } from "./konten-testhilfen.ts";
 
-/* The accounts in the Auskunft under Art. 15 DSGVO (S-402) */
+/* The accounts in the Auskunft under Art. 15 DSGVO */
 describe("Auskunft: the person's accounts", () => {
   it("holds the changes by hand and the notices with what they named, and their links", async () => {
     const w = await weberMitAbwesenheiten();

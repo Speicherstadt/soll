@@ -6,7 +6,7 @@ const loeschkonzept = lies("../../../../docs/loeschkonzept.md");
 const infoblatt = lies("../../../../docs/infoblatt.md");
 const schlange = lies("../../../web/src/terminal/offline/schlange.ts");
 
-describe("data protection pages match the terminal and access code (S-903)", () => {
+describe("data protection pages match the terminal and access code", () => {
   it("Löschkonzept: the tablet's offline queue holds the credential (encrypted), as KioskEintrag does", () => {
     expect(schlange).toMatch(/\/\*\* the credential, encrypted[^\n]*\n\s*ausweis: string;/);
     const zeile = loeschkonzept.split("\n").find((z) => z.startsWith("| Tablet am Eingang"));

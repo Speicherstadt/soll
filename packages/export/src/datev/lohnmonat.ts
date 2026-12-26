@@ -25,9 +25,10 @@ import {
 } from "./posten.ts";
 
 /*
- * A person's closed month as payroll takes it (S-308): pure, from the records the month was closed
- * with (S-306), so the numbers cannot change after the export. Hours are counted in whole minutes and
- * rounded only in the file (zahlen.ts); surcharges come from `zuschlaege()` of S-207 in whole cents.
+ * A person's closed month as payroll takes it: pure, from the records the month was closed
+ * with, so the numbers cannot change after the export. Hours are counted in whole minutes and
+ * rounded only in the file (zahlen.ts); surcharges come from `zuschlaege()` of `zuschlaege/` in
+ * whole cents.
  */
 
 /** A working-time model in force from a day on, as payroll needs it */
@@ -58,14 +59,14 @@ export type LohnmonatEingabe = {
   nutzerId: string;
   monat: Monat;
   tage: readonly LohnAufzeichnung[];
-  /** counter-entries booked in this month (S-306), each to its model by the day it corrects */
+  /** counter-entries booked in this month, each to its model by the day it corrects */
   gegeneintraege: readonly { tag: Tag; minuten: number }[];
   modelle: readonly Lohnmodell[];
   /** the place whose holidays count; null when the business has none ("nicht hinterlegt") */
   standort: Standort | null;
-  /** absences of the month (S-401), until then none */
+  /** absences of the month, until then none */
   abwesenheiten?: readonly Lohnabwesenheit[];
-  /** overtime paid out of the account in this month (S-208), until then none */
+  /** overtime paid out of the account in this month, until then none */
   ueberstundenMinuten?: number;
 };
 
@@ -211,7 +212,7 @@ const zuschlaegeEinesModells = (
   return [];
 };
 
-/** Surcharges (§ 3b EStG, S-207) per model of the month: each model pays its own rates */
+/** Surcharges (§ 3b EStG) per model of the month: each model pays its own rates */
 const zuschlaegeDesMonats = (
   eingabe: LohnmonatEingabe,
   tage: readonly Arbeitstag[],

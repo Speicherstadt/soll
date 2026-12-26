@@ -33,7 +33,7 @@ const imBrowser = (): ReturnType<typeof kioskSchlange> | null => {
 };
 
 /**
- * The tablet's offline queue in the kiosk (S-803): whether the server is out of reach, how many
+ * The tablet's offline queue in the kiosk: whether the server is out of reach, how many
  * entries wait and when the server last took one; taking a stamp in and sending what waits, when
  * the browser goes online, every 30 seconds while something waits, and after each new entry.
  * `entkoppelt` is called when the server says the terminal was revoked.

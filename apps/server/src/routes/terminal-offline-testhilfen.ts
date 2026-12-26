@@ -32,7 +32,7 @@ export type Angaben = {
 
 /**
  * A paired tablet with a key pair of its own and the server's key for credentials, as the kiosk
- * holds them (S-803): it registers its key, builds and signs entries and sends them
+ * holds them: it registers its key, builds and signs entries and sends them
  */
 export const offlineTablet = async (geraet: Geraet, paar?: CryptoKeyPair) => {
   const schluessel = paar ?? (await neuesPaar());

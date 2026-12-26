@@ -4,7 +4,7 @@ import { getLocale } from "../paraglide/runtime.js";
 import type { PlanArt } from "./typen.ts";
 import type { Schritt } from "./zustand.ts";
 
-/* The words of the move page in the language of the app (S-701) */
+/* The words of the move page in the language of the app */
 
 export const SCHRITT_NAMEN: Record<Schritt, () => string> = {
   werkzeug: () => m.umzug_schritt_werkzeug(),
@@ -61,7 +61,7 @@ const LESEGRUND: Record<LeseGrund, () => string> = {
 /** The name of a field in the language of the app, or the field itself */
 const feldName = (feld: string): string => FELD_NAMEN[feld]?.() ?? feld;
 
-/** A line the reader refused, with the value it held and the column it stands in (S-702) */
+/** A line the reader refused, with the value it held and the column it stands in */
 export const lesefehlerText = (fehler: LeseFehler): string => {
   const grund = LESEGRUND[fehler.grund]();
   const benannt =
@@ -128,7 +128,7 @@ export const FELD_NAMEN: Record<string, () => string> = {
   resturlaub: () => m.umzug_feld_resturlaub(),
 };
 
-/** Why a fetch over a tool's API failed (routes/importe-abruf.ts, S-703 to S-705), naming the tool */
+/** Why a fetch over a tool's API failed (routes/importe-abruf.ts), naming the tool */
 export const ABRUF_FEHLER: Record<string, (werkzeug: string) => string> = {
   adresse_ungueltig: () => m.umzug_abruf_adresse_ungueltig(),
   adresse_intern: () => m.umzug_abruf_adresse_intern(),

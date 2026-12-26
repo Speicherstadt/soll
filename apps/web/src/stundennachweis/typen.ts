@@ -1,7 +1,7 @@
 import type { Striche } from "@soll/arbeitszeit";
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 
-/** What a Stundennachweis is about, as /api/v1/projektzeit/stundennachweise takes it (S-605) */
+/** What a Stundennachweis is about, as /api/v1/projektzeit/stundennachweise takes it */
 export type NachweisWahl = { projektId: string; von: string; bis: string; nutzerId?: string };
 
 /** The bookings a report would sign, with the `stand` to sign them by */

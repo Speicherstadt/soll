@@ -97,6 +97,7 @@ nav:
   - Entwicklung:
       - Aufbau und Befehle: entwicklung.md
       - Mitwirken: mitwirken.md
+      - Roadmap: roadmap.md
       - Demo-Daten: demo.md
       - Audit-Kette und Prüfwert: audit-kette.md
       - Gesetzeswächter: gesetzeswaechter.md

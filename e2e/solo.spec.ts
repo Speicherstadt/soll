@@ -12,7 +12,7 @@ import {
 import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
-// A business without employees (BAULISTE.md S-603): project time only, until the first employed
+// A business without employees: project time only, until the first employed
 // person joins; then working time is on and the owner reads why
 test.use({ locale: "de" });
 const de = messagesOf("de");

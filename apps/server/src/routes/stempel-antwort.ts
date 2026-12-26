@@ -18,7 +18,7 @@ const STATUS = {
   doppelt: 409,
 } as const;
 
-/** 201 for a new stamp, 200 for an entry of a device's queue that came again (S-305) */
+/** 201 for a new stamp, 200 for an entry of a device's queue that came again */
 export const antwort = (c: Context<Anfrage>, ergebnis: StempelErgebnis) =>
   ergebnis.ok
     ? c.json(ergebnis.stempel, ergebnis.vorhanden ? 200 : 201)

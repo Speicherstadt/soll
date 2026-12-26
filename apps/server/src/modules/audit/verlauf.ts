@@ -12,7 +12,8 @@ const STUECK = 500;
 /**
  * The history of rows of a table, by their keys: the instant of the first and the last link and the
  * number of changes after the first. The chain is the record of every write (CLAUDE.md), so no
- * table needs a column of its own for when a row last changed (the ICS feed of S-503 reads it for
+ * table needs a column of its own for when a row last changed (the ICS feed of the published plan
+ * reads it for
  * CREATED, LAST-MODIFIED and SEQUENCE). A row without links is missing from the map.
  */
 export const verlaufVon = (

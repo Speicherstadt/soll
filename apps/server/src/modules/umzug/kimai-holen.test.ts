@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Aufloesen, MAX_ANTWORT, sicherHolen } from "./kimai-holen.ts";
 
 /*
- * The guarded GET to an instance the owner typed (BAULISTE.md S-705): the addresses a name resolves
+ * The guarded GET to an instance the owner typed: the addresses a name resolves
  * to are checked when the connection is made, redirects are not followed, a large answer is cut.
  * The DNS is a stand-in that maps every name to the test server on 127.0.0.1.
  */

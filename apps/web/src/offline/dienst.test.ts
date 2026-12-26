@@ -100,7 +100,7 @@ const aufbau = (antworten: (aufruf: Aufruf) => Antwortcode = () => 200, sitzung 
 const base64urlBytes = (text: string) =>
   Uint8Array.from(atob(text.replaceAll("-", "+").replaceAll("_", "/")), (c) => c.charCodeAt(0));
 
-describe("taking a stamp into the queue (S-305)", () => {
+describe("taking a stamp into the queue", () => {
   it("numbers the entries of a device from 1 and keeps the device's time", async () => {
     const { schlange, stelleUhr } = aufbau();
     const eins = await schlange.aufnehmen(TOM, "kommen");
@@ -156,7 +156,7 @@ describe("taking a stamp into the queue (S-305)", () => {
   });
 });
 
-describe("sending the queue (S-305)", () => {
+describe("sending the queue", () => {
   it("registers the device once and sends the stamp just taken live", async () => {
     const { schlange, aufrufe } = aufbau();
     const eintrag = await schlange.aufnehmen(TOM, "kommen");

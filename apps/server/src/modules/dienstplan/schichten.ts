@@ -10,7 +10,7 @@ import { type Verweisfehler, verweisFehler } from "./verweise.ts";
 
 export type Schicht = typeof schichten.$inferSelect & PlanSchicht;
 
-/** A shift as typed: a day and times on the Berlin clock (S-501) */
+/** A shift as typed: a day and times on the Berlin clock */
 export type SchichtAngaben = {
   standortId: string;
   tag: Tag;
@@ -22,7 +22,7 @@ export type SchichtAngaben = {
   vorlageId: string | null;
 };
 
-/** `meldungen`: whom a change to a published shift has to be told (S-503) */
+/** `meldungen`: whom a change to a published shift has to be told */
 export type SchichtErgebnis =
   | { ok: true; schicht: Schicht; meldungen: Meldung[] }
   | {
@@ -118,8 +118,9 @@ export const schichtAnlegen = (
 /**
  * Changes a shift: moving it to another day or person (drag and drop) keeps its times on the clock
  * (`verschoben` in packages/arbeitszeit), so a night shift stays 22:00 to 6:00 across a change of
- * clocks. What is not given stays. It ends the shift's open swaps (S-504). A change to a published shift is published at once and is a new
- * notice (`veroeffentlicht_am`, § 12 TzBfG, S-503); a change that changes nothing writes nothing.
+ * clocks. What is not given stays. It ends the shift's open swaps. A change to a published shift is
+ * published at once and is a new
+ * notice (`veroeffentlicht_am`, § 12 TzBfG); a change that changes nothing writes nothing.
  */
 export const schichtAendern = (
   db: Db,
@@ -164,7 +165,7 @@ export type EntfernenErgebnis =
 
 /**
  * Removes a shift; refused if removing a published shift would alter the plan-based Soll of a
- * closed month (S-306, S-505). A published shift leaves the calendar of its person (S-503).
+ * closed month. A published shift leaves the calendar of its person.
  */
 export const schichtEntfernen = (
   db: Db,

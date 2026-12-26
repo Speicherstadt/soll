@@ -7,7 +7,7 @@ import type { Abgerufen } from "./kimai-holen.ts";
 import { PERSONIO_API, personioAbrufen } from "./personio-abruf.ts";
 
 /*
- * The fetch from Personio's API v2 (BAULISTE.md S-704): the token, the pages and the revocation
+ * The fetch from Personio's API v2: the token, the pages and the revocation
  * against the stand-in, and fuzzing: whatever Personio answers (any status, any body, any next
  * link), the fetch ends with a file or a reason, never throws, never sends the token elsewhere,
  * and its file reads.

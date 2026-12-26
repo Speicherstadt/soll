@@ -75,7 +75,7 @@ const PinDialog = (props: {
 };
 
 /**
- * Who stamps at the terminal and how (S-801): the PIN, which alone recognises a person and is unique
+ * Who stamps at the terminal and how: the PIN, which alone recognises a person and is unique
  * in the business, and the QR code, issued for printing, issued anew or revoked
  */
 export const TerminalPersonen = () => {

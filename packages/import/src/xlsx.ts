@@ -6,7 +6,7 @@ import { type Budget, entpacken, type ZipEintrag, zipEintraege } from "./zip.ts"
 
 /*
  * The first sheet of an Excel workbook (`.xlsx`, ECMA-376 / ISO/IEC 29500, SpreadsheetML) as lines
- * of text cells, like the lines of a CSV (BAULISTE.md S-702). The workbook names its sheets in
+ * of text cells, like the lines of a CSV. The workbook names its sheets in
  * order (`xl/workbook.xml`), its relationships say which part each is; shared strings and the
  * formats of dates come from their own parts. Everything is read within one budget of inflated
  * bytes, so no file grows past it however it is packed.

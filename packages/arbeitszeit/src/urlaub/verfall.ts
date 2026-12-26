@@ -31,7 +31,7 @@ export type UrlaubskontoEingaben = {
    */
   hinweise?: readonly Tag[];
   /**
-   * What each notice named, per year (`verfallHinweis`, review S-708): where given, leave expires
+   * What each notice named, per year (`verfallHinweis`, review): where given, leave expires
    * only as far as a notice up to its day of expiry named it; leave no notice named stays. Without
    * it a notice names all leave open on its day.
    */
@@ -88,7 +88,7 @@ const uebertragenBisJahresende = (jahr: Urlaubsjahr): boolean =>
 /**
  * § 7 Abs. 3 Satz 3 BUrlG: carried over, leave must be taken by 31 March of the next year; Teilurlaub
  * carried over on request by its end (Satz 4). Soll always grants the carry-over (docs/regeln.md,
- * R-23) and asks for the notice three months before (docs/plan.md, "Verfall von Urlaub").
+ * R-23) and asks for the notice three months before.
  */
 const fristen = (jahr: Urlaubsjahr): { verfallstag: Tag; hinweisBis: Tag } =>
   uebertragenBisJahresende(jahr)
@@ -160,7 +160,7 @@ const befund = (
 
 /**
  * The findings of a pot: what expired; of what is open, the part a notice lets expire next
- * (`verfall_droht`), and for the rest no notice names the notice still due or missing (review S-708)
+ * (`verfall_droht`), and for the rest no notice names the notice still due or missing (review)
  */
 const befundeFuer = (
   topf: Urlaubstopf,
@@ -187,10 +187,10 @@ const befundeFuer = (
 };
 
 /**
- * The leave account on a day (BAULISTE.md S-208, docs/regeln.md R-23): the leave of each year less
+ * The leave account on a day (docs/regeln.md R-23): the leave of each year less
  * what was taken, carried over and expiring by § 7 Abs. 3 BUrlG only after the business told the
  * person in time, and only as far as the notice named it (EuGH C-684/16 Max-Planck; BAG,
- * 19.02.2019, 9 AZR 423/16 and 9 AZR 541/15). Computed, not stored (docs/plan.md, "Konten").
+ * 19.02.2019, 9 AZR 423/16 and 9 AZR 541/15). Computed, not stored.
  */
 export const urlaubskonto = (e: UrlaubskontoEingaben): UrlaubskontoErgebnis => {
   if (!gueltig(e)) return { ok: false, grund: "ungueltig" };

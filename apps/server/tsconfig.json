@@ -3,7 +3,7 @@
   "compilerOptions": {
     "outDir": "../../node_modules/.tsbuild/server",
     "types": ["bun"],
-    // the stand-ins read the fixtures of packages/import (S-706)
+    // the stand-ins read the fixtures of packages/import
     "resolveJsonModule": true
   },
   "include": ["src"]

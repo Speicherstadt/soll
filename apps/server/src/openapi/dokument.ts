@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /*
- * The OpenAPI 3.1 description of Soll's API (S-607), generated from the Zod schemas the routes check
+ * The OpenAPI 3.1 description of Soll's API, generated from the Zod schemas the routes check
  * their input with. OpenAPI 3.1 takes JSON Schema 2020-12 as it is (OpenAPI 3.1.0, 4.8.24 "Schema
  * Object"), which is what Zod 4's `z.toJSONSchema` writes, so no library sits in between.
  */
@@ -28,7 +28,7 @@ const MEDIEN: Record<Antwortart, string> = {
   json: "application/json",
   pdf: "application/pdf",
   csv: "text/csv",
-  // the original file of an import, as it was uploaded (S-701)
+  // the original file of an import, as it was uploaded
   datei: "application/octet-stream",
   text: "text/plain",
 };

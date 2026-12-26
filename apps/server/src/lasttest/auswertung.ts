@@ -1,6 +1,6 @@
 /**
- * Evaluates a load test (BAULISTE.md S-904): latency percentiles, errors and the verdict against
- * the threshold decided in docs/plan.md ("Entscheidungen", "Lasttest"). Pure functions on data.
+ * Evaluates a load test: latency percentiles, errors and the verdict against
+ * the threshold below. Pure functions on data.
  */
 
 /** One stamp request: how long it took in whole milliseconds, and its HTTP status (0: no answer) */
@@ -9,7 +9,7 @@ export type Messung = { dauerMs: number; status: number };
 /** What a run must meet to pass */
 export type Schwelle = { p95Ms: number; maxMs: number };
 
-/** The threshold of docs/plan.md for 50 businesses with 50 people each in the same minute */
+/** The threshold for 50 businesses with 50 people each in the same minute */
 export const SCHWELLE: Schwelle = { p95Ms: 15_000, maxMs: 30_000 };
 
 export type Auswertung = {

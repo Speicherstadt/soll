@@ -151,7 +151,7 @@ describe("splitting a shift at a change of the yearly values", () => {
   });
 
   it("counts the real minutes over the end of summer time", () => {
-    // 25.10.2026: 22:00 to 6:00 by the clock is nine hours (docs/regeln.md, S-201)
+    // 25.10.2026: 22:00 to 6:00 by the clock is nine hours (docs/regeln.md)
     const teile = abschnitte(
       um("2026-10-24", 22),
       um("2026-10-24", 22) + 9 * 3_600_000,

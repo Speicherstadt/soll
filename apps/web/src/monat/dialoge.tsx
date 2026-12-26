@@ -90,7 +90,7 @@ export const GrundDialog = <T,>(props: {
   );
 };
 
-/** Closing without a valid confirmation of the person: only with a reason (docs/plan.md) */
+/** Closing without a valid confirmation of the person: only with a reason */
 export const OhneBestaetigungDialog = (props: {
   monat: Monat;
   nutzerId: string;
@@ -113,7 +113,7 @@ export const OhneBestaetigungDialog = (props: {
 
 /**
  * A counter-entry to a day of a closed month: minutes with a sign and a reason; the month stays as
- * it was and keeps its Prüfwert (S-306)
+ * it was and keeps its Prüfwert
  */
 export const GegeneintragDialog = (props: {
   monat: Monat;

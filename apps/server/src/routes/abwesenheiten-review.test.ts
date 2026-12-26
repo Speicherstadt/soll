@@ -15,8 +15,8 @@ import {
 } from "./abwesenheit-testhilfen.ts";
 import { abschliessen, bestaetigen, pruefen } from "./monat-testhilfen.ts";
 
-/** Findings of the independent review of S-401 */
-describe("S-401 review", () => {
+/** Findings of the independent review */
+describe("review", () => {
   it("lets no colleague tell sickness from leave in the team calendar (Art. 9 DSGVO)", async () => {
     const w = await weberMitAbwesenheiten();
     await genehmigt(w, w.sandra, { von: "2026-11-23", bis: "2026-11-24" });
@@ -63,7 +63,7 @@ describe("S-401 review", () => {
     w.server.stelleUhr(um("2026-11-03T09:00:00+01:00"));
     expect((await bestaetigen(w.sandra)).status).toBe(201);
     expect((await abschliessen(w.jonas, w.sandra.nutzerId)).status).toBe(201);
-    // here it would turn days of leave into sickness: a counter-entry corrects it (S-306)
+    // here it would turn days of leave into sickness: a counter-entry corrects it
     const antwort = await schritt(w.jonas, id, "bescheinigung", { bescheinigung: "eau" });
     expect(antwort.status).toBe(409);
   });
@@ -90,7 +90,7 @@ describe("S-401 review", () => {
       { art: "krank" },
     ]);
     expect(inhalt.summen).not.toBeNull();
-    // an end beyond the day off: the day off keeps its day, counted once (review S-401, round 2)
+    // an end beyond the day off: the day off keeps its day, counted once (review, round 2)
     expect((await schritt(w.sandra, id, "beenden", { bis: "2026-12-11" })).status).toBe(200);
     const beendet = await json(await w.sandra.anfrage("/api/v1/arbeitszeit/monat?monat=2026-12"));
     const tage = (beendet.inhalt as { tage: Json[] }).tage;
@@ -101,8 +101,8 @@ describe("S-401 review", () => {
   });
 });
 
-/** Findings of the second review of S-401 */
-describe("S-401 review, round 2", () => {
+/** Findings of the second review */
+describe("review, round 2", () => {
   const team = async (wer: { anfrage: (pfad: string) => Promise<Response> }, abfrage: string) =>
     ((await json(await wer.anfrage(`/api/v1/arbeitszeit/abwesenheiten/team?${abfrage}`)))
       .abwesenheiten ?? []) as Json[];
@@ -114,7 +114,7 @@ describe("S-401 review, round 2", () => {
     // a year on, only an open end still reaches here: it would tell the sickness by its length
     const maerz = await team(w.max, "von=2027-03-01&bis=2027-03-31");
     expect(maerz.map((eintrag) => eintrag.nutzerId)).toEqual([w.max.nutzerId]);
-    // while today is shown, the open end reads as today, in every window (review S-401, round 3)
+    // while today is shown, the open end reads as today, in every window (review, round 3)
     const heute = await team(w.max, "von=2026-11-16&bis=2026-11-29");
     expect(heute.map((eintrag) => [eintrag.nutzerId, eintrag.bis])).toEqual([
       [w.sandra.nutzerId, "2026-11-20"],
@@ -172,8 +172,8 @@ describe("S-401 review, round 2", () => {
   });
 });
 
-/** Findings of the third review of S-401: a planner tells leave from sickness by elimination */
-describe("S-401 review, round 3", () => {
+/** Findings of the third review: a planner tells leave from sickness by elimination */
+describe("review, round 3", () => {
   /** Sandra on approved leave on Tuesday, sick on Friday (today), each one day */
   const urlaubUndKrankheit = async () => {
     const w = await weberMitAbwesenheiten();
@@ -261,7 +261,7 @@ describe("S-401 review, round 3", () => {
 });
 
 /** Round 3: the fixes of round 2 */
-describe("S-401 review, round 3: the fixes of round 2", () => {
+describe("review, round 3: the fixes of round 2", () => {
   const team = async (wer: { anfrage: (pfad: string) => Promise<Response> }, abfrage: string) =>
     ((await json(await wer.anfrage(`/api/v1/arbeitszeit/abwesenheiten/team?${abfrage}`)))
       .abwesenheiten ?? []) as Json[];

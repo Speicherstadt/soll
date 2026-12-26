@@ -3,10 +3,10 @@ import { arbeitstage } from "./arbeitstag.ts";
 import { arten, einTag, gehen, kommen, pause, tage, um, weiter } from "./testhilfen.ts";
 
 /*
- * BAULISTE.md S-201 and docs/regeln.md R-01 (cases taken literally), R-04 (an interruption under
+ * `arbeitstag/` and docs/regeln.md R-01 (cases taken literally), R-04 (an interruption under
  * 15 minutes is working time) and the Grundbegriffe "Arbeitstag" and "Schicht".
  */
-describe("S-201: a night shift over the DST changes", () => {
+describe("`arbeitstag/`: a night shift over the DST changes", () => {
   it("22:00 to 6:00 over 25.10.2026 is 9 h: the clocks go back at 3:00 (CEST to CET)", () => {
     const tag = einTag([kommen("2026-10-24T22:00+02:00"), gehen("2026-10-25T06:00+01:00")]);
     expect(tag.arbeitsMinuten).toBe(540);
@@ -197,7 +197,7 @@ describe("breaks", () => {
     ]);
     expect(tag.arbeitsMinuten).toBe(494); // 8:00 + 14 min
     expect(tag.pausenMinuten).toBe(16);
-    // the blocks of work between Ruhepausen, for § 4 Satz 3 ArbZG (S-202)
+    // the blocks of work between Ruhepausen, for § 4 Satz 3 ArbZG
     expect(tag.schichten[0]?.bloecke.map((block) => block.minuten)).toEqual([254, 240]);
   });
 
@@ -268,7 +268,7 @@ describe("shifts and working days", () => {
 
   it("keeps work after less than 9 h off in the shift of the start day", () => {
     // 6:00 to 14:00 after a night shift: 8 h off is no rest the law allows (§ 5, § 7 Abs. 1 Nr. 3
-    // ArbZG), so it is the same Werktag, and S-202 reports its 16 h
+    // ArbZG), so it is the same Werktag, and `pruefung/` reports its 16 h
     const tag = einTag([
       kommen("2026-11-16T22:00+01:00"),
       gehen("2026-11-17T06:00+01:00"),

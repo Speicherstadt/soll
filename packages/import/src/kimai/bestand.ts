@@ -1,7 +1,7 @@
 import type { LeseFehler } from "../modell.ts";
 
 /*
- * The records of a Kimai file as read, before they become the common model (BAULISTE.md S-705):
+ * The records of a Kimai file as read, before they become the common model:
  * ids as text, instants as UTC milliseconds, each with its line.
  */
 

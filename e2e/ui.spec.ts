@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-// The pattern page of packages/ui (apps/web/muster.html), in both themes (BAULISTE.md S-301)
+// The pattern page of packages/ui (apps/web/muster.html), in both themes
 for (const theme of ["light", "dark"] as const) {
   test(`axe finds nothing on the components in ${theme} @phone`, async ({ page }) => {
     await page.goto(`/muster.html?theme=${theme}`);

@@ -11,7 +11,7 @@ import type { KioskAnfrage } from "./kiosk.ts";
 import { anmeldeSchema } from "./offline.ts";
 import { art, zeitpunkt } from "./stempel-antwort.ts";
 
-/** ECDSA P-256 with SHA-256 from WebCrypto, base64url (as in S-305) */
+/** ECDSA P-256 with SHA-256 from WebCrypto, base64url (as in the offline queue) */
 const signatur = z.string().regex(/^[A-Za-z0-9_-]{86}$/);
 /** The encrypted credential: point, nonce, the padded credential and the tag, base64url */
 const ausweis = z
@@ -45,8 +45,8 @@ const antwort = (c: Context<KioskAnfrage>, ergebnis: OfflineErgebnis) => {
 };
 
 /**
- * PUT /api/v1/kiosk/schluessel: the tablet registers the public half of its non-extractable key
- * (S-803); 201 when new, 200 again with the same key, 409 when the terminal has another
+ * PUT /api/v1/kiosk/schluessel: the tablet registers the public half of its non-extractable key;
+ * 201 when new, 200 again with the same key, 409 when the terminal has another
  */
 export const schluesselRoute =
   (db: Db, schreibDb: SchreibDb, jetzt: () => number) => async (c: Context<KioskAnfrage>) => {
@@ -64,7 +64,7 @@ export const schluesselRoute =
     return c.json({ terminalId: c.get("terminal").terminalId }, ergebnis.neu ? 201 : 200);
   };
 
-/** POST /api/v1/kiosk/offline: an entry of the tablet's offline queue (S-803) */
+/** POST /api/v1/kiosk/offline: an entry of the tablet's offline queue */
 export const offlineRoute = (abh: OfflineAbhaengigkeiten) => async (c: Context<KioskAnfrage>) => {
   const eingabe = kioskOfflineSchema.safeParse(await c.req.json().catch(() => null));
   if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);

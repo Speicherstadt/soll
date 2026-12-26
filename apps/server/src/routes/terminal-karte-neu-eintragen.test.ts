@@ -21,7 +21,7 @@ const elbblick = async () => {
 
 type Glied = { tabelle: string; aktion: string; zeitpunkt: string };
 
-describe("a revoked card entered again for another person (S-802)", { timeout: 20_000 }, () => {
+describe("a revoked card entered again for another person", { timeout: 20_000 }, () => {
   it("stays in the first person's Auskunft and out of the second's", async () => {
     const e = await elbblick();
     const { karteId } = await ntagKarte(e.inhaber, e.lea.nutzerId);

@@ -10,7 +10,7 @@ import {
   veroeffentlichen,
 } from "./dienstplan-testhilfen.ts";
 
-/* Publishing a week of the plan and the messages it sends (S-503) */
+/* Publishing a week of the plan and the messages it sends */
 
 const wocheVon = async (
   wer: { anfrage: (pfad: string) => Promise<Response> },

@@ -22,7 +22,7 @@ type Schritt =
 /** What a step answers: the month as it is now, after closing with what became of the mail */
 export type Gemeldet = Daten<typeof BESTAETIGEN> | Daten<typeof ABSCHLIESSEN>;
 
-/** What a step changes: the month, the days it closes or counters, and the overtime (S-402) */
+/** What a step changes: the month, the days it closes or counters, and the overtime */
 export const MONAT_AENDERT = [alle(PFAD.monat), alle(PFAD.tag), alle(PFAD.konten)];
 
 /** Which person and month the page shows, kept in its address so a day's link leads back to it */

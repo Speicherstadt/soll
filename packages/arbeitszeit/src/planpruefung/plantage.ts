@@ -9,8 +9,8 @@ import type { Tag } from "../kalender/tag.ts";
 import type { PruefSchicht, PruefTag } from "../pruefung/typen.ts";
 
 /*
- * Planned shifts in the shape the rules read (S-502): the same `PruefTag` as the working days built
- * from stamps (S-201), so one check serves Ist and Plan (docs/plan.md, "Prüfung nach §§ 3 bis 5").
+ * Planned shifts in the shape the rules read: the same `PruefTag` as the working days built
+ * from stamps, so one check serves Ist and Plan.
  */
 
 const MINUTE = 60_000;
@@ -26,7 +26,7 @@ const stueck = (beginn: number, ende: number): Stueck => ({
 /**
  * The work of a planned shift. A plan names the length of the break, not its place: a Ruhepause
  * sits in the middle of the working time, the placement that leaves the shortest blocks, so only
- * what every placement violates is a finding of § 4 Satz 3 ArbZG (docs/plan.md, "Pause im Plan").
+ * what every placement violates is a finding of § 4 Satz 3 ArbZG.
  * A break under 15 minutes is no Ruhepause and counts as working time (§ 4 Satz 2 ArbZG, R-04).
  */
 export const arbeitImPlan = (schicht: PlanSchicht): Stueck[] => {
@@ -83,7 +83,8 @@ const pruefSchicht = (gruppe: readonly PlanSchicht[]): PruefSchicht => {
 };
 
 /**
- * Planned shifts of one person grouped into shifts as S-201 groups stamps: a gap of 9 hours or more
+ * Planned shifts of one person grouped into shifts as `arbeitstag/` groups stamps: a gap of 9 hours
+ * or more
  * begins a new shift, as does a start 24 hours after the shift began; a split shift (10:00 to 14:00
  * and 17:00 to 22:00) is one shift of its first day with a Ruhepause between.
  */

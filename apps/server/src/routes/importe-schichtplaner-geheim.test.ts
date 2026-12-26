@@ -7,7 +7,7 @@ import { elbblick, json } from "./dienstplan-testhilfen.ts";
 import { IMP, JETZT } from "./importe-testhilfen.ts";
 
 /*
- * Papershift wants its API key in the address (`api_token`, BAULISTE.md S-706). Whatever happens to
+ * Papershift wants its API key in the address (`api_token`). Whatever happens to
  * a fetch, success or failure, the key reaches no log line, no answer, no stored file and no row of
  * the database, the audit chain and `importe` included: the outgoing address is never logged, an
  * error names its reason only, and the file holds only the records.
@@ -37,7 +37,7 @@ const datenbank = (sqlite: { query: (sql: string) => { all: () => unknown[] } })
     .map(({ name }) => JSON.stringify(sqlite.query(`SELECT * FROM "${name}"`).all()))
     .join("\n");
 
-describe("Papershift's api_token (S-706)", () => {
+describe("Papershift's api_token", () => {
   it("goes in the address to Papershift and nowhere else, after a takeover too", async () => {
     const e = await elbblickMitPapershift();
     const antwort = await e.mia.anfrage(`${IMP}/abruf`, { body: abruf() });

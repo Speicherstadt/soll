@@ -61,8 +61,8 @@ const urlaubstage = (db: Db, betriebId: string, nutzerId: string, heute: Tag): S
   );
 
 /**
- * Whether a change of an absence would alter a day of a closed month of the person (docs/plan.md,
- * "Monat gesperrt"): such a change is refused, the correction is a counter-entry (S-306). A request
+ * Whether a change of an absence would alter a day of a closed month of the person: such a change
+ * is refused, the correction is a counter-entry. A request
  * counts on no day, so it is refused for a closed month already when it is made (`auchAntrag`).
  */
 export const abwesenheitGesperrt = (

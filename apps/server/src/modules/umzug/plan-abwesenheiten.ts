@@ -9,9 +9,9 @@ import type { ImportAbwesenheit } from "@soll/import";
 import type { NeueAbwesenheit, PlanGrund, Stand, VorhandeneAbwesenheit } from "./plan-typen.ts";
 
 /*
- * An absence of another tool as an approved absence of Soll (BAULISTE.md S-701): it happened or was
+ * An absence of another tool as an approved absence of Soll: it happened or was
  * granted there. Like an entry in Soll it may not overlap another one (only sickness in leave,
- * § 9 BUrlG) and may not change a closed month (S-306).
+ * § 9 BUrlG) and may not change a closed month.
  */
 
 /** What the plan of absences remembers per person: the absences it took so far */

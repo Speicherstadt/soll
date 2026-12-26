@@ -2,7 +2,7 @@ import { istTag } from "@soll/arbeitszeit";
 import type { BerlinerUhr } from "../uhr.ts";
 
 /*
- * The values of the time trackers' exports and APIs (BAULISTE.md S-707). The Detailed report of
+ * The values of the time trackers' exports and APIs. The Detailed report of
  * Toggl Track and of Clockify writes dates and times in the format of the exporting person's
  * profile and in their time zone; Soll reads them in Europe/Berlin and takes only formats that say
  * one thing: `2026-09-01` and `01.09.2026` (`09/01/2026` may be the 1st of September or the 9th of

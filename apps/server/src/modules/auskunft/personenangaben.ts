@@ -4,7 +4,7 @@ import { personenangaben } from "../../db/schema.ts";
 import { iso } from "./zeit.ts";
 
 /*
- * What the rules need of the person (S-502): birth date, Wechselschicht, work on call and the spans
+ * What the rules need of the person: birth date, Wechselschicht, work on call and the spans
  * of the Mutterschutz, as the owner entered them; null while nothing is entered.
  */
 

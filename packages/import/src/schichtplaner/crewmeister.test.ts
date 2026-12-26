@@ -4,7 +4,7 @@ import elbblick from "./fixtures/crewmeister.json" with { type: "json" };
 import { schichtplanerAbzugText, schichtplanerLesen } from "./index.ts";
 
 /*
- * Crewmeister's answers through the file to the common model (BAULISTE.md S-706). The fixture
+ * Crewmeister's answers through the file to the common model. The fixture
  * follows Crewmeister's API v3 as github.com/mztechnik/hacs-crewmeister (api/models.py: stamps and
  * absences) and github.com/HelpCode-ai/anythingmcp (adapters/de/crewmeister.json: members, absence
  * types, shifts, workplaces, states, day parts) describe it.

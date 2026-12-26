@@ -1,4 +1,4 @@
-/** Weber Haustechnik with Sandra's October closed, for the tests of the DATEV export (S-308) */
+/** Weber Haustechnik with Sandra's October closed, for the tests of the DATEV export */
 import { expect } from "vitest";
 import { testServer } from "../test-server.ts";
 import { JETZT, type Json, json, nachtrag, um } from "./monat-testhilfen.ts";

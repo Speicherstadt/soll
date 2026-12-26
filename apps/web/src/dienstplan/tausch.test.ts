@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { aktionenFuer, type TauschAnsicht } from "./tausch.ts";
 
-/* Which steps a person has on a swap (S-504) */
+/* Which steps a person has on a swap */
 
 const tausch = (felder: Partial<TauschAnsicht> = {}): TauschAnsicht => ({
   tauschId: "t1",

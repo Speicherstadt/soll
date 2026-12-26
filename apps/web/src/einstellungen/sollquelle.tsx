@@ -29,7 +29,7 @@ const vorschlag = (fruehestens: string | null): string => {
 };
 
 /**
- * Soll aus dem Plan (S-505): lets the owner choose whether daily target hours come from the
+ * Soll aus dem Plan: lets the owner choose whether daily target hours come from the
  * working-time model or from published shifts in the shift plan, effective from a day after the
  * last closed month.
  */

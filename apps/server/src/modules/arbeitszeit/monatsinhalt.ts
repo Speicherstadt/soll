@@ -19,25 +19,25 @@ import {
 import { kanonisch, sha256 } from "../audit/hash.ts";
 
 /*
- * The content of a month of one person as it is closed (S-306): pure functions, no database. Its hash
+ * The content of a month of one person as it is closed: pure functions, no database. Its hash
  * stands in the row of the closing and so in the audit chain; the Prüfwert the person gets is the link
  * of that row. The check page compares the records kept here with what the database holds now.
  */
 
-/** An absence of the day as the month records it: its kind, half, certificate there, child (S-401) */
+/** An absence of the day as the month records it: its kind, half, certificate there, child */
 export type Tagesabwesenheit = Omit<Abwesenheit, "tag">;
 
 /**
  * What a day records: its stamps in force, in time order, the minutes of the person's model and its
  * approved absences. A day without an absence has no key `abwesenheiten` at all, so the content of a
- * month closed before S-401 stays what it was and its Prüfwert keeps matching.
+ * month closed before the absences stays what it was and its Prüfwert keeps matching.
  */
 export type Aufzeichnung = {
   tag: Tag;
   stempel: [Stempelart, number][];
   /** the model's minutes for the weekday; null without a model ("nicht hinterlegt") */
   modellMinuten: number | null;
-  /** only set on days whose Soll comes from the published plan (S-505), preserving earlier hashes */
+  /** only set on days whose Soll comes from the published plan, preserving earlier hashes */
   planMinuten?: number;
   abwesenheiten?: Tagesabwesenheit[];
   /** only set when true, so months without automatic break deduction keep their hash unchanged */
@@ -59,7 +59,7 @@ export type Summen = Pick<
 export type Gegeneintrag = { tag: Tag; minuten: number; grund: string };
 
 /**
- * A start balance whose cut-off date is the first day of the month (S-708): overtime in minutes or
+ * A start balance whose cut-off date is the first day of the month: overtime in minutes or
  * leave in half days, with its reason
  */
 export type Startsaldo =
@@ -79,7 +79,7 @@ export type Monatsinhalt = {
   /** counter-entries to closed months entered in this month; Ist and balance include them */
   gegeneintraege: Gegeneintrag[];
   /**
-   * the start balances on the first day of the month (S-708); a month without has no key, so the
+   * the start balances on the first day of the month; a month without has no key, so the
    * content of a month closed before stays what it was and its Prüfwert keeps matching
    */
   startsalden?: Startsaldo[];
@@ -101,7 +101,7 @@ export const lesefenster = (monat: Monat): { von: number; bis: number } => ({
  * What the content records of the absences of one day, in the order given, without their day: the
  * certificate of a sickness only on a day with leave, the only day it changes Soll and Ist (§ 9
  * BUrlG, R-24). Elsewhere it is no part of the working time, and marking it after the month was
- * closed must stay possible (docs/plan.md, "Frist und Erinnerung der Bescheinigung").
+ * closed must stay possible.
  */
 export const amTag = (abwesenheiten: readonly Abwesenheit[], tag: Tag): Tagesabwesenheit[] => {
   const tages = abwesenheiten.filter((a) => a.tag === tag);
@@ -187,7 +187,7 @@ export const inhaltHash = (inhalt: Monatsinhalt): string => sha256(kanonisch(inh
 
 /**
  * Whether a confirmation still holds for the month as it stands: the same records of every day and
- * the same start balances (S-708)
+ * the same start balances
  */
 export const bestaetigungGilt = (bestaetigt: Monatsinhalt, jetzt: Monatsinhalt): boolean =>
   abweichendeTage(bestaetigt.tage, jetzt.tage).length === 0 &&

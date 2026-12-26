@@ -32,7 +32,7 @@ export const aenderungSchema = z
   .strict()
   .refine(nichtLeer);
 
-/** The customers of the caller's business, below /api/v1/projektzeit (S-601) */
+/** The customers of the caller's business, below /api/v1/projektzeit */
 export const kundenRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .get("/", recht("projekte:lesen"), (c) =>

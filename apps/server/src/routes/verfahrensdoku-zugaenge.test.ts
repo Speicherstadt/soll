@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { type Doku, text, weber } from "./verfahrensdoku-testhilfen.ts";
 import { tokenVon } from "./zugaenge-testhilfen.ts";
 
-/** Review of S-902: the document counts only API tokens that would work (zugang-anmeldung.ts) */
+/** Review: the document counts only API tokens that would work (zugang-anmeldung.ts) */
 
 const zugaenge = async (jonas: Awaited<ReturnType<typeof weber>>["jonas"]) => {
   const { dokument } = (await (await jonas.anfrage("/api/v1/verfahrensdoku")).json()) as Doku;

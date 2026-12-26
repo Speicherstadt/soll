@@ -4,7 +4,7 @@ import { entkoppelt } from "../meldung.ts";
 import type { Ausweis } from "../typen.ts";
 
 /**
- * The offline queue of a tablet terminal (S-803), as data: what an entry holds, what goes to the
+ * The offline queue of a tablet terminal, as data: what an entry holds, what goes to the
  * server, what an answer means. The effects live in dienst.ts, the storage in ablage.ts.
  */
 
@@ -21,7 +21,7 @@ export type KioskEintrag = {
 
 /**
  * What may wait in the queue: every credential but the server's receipt after a SUN message, which
- * holds only 20 seconds (docs/plan.md, "Beleg nach der SUN-Nachricht")
+ * holds only 20 seconds
  */
 export type OfflineAusweis = Exclude<Ausweis, { beleg: string }>;
 
@@ -32,7 +32,7 @@ export const offlineAusweis = (ausweis: Ausweis): OfflineAusweis | null =>
  * After /erkennen went unanswered, where the queue is ready: a SUN message asks for a new tap, as
  * the server may already have taken its read counter and would refuse it from the queue as a
  * replay; any other credential waits. Without a ready queue a new tap would not help: the kiosk says
- * it has no network (review of S-803, rounds 3 and 4)
+ * it has no network (review, rounds 3 and 4)
  */
 export const nachErkennenOhneAntwort = (
   ausweis: Ausweis,

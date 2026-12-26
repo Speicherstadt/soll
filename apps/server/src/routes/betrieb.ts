@@ -26,7 +26,7 @@ export const moduleSchema = z
   .partial()
   .strict();
 
-/** The settings the rules read (S-502); null keeps the default of the law */
+/** The settings the rules read; null keeps the default of the law */
 export const pruefungSchema = z
   .object({
     branche: z.enum(BRANCHEN).nullable(),
@@ -46,7 +46,7 @@ export const betriebRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number)
       const nutzerId = c.get("nutzerId");
       return c.json({
         betriebId: betrieb.betriebId,
-        // the person signed in: what the device keeps offline belongs to one person (S-305)
+        // the person signed in: what the device keeps offline belongs to one person
         nutzerId,
         nutzerName: namenVon(db, [nutzerId]).get(nutzerId) ?? "",
         name: betrieb.name,
@@ -55,9 +55,9 @@ export const betriebRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number)
         // one's own role, so the app knows what to offer (the server checks it again on each call)
         rolle: c.get("rolle"),
         module: moduleVon(betrieb),
-        // what Soll changed by itself and tells the owner, who switches the modules (S-603)
+        // what Soll changed by itself and tells the owner, who switches the modules
         hinweis: darf(c.get("rolle"), "betrieb:module") ? hinweisVon(betrieb) : null,
-        // the utilisation per person, switched on: every member sees since when (S-604, R-30)
+        // the utilisation per person, switched on: every member sees since when (R-30)
         auswertungJePersonSeit: auswertungJePersonSeit(db, betrieb),
       });
     })

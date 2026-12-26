@@ -1,9 +1,11 @@
 import type { Tag } from "../kalender/tag.ts";
 
 /**
- * A planned shift (S-501): instants in UTC milliseconds on whole minutes, `tag` the Berlin day it
- * begins on (CLAUDE.md, "Time"), `nutzerId` null while nobody is planned for it ("offen"). S-502
- * builds a `PruefSchicht` from it, S-503 publishes it, S-504 hands it to another person.
+ * A planned shift: instants in UTC milliseconds on whole minutes, `tag` the Berlin day it
+ * begins on (CLAUDE.md, "Time"), `nutzerId` null while nobody is planned for it ("offen"). the plan
+ * checks
+ * builds a `PruefSchicht` from it, the published plan publishes it, the shift swaps hands it to
+ * another person.
  */
 export type PlanSchicht = {
   schichtId: string;

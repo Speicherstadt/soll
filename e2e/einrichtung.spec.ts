@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { PASSWORT } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
-// The setup for four businesses, each ending with the navigation of its modules (BAULISTE.md S-303)
+// The setup for four businesses, each ending with the navigation of its modules
 test.use({ locale: "de" });
 const de = messagesOf("de");
 const t = (key: string, werte: Record<string, string | number> = {}) =>

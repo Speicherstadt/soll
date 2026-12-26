@@ -4,7 +4,7 @@ import { vorschlag } from "../zuordnung.ts";
 import { clockodoLesen } from "./index.ts";
 
 /*
- * Clockodo's CSV backup of entries (S-703). The fixture follows the 27 columns and their headers as
+ * Clockodo's CSV backup of entries. The fixture follows the 27 columns and their headers as
  * the public SDK reads them: https://github.com/peerigon/clockodo/blob/main/src/models/entry.csv.ts
  * and the headers of entry.csv.test.ts there (docs.clockodo.com could not be reached).
  */

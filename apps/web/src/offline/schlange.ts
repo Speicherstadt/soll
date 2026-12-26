@@ -59,7 +59,7 @@ const imBrowserGeteilt = () => {
 const gemerktVon = new Map<string, number>();
 
 /**
- * The offline queue of Heute for the person signed in (S-305): what waits and what the server
+ * The offline queue of Heute for the person signed in: what waits and what the server
  * refused, taking a stamp in and sending; it tries again when the browser goes online and every
  * 30 seconds while something waits. `konto` is the person and business of the session, null until
  * they are known; the queue and the day kept on the device belong to that person alone, so the next

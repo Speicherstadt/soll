@@ -9,7 +9,7 @@ export const siehtGesundheit = (c: Context<Anfrage>, nutzerId: string): boolean 
   nutzerId === c.get("nutzerId") || darf(c.get("rolle"), "abwesenheiten:gesundheit");
 
 /**
- * An absence as a reader may see it (docs/plan.md, "Wer krank sieht"): with the right, or one's own,
+ * An absence as a reader may see it: with the right, or one's own,
  * as it is; without it a request still to decide with its kind (it is never a sickness, which needs
  * no approval), every other row as „abwesend“ without what would tell its kind: child, certificate,
  * reason, who decided and when, when it was entered; an open end, which only a sickness has, reads
@@ -45,7 +45,7 @@ export const STATUS = {
 } as const;
 
 /**
- * A month's content as a reader may see it (S-401): without the right to see sickness the days show
+ * A month's content as a reader may see it: without the right to see sickness the days show
  * every absence as „abwesend“, and the finding R-24 (sickness in leave) is left out, which would
  * tell it
  */

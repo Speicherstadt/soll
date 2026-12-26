@@ -5,7 +5,7 @@ import { type AusweisSchluessel, ausweisSchluesselAus } from "./offline-schluess
 /** A device token or a QR code: 32 random bytes, base64url; only its SHA-256 is stored */
 export const zufallsToken = (): string => randomBytes(32).toString("base64url");
 
-/** SHA-256 of a random token, as the tables keep it (like the invitations of S-106) */
+/** SHA-256 of a random token, as the tables keep it (like the invitations of the accounts and invitations) */
 export const tokenHash = (token: string): string => sha256(token);
 
 /**
@@ -34,9 +34,9 @@ const abgeleitet = (geheimerSchluessel: Uint8Array, zweck: string): Uint8Array =
   new Uint8Array(hkdfSync("sha256", geheimerSchluessel, new Uint8Array(0), zweck, 32));
 
 /**
- * The keys of the terminal, each derived for one purpose: the PIN lookup, the card lookup (S-802),
+ * The keys of the terminal, each derived for one purpose: the PIN lookup, the card lookup,
  * the receipt of a recognised card (beleg.ts), the key pair for the credentials of the offline
- * queue (S-803, offline-schluessel.ts) and, as it is, the key of the encrypted columns for
+ * queue (offline-schluessel.ts) and, as it is, the key of the encrypted columns for
  * the cards' AES keys
  */
 export type TerminalSchluessel = {
@@ -73,8 +73,8 @@ export const kartenKennung = (schluessel: Uint8Array, betriebId: string, uid: st
   createHmac("sha256", schluessel).update(`${betriebId}\n${uid}`).digest("hex");
 
 /**
- * The keyed hash by which the terminal finds a person from a PIN alone (docs/plan.md, "PIN am
- * Terminal"): HMAC-SHA-256 over business and PIN. Without the key the stored value tells nothing,
+ * The keyed hash by which the terminal finds a person from a PIN alone: HMAC-SHA-256 over business
+ * and PIN. Without the key the stored value tells nothing,
  * not even whether two businesses share a PIN.
  */
 export const pinKennung = (schluessel: Uint8Array, betriebId: string, pin: string): string =>

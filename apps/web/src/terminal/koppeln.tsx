@@ -8,7 +8,7 @@ import type { Meldung } from "./meldung.ts";
 import { meldungText } from "./text.ts";
 
 /**
- * Pairing (S-801): the tablet takes the one-time code the owner created under Einstellungen and
+ * Pairing: the tablet takes the one-time code the owner created under Einstellungen and
  * trades it for its device token; until then it can do nothing else
  */
 export const Koppeln = (props: {

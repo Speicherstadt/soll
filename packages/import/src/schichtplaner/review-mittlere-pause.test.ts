@@ -4,7 +4,7 @@ import { schichtplanerAbzugText, schichtplanerLesen } from "./index.ts";
 import { papershiftAbzug } from "./papershift.ts";
 
 /*
- * Review S-706: Papershift knows only the length of a break (`break_duration`, 1800 s = 30 min).
+ * Review: Papershift knows only the length of a break (`break_duration`, 1800 s = 30 min).
  * Soll lays it in the middle of the session; a session that begins on a second other than :00
  * must not lose a minute of that break, or § 4 Satz 1 ArbZG (30 min after more than 6 hours)
  * reports a break the employee took as too short.

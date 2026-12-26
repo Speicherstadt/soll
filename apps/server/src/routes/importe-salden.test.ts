@@ -4,7 +4,7 @@ import { IMP, koerper, uebernehmen, vorschauVon, weberZumUmzug } from "./importe
 import { anpassen, type Json, json } from "./konten-testhilfen.ts";
 
 /*
- * The balances on a cut-off date from an import (BAULISTE.md S-708): Sandra's times of September and
+ * The balances on a cut-off date from an import: Sandra's times of September and
  * her balances on 1 September, Max's balance without any time in Soll (he joined on 25 November),
  * Leon left out. Today is 25 November 2026.
  */
@@ -37,7 +37,7 @@ const anpassungen = (server: Awaited<ReturnType<typeof weberZumUmzug>>["server"]
     )
     .all() as Json[];
 
-describe("balances on a cut-off date from a Soll-CSV (S-708)", () => {
+describe("balances on a cut-off date from a Soll-CSV", () => {
   it("previews the balances of the file for the owner to check", async () => {
     const { weber } = await weberZumUmzug();
     const vorschau = await json(await vorschauVon(weber, SALDEN_CSV()));

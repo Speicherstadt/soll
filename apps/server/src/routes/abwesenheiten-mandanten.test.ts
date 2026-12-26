@@ -100,7 +100,7 @@ describe("no business sees or changes another's absences", () => {
 describe("the module working time switched off", () => {
   it("refuses every route of absences", async () => {
     const { server } = await zwei();
-    // a freelancer without employees may switch working time off (docs/plan.md, "Module")
+    // a freelancer without employees may switch working time off
     const mia = await server.inhaberMitBetrieb("Mia allein", "mia-allein");
     expect(
       (

@@ -1,8 +1,8 @@
 import { type PDFDocument, type PDFFont, type PDFPage, rgb, StandardFonts } from "pdf-lib";
 
 /*
- * Writing text onto pages with pdf-lib, shared by the time sheet (S-306), the Prüfexport (S-309) and
- * the Stundennachweis (S-605): the standard fonts, lines that start a new page when they do not fit,
+ * Writing text onto pages with pdf-lib, shared by the time sheet, the Prüfexport and
+ * the Stundennachweis: the standard fonts, lines that start a new page when they do not fit,
  * wrapped paragraphs, room for a drawing.
  */
 
@@ -18,7 +18,7 @@ export type Format = { breite: number; hoehe: number };
 
 /**
  * The standard fonts know only WinAnsi: a letter outside it is written without its accent, or as
- * "?" (a name in Cyrillic or Arabic; docs/plan.md, "Sprache des Stundenzettels")
+ * "?" (a name in Cyrillic or Arabic)
  */
 export const druckbar = (font: PDFFont, text: string): string =>
   [...text]

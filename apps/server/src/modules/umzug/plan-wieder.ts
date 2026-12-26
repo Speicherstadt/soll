@@ -10,11 +10,11 @@ import {
 import { stempelAus, stempelKennung } from "./plan-zeiten.ts";
 
 /*
- * A record of the file an earlier import took over already (BAULISTE.md S-701). Soll keeps the row
+ * A record of the file an earlier import took over already. Soll keeps the row
  * it wrote; the record counts as "there already" only when it still says what that row says, and
  * then its months are those of the row. Taken over for another person, or changed in the old tool
  * since, it is reported with its line and closes no month: a month is closed only for the records
- * Soll holds in it (S-306).
+ * Soll holds in it.
  */
 
 /** There already, with the months of the row in Soll; or why it is reported */

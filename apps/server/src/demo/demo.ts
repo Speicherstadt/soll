@@ -16,7 +16,7 @@ import { aufbauZeit, ereignisseBis } from "./plan.ts";
 import { type Zeitraum, zeitraumVon } from "./zeitraum.ts";
 
 /**
- * `bun run demo` (BAULISTE.md S-909): Weber Haustechnik and Café Elbblick with three months of data
+ * `bun run demo`: Weber Haustechnik and Café Elbblick with three months of data
  * in a fresh data directory. The app runs in this process on the new database with a clock the demo
  * sets to each event, and every write goes through its HTTP routes and so through the audit chain.
  * An existing `soll.db` is refused: the demo never touches a database with real data (CLAUDE.md).

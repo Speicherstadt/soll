@@ -1,4 +1,4 @@
-/** Cases found in the independent review of S-306 */
+/** Cases found in the independent review */
 import { pdfText } from "@soll/export";
 import { describe, expect, it } from "vitest";
 import { smtpMailer } from "../modules/mail/index.ts";

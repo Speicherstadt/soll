@@ -19,7 +19,7 @@ test("the build for the preview server has not reloaded the dev server", async (
 // Paraglide's default layout for Vite gives every message its own module: a fresh page on the dev
 // server fetched some 1250 of them (of about 1500 requests), and under four workers some page loads
 // took longer than a test may run. In development the texts come one module per language
-// (`locale-modules`, apps/web/vite.config.ts; docs/plan.md, "Entscheidungen"), a handful of files
+// (`locale-modules`, apps/web/vite.config.ts), a handful of files
 // however many texts the app has.
 test("the dev server serves the texts in a handful of modules, not one per message", async ({
   page,

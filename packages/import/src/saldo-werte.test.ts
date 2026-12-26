@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { saldoMinutenLesen, urlaubHalbtageLesen } from "./saldo-werte.ts";
 
-describe("saldoMinutenLesen: overtime on a cut-off date (S-708)", () => {
+describe("saldoMinutenLesen: overtime on a cut-off date", () => {
   it.each([
     ["12:30", 750],
     ["-12:30", -750],
@@ -29,7 +29,7 @@ describe("saldoMinutenLesen: overtime on a cut-off date (S-708)", () => {
   );
 });
 
-describe("urlaubHalbtageLesen: leave on a cut-off date (S-708)", () => {
+describe("urlaubHalbtageLesen: leave on a cut-off date", () => {
   it.each([
     ["8", 16],
     ["8,5", 17],

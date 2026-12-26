@@ -2,10 +2,10 @@ import { beginnInBerlin, plusTage, type Tag } from "@soll/arbeitszeit";
 import { type Abzug, MAX_DATENSAETZE } from "@soll/import";
 
 /*
- * The fetch from Clockodo's REST API (BAULISTE.md S-703), built after the public SDK `clockodo`
+ * The fetch from Clockodo's REST API, built after the public SDK `clockodo`
  * (https://github.com/peerigon/clockodo, src/clockodo.ts for the endpoints, src/lib/api.ts for the
  * headers and the paging), docs.clockodo.com being out of reach. The access goes with this one
- * fetch and is kept nowhere (docs/plan.md, "API-Zugang eines Werkzeugs"); requests go one after
+ * fetch and is kept nowhere; requests go one after
  * the other, never in parallel, and a refusal is an answer, not a retry (rate limits).
  */
 
@@ -73,7 +73,7 @@ const holen = async (
     antwort = await deps.fetch(`${deps.basis}${pfad}?${abfrageText(abfrage)}`, {
       headers: kopfzeilen(zugang),
       signal: AbortSignal.timeout(ZEITLIMIT_MS),
-      // the key goes to Clockodo only, never along a redirect to another host (review S-703)
+      // the key goes to Clockodo only, never along a redirect to another host (review)
       redirect: "error",
     });
   } catch {
@@ -182,7 +182,7 @@ export const clockodoAbrufen = async (
     entry: [],
     absence: [],
   };
-  // the limit holds for the whole file, as the reader counts its lines (review S-703)
+  // the limit holds for the whole file, as the reader counts its lines (review)
   let bisher = 0;
   for (const [art, pfad, feld, abfrage] of listen) {
     const saetze = await alleSeiten(deps, zugang, pfad, feld, abfrage, bisher);

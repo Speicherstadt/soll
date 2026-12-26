@@ -2,7 +2,7 @@ import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import { aktivesMitglied } from "../modules/mitglieder/index.ts";
 import { nutzungMerken, type RatenGrenze, zugangFinden } from "../modules/zugaenge/index.ts";
 
-/** What the sign-in with a personal access token needs (S-607) */
+/** What the sign-in with a personal access token needs */
 export type ZugangDeps = { schreibDb: SchreibDb; jetzt: () => number; grenze: RatenGrenze };
 
 export type Abgelehnt = {

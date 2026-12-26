@@ -5,7 +5,7 @@ import { IMP, weberZumUmzug } from "./importe-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
 /*
- * The import from Personio through its API v2 (BAULISTE.md S-704): the fetch against the stand-in
+ * The import from Personio through its API v2: the fetch against the stand-in
  * built after Personio's descriptions (credentials-service-api-v2, persons-service-api-v2, the v2
  * clients for periods), then preview, dry run and takeover of the file it became; a second fetch
  * creates nothing; the credentials are in no answer, file or log, and the token is revoked.
@@ -77,7 +77,7 @@ const zaehlen = (w: W) =>
       .get(w.weber.betriebId) as { n: number }
   ).n;
 
-describe("the import from Personio (S-704)", () => {
+describe("the import from Personio", () => {
   it("fetches a file without credentials, e-mails or comments, page by page, and revokes the token", async () => {
     const w = await weberMitPersonio();
     const datei = await abrufen(w);

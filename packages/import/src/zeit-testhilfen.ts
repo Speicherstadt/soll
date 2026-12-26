@@ -1,8 +1,8 @@
 import { expect } from "vitest";
 
 /*
- * The time limit of a reader in the tests (BAULISTE.md S-701, S-702: no file hangs a reader), made
- * robust against a loaded machine (review S-702, round 2; docs/plan.md, "Zeitgrenze der Leser"):
+ * The time limit of a reader in the tests (no file hangs a reader), made
+ * robust against a loaded machine (review, round 2):
  * the limit is the larger of the fixed one and a multiple of a reference pass measured on the same
  * machine before and after a run that took longer than the fixed one. A linear reader stays within the
  * multiple however slow the machine is; one quadratic on 5 MiB takes minutes and fails either way.

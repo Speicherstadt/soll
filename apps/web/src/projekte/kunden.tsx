@@ -4,7 +4,7 @@ import { m } from "../paraglide/messages.js";
 import { type ProjektQuelle, zeilenAktionen } from "./quelle.ts";
 import { Aktionen, LeerText, NeuFormular, Stand } from "./teile.tsx";
 
-/** The customers of the business, for owner and planner (S-601) */
+/** The customers of the business, for owner and planner */
 export const Kunden = (props: { quelle: ProjektQuelle }) => {
   const [fehler, setFehler] = createSignal("");
   const aktionen = zeilenAktionen("kunden", setFehler);

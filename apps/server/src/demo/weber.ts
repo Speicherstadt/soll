@@ -10,7 +10,7 @@ import {
 } from "./zeitraum.ts";
 
 /**
- * Three months of Weber Haustechnik (BAULISTE.md S-909): the fitters and the apprentice stamp on
+ * Three months of Weber Haustechnik: the fitters and the apprentice stamp on
  * their phones Monday to Friday and book their hours on the orders; Anna in the office stamps and
  * corrects; leave, sickness, an emergency call that breaks §§ 3 and 4 ArbZG on purpose, a report the
  * customer signs, and next week's plan with a shift over eight hours for Leon (§ 8 JArbSchG).

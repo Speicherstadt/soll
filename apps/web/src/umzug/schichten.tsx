@@ -5,7 +5,7 @@ import { Abschnitt, Zeile } from "./auswahl.tsx";
 import type { Vorschau } from "./typen.ts";
 
 /*
- * The site the planned shifts of a shift planner go to (S-706): one of the business's, or none, and
+ * The site the planned shifts of a shift planner go to: one of the business's, or none, and
  * then they are not taken over. Without the module Dienstplan the shifts are refused; the line says
  * so before the dry run does.
  */

@@ -4,7 +4,8 @@ import { zeitpunktInBerlin } from "../kalender/zeit.ts";
 import type { PruefTag } from "./typen.ts";
 
 /*
- * Helpers for the tests of §§ 2, 6, 9 to 11 ArbZG. Single cases go through the stamps of S-201
+ * Helpers for the tests of §§ 2, 6, 9 to 11 ArbZG. Single cases go through the stamps of
+ * `arbeitstag/`
  * (pruefung/testhilfen.ts); long stretches of days are built as working days directly.
  */
 export { schicht, tage } from "../pruefung/testhilfen.ts";

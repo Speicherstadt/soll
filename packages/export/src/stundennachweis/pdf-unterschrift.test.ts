@@ -36,7 +36,7 @@ const nachweis = (name: string): Stundennachweis => ({
   },
 });
 
-describe("Stundennachweis PDF: the line under the signature (S-605)", () => {
+describe("Stundennachweis PDF: the line under the signature", () => {
   it("prints the time of the signature also for a long name of the signer (up to 100 allowed)", async () => {
     const name =
       "Erika Elbhof-Hansen für die Wohnungsbaugenossenschaft Elbhof eG, Hausverwaltung Nord";

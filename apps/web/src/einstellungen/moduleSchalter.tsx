@@ -19,7 +19,7 @@ const MODUL_TEXTE: Record<Modul, () => string> = {
 const NUR_MIT_BESCHAEFTIGTEN: readonly Modul[] = ["dienstplan", "terminal"];
 
 /**
- * The modules, switched later as in the setup (S-303); only the owner switches them. The server keeps
+ * The modules, switched later as in the setup; only the owner switches them. The server keeps
  * working time on while there are employees and deletes no data of a module switched off.
  */
 export const ModuleSchalter = () => {

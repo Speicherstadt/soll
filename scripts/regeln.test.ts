@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 /*
- * docs/regeln.md is the specification of every rule packages/arbeitszeit checks (BAULISTE.md S-103):
+ * docs/regeln.md is the specification of every rule packages/arbeitszeit checks:
  * each rule carries the three cases erlaubt, Grenze and Verstoß with a source.
  */
 const regeln = readFileSync("docs/regeln.md", "utf8");
@@ -93,7 +93,7 @@ describe("docs/regeln.md", () => {
 });
 
 /*
- * Review of S-103: cases whose expected result contradicts the norm they cite. Each check names the
+ * Review: cases whose expected result contradicts the norm they cite. Each check names the
  * source that settles it.
  */
 describe("docs/regeln.md against the law", () => {
@@ -148,7 +148,7 @@ describe("docs/regeln.md against the law", () => {
   });
 
   it("R-10: a month is removed after two years only when it carries no payroll", () => {
-    // docs/plan.md, "Fristen je Monatsabschluss": 2 years without payroll (§ 16 Abs. 2 ArbZG),
+    // the periods per closed month: 2 years without payroll (§ 16 Abs. 2 ArbZG),
     // 6 years as a payroll record, 8 years as an accounting voucher (§ 147 Abs. 3 Satz 1 AO).
     const erlaubt = zeile("R-10", "erlaubt").join(" ");
     expect(erlaubt).toMatch(/ohne Lohnbezug/);

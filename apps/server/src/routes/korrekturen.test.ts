@@ -111,7 +111,7 @@ describe("adding a stamp by hand (Nachtragen)", () => {
     expect((await nachtrag(lohn, body)).status).toBe(403);
   });
 
-  it("adds nothing for external staff, who do not stamp here (docs/plan.md)", async () => {
+  it("adds nothing for external staff, who do not stamp here", async () => {
     const { server, jonas, anna } = await weber();
     const extern = await server.eingeladen(jonas, "extern", "freelancer");
     const body = {
@@ -259,7 +259,7 @@ describe("changing a stamp", () => {
     expect(server.sqlite.query("SELECT COUNT(*) AS n FROM stempelungen").get()).toEqual({ n: 3 });
   });
 
-  it("refuses every change in a closed month (asked before each write; S-306 tests the lock)", async () => {
+  it("refuses every change in a closed month (asked before each write; the monthly closing tests the lock)", async () => {
     const { server, jonas, sandra, kommen } = await mitTag();
     abschluss.geschlossen = true;
     const vorher = server.sqlite.query("SELECT COUNT(*) AS n FROM stempelungen").get();
@@ -469,7 +469,8 @@ describe("a change that moves a stamp to another day (review of PR #14)", () => 
 });
 
 describe("a change to a night shift (review of PR #14)", () => {
-  // CLAUDE.md: a working day is the day the shift starts; S-304: every change visible to the person
+  // CLAUDE.md: a working day is the day the shift starts; the corrections: every change visible to
+  // the person
   it("shows the removal of a Gehen after midnight on the working day of the shift", async () => {
     const { jonas, sandra } = await weber();
     await nachtrag(sandra, {

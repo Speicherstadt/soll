@@ -15,7 +15,7 @@ const FEHLER: Record<string, () => string> = {
 };
 
 /**
- * The mapping for the DATEV export in the settings (S-308): consultant and client number, a
+ * The mapping for the DATEV export in the settings: consultant and client number, a
  * personnel number per person and a wage type per item, chosen with the payroll office. For owner
  * and payroll only: the server answers everyone else with 403, and the section stays away.
  */

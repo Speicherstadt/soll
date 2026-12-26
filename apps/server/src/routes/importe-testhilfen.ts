@@ -1,7 +1,7 @@
 import { testServer } from "../test-server.ts";
 import { json, mitProjektzeit } from "./projektzeit-testhilfen.ts";
 
-/** Helpers for the tests of imports (S-701) */
+/** Helpers for the tests of imports */
 
 export const IMP = "/api/v1/importe";
 

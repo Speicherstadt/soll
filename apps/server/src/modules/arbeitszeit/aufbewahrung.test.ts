@@ -14,7 +14,7 @@ const modell = (mehr: Partial<Lohnmodell> = {}): Lohnmodell => ({
   ...mehr,
 });
 
-describe("retention period of a closed month (docs/plan.md, Aufbewahrung je Monatsabschluss)", () => {
+describe("retention period of a closed month (Aufbewahrung je Monatsabschluss)", () => {
   it("is 2 years for a fixed monthly wage without surcharges: nothing is posted from the times", () => {
     expect(aufbewahrungsjahre([modell()], "2026-10")).toBe(2);
     expect(aufbewahrungsjahre([modell({ lohnCent: null })], "2026-10")).toBe(2);

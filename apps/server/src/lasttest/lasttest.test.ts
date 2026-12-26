@@ -4,7 +4,7 @@ import { auswerten } from "./auswertung.ts";
 import { alleStempeln, aufbauen, lastLaufen, STEMPELN } from "./lauf.ts";
 import { pruefen } from "./pruefung.ts";
 
-// The small load test in the normal run (BAULISTE.md S-904): the same code as `bun run lasttest`,
+// The small load test in the normal run: the same code as `bun run lasttest`,
 // on the app in this process instead of a server over the network, with 5 businesses of 10 people.
 // The latency threshold is for the full run only: a shared CI runner gives no reliable times here.
 const angaben = (server: ReturnType<typeof testServer>, betriebe: number, personen: number) => ({
@@ -15,7 +15,7 @@ const angaben = (server: ReturnType<typeof testServer>, betriebe: number, person
   gleichzeitig: 5,
 });
 
-describe("load test, small (S-904)", () => {
+describe("load test, small", () => {
   it("lands every stamp of 5 businesses with 10 people each exactly once, and the chains verify", async () => {
     const server = testServer();
     const ergebnis = await lastLaufen(angaben(server, 5, 10));
@@ -29,7 +29,7 @@ describe("load test, small (S-904)", () => {
     });
   }, 60_000);
 
-  it("keeps SQLite at synchronous FULL: a confirmed stamp survives a power cut (docs/plan.md)", () => {
+  it("keeps SQLite at synchronous FULL: a confirmed stamp survives a power cut", () => {
     const server = testServer();
     expect(server.sqlite.query("PRAGMA synchronous").get()).toEqual({ synchronous: 2 });
     expect(server.sqlite.query("PRAGMA journal_mode").get()).toEqual({ journal_mode: "wal" });
@@ -41,7 +41,7 @@ describe("load test, small (S-904)", () => {
     const [erste, zweite] = personen;
     if (!erste || !zweite) throw new Error("no people");
     await alleStempeln(personen.slice(1));
-    // a second "kommen" a minute later is a real second stamp, not a double tap (docs/plan.md)
+    // a second "kommen" a minute later is a real second stamp, not a double tap
     server.stelleUhr(server.jetzt() + 60_000);
     expect((await zweite.anfrage(STEMPELN, { art: "kommen" })).status).toBe(201);
     expect(pruefen(server.db, betriebIds, personen)).toMatchObject({

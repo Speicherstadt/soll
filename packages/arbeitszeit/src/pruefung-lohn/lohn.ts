@@ -3,14 +3,14 @@ import type { Tag } from "../kalender/tag.ts";
 import { geschlossen, type PruefTag } from "../pruefung/typen.ts";
 
 /**
- * The wage on the working-time model (S-303, docs/plan.md "Lohn im Arbeitszeitmodell"): per month or
+ * The wage on the working-time model: per month or
  * per hour, in whole cents
  */
 export type Lohn = { art: "monat" | "stunde"; cent: number };
 
 /**
  * A surcharge paid for the month, in whole cents. `steuerfrei` marks the part free of tax under
- * § 3b EStG (S-207); it is no Arbeitsentgelt for the mini-job limit (§ 1 Abs. 1 Satz 1 Nr. 1 SvEV).
+ * § 3b EStG; it is no Arbeitsentgelt for the mini-job limit (§ 1 Abs. 1 Satz 1 Nr. 1 SvEV).
  * Unknown means taxed, which counts towards the limit: the stricter reading.
  */
 export type Zuschlag = {
@@ -21,7 +21,7 @@ export type Zuschlag = {
 
 /**
  * One person's month for the wage rules (R-14, R-32): the wage of the model in force, whether that
- * model is a mini-job, the surcharges and the working days of the month (S-201, `PruefTag`)
+ * model is a mini-job, the surcharges and the working days of the month (`PruefTag`)
  */
 export type Lohnmonat = {
   monat: Monat;

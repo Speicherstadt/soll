@@ -1,4 +1,4 @@
-/** Cases found in the third round of the independent review of S-306 */
+/** Cases found in the third round of the independent review */
 import { describe, expect, it } from "vitest";
 import {
   abschliessen,
@@ -60,7 +60,7 @@ describe("shifts under 9 h apart across the start of a closed month", () => {
   });
 });
 
-describe("closing within 9 h after the month's last Gehen (docs/plan.md, Entscheidungen)", () => {
+describe("closing within 9 h after the month's last Gehen (Entscheidungen)", () => {
   it("is refused with the time from which closing is possible, so a live Kommen is recorded", async () => {
     const w = await weber();
     // Jonas works 31 October 14:00 to 22:30

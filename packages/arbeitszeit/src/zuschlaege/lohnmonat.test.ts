@@ -6,7 +6,8 @@ import { rechne, stundenlohn } from "./testhilfen.ts";
 import { alsLohnzuschlaege } from "./zuschlaege.ts";
 
 /*
- * S-207 feeds S-204: the tax-free part of a surcharge is no Arbeitsentgelt for the mini-job limit
+ * `zuschlaege/` feeds `pruefung-lohn/`: the tax-free part of a surcharge is no Arbeitsentgelt for
+ * the mini-job limit
  * (§ 1 Abs. 1 Satz 1 Nr. 1 SvEV), now computed instead of set by hand. Olena (Café Elbblick, mini-job
  * at 14,00 € an hour) works 34 h on weekdays and 8 h on Sunday 1.11.2026 in November.
  */

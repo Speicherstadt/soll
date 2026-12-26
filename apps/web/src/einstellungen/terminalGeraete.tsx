@@ -25,9 +25,9 @@ const statusText = (geraet: Geraet): string => {
 };
 
 /**
- * The owner's terminals (S-801): a pairing code for a new tablet, shown once with where to type it
+ * The owner's terminals: a pairing code for a new tablet, shown once with where to type it
  * and until when; the list of tablets with their state, each revocable at once, a locked one also
- * to be unlocked; gaps and refusals of a tablet's offline queue below it (S-803)
+ * to be unlocked; gaps and refusals of a tablet's offline queue below it
  */
 export const TerminalGeraete = () => {
   const titel = createUniqueId();

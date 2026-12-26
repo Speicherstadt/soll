@@ -1,5 +1,5 @@
 /**
- * Removal after the retention period (S-901): with a set clock, the content of a closed month goes,
+ * Removal after the retention period: with a set clock, the content of a closed month goes,
  * its links stay and the chain verifies; the removal is a link of its own, the month stays locked and
  * the Prüfwert the person holds is still recognised.
  */

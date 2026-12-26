@@ -4,7 +4,7 @@ import { verfahrensdokuAus } from "./dokument.ts";
 import { alsMarkdown } from "./markdown.ts";
 import type { DokuStandDaten } from "./typen.ts";
 
-/** The shift swap (S-504, docs/dienstplan.md "Schichttausch") in the Verfahrensdokumentation */
+/** The shift swap (docs/dienstplan.md "Schichttausch") in the Verfahrensdokumentation */
 
 const TAG = "2026-11-25";
 const md = (stand: DokuStandDaten) => alsMarkdown(verfahrensdokuAus(stand, TAG));

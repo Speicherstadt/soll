@@ -6,7 +6,7 @@ export { angabenLesen, angabenSpeichern } from "./angaben.ts";
 export { standLesen } from "./stand.ts";
 
 /**
- * The Verfahrensdokumentation of a business from its state now (S-902), dated with today's day in
+ * The Verfahrensdokumentation of a business from its state now, dated with today's day in
  * Europe/Berlin; null for a business that does not exist
  */
 export const verfahrensdokuVon = (

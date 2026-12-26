@@ -8,7 +8,7 @@ import {
 } from "drizzle-orm/sqlite-core";
 
 /*
- * The tables of the Stundennachweis (BAULISTE.md S-605; re-exported by ../schema.ts): a report of
+ * The tables of the Stundennachweis (re-exported by ../schema.ts): a report of
  * the hours on one order, signed by the customer on the phone. A report exists only signed; it keeps
  * its content frozen as canonical JSON (`inhalt`, with the signature as strokes of whole numbers)
  * and the SHA-256 of that content, which the PDF prints and the link of the audit chain hashes.

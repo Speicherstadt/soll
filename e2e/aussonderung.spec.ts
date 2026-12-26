@@ -3,7 +3,7 @@ import { betriebAnlegen } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
 /*
- * A month whose content was removed after its retention period (S-901). The server's clock cannot
+ * A month whose content was removed after its retention period. The server's clock cannot
  * be set from here, so the API's answer is the one the server gives for such a month
  * (apps/server/src/routes/aussonderung.test.ts proves the server's side).
  */

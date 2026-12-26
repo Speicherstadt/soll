@@ -23,7 +23,7 @@ export type NeuesModell = {
   minijob: boolean;
   /** Automatic deduction of missing statutory Ruhepausen on closed shifts (R-04); default false */
   pausenabzug?: boolean | undefined;
-  /** The surcharges it pays in basis points (S-207); a rate not set is not paid */
+  /** The surcharges it pays in basis points; a rate not set is not paid */
   zuschlagssaetze?: Zuschlagssaetze | undefined;
   /** Leave a year in half days; null or left out: the statutory minimum (§ 3 Abs. 1 BUrlG) */
   urlaubHalbtage?: number | null | undefined;
@@ -81,7 +81,7 @@ export type EntfernenErgebnis = { ok: true } | { ok: false; grund: "unbekannt" |
 
 /**
  * Removes a model of the business; one assigned to a person stays, since the target of their days
- * comes from it (S-304)
+ * comes from it
  */
 export const modellEntfernen = (
   db: Db,

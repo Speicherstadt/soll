@@ -11,7 +11,7 @@ import type { Db } from "../../../db/oeffnen.ts";
 import { abwesenheiten } from "../../../db/schema.ts";
 
 /*
- * Reading absences (S-401). Only approved ones count for Soll, Ist and leave; a request counts once
+ * Reading absences. Only approved ones count for Soll, Ist and leave; a request counts once
  * it is approved, a sickness from its report.
  */
 
@@ -78,9 +78,9 @@ export const zaehlt = (zeile: Pick<AbwesenheitZeile, "status">): boolean =>
  * sickness counts up to `offenBis` (today, or the last day of a month that is over). A sickness
  * gives way on a day another approved absence holds that it may not share (a day off approved
  * before it), with its end open or known: so the day is counted once, ending a sickness changes no
- * day it gave way to, and a closed month keeps its content (docs/plan.md, "Überschneidungen"). Of
+ * day it gave way to, and a closed month keeps its content. Of
  * a half day off it keeps the other half: the person is sick then, never half a day short (§ 3
- * EntgFG, review S-401)
+ * EntgFG, review)
  */
 export const tageDerAbwesenheiten = (
   zeilen: readonly AbwesenheitZeile[],

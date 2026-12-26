@@ -34,7 +34,7 @@ const fenster = (tag: Tag, bedarf: Bedarf): Zeitspanne => ({
 
 /**
  * The fewest people whose shifts cover any moment of the window: a person planned twice at the same
- * time (a slip S-502 points out) is still one person there
+ * time (a slip the plan checks points out) is still one person there
  */
 const wenigsteZugleich = (
   spannen: readonly (Zeitspanne & { nutzerId: string })[],
@@ -85,7 +85,7 @@ const deckungAm = (tag: Tag, bedarf: Bedarf, schichten: readonly PlanSchicht[]):
 };
 
 /**
- * Whether the plan of a week covers the need per role and site (S-501): for every day and need, the
+ * Whether the plan of a week covers the need per role and site: for every day and need, the
  * fewest people of that role planned at the site at any moment of the need, so two shifts after one
  * another cover a long need once and a gap between them leaves it uncovered. A shift of the day
  * before reaching into the need counts too, an open shift does not, but is shown. Days in the order

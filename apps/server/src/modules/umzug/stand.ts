@@ -30,7 +30,7 @@ import {
 import type { NeueAbwesenheit, NeuerSaldo, PlanGrund, Stand } from "./plan-typen.ts";
 
 /*
- * What the plan of a takeover reads of the business now (BAULISTE.md S-701): members, modules, the
+ * What the plan of a takeover reads of the business now: members, modules, the
  * ids rows of the tool carry already, and per person the stamps, absences and closed months, each
  * loaded once when the plan first asks.
  */
@@ -39,7 +39,7 @@ import type { NeueAbwesenheit, NeuerSaldo, PlanGrund, Stand } from "./plan-typen
 export const erfassteMitglieder = (db: Db, betriebId: string): MitgliedMitName[] =>
   mitgliederMitNamen(db, betriebId).filter((mitglied) => darf(mitglied.rolle, "stempeln"));
 
-/** The members who book project time (S-602): external staff too, who do not stamp */
+/** The members who book project time: external staff too, who do not stamp */
 export const buchendeMitglieder = (db: Db, betriebId: string): MitgliedMitName[] =>
   mitgliederMitNamen(db, betriebId).filter((mitglied) => darf(mitglied.rolle, "projekte:lesen"));
 
@@ -52,7 +52,7 @@ const jePerson = <T>(laden: (nutzerId: string) => T) => {
   };
 };
 
-/** An absence there already; an open sickness reaches to today, as for a new entry (S-401) */
+/** An absence there already; an open sickness reaches to today, as for a new entry */
 const vorhandeneAbwesenheiten = (db: Db, betriebId: string, nutzerId: string, heute: Tag) =>
   abwesenheitenIn(db, betriebId, {
     nutzerId,
@@ -138,7 +138,7 @@ const gespeicherteSalden = (db: Db, betriebId: string, quelle: string) =>
 
 /**
  * Why a start balance of an import cannot be recorded, by the same rules as one by hand
- * (`anpassungPruefen`), named for the dry run (S-708)
+ * (`anpassungPruefen`), named for the dry run
  */
 const saldoGrund = (
   db: Db,

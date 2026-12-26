@@ -6,7 +6,7 @@ import { buchen, starten, um } from "./stoppuhr-testhilfen.ts";
 import { tageFrage, unterschreiben } from "./stundennachweis-testhilfen.ts";
 
 /**
- * The transfer of bookings to Haben as Leistungen (S-606), against the stand-in built from Haben's
+ * The transfer of bookings to Haben as Leistungen, against the stand-in built from Haben's
  * docs/api.md: POST /leistungen with source and externalId, repeatable, and its failures
  */
 

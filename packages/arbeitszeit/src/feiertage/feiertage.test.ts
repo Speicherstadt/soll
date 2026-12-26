@@ -131,7 +131,7 @@ describe("feiertage past the four-digit years", () => {
   });
 });
 
-/* The holidays of a span, for the team calendar of a site (S-402) */
+/* The holidays of a span, for the team calendar of a site */
 describe("feiertageZwischen", () => {
   it("lists the holidays from one day to another, across the turn of the year", () => {
     const ergebnis = feiertageZwischen({ land: "HH" }, "2026-12-20", "2027-01-06");

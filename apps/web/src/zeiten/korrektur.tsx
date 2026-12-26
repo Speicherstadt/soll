@@ -19,7 +19,7 @@ import { TAG_AENDERT } from "./quelle.ts";
 import { ART_NAMEN } from "./text.ts";
 import type { Stempel } from "./typen.ts";
 
-/** What a correction does: add a stamp, change one, or remove one (S-304) */
+/** What a correction does: add a stamp, change one, or remove one */
 export type Korrektur =
   | { modus: "nachtragen"; tag: Tag; nutzerId: string }
   | { modus: "aendern"; stempel: Stempel }
@@ -59,8 +59,8 @@ const senden = ({ korrektur, art, zeitpunkt, grund }: Eingabe) => {
 };
 
 /**
- * Adding, changing or removing a stamp, always with a reason the person sees (docs/plan.md,
- * "Änderungen an Stempelungen"). Times are typed on a Berlin clock. Closes once the server took it
+ * Adding, changing or removing a stamp, always with a reason the person sees. Times are typed on a
+ * Berlin clock. Closes once the server took it
  * and the day shows the change.
  */
 export const KorrekturDialog = (props: { korrektur: Korrektur; onSchliessen: () => void }) => {

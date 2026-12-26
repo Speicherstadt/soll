@@ -4,7 +4,7 @@ import type { Db } from "../../db/oeffnen.ts";
 import { lohndaten } from "../arbeitszeit/index.ts";
 import { einstellungenLesen } from "./einstellungen.ts";
 
-/** The DATEV payroll export of a business (S-308): its mapping and the file of a closed month */
+/** The DATEV payroll export of a business: its mapping and the file of a closed month */
 export {
   einstellungenLesen,
   einstellungenSetzen,

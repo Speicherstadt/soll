@@ -57,7 +57,7 @@ type Soll = { mal60: number; nichtHinterlegt: Tag[] };
 /**
  * What the minutes of the month are owed at least, times 60 (cents per hour × minutes): each block of
  * work at the minimum wage of the calendar day its minutes fall on, so a night shift over 1 January
- * owes its hours after midnight at the new rate (S-104, `abschnitte`)
+ * owes its hours after midnight at the new rate (`abschnitte`)
  */
 const mindestlohnMal60 = (monat: Lohnmonat): Soll => {
   let mal60 = 0;

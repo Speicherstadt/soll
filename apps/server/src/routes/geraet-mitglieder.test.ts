@@ -55,7 +55,7 @@ describe("a device", () => {
 
 // Employees see their own data (docs/anmeldung.md); the member list with every e-mail address is for
 // those who manage people or need them for their task: owner, planner, payroll office, works council
-// (BetrVG § 80 Abs. 2). Decision in docs/plan.md, "Entscheidungen".
+// (BetrVG § 80 Abs. 2).
 describe("an employee or an external worker", () => {
   it.each(["mitarbeiter", "extern"])("as %s does not read the member list", async (rolle) => {
     const server = testServer();

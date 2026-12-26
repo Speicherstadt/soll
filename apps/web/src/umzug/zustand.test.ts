@@ -39,7 +39,7 @@ describe("the move page", () => {
       buchung: { projekte: { "Bad Elbhof": "p-9" }, taetigkeiten: { "": null, Fahrt: "fahrt" } },
       standort: "elbe",
     });
-    // with two sites the owner chooses where the shifts go (S-706)
+    // with two sites the owner chooses where the shifts go
     const zwei = {
       ...vorschau,
       standorte: [...vorschau.standorte, { standortId: "hafen", name: "Hafen" }],
@@ -47,7 +47,7 @@ describe("the move page", () => {
     expect(zuordnungAus(zwei).standort).toBeNull();
   });
 
-  it('sends the column of each field, and "" for a field the owner gives none (S-702)', () => {
+  it('sends the column of each field, and "" for a field the owner gives none', () => {
     expect(spaltenwahl({ person: "Wer", datum: "Datum", dauer: null })).toEqual({
       person: "Wer",
       datum: "Datum",

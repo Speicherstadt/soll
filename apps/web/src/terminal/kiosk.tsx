@@ -49,7 +49,7 @@ const wachUndHeil = (kiosk: ReturnType<typeof kioskAblauf>) => {
 };
 
 /**
- * Listens for NFC cards while the kiosk is open (S-802). Chrome asks for permission on the first
+ * Listens for NFC cards while the kiosk is open. Chrome asks for permission on the first
  * scan and wants a tap for it: a refused start leaves the kiosk waiting for the button that calls
  * the returned function again.
  */
@@ -75,11 +75,11 @@ const nfcBereit = (
 };
 
 /**
- * The terminal in kiosk mode on a tablet in landscape, 1280 × 800 (S-801, DESIGN.md "Terminal"):
+ * The terminal in kiosk mode on a tablet in landscape, 1280 × 800 (DESIGN.md "Terminal"):
  * the clock on the left, on the right the number pad, the camera for a QR code, the person
- * recognised or the stamp confirmed; NFC cards where the browser reads them (S-802) and tags from a
+ * recognised or the stamp confirmed; NFC cards where the browser reads them and tags from a
  * USB reader that types their number (#171), which count as a plain card; without a
- * network the choice without the person's state and the stamp kept on the tablet (S-803). No
+ * network the choice without the person's state and the stamp kept on the tablet. No
  * navigation and no other data.
  */
 export const Kiosk = () => {

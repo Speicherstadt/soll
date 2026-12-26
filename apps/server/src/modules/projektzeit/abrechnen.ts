@@ -34,7 +34,7 @@ const abrechenbare = (db: Db, betriebId: string, ids: readonly string[]) => {
 };
 
 /**
- * Marks bookings as billed (owner and planner by hand, or the transfer to Haben, S-606): from then on
+ * Marks bookings as billed (owner and planner by hand, or the transfer to Haben): from then on
  * they are locked, and each keeps the rate it was billed with, so a later change of the rates
  * changes no bill. One transaction: all named bookings or none, together with what `dazu` writes
  * (the transfer's own rows, given each booking with the rate it is billed with).

@@ -1,4 +1,4 @@
-/** Calls a token may make per window (docs/plan.md, "Grenze je Token") */
+/** Calls a token may make per window */
 export const AUFRUFE_JE_MINUTE = 120;
 
 const FENSTER_MS = 60_000;

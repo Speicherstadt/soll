@@ -43,7 +43,7 @@ export const satzDerBuchung = (
 };
 
 /**
- * What the bookings of each order used of its budget (S-601 `budgetStand`, S-602): every booked
+ * What the bookings of each order used of its budget (the orders `budgetStand`): every booked
  * minute (a running booking up to now), and the amount of billable minutes: a billed booking at the
  * rate it was billed with, the others at the rate in force on their working day; a minute without a
  * rate (nicht hinterlegt) adds no amount, Soll guesses none.

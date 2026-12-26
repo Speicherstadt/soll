@@ -30,7 +30,7 @@ import {
   type Zuschlagssaetze,
 } from "./saetze.ts";
 
-/** The kinds of surcharge as payroll (S-204) and DATEV (S-308) take them */
+/** The kinds of surcharge as payroll and DATEV take them */
 export type ZuschlagArt = Zuschlag["art"];
 
 /** A stretch of work with the rates that hold for each of its minutes, in basis points */
@@ -176,7 +176,8 @@ export const zuschlaege = (
 };
 
 /**
- * The surcharges of working days as the wage rules of S-204 take them (`Lohnmonat.zuschlaege`): per
+ * The surcharges of working days as the wage rules of `pruefung-lohn/` take them
+ * (`Lohnmonat.zuschlaege`): per
  * kind one entry for the tax-free part and one for the taxable rest, empty ones left out. Pass the
  * days of one month.
  */

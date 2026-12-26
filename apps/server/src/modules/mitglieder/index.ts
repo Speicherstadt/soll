@@ -158,7 +158,7 @@ export type NeueEinladungMitToken = { einladung: Einladung & { rolle: Rolle }; t
 
 /**
  * Invitations by link or QR code for people without e-mail, all in one transaction (one or a list
- * from the setup, S-303): each token goes into its link and only its hash into the database
+ * from the setup): each token goes into its link and only its hash into the database
  */
 export const einladungenErstellen = (
   schreibDb: SchreibDb,

@@ -3,7 +3,7 @@ import { kettePruefen } from "../modules/audit/index.ts";
 import { testServer } from "../test-server.ts";
 
 /**
- * A business without employees (BAULISTE.md S-603): project time only, until the first employed
+ * A business without employees: project time only, until the first employed
  * person joins; then Soll switches working time on and tells the owner why.
  */
 

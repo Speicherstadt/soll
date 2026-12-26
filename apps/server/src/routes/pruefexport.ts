@@ -50,7 +50,7 @@ const personenVon = (db: Db, c: Context<Anfrage>, ids: readonly string[] | undef
 const dateiname = (von: Tag, bis: Tag, endung: string) => `pruefexport-${von}-${bis}.${endung}`;
 
 /**
- * The Prüfexport below /api/v1/arbeitszeit/pruefexport (S-309): the working days of people in a
+ * The Prüfexport below /api/v1/arbeitszeit/pruefexport: the working days of people in a
  * period as CSV or PDF for customs and labour inspection, refused while working time is off
  */
 export const pruefexportRouten = (db: Db, jetzt: () => number, optionen: { url: string }) =>

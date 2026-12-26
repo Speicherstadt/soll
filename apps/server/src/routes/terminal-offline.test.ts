@@ -25,7 +25,7 @@ const elbblick = async () => {
   return { server, inhaber, lea, geraet, offline, stand, tagVonLea };
 };
 
-describe("the tablet's key for its offline queue (S-803)", { timeout: 20_000 }, () => {
+describe("the tablet's key for its offline queue", { timeout: 20_000 }, () => {
   it("is registered once: again the same is fine, another key is refused", async () => {
     const e = await elbblick();
     expect((await e.offline.anmelden()).status).toBe(200);
@@ -60,7 +60,7 @@ describe("the tablet's key for its offline queue (S-803)", { timeout: 20_000 }, 
   });
 });
 
-describe("an entry of the terminal's offline queue (S-803)", { timeout: 20_000 }, () => {
+describe("an entry of the terminal's offline queue", { timeout: 20_000 }, () => {
   it("stamps for the person its PIN names, from the terminal, offline, at the device's time", async () => {
     const e = await elbblick();
     // stamped at 07:50 on the tablet, sent at 07:57 by its clock, received at 07:58
@@ -142,7 +142,7 @@ describe("an entry of the terminal's offline queue (S-803)", { timeout: 20_000 }
     // the fifth wrong one locks the terminal and is itself refused for good
     expect((await e.offline.stempeln({ nummer: 5, ausweis: { pin: "600005" } })).status).toBe(422);
     expect((await json(await e.geraet.anfrage("/api/v1/kiosk"))).gesperrtBis).toBe(JETZT + 60_000);
-    // the short wait paces typing at the tablet; queued entries go on (review of S-803)
+    // the short wait paces typing at the tablet; queued entries go on (review)
     const lea = await e.offline.stempeln({ nummer: 6, ausweis: { pin: "471100" } });
     expect(lea.status).toBe(201);
     const stand = await e.stand();

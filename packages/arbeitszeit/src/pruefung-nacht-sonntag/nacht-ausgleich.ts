@@ -17,7 +17,7 @@ export type NachtAusgleich = NachtZeitraumart | "beide";
 /** A period from `von` to `bis`, both days included */
 export type NachtZeitraum = { art: NachtZeitraumart; von: Tag; bis: Tag };
 
-/** The default start of the four-week periods, as for the 24 weeks of R-03 (S-202) */
+/** The default start of the four-week periods, as for the 24 weeks of R-03 */
 export const NACHT_AUSGLEICH_BEGINN: Tag = "2026-01-01";
 
 export type NachtAusgleichOptionen = {

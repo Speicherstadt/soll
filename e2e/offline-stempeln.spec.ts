@@ -15,7 +15,7 @@ const knopf = (page: Page, key: string) => page.getByRole("button", { name: t(ke
 const liste = (page: Page) => page.getByRole("list", { name: t("stempelungen_titel") });
 const wartend = (page: Page) => page.getByTestId("wartend");
 
-/** Removes an entry from the device's queue, as if it got lost on the device (S-305) */
+/** Removes an entry from the device's queue, as if it got lost on the device */
 const eintragLoeschen = (page: Page, nummer: number) =>
   page.evaluate(
     (nr) =>

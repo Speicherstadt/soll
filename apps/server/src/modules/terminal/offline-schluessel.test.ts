@@ -6,7 +6,7 @@ import { ausweisOeffnen, ausweisSchluesselAus } from "./offline-schluessel.ts";
 const geheim = (byte: number) => new Uint8Array(32).fill(byte);
 const TERMINAL = "0b7c2f1e-1d4f-4c7e-9a43-2c1f0e9b7d10";
 
-describe("the server's key for credentials in the offline queue (S-803)", () => {
+describe("the server's key for credentials in the offline queue", () => {
   it("is the same from the same secret and another from another", () => {
     expect(ausweisSchluesselAus(geheim(7))).toEqual(ausweisSchluesselAus(geheim(7)));
     expect(ausweisSchluesselAus(geheim(8)).oeffentlich).not.toEqual(

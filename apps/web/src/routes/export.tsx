@@ -12,7 +12,7 @@ const hatZeiten = () =>
   (aktuellerBetrieb()?.rolle ?? "").split(",").some((rolle) => MIT_ZEITEN.includes(rolle.trim()));
 
 /**
- * Prüfexport and Auskunft (S-309): the times for an authority, while the business uses working time
+ * Prüfexport and Auskunft: the times for an authority, while the business uses working time
  * (its routes are refused otherwise), and one's own data under Art. 15 DSGVO, always
  */
 const Export = () => (

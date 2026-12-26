@@ -13,7 +13,7 @@ import { ABWESENHEIT_AENDERT, type AbwesenheitQuelle, BASIS } from "./quelle.ts"
 import { ART, FEHLER, tageText, tagText, zeitraumText } from "./text.ts";
 import type { Abwesenheit, Liste, OffenerAntrag } from "./typen.ts";
 
-/** Refusing or cancelling needs a reason the person sees (BAULISTE.md S-401) */
+/** Refusing or cancelling needs a reason the person sees */
 export const GrundFuer = (props: {
   a: Pick<Abwesenheit, "abwesenheitId"> & { name?: string };
   aktion: "ablehnen" | "stornieren";

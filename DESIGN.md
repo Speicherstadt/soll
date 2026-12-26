@@ -100,7 +100,7 @@ nach 5 Sekunden zurück. Keine Navigation, kein Zugriff auf andere Daten. Berüh
 **Einrichtung** (ohne Seitenleiste, auf `--muted`): Kopf „Soll einrichten“, die Schritte als
 nummerierte Pillen (`aria-current="step"`), der Schritt in einer Karte, daneben „Gut zu wissen“ mit
 den Hinweisen zu den Modulen, unten „Schritt n von N“, Zurück und Weiter. Bewusst anders als im
-Mockup: kein Feld „Branche“ (die Branche nach § 5 Abs. 2 ArbZG steht unter Einstellungen, S-502), der erste Standort kommt im Schritt
+Mockup: kein Feld „Branche“ (die Branche nach § 5 Abs. 2 ArbZG steht unter Einstellungen), der erste Standort kommt im Schritt
 Standorte statt im ersten Schritt (ein Freelancer hat keinen), und ohne Beschäftigte entfallen die
 drei übrigen Fragen und alle weiteren Schritte. Anmelden, Konto anlegen und Einladung annehmen
 stehen in derselben Art als eine Karte.
@@ -115,11 +115,11 @@ Ein Feiertag steht als Name im Kopf des Tages (im Monat in der Zelle), umbrochen
 Woche die Spalte wie ein Wochenende.
 Bewusst anders als im Mockup: der Wochenend-Kopf und die Bezeichnung im Block stehen auf
 `--muted` beziehungsweise in `--foreground`, weil `--muted-foreground` auf `--accent` keine 4,5:1
-erreicht. „Veröffentlichen“ ist die Hauptaktion im Kopf, nur für Inhaber und Planer und nur, solange die Woche einen Entwurf hat; daneben öffnet „Kalender“ für alle den Dialog mit dem eigenen Kalender-Link (S-503). Ein Block mit Befund behält `--accent` und
+erreicht. „Veröffentlichen“ ist die Hauptaktion im Kopf, nur für Inhaber und Planer und nur, solange die Woche einen Entwurf hat; daneben öffnet „Kalender“ für alle den Dialog mit dem eigenen Kalender-Link. Ein Block mit Befund behält `--accent` und
 bekommt nur den Rand in `--danger` oder `--warning`; die Minijob-Grenze erscheint erst, wenn sie
 überschritten ist (R-32), nicht als Stand „551 € von 603 €“ (keine Summen je Person, BetrVG § 87);
 der Inhaber trägt im Kopf des Plans unter „Angaben zur Prüfung“ ein, was die Regeln von einer
-Person brauchen (S-502).
+Person brauchen.
 
 **Zeiten** (Woche ohne Screen im Mockup, gebaut wie der Monatsabschluss): oben der Wechsler „Tag |
 Woche | Monatsabschluss“, der Person und Tag mitnimmt; beide stehen in der Adresse. Die Woche zeigt

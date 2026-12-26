@@ -3,7 +3,7 @@ import type { Halbtage } from "./halbtage.ts";
 import type { UrlaubskontoEingaben } from "./verfall.ts";
 
 /**
- * The leave open on a cut-off date as the old tool showed it (S-708, docs/regeln.md R-34): all
+ * The leave open on a cut-off date as the old tool showed it (docs/regeln.md R-34): all
  * leave open that day, the leave of its year included. `tag` is the first day of a month.
  */
 export type UrlaubStichtag = { tag: Tag; halbtage: Halbtage };

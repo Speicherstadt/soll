@@ -1,7 +1,7 @@
 import { habenErsatz } from "./haben-ersatz.ts";
 
 /**
- * The stand-in for Haben (S-606, built from Haben's docs/api.md) as a server of its own, for
+ * The stand-in for Haben (built from Haben's docs/api.md) as a server of its own, for
  * Playwright (scripts/e2e-server.ts): the e2e tests keep its address and token as a business's
  * access, and the API server calls it like a real Haben. Never started outside the tests.
  */

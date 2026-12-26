@@ -9,7 +9,7 @@ import {
 } from "./importe-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
-describe("a second import with another mapping (S-701)", () => {
+describe("a second import with another mapping", () => {
   it("does not close a person's month for a record that is there already for someone else", async () => {
     const { weber, sandra, max } = await weberZumUmzug();
     // first run: the file's "Sandra" taken over for Sandra, nothing closed

@@ -11,7 +11,7 @@ import type {
 import { idText, namenNachId, objekte, type Roh, text, vollerName } from "./werte.ts";
 
 /*
- * Planday's Open API answers as the records of a shift planner (BAULISTE.md S-706). Sources, as
+ * Planday's Open API answers as the records of a shift planner. Sources, as
  * openapi.planday.com and developer.planday.com are not reachable: github.com/borgels/
  * mcp-server-planday (src/planday/resources.ts, its schemas after Planday's OpenAPI documents
  * openapi.planday.com/{hr,scheduling,punchclock,absence}/swagger/v1.0/swagger.json: employees with

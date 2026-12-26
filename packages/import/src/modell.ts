@@ -1,7 +1,7 @@
 import type { Abwesenheitsart } from "@soll/arbeitszeit";
 
 /*
- * The common model of every import (BAULISTE.md S-701): whatever tool a file or an API comes from,
+ * The common model of every import: whatever tool a file or an API comes from,
  * its reader turns it into these records. Each carries its id in the old tool (`externalId`), so a
  * second import finds what the first took over, and the line it was read from, so a finding names
  * it. Times of day are whole minutes on a clock in Berlin, days `YYYY-MM-DD` (CLAUDE.md, "Time").
@@ -18,7 +18,7 @@ export type ImportZeit = {
   beginn: number;
   ende: number;
   pauseMinuten: number;
-  /** the order and the activity as the file names them (S-702), mapped to Soll's by the owner */
+  /** the order and the activity as the file names them, mapped to Soll's by the owner */
   projekt?: string;
   taetigkeit?: string;
 };
@@ -31,7 +31,7 @@ export type ImportAbwesenheit = {
   art: string;
   von: string;
   bis: string;
-  /** the first or the last day only half (Personio, S-704); missing: whole days */
+  /** the first or the last day only half (Personio); missing: whole days */
   ersterHalb?: boolean;
   letzterHalb?: boolean;
 };
@@ -47,11 +47,11 @@ export type ImportProjekt = {
   nummer: string;
 };
 
-/** An activity of the old tool (S-705; Clockodo's services in S-703 take the same shape) */
+/** An activity of the old tool (Clockodo's services in the Clockodo import take the same shape) */
 export type ImportTaetigkeit = { externalId: string; zeile: number; name: string };
 
 /**
- * A booking of project time the old tool keeps of its own (Kimai's timesheets, S-705): a piece of
+ * A booking of project time the old tool keeps of its own (Kimai's timesheets): a piece of
  * work of a person from `beginn` to `ende` (UTC milliseconds on whole minutes) on a project and an
  * activity, both named by their ids in the same file; `tag` is the Berlin day of the piece's time,
  * `zeit` the id of that time (ImportZeit), so a time not taken over takes its bookings with it
@@ -69,7 +69,7 @@ export type ImportBuchung = {
 };
 
 /**
- * The balances of a person on a cut-off date (S-708): `stichtag` the first day of a month, overtime
+ * The balances of a person on a cut-off date: `stichtag` the first day of a month, overtime
  * in whole minutes (signed) and leave in half days (all leave open that day, its year's included),
  * at least one of the two; null where the old tool gave none
  */
@@ -83,7 +83,7 @@ export type ImportSaldo = {
 };
 
 /**
- * A planned shift of a shift planner (S-706): instants in UTC milliseconds on whole minutes, the
+ * A planned shift of a shift planner: instants in UTC milliseconds on whole minutes, the
  * planned break in minutes, the role as the tool names it (position, workplace); `person` null for
  * a shift nobody is planned on
  */

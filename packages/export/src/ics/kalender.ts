@@ -1,8 +1,8 @@
 import { falten, inhaltszeile, textWert, utcZeit, ZEILENENDE } from "./zeilen.ts";
 
 /*
- * A calendar feed after RFC 5545 (iCalendar): a VCALENDAR with one VEVENT per published shift
- * (S-503). No METHOD: the feed is a calendar to subscribe to, not an iTIP message, so DTSTAMP is
+ * A calendar feed after RFC 5545 (iCalendar): a VCALENDAR with one VEVENT per published shift. No
+ * METHOD: the feed is a calendar to subscribe to, not an iTIP message, so DTSTAMP is
  * the time the event was last revised in the store, as LAST-MODIFIED (3.8.7.2). All times in UTC
  * (3.3.5, form #2): no VTIMEZONE needed, and a night shift across a change of clocks keeps its real
  * length; the calendar app shows it in its own zone.

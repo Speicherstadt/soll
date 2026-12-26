@@ -10,8 +10,8 @@ import type { ImportZeit } from "@soll/import";
 import { stempelAus } from "./plan-zeiten.ts";
 
 /*
- * The findings of the rules on the times of a file, per person of the file (BAULISTE.md S-701,
- * docs/plan.md "Ehrlich"): what happened in the old tool is shown as it was, nothing is changed.
+ * The findings of the rules on the times of a file, per person of the file: what happened in the
+ * old tool is shown as it was, nothing is changed.
  * The same functions check the day and the month in Soll (R-01, R-02, R-04, R-05 per day, the
  * longest working time, breaks and rest), so a taken-over time is checked as an own one.
  */

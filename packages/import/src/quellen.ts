@@ -11,9 +11,9 @@ import { WERKZEUGE, type Werkzeug } from "./werkzeuge.ts";
 import { clockifyLesen, togglLesen } from "./zeiterfasser/index.ts";
 
 /*
- * The tools Soll imports from (BAULISTE.md S-701) with their readers into the common model: each
- * reads the bytes of the file as uploaded, so a reader may take a workbook as well as a CSV (S-702).
- * A fetch over a tool's API becomes a file the same reader reads (S-703).
+ * The tools Soll imports from with their readers into the common model: each
+ * reads the bytes of the file as uploaded, so a reader may take a workbook as well as a CSV.
+ * A fetch over a tool's API becomes a file the same reader reads.
  */
 
 export type Quelle = Werkzeug & { lesen: (bytes: Uint8Array, spalten: Spaltenwahl) => Gelesen };
@@ -29,7 +29,7 @@ export const SOLL_CSV_VORLAGE = [
 ].join("\r\n");
 
 /**
- * The balances on a cut-off date as a Soll-CSV of their own (S-708): the owner fills in what the
+ * The balances on a cut-off date as a Soll-CSV of their own: the owner fills in what the
  * old tool showed on the first day of a month; overtime signed in hours and minutes, leave in days
  */
 export const SOLL_SALDEN_VORLAGE = [

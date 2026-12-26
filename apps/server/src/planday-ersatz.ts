@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { type Datensaetze, ersatzApp, type Stoerung, tagVon } from "./schichtplaner-ersatz.ts";
 
 /*
- * A stand-in for Planday's Open API and its token endpoint (BAULISTE.md S-706), after
+ * A stand-in for Planday's Open API and its token endpoint, after
  * github.com/borgels/mcp-server-planday (src/planday/client.ts: `POST /connect/token` as a form with
  * `client_id`, `grant_type=refresh_token`, `refresh_token`, 400 for a refused token; the access
  * token as a bearer with the app id in `X-ClientId`; resources.ts: `data` and `paging` with

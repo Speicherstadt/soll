@@ -16,7 +16,7 @@ export type SollGrundlagen = {
   standort: Standort;
   beschaeftigung: Beschaeftigung;
   /**
-   * Days whose Soll comes from the published shift plan (S-505), in whole minutes (0 when nothing
+   * Days whose Soll comes from the published shift plan, in whole minutes (0 when nothing
    * is planned on that day); a day absent from the map uses the working-time model
    */
   plan?: ReadonlyMap<Tag, number>;
@@ -79,7 +79,7 @@ const bescheinigungFehlt = (tag: Tag): KrankImUrlaubBefund => ({
 });
 
 /**
- * The Soll of one day from the model in force on it or from the published shift plan (S-505), with
+ * The Soll of one day from the model in force on it or from the published shift plan, with
  * the absences of that day: on model-based days a holiday at the place takes the Soll (§ 2 Abs. 1
  * EntgFG); on plan-based days the published plan already states whether a shift is owed on the
  * holiday. An absence keeps the Soll and is credited to Ist (Ausfallprinzip, § 4 Abs. 1 EntgFG);

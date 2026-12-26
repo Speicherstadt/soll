@@ -3,7 +3,7 @@ import type { ImportSaldo } from "@soll/import";
 import type { GespeicherterSaldo, NeuerSaldo, PlanGrund, Stand } from "./plan-typen.ts";
 
 /*
- * The balances on a cut-off date of a file (BAULISTE.md S-708): each record becomes a start balance
+ * The balances on a cut-off date of a file: each record becomes a start balance
  * of the overtime (`startsaldo`) and the leave on the cut-off date (`urlaub_stichtag`) of its
  * person, checked by the same rules as by hand (`Stand.saldoPruefen`). A record an earlier import
  * took over is there already, or reported when it says something else now; it never overwrites.

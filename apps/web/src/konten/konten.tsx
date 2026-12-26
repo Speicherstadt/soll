@@ -71,7 +71,7 @@ const urlaubFortschritt = (u: Urlaub): number | null => {
   return basis > 0 ? Math.round((u.restHalbtage / basis) * 100) : null;
 };
 
-/** Leave left with its years and when each expires, and the overtime (R-23, S-208) */
+/** Leave left with its years and when each expires, and the overtime (R-23) */
 const Stand = (props: { k: KontenDaten; zusatz?: JSX.Element }) => {
   const urlaub = () => props.k.urlaub;
   const ueber = () => props.k.ueberstunden;
@@ -231,7 +231,7 @@ const PersonWahl = (props: {
 };
 
 /**
- * The accounts in the app (S-402): leave left with carry-over and expiry, overtime + monthly trend
+ * The accounts in the app: leave left with carry-over and expiry, overtime + monthly trend
  * chart, the notices on leave expiring and the changes by hand. Whoever sees all times picks a
  * person; there is no list of everyone's balances (BetrVG § 87 Abs. 1 Nr. 6).
  */

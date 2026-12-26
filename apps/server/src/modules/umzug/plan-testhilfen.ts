@@ -3,7 +3,7 @@ import { type ImportDaten, type ImportZeit, leer, type Zuordnung } from "@soll/i
 import type { Stand } from "./plan-typen.ts";
 import { stempelAus, stempelKennung } from "./plan-zeiten.ts";
 
-/* Helpers for the tests of the plan of a takeover (S-701, S-702) */
+/* Helpers for the tests of the plan of a takeover */
 
 // Instants in Berlin: winter time +01:00, summer time +02:00
 export const um = (text: string) => Date.parse(text);

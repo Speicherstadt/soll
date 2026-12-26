@@ -9,7 +9,7 @@ import { wuenscheVon } from "./einstellungen.ts";
 import { type PersonDaten, type Vormonat, vormonatVon } from "./faellig.ts";
 
 /*
- * What the reminder loop reads for one business (S-307): the people who stamp and can be reached,
+ * What the reminder loop reads for one business: the people who stamp and can be reached,
  * with their wishes, the stamps of the last days and, on demand, their last month.
  */
 

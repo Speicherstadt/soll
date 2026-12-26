@@ -4,7 +4,7 @@ import type { Tag } from "../kalender/tag.ts";
 /**
  * The industries the JArbSchG names for longer shifts (§ 12), later or earlier hours (§ 14 Abs. 2
  * and 3) and work on Saturdays and Sundays (§ 16 Abs. 2, § 17 Abs. 2), and "andere" for every other
- * business. The setting lives on the business (S-303); until it is known, "andere" applies: the
+ * business. The setting lives on the business; until it is known, "andere" applies: the
  * strict limits.
  */
 export const JUGEND_BRANCHEN = [
@@ -73,7 +73,7 @@ export type JugendGrenzen = {
 const STUNDE = 60;
 
 /**
- * The limits per rule version (docs/plan.md, Entscheidungen, "Regeln"): a reform adds a version and
+ * The limits per rule version (Entscheidungen, "Regeln"): a reform adds a version and
  * leaves this one for the days before it. Text of the JArbSchG on gesetze-im-internet.de/jarbschg/,
  * as of 20.11.2026.
  */

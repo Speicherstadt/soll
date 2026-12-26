@@ -8,7 +8,7 @@ import type { Benannt, Bestand } from "./bestand.ts";
 import { zeitenAus } from "./zeiten.ts";
 
 /*
- * Kimai (BAULISTE.md S-705): the file a fetch from its REST API became (abzug.ts), read into the
+ * Kimai: the file a fetch from its REST API became (abzug.ts), read into the
  * common model. Customers, projects and activities keep Kimai's ids; times are the blocks of a
  * person's timesheets, bookings their pieces with project and activity.
  */

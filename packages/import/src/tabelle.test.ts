@@ -8,7 +8,7 @@ import { blattXml, mappe } from "./xlsx-testhilfen.ts";
 const bytes = (text: string) => new TextEncoder().encode(text);
 const lesen = (zeilen: string[], wahl = {}) => tabelleLesen(bytes(zeilen.join("\r\n")), wahl);
 
-describe("a spreadsheet of times with free columns (S-702)", () => {
+describe("a spreadsheet of times with free columns", () => {
   it("proposes the columns from German headers and reads German values", () => {
     const gelesen = lesen([
       "Mitarbeiter;Datum;Kommen;Gehen;Pause;Baustelle;Tätigkeit;Bemerkung",
@@ -185,7 +185,7 @@ describe("a spreadsheet of times with free columns (S-702)", () => {
   });
 });
 
-describe("review of S-702", () => {
+describe("review", () => {
   it("accepts a duration that matches begin and end with seconds", () => {
     expect(
       lesen(["Person;Datum;Beginn;Ende;Dauer", "Max;01.09.2026;07:00:30;15:00:30;8:00:00"]).fehler,
@@ -200,7 +200,7 @@ describe("review of S-702", () => {
   });
 });
 
-describe("review of S-702, round 2: seconds", () => {
+describe("review, round 2: seconds", () => {
   const zeile = (beginn: string, ende: string, dauer = "") =>
     lesen(["Person;Datum;Beginn;Ende;Dauer", `Max;01.09.2026;${beginn};${ende};${dauer}`]);
 

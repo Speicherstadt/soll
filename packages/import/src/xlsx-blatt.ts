@@ -7,7 +7,7 @@ import { type Merkmale, textAus, xmlDurchlaufen } from "./xml.ts";
  * shared strings by index, inline strings, formula results as stored, numbers in a date or time
  * format as `YYYY-MM-DD` and `H:MM:SS`, other numbers as written. A cell names its place (`B7`);
  * without one it follows the cell before. Columns from the 201st on are left out, as no header of
- * an import may be longer (S-701); empty lines are no lines.
+ * an import may be longer; empty lines are no lines.
  */
 
 /** The most columns read, as in the header of a CSV (soll-csv.ts) */

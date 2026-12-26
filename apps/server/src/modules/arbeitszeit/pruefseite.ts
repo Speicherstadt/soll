@@ -10,7 +10,7 @@ import { abweichendeTage, type Gegeneintrag, type Monatsinhalt } from "./monatsi
 import { lohnmodelle } from "./zuordnungen.ts";
 
 /**
- * What the check page answers for a Prüfwert (S-306). `abweichung` names what no longer matches:
+ * What the check page answers for a Prüfwert. `abweichung` names what no longer matches:
  * the chain up to the link (`kette`), the closing row itself (`abschluss`) or the records of days.
  */
 export type Pruefung =
@@ -51,7 +51,7 @@ const zeileVon = (db: Db, betriebId: string, abschlussId: string) =>
 type Glied = typeof auditGlieder.$inferSelect;
 
 /**
- * The removal of a closing (S-901), if it went through the chain: its row matches its link, the
+ * The removal of a closing, if it went through the chain: its row matches its link, the
  * chain up to that link is intact, it names the closing's link and came no sooner than the
  * retention period the person's models give. Else a removal written past the chain could hide a
  * changed month.
@@ -101,7 +101,7 @@ const aussonderungVon = (
 
 /**
  * Checks a Prüfwert of a time sheet against the database of a business: the chain up to its link
- * must be intact (`pruefwertPruefen`, S-102), the link must have written a closing row that is still
+ * must be intact (`pruefwertPruefen`), the link must have written a closing row that is still
  * as it was, and the records of the month now must be those the row closed. A change past the chain
  * shows here, and so does a chain computed anew: the link with the number then carries another hash.
  */

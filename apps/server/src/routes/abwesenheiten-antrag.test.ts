@@ -27,7 +27,7 @@ const DEZEMBER = { art: "urlaub", von: "2026-12-21", bis: "2026-12-23", letzterH
 const eintrag = async (wer: Parameters<typeof liste>[0], id: string) =>
   ((await liste(wer)).abwesenheiten as Json[]).find((a) => a.abwesenheitId === id);
 
-describe("Urlaub: Antrag, Freigabe, Ablehnung, Zurückziehen, Storno (S-401)", () => {
+describe("Urlaub: Antrag, Freigabe, Ablehnung, Zurückziehen, Storno", () => {
   it("asks for leave with the days it takes and the leave left in the year", async () => {
     const { sandra } = await weberMitAbwesenheiten();
     const antwort = await antrag(sandra, DEZEMBER);
@@ -128,7 +128,7 @@ describe("Urlaub: Antrag, Freigabe, Ablehnung, Zurückziehen, Storno (S-401)", (
 
   it("lets only the business cancel approved leave, with a reason", async () => {
     const w = await weberMitAbwesenheiten();
-    // the planner cancels the leave they approved; other leave only the owner (review S-401)
+    // the planner cancels the leave they approved; other leave only the owner (review)
     const id = await angelegt(antrag(w.sandra, DEZEMBER));
     expect((await schritt(w.anna, id, "freigeben")).status).toBe(200);
     expect((await schritt(w.sandra, id, "stornieren", { grund: "doch nicht" })).status).toBe(403);
@@ -170,7 +170,7 @@ describe("Urlaub: Antrag, Freigabe, Ablehnung, Zurückziehen, Storno (S-401)", (
   });
 });
 
-describe("Benachrichtigung beider Seiten (S-401, SMTP test server)", () => {
+describe("Benachrichtigung beider Seiten (SMTP test server)", () => {
   it("tells owner and planner of a request and the person of the decision", async () => {
     const smtp = await smtpTestServer();
     const w = await weberMitAbwesenheiten({ mail: smtpMailer(smtp.url, "Soll <soll@weber.test>") });
@@ -191,7 +191,7 @@ describe("Benachrichtigung beider Seiten (S-401, SMTP test server)", () => {
   });
 });
 
-describe("Schnittstelle zum Dienstplan (S-501)", () => {
+describe("Schnittstelle zum Dienstplan", () => {
   it("shows the person's own shifts in the span of a request", async () => {
     const schicht = {
       schichtId: "s1",

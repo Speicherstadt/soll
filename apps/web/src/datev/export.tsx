@@ -20,7 +20,7 @@ const FehlendListe = (props: { fehlend: Fehlend[] }) => (
 );
 
 /**
- * The DATEV payroll export (S-308): month and payroll program, then the file; only closed months,
+ * The DATEV payroll export: month and payroll program, then the file; only closed months,
  * so the numbers do not change after the export. The page shows it to whoever may take it (owner,
  * payroll): the server answers everyone else with 403.
  */

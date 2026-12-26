@@ -11,7 +11,7 @@ const zwei = async () => {
   return { server, elbblick, weber, geraetElbblick };
 };
 
-describe("no business sees or changes another's cards (S-802)", { timeout: 20_000 }, () => {
+describe("no business sees or changes another's cards", { timeout: 20_000 }, () => {
   it("GET /api/v1/terminal/karten lists one's own cards only", async () => {
     const { elbblick, weber } = await zwei();
     await uidKarte(weber.inhaber, weber.mitarbeiterin.nutzerId);

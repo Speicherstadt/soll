@@ -23,8 +23,8 @@ export type JugendBefund =
 /**
  * §§ 8, 11 to 18 JArbSchG on one person's working days (R-15 to R-20), on the days before the 18th
  * birthday: the findings in calendar order of their first day, R-15 before R-16 and so on within a
- * day, and the days no rule version or holiday table covers. The rules of the ArbZG apply alongside
- * (S-202, S-203); where the JArbSchG is stricter, its finding is the one that matters.
+ * day, and the days no rule version or holiday table covers. The rules of the ArbZG apply
+ * alongside; where the JArbSchG is stricter, its finding is the one that matters.
  */
 export const jugendBefunde = (
   tage: readonly PruefTag[],

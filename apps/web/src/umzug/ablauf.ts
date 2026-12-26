@@ -12,8 +12,9 @@ import type { Aendern } from "./zuordnung.tsx";
 import { koerperVon, letzterAbschliessbarer, spaltenwahl, zuordnungAus } from "./zustand.ts";
 
 /*
- * The state of the move page and its calls (S-701): the file is sent with each call, the server
- * reads it again every time; a fetch over a tool's API becomes such a file (S-703, S-705); a change of the mapping drops the dry run, so the takeover always
+ * The state of the move page and its calls: the file is sent with each call, the server
+ * reads it again every time; a fetch over a tool's API becomes such a file; a change of the mapping
+ * drops the dry run, so the takeover always
  * follows a dry run of the mapping it takes over with.
  */
 
@@ -43,7 +44,7 @@ const fehlerText = (antwort: Antwort<unknown>, werkzeug = ""): string => {
 const zustand = () => {
   const [schritt, setSchritt] = createSignal(0);
   const [quelle, setQuelle] = createSignal("soll-csv");
-  // the way in of a tool with an API as well as a file (S-703)
+  // the way in of a tool with an API as well as a file
   const [weg, setWeg] = createSignal<"datei" | "api">("datei");
   const [datei, setDatei] = createSignal<Datei | null>(null);
   const [vorschau, setVorschau] = createSignal<Vorschau | null>(null);
@@ -63,7 +64,7 @@ const zustand = () => {
   /**
    * The readings of the file asked for (to drop the answer to an earlier one) and the columns
    * chosen last, kept outside the signals: a choice made while a reading is on its way must build
-   * on the one before, which a signal shows only once the reading has settled (S-702)
+   * on the one before, which a signal shows only once the reading has settled
    */
   const lesungen = { zahl: 0, wahl: {} as Record<string, string | null> };
   return {
@@ -105,7 +106,7 @@ type Aufrufe = ReturnType<typeof aufrufe>;
 /**
  * Reads the file with the columns chosen; a new reading starts the mapping from Soll's proposal.
  * Only the answer to the latest reading counts: an earlier one arriving late would undo a column
- * chosen since (S-702)
+ * chosen since
  */
 const vorschauLaden = async (
   z: Zustand,
@@ -193,7 +194,7 @@ const aenderungen = (z: Zustand, a: Aufrufe): Aendern => {
 
 /**
  * Fetches the data over the tool's API; the file it becomes is read like an uploaded one. The access
- * goes with this one call and is kept nowhere here (docs/plan.md, "API-Zugang eines Werkzeugs").
+ * goes with this one call and is kept nowhere here.
  */
 const abrufen = async (z: Zustand, a: Aufrufe, abruf: Abruf): Promise<boolean> => {
   const antwort = await a.abruf.mutate({ quelle: z.quelle(), ...abruf });
@@ -224,7 +225,7 @@ const uebernehmen = async (z: Zustand, a: Aufrufe) => {
 const werkzeugWaehlen = (z: Zustand, quelle: string) => {
   if (quelle === z.quelle()) return;
   z.setQuelle(quelle);
-  // the first way of the tool: Kimai and Personio have only the API (S-705, S-704)
+  // the first way of the tool: Kimai and Personio have only the API
   z.setWeg(WERKZEUGE.find((w) => w.id === quelle)?.wege[0] ?? "datei");
   z.setDatei(null);
   z.setVorschau(null);

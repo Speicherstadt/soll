@@ -139,7 +139,7 @@ const Kalender = (props: {
 };
 
 /**
- * The team calendar of a site (S-402): its holidays and who is away, every absence only as
+ * The team calendar of a site: its holidays and who is away, every absence only as
  * „abwesend“, for everyone (Art. 9 DSGVO); no count per person (BetrVG § 87 Abs. 1 Nr. 6). A grid
  * from `md`, a list always (with cancelling for owner and planner).
  */

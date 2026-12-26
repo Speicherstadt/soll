@@ -11,7 +11,7 @@ import { Feld } from "./felder.tsx";
 import { PLAN_AENDERT } from "./quelle.ts";
 import type { Planperson } from "./typen.ts";
 
-/** What the rules need of a person (GET and PUT /api/v1/personen/:id/angaben, S-502) */
+/** What the rules need of a person (GET and PUT /api/v1/personen/:id/angaben) */
 type Angaben = Daten<typeof ressourcen.angaben>;
 
 const LEER: Angaben = { geburtsdatum: null, wechselschicht: false, abruf: false, mutterschutz: [] };
@@ -31,7 +31,7 @@ const Haken = (props: { label: string; wert: boolean; onWert: (wert: boolean) =>
 );
 
 /**
- * The data of a person the rules need, for the owner (docs/plan.md, "Daten zur Person"): birth date
+ * The data of a person the rules need, for the owner: birth date
  * (JArbSchG), Wechselschicht (§ 2 Abs. 5 ArbZG), work on call (§ 12 TzBfG) and one span of the
  * Mutterschutz, without asking whether pregnant or breastfeeding (Art. 9 DSGVO)
  */

@@ -5,10 +5,10 @@ import { abwesenheiten, stempelungen } from "../../db/schema.ts";
 import type { Kontext, Schreiber } from "../audit/index.ts";
 
 /*
- * Stamps and absences taken over from another tool (S-701): written by an import in its one
+ * Stamps and absences taken over from another tool: written by an import in its one
  * transaction, each with the import, the tool and its id there, so a second import finds them.
  * A taken-over stamp is an original (no reason, nothing replaced); a correction of it later is a
- * row of its own without the id, as for every stamp (S-304).
+ * row of its own without the id, as for every stamp.
  */
 
 /** Where the rows come from: the import and the tool (its id, `extern_quelle`) */
@@ -91,7 +91,7 @@ export const stempelUebernehmen = (
     });
 };
 
-/** Approved: the old tool granted them or they happened (docs/plan.md, "Import") */
+/** Approved: the old tool granted them or they happened */
 export const abwesenheitenUebernehmen = (
   s: Schreiber,
   kontext: Kontext,

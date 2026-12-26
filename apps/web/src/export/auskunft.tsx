@@ -2,7 +2,7 @@ import { createUniqueId } from "solid-js";
 import { knopfLink } from "../einrichtung/stil.ts";
 import { m } from "../paraglide/messages.js";
 
-/** The Auskunft under Art. 15 DSGVO (S-309): everything Soll keeps about oneself, as JSON */
+/** The Auskunft under Art. 15 DSGVO: everything Soll keeps about oneself, as JSON */
 export const Auskunft = () => {
   const id = createUniqueId();
   return (

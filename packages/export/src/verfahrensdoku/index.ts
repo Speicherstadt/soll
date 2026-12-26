@@ -1,4 +1,4 @@
-/* The Verfahrensdokumentation (S-902): model, generator, Markdown and PDF */
+/* The Verfahrensdokumentation: model, generator, Markdown and PDF */
 
 export {
   ANGABE_NAMEN,

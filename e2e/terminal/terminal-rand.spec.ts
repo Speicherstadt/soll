@@ -96,7 +96,7 @@ test("a locked tablet learns that it was revoked and goes back to pairing @termi
   await koppeln(jonas, tablet, "Lager");
   for (let i = 0; i < 5; i++) await pinTippen(tablet, "000000");
   await expect(tablet.getByRole("button", { name: t("kiosk_ok") })).toBeDisabled();
-  // the owner lifts the lock by pairing anew (docs/plan.md, "Sperre am Terminal"): first revoking
+  // the owner lifts the lock by pairing anew: first revoking
   await jonas.reload();
   await jonas
     .getByRole("button", { name: t("terminal_entkoppeln_name", { name: "Lager" }) })

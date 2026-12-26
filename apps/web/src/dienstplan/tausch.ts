@@ -3,7 +3,7 @@ import { type Daten, PFAD, type ressourcen } from "../abfragen/schluessel.ts";
 import { anfrage, api, route } from "../api.ts";
 
 /*
- * The shift swap in the app (S-504): what GET /api/v1/dienstplan/tausch returns, the calls of each
+ * The shift swap in the app: what GET /api/v1/dienstplan/tausch returns, the calls of each
  * step and which steps a person has on a swap, as pure functions
  */
 

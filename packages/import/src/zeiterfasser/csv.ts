@@ -11,7 +11,7 @@ import { berlinerZeitpunkt, datumLesen, uhrzeitLesen } from "./werte.ts";
 /*
  * CSV reader for the Detailed report of Toggl Track (classic "User / Start date / Start time /
  * End date / End time" and newer "Member / Date / Start and stop time") and Clockify ("User /
- * Start Date / Start Time / End Date / End Time"). Columns are matched by header (BAULISTE.md S-707).
+ * Start Date / Start Time / End Date / End Time"). Columns are matched by header.
  */
 
 type Spalte =

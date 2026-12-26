@@ -4,7 +4,7 @@ import { tage } from "./testhilfen.ts";
 import { type UrlaubskontoEingaben, urlaubskonto } from "./verfall.ts";
 
 /*
- * Review S-708 round 2: docs/konten.md "bleibt dieser Teil, bis ein neuer Hinweis ihn nennt" —
+ * Review round 2: docs/konten.md "bleibt dieser Teil, bis ein neuer Hinweis ihn nennt" —
  * a later notice naming the left-over leave must let it expire (late notice: BAG 9 AZR 423/16,
  * end of the next year's March), and must not name an expiry day already past.
  */

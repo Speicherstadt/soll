@@ -12,7 +12,7 @@ import {
 } from "@soll/arbeitszeit";
 
 /**
- * The span of the demo (BAULISTE.md S-909): the three full months before the month of `heute` and
+ * The span of the demo: the three full months before the month of `heute` and
  * that month up to `heute`. Pure functions on calendar days in Europe/Berlin (CLAUDE.md, "Time").
  */
 export type Zeitraum = {

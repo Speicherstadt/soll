@@ -6,7 +6,7 @@ import { Abschnitt, type Option, Zeile } from "./auswahl.tsx";
 import type { Vorschau } from "./typen.ts";
 
 /*
- * Step 3 for a spreadsheet (S-702): which order and which activity of Soll each project and
+ * Step 3 for a spreadsheet: which order and which activity of Soll each project and
  * activity of the file's times is booked on, or none; "" is the activity of times without one
  */
 

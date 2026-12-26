@@ -25,7 +25,7 @@ const Feld = (props: { zelle: Zelle }) => (
 );
 
 /**
- * The team calendar as a grid (S-402): a row per person away, a column per day; holidays of the
+ * The team calendar as a grid: a row per person away, a column per day; holidays of the
  * site and weekends on `--muted`. Only „abwesend“, no count per person (BetrVG § 87).
  */
 export const Raster = (props: { team: Team }) => {

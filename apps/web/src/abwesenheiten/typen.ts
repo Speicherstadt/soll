@@ -24,7 +24,7 @@ export type EigeneAbwesenheit = Liste["abwesenheiten"][number];
 /** A request waiting for a decision, with whose it is and the days of leave it takes */
 export type OffenerAntrag = Offen["antraege"][number];
 
-/** GET /api/v1/arbeitszeit/abwesenheiten/team: the calendar of a site (S-402) */
+/** GET /api/v1/arbeitszeit/abwesenheiten/team: the calendar of a site */
 export type Team = Daten<typeof ressourcen.abwesenheitenTeam>;
 
 export type TeamEintrag = Team["abwesenheiten"][number];

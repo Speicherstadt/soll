@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { clockodoAbrufen } from "./clockodo-abruf.ts";
 
 /*
- * Review S-703: BAULISTE.md names "zu viele Datensätze (über 20.000)" as an answer of the fetch.
+ * Review: "zu viele Datensätze (über 20.000)" is an answer of the fetch.
  * The limit is checked per list, so 19,000 entries and 2,000 absences pass the fetch and give a
  * file the reader refuses whole (`zu_viele`, abzug-lesen.ts) after the owner waited for it.
  */

@@ -20,7 +20,7 @@ export const betriebSchema = z
   })
   .strict();
 
-/** The setup of a business (S-303): its first step, and finishing it */
+/** The setup of a business: its first step, and finishing it */
 export const einrichtungRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .use(recht("betrieb:einrichten"))

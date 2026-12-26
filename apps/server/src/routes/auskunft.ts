@@ -9,7 +9,7 @@ import type { Anfrage } from "./kontext.ts";
 export const abfrageSchema = z.object({ nutzerId: z.string().min(1).max(100).optional() }).strict();
 
 /**
- * The Auskunft under Art. 15 DSGVO below /api/v1/auskunft (S-309): every signed-in member gets their
+ * The Auskunft under Art. 15 DSGVO below /api/v1/auskunft: every signed-in member gets their
  * own, the owner also that of someone who is or was a member (`auskunft:erteilen`). Not behind a
  * module switch: the right does not depend on what the business uses.
  */

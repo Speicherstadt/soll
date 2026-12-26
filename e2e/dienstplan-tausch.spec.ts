@@ -4,7 +4,7 @@ import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./bet
 import { ab, angabenSetzen, betriebMitPlan, planen, t } from "./plan.ts";
 
 /*
- * The shift swap (S-504): Tom offers his published late shift, Yusuf takes it over, the owner sees
+ * The shift swap: Tom offers his published late shift, Yusuf takes it over, the owner sees
  * the check for Yusuf and approves; then the shift is Yusuf's.
  */
 

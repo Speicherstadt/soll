@@ -9,8 +9,8 @@ import { ENDE_MINUTE, um } from "../demo/zeitraum.ts";
 import { webAuslieferung } from "../web.ts";
 
 /**
- * The instance the screenshots are taken of (BAULISTE.md S-908, docs/entwicklung.md): the demo data
- * (S-909) in a fresh temporary directory, then the app on that database with its clock standing
+ * The instance the screenshots are taken of (docs/entwicklung.md): the demo data in a fresh
+ * temporary directory, then the app on that database with its clock standing
  * still at `--heute` 10:45 in Europe/Berlin and the static build of the web app beside the API, on
  * a free port. Never a directory with real data: the demo refuses one with a `soll.db` (CLAUDE.md).
  */

@@ -75,7 +75,7 @@ const BedarfFelder = (props: {
   </div>
 );
 
-/** The need per role of a site, every week (S-501): list, add and remove */
+/** The need per role of a site, every week: list, add and remove */
 export const BedarfDialog = (props: {
   standortId: string;
   rollen: readonly string[];

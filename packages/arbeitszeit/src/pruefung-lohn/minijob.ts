@@ -121,7 +121,7 @@ const zeitjahrBis = (
 
 /**
  * § 8 Abs. 1 Nr. 1, Abs. 1a and 1b SGB IV per mini-job month (docs/regeln.md, R-32): the wage counted
- * as Arbeitsentgelt against the limit of its year (S-104). The Zeitjahr is the month and the eleven
+ * as Arbeitsentgelt against the limit of its year. The Zeitjahr is the month and the eleven
  * before it (Geringfügigkeits-Richtlinien vom 14.12.2023: it ends with the month of the overrun), so
  * pass those months too. A month without limit or rule version, or over the limit with a month
  * without limit in its Zeitjahr, is "nicht hinterlegt", named by its first day.

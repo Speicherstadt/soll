@@ -4,7 +4,7 @@ import { tage } from "./testhilfen.ts";
 import { type UrlaubskontoEingaben, urlaubskonto } from "./verfall.ts";
 
 /*
- * Leave taken in advance beyond a year's entitlement (review S-708 round 3, docs/regeln.md R-23):
+ * Leave taken in advance beyond a year's entitlement (review round 3, docs/regeln.md R-23):
  * the excess counts against the following year, so only leave actually open can expire
  * (§ 7 Abs. 3 BUrlG).
  */

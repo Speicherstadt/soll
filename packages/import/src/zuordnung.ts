@@ -3,9 +3,10 @@ import type { ArtZuordnung, ImportDaten } from "./modell.ts";
 import { schluessel } from "./text.ts";
 
 /*
- * The mapping of an import (BAULISTE.md S-701): which member each person of the file is, which kind
+ * The mapping of an import: which member each person of the file is, which kind
  * of Soll each absence kind is, and whether a customer or an order is created, matched with one
- * that exists or left out; so is an activity (S-703). Soll proposes it; the owner decides, the server checks it again.
+ * that exists or left out; so is an activity. Soll proposes it; the owner decides, the server
+ * checks it again.
  */
 
 /** A customer or an order: created anew, matched with an existing one by its id, or left out */
@@ -21,14 +22,14 @@ export type Zuordnung = {
   /** by the id in the old tool; missing: created anew */
   kunden: Record<string, Ziel>;
   projekte: Record<string, Ziel>;
-  /** activities (services in Clockodo, S-703), like customers */
+  /** activities (services in Clockodo), like customers */
   taetigkeiten: Record<string, Ziel>;
   /**
-   * The project and activity of a time as the file names them, to an order and an activity of Soll
-   * (S-702); null or missing: no booking. The activity "" is the one for times without one.
+   * The project and activity of a time as the file names them, to an order and an activity of Soll;
+   * null or missing: no booking. The activity "" is the one for times without one.
    */
   buchung?: Buchungszuordnung | undefined;
-  /** the site of the business the planned shifts of a shift planner go to (S-706); none: not taken */
+  /** the site of the business the planned shifts of a shift planner go to; none: not taken */
   standort?: string | null | undefined;
 };
 
@@ -76,7 +77,7 @@ const ARTWOERTER: Record<string, Abwesenheitsart> = {
   uberstundenabbau: "ueberstundenabbau",
   freizeitausgleich: "ueberstundenabbau",
   timeoffinlieu: "ueberstundenabbau",
-  // Clockodo's absence types as the SDK names them (clockodo/bestand.ts, S-703)
+  // Clockodo's absence types as the SDK names them (clockodo/bestand.ts)
   regularholiday: "urlaub",
   sickday: "krank",
   sickdayofchild: "kind_krank",
@@ -101,14 +102,14 @@ const gezaehlt = <K extends string>(werte: readonly string[], name: K) =>
         },
     );
 
-/** The persons a file names, with the number of their times, absences and bookings (S-705) */
+/** The persons a file names, with the number of their times, absences and bookings */
 export const personenAus = (daten: ImportDaten) =>
   gezaehlt(
     [
       ...[...daten.zeiten, ...daten.abwesenheiten, ...daten.buchungen, ...daten.salden].map(
         (satz) => satz.person,
       ),
-      // a shift nobody is planned on names no person (S-706)
+      // a shift nobody is planned on names no person
       ...daten.schichten.flatMap((schicht) => (schicht.person === null ? [] : [schicht.person])),
     ],
     "person",

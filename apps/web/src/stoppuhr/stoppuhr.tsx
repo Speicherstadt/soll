@@ -161,7 +161,7 @@ const NachtragenKnopf = (props: { disabled: boolean; onClick?: () => void }) => 
 );
 
 /**
- * The stopwatch (S-602) on Heute: the running booking with Stoppen, the switch in one tap, and the
+ * The stopwatch on Heute: the running booking with Stoppen, the switch in one tap, and the
  * bookings of a day with their sums, the hint, changes and bookings by hand. `mitWoche` adds the
  * running week (#143), for Heute without working time.
  */

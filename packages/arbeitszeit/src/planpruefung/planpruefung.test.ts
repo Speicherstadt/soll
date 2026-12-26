@@ -25,7 +25,7 @@ const regeln = (ergebnis: ReturnType<typeof pruefe>) =>
 
 const CAFE = { ausnahmen: [{ art: "abs1" as const, nummer: 4 }] };
 
-describe("the rules of Phase 2 on planned shifts (S-502)", () => {
+describe("the rules of Phase 2 on planned shifts", () => {
   it("finds nothing in an ordinary week", () => {
     const woche = [0, 1, 2, 3, 4].map((tag) =>
       schicht(plusTage(HEUTE, tag), "08:00", "16:30", { pauseMinuten: 30 }),

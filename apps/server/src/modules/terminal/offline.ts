@@ -27,11 +27,10 @@ import { ausweisOeffnen } from "./offline-schluessel.ts";
 import { type Terminal, terminalAkteur, terminalLesen } from "./terminals.ts";
 
 /**
- * The offline queue of a tablet terminal (S-803): the tablet registers the public half of its
+ * The offline queue of a tablet terminal: the tablet registers the public half of its
  * non-extractable key once per pairing, then sends what it took while the server was out of reach.
  * Each entry is checked against that key, numbered per terminal, and its credential, encrypted to
- * the server, recognises the person as at the online kiosk (docs/plan.md, "Warteschlange am
- * Terminal").
+ * the server, recognises the person as at the online kiosk.
  */
 
 export type SchluesselErgebnis =
@@ -118,7 +117,7 @@ const wieVorher = (zeile: EintragZeile): OfflineErgebnis =>
 /**
  * How long after the tap a live stamp of the same person and kind from a terminal is the same tap:
  * the kiosk queues a stamp whose online answer it did not get, and the server may have stamped it
- * (review of S-803)
+ * (review)
  */
 export const SELBER_TIPP_MS = 60_000;
 

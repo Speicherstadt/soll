@@ -4,7 +4,7 @@ import { schichttausche } from "../../db/schema.ts";
 import { iso } from "./zeit.ts";
 
 /*
- * The shift swaps of the person (S-504): those offered, offered to the person by name, or taken over
+ * The shift swaps of the person: those offered, offered to the person by name, or taken over
  * by the person; without the other person of the swap or whoever decided it (Art. 15 Abs. 4 DSGVO).
  * The reason of a refusal only for the parties, who were told it.
  */

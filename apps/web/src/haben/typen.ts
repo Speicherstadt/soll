@@ -1,6 +1,6 @@
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 
-/* The link to Haben as /api/v1/projektzeit/haben answers (S-606) */
+/* The link to Haben as /api/v1/projektzeit/haben answers */
 
 export type HabenZugang = NonNullable<Daten<typeof ressourcen.habenZugang>["zugang"]>;
 

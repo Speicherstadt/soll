@@ -5,14 +5,13 @@ import { m } from "../paraglide/messages.js";
 import type { Abruf } from "./typen.ts";
 
 /*
- * The way in over a tool's API (S-703): the access and the period of one fetch. The key lives in
- * this form only while it is typed and is cleared once the fetch is done; Soll keeps it nowhere
- * (docs/plan.md, "API-Zugang eines Werkzeugs").
+ * The way in over a tool's API: the access and the period of one fetch. The key lives in
+ * this form only while it is typed and is cleared once the fetch is done; Soll keeps it nowhere.
  */
 
 const FELD = "h-9 max-md:min-h-11 rounded-md border border-border bg-background px-2";
 
-/** A field of a fetch form, with an optional hint under it (also Kimai's, S-705) */
+/** A field of a fetch form, with an optional hint under it (also Kimai's) */
 export const Feld = (props: {
   name: string;
   typ: "email" | "password" | "date" | "url" | "text";

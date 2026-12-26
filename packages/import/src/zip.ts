@@ -5,7 +5,7 @@ import { Inflate } from "fflate";
  * workbook needs them: the central directory read from its end, then each entry inflated on demand
  * with `fflate` within a budget of bytes. A workbook is a ZIP of XML files (ECMA-376 Part 2), and a
  * ZIP that inflates to gigabytes ("zip bomb") is cut off as soon as it passes the budget, before
- * more is made (BAULISTE.md S-702). Encrypted entries, ZIP64 and methods other than "stored" and
+ * more is made. Encrypted entries, ZIP64 and methods other than "stored" and
  * "deflate" are refused: Excel writes none of them for a sheet.
  */
 

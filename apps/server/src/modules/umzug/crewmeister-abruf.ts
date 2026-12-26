@@ -15,7 +15,7 @@ import {
 } from "./schichtplaner-abruf.ts";
 
 /*
- * The fetch from Crewmeister's API v3 (BAULISTE.md S-706). Sources, as crewmeister.com is not
+ * The fetch from Crewmeister's API v3. Sources, as crewmeister.com is not
  * reachable: github.com/mztechnik/hacs-crewmeister (api/client.py: `POST /api/v3/auth/user/` with
  * `username` and `password`, a JWT in `token`, sent as a bearer; `/api/v3/timetracking/stamps`,
  * `/api/v3/absencemanager/absences`) and github.com/HelpCode-ai/anythingmcp

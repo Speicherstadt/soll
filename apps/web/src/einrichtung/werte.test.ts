@@ -111,7 +111,7 @@ describe("slugAus", () => {
 });
 
 describe("basispunkteAus", () => {
-  it("reads a percentage as basis points, whole numbers only (S-207)", () => {
+  it("reads a percentage as basis points, whole numbers only", () => {
     expect(basispunkteAus("25")).toBe(2500);
     expect(basispunkteAus("12,5")).toBe(1250);
     expect(basispunkteAus("12.75 %")).toBe(1275);

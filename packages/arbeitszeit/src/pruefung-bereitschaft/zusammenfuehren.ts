@@ -14,7 +14,8 @@ import type { BereitschaftsSchicht, BereitschaftsTag, Spanne } from "./typen.ts"
 
 /*
  * Working days rebuilt from their stretches of work with Bereitschaft and call-outs added. The shifts
- * are cut as S-201 cuts stamped ones (Grundbegriff „Schicht“: from 9 hours off a new shift, never
+ * are cut as `arbeitstag/` cuts stamped ones (Grundbegriff „Schicht“: from 9 hours off a new shift,
+ * never
  * 24 hours past its start; a break under 15 minutes is working time), so a call-out or a duty that
  * follows a shift within 9 hours belongs to its working day, as stamped work would. A call-out
  * never joins two pieces of other work, though: after it a new rest begins (R-12), so the next shift
@@ -22,7 +23,7 @@ import type { BereitschaftsSchicht, BereitschaftsTag, Spanne } from "./typen.ts"
  * less than 15 minutes (then it is one stretch of work).
  */
 
-/** A shift as it comes in: of S-201, planned, or already of S-206 */
+/** A shift as it comes in: of `arbeitstag/`, planned, or already of `pruefung-bereitschaft/` */
 type Eingangsschicht = PruefSchicht & {
   bereitschaft?: readonly Stueck[];
   bereitschaftsdienst?: readonly Stueck[];
@@ -127,7 +128,8 @@ const KLEINSTE_RUHEPAUSE = 15 * 60_000;
 type Teil = Rohstueck & { einsatz: boolean };
 
 /**
- * Whether a stretch begins a new shift. A call-out follows the rule of S-201 (`beginntSchicht`);
+ * Whether a stretch begins a new shift. A call-out follows the rule of `arbeitstag/`
+ * (`beginntSchicht`);
  * other work after call-outs measures its 9 hours from the last other work, unless it goes on from
  * the call-out within 15 minutes.
  */
@@ -159,7 +161,7 @@ const schichtgruppen = (teile: readonly Teil[]): number[][] => {
   return gruppen;
 };
 
-/** The closed shifts of the stretches, cut as S-201 cuts stamped work */
+/** The closed shifts of the stretches, cut as `arbeitstag/` cuts stamped work */
 const schichtenAus = (bestand: Bestand): BereitschaftsSchicht[] => {
   const bereitschaft = vereinigt(bestand.bereitschaft);
   const bereitschaftsdienst = vereinigt(bestand.bereitschaftsdienst);

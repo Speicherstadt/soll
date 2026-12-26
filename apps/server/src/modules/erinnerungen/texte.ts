@@ -1,10 +1,10 @@
 import type { Faellig } from "./faellig.ts";
 
 /*
- * The texts of a reminder (S-307). A notification is shown by the service worker without the app,
+ * The texts of a reminder. A notification is shown by the service worker without the app,
  * so the server writes it in the language the app had on the device when it subscribed, in the
- * six languages of the app (docs/plan.md, "Sprachen"); a norm stays German in every language
- * (CLAUDE.md). Mail is German, as the time sheet (docs/plan.md, "Sprache des Stundenzettels").
+ * six languages of the app; a norm stays German in every language
+ * (CLAUDE.md). Mail is German, as the time sheet.
  */
 
 export const SPRACHEN = ["de", "en", "tr", "pl", "uk", "ar"] as const;

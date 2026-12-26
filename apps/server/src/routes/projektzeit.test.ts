@@ -326,7 +326,7 @@ describe("the module Projektzeit", () => {
       expect(antwort.status, `${method} ${pfad}`).toBe(403);
       expect(await json(antwort)).toEqual({ fehler: "modul_aus", modul: "projektzeit" });
     }
-    // the data stays (docs/plan.md, "Module")
+    // the data stays
     await weber.anfrage("/api/v1/betrieb/module", { method: "PATCH", body: { projektzeit: true } });
     expect((await json(await weber.anfrage(`${PZ}/kunden`))).kunden).toHaveLength(1);
   });

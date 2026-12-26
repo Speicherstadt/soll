@@ -1,5 +1,5 @@
 /**
- * The fixed internal activities every business has (BAULISTE.md S-601): time that belongs to the
+ * The fixed internal activities every business has: time that belongs to the
  * business itself rather than an order. They are part of Soll, not rows of a business, so they can be
  * neither renamed nor archived nor removed; the app names them in each language.
  */

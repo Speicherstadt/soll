@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { json, PZ } from "./projektzeit-testhilfen.ts";
 import { buchen, stand, starten, stempeln, stoppen, um, werkstatt } from "./stoppuhr-testhilfen.ts";
 
-describe("the stopwatch and the stamps (S-602)", () => {
+describe("the stopwatch and the stamps", () => {
   it("names the Kommen of the shift a booking falls in, and no Kommen outside it", async () => {
     const { server, sandra, projekt, montage } = await werkstatt();
     const kommen = await stempeln(sandra, "kommen");
@@ -97,7 +97,7 @@ describe("the stopwatch and the stamps (S-602)", () => {
       ende: um("10:45"),
     });
     expect((await stand(sandra)).hinweis).toMatchObject({ ueberMinuten: 45 });
-    // a business without employees may switch working time off (solo, S-603)
+    // a business without employees may switch working time off (solo)
     const ohne = await server.inhaberMitBetrieb("Solo", "solo");
     await ohne.anfrage("/api/v1/betrieb/module", {
       method: "PATCH",
@@ -116,7 +116,7 @@ describe("the stopwatch and the stamps (S-602)", () => {
     });
   });
 
-  it("keeps project time of a closed month open until it is billed (docs/plan.md)", async () => {
+  it("keeps project time of a closed month open until it is billed", async () => {
     const { server, weber, sandra } = await werkstatt();
     server.stelleUhr(um("10:00", "2026-10-15"));
     const buchung = await buchen(sandra, {

@@ -32,7 +32,7 @@ export const GESTEMPELT_MS = 5_000;
 const TAKT_MS = 250;
 /**
  * How often a locked kiosk asks the server for its state: nobody can tap it, yet the owner may
- * lift the lock or revoke the tablet (docs/plan.md, "Sperre am Terminal")
+ * lift the lock or revoke the tablet
  */
 export const GESPERRT_FRAGEN_MS = 15_000;
 
@@ -45,7 +45,7 @@ export type Ansicht =
   | { art: "scannen"; bis: number }
   | { art: "erkannt"; daten: Erkannt; ausweis: Ausweis; bis: number }
   | { art: "gestempelt"; daten: Gestempelt; bis: number }
-  /** no network: the person chooses without their state, the stamp waits on the tablet (S-803) */
+  /** no network: the person chooses without their state, the stamp waits on the tablet */
   | { art: "offline"; ausweis: OfflineAusweis; bis: number }
   | { art: "gespeichert"; stempelart: Stempelart; zeitpunkt: number; bis: number };
 
@@ -60,7 +60,7 @@ const kioskZustand = () => {
   const [meldung, setMeldung] = createSignal<Meldung | null>(null);
   const [jetzt, setJetzt] = createSignal(Date.now());
   const [beschaeftigt, setBeschaeftigt] = createSignal(false);
-  /** A plain card held to the tablet, waiting for its person's PIN (S-802) */
+  /** A plain card held to the tablet, waiting for its person's PIN */
   const [karte, setKarte] = createSignal<{ uid: string; bis: number } | null>(null);
   const [nfc, setNfc] = createSignal<Nfc>("aus");
   const zurueck = () => {
@@ -81,7 +81,7 @@ const kioskZustand = () => {
   const schlange = kioskWarteschlange(kopplung, vergessen);
   /**
    * A refusal: a revoked tablet goes back to pairing, anything else becomes a message; no network
-   * is no message where stamps can wait (the clock shows the state, S-803)
+   * is no message where stamps can wait (the clock shows the state)
    */
   const abgelehnt = (antwort: Parameters<typeof meldungAus>[0], bereit = schlange.bereit()) => {
     zurueck();
@@ -139,15 +139,14 @@ const kioskAufrufe = (z: Zustand) => {
       const lage = { ohneNetz: z.schlange.ohneNetz(), bereit: z.schlange.bereit() };
       if (direktInWarteschlange(ausweis, lage)) return offline.ohneStand(ausweis);
       // a card's older SUN message waiting on the tablet goes first: once the card is read online
-      // with a higher counter, the server refuses it (docs/plan.md, "SUN-Nachricht aus der
-      // Warteschlange")
+      // with a higher counter, the server refuses it
       if ("sun" in ausweis) await z.schlange.zuerstSenden();
       const antwort = await kioskAnfrage(token, KIOSK.erkennen, ausweis);
       z.schlange.netz(antwort.status);
       if (!antwort.ok && antwort.status === 0) return offline.ohneAntwort(ausweis);
       if (!antwort.ok) return z.abgelehnt(antwort);
       z.setMeldung(null);
-      // a SUN message counts once: the next tap stamps with the server's receipt (S-802)
+      // a SUN message counts once: the next tap stamps with the server's receipt
       const weiter =
         "beleg" in antwort.daten && antwort.daten.beleg ? { beleg: antwort.daten.beleg } : ausweis;
       z.setAnsicht({
@@ -165,7 +164,7 @@ const kioskAufrufe = (z: Zustand) => {
   };
   /**
    * A card held to the tablet while it shows the clock: an NTAG 424 DNA is recognised by its SUN
-   * message alone, a plain card waits for the PIN of its person (S-802)
+   * message alone, a plain card waits for the PIN of its person
    */
   const karteGelesen = (karte: NfcKarte) => {
     if (z.ansicht().art !== "bereit" || z.beschaeftigt() || z.meldung()?.art === "gesperrt") return;
@@ -194,7 +193,7 @@ const kioskAufrufe = (z: Zustand) => {
 };
 
 /**
- * Without a network (S-803): the person is not recognised, as only the server can; the kiosk offers
+ * Without a network: the person is not recognised, as only the server can; the kiosk offers
  * Kommen, Pause and Gehen and keeps the stamp with the credential encrypted, to be sent later. Soll
  * never stamps by itself: only what the person taps waits.
  */
@@ -253,7 +252,7 @@ const ohneNetzAufrufe = (z: Zustand) => {
 /**
  * The kiosk's state as a query (docs/entwicklung.md, "Daten laden"), asked with the device token on
  * pairing and, while locked, every GESPERRT_FRAGEN_MS: nobody can tap a locked tablet, yet the owner
- * may lift the lock or revoke it (docs/plan.md, "Sperre am Terminal")
+ * may lift the lock or revoke it
  */
 const kioskStand = (z: Zustand) => {
   const abfrage = useQuery(() => {
@@ -292,7 +291,7 @@ const kioskStand = (z: Zustand) => {
         return;
       }
       z.schlange.netz(200);
-      // the key pair of the offline queue, registered on the first start of a pairing (S-803)
+      // the key pair of the offline queue, registered on the first start of a pairing
       if (neu.ausweisSchluessel && neu.kopplung)
         void z.schlange.vorbereiten(neu.kopplung, neu.ausweisSchluessel);
       const bis = neu.gesperrtBis;
@@ -309,7 +308,7 @@ const kioskStand = (z: Zustand) => {
 };
 
 /**
- * The kiosk's states and calls (S-801, S-802): pairing, the clock with the number pad, reading a QR
+ * The kiosk's states and calls: pairing, the clock with the number pad, reading a QR
  * code or an NFC card, a person recognised, a stamp confirmed. It goes back to the clock by itself, never stamps by
  * itself, and forgets the PIN or QR code it held as soon as it is back (CLAUDE.md).
  */

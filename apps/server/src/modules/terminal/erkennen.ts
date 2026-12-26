@@ -39,7 +39,7 @@ const sperrstand = (t: Terminal): Sperrstand => ({
 });
 
 /**
- * A member who stamps (S-304): someone who left, external staff and devices are nobody here. `um` is
+ * A member who stamps: someone who left, external staff and devices are nobody here. `um` is
  * when they stood at the terminal, so what the tablet kept offline up to the last day still counts
  */
 const stempelt = (
@@ -56,7 +56,7 @@ const stempelt = (
 const pinPerson = (db: Db, betriebId: string, pin: string, schluessel: TerminalSchluessel) =>
   personVonPin(db, betriebId, pinKennung(schluessel.pin, betriebId, pin));
 
-/** A card's UID counts only with the PIN of the card's own person: a UID can be copied (S-802) */
+/** A card's UID counts only with the PIN of the card's own person: a UID can be copied */
 const kartePerson = (
   db: Db,
   betriebId: string,
@@ -95,8 +95,7 @@ const trefferVon = (
 
 /**
  * A SUN message whose read counter is not above the last one seen was read before: a replay, also
- * from the offline queue, whatever time the tablet claims (docs/plan.md, "SUN-Nachricht aus der
- * Warteschlange")
+ * from the offline queue, whatever time the tablet claims
  */
 const wiederholt = (db: Db, betriebId: string, zaehler: Treffer["zaehler"]): boolean => {
   if (!zaehler) return false;
@@ -114,13 +113,13 @@ const gesperrt = (stand: Sperrstand, jetzt: number, ausweis: Ausweis, offline?: 
     : offlineGesperrt(stand, jetzt, "pin" in ausweis);
 
 /**
- * Recognises a person at a terminal (S-801, S-802). A locked terminal compares nothing; each wrong
+ * Recognises a person at a terminal. A locked terminal compares nothing; each wrong
  * try, a card without its person's PIN and a forged or replayed SUN message included, counts toward
  * the lock of the terminal (sperre.ts) and stands in the audit chain; a person recognised lifts
  * nothing, so one's own PIN between guesses does not reset the count. The count and a card's read
  * counter are read again inside the write transaction, which holds the write lock, so parallel
  * tries are not lost and one SUN message cannot count twice (as in modules/pin). `offline` is the
- * instant of an entry from the tablet's offline queue (S-803): it changes how the lock counts
+ * instant of an entry from the tablet's offline queue: it changes how the lock counts
  * (sperre.ts).
  */
 export const erkennen = (

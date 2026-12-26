@@ -21,7 +21,7 @@ import {
 } from "./schichtplaner-abruf.ts";
 
 /*
- * The fetch from Planday's Open API (BAULISTE.md S-706). Sources, as openapi.planday.com and
+ * The fetch from Planday's Open API. Sources, as openapi.planday.com and
  * developer.planday.com are not reachable: github.com/borgels/mcp-server-planday (src/planday/
  * client.ts: the app's refresh token for an access token at `id.planday.com/connect/token`, a form
  * with `client_id`, `grant_type=refresh_token`, `refresh_token`; the app id in `X-ClientId`;

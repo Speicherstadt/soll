@@ -6,7 +6,7 @@ import { type Anfrage, modul } from "./kontext.ts";
 /**
  * The route groups of the modules: every route below /api/v1/<modul> passes `modul`, so a module
  * the business switched off is refused there. Each group answers /status; its routes come with
- * their items (S-303: the working-time models; S-304, S-501, S-601, S-801).
+ * their items (the working-time models).
  */
 export const modulRouten = (
   db: Db,

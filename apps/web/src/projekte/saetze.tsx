@@ -174,7 +174,7 @@ const SatzTabelle = (props: { quelle: ProjektQuelle; entfernen: (satzId: string)
   );
 };
 
-/** The hourly rates of the business with their precedence, for owner and planner (S-601) */
+/** The hourly rates of the business with their precedence, for owner and planner */
 export const Saetze = (props: { quelle: ProjektQuelle }) => {
   const [fehler, setFehler] = createSignal("");
   const aktionen = zeilenAktionen("saetze", setFehler);

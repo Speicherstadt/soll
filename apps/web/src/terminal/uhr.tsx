@@ -7,8 +7,8 @@ import { datumText, uhrText } from "./text.ts";
 
 /**
  * The left half of the kiosk (design/mockup/Terminal.dc.html): business and terminal, the clock in
- * large digits and what to do: the card where the tablet reads NFC (S-802), the QR code where it
- * reads those, always the PIN; whether it reaches the server and what waits to be sent (S-803)
+ * large digits and what to do: the card where the tablet reads NFC, the QR code where it
+ * reads those, always the PIN; whether it reaches the server and what waits to be sent
  */
 const hinweis = (mitNfc: boolean, mitQr: boolean): string => {
   if (mitNfc) return mitQr ? m.kiosk_hinweis_karte_qr() : m.kiosk_hinweis_karte();

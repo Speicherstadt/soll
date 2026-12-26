@@ -12,7 +12,7 @@ import { schreiben } from "../audit/index.ts";
 import { aussonderbarAb } from "./aufbewahrung.ts";
 
 /*
- * Retention of imports (with their original files) and shift swaps (BAULISTE.md):
+ * Retention of imports (with their original files) and shift swaps:
  * - Imports that brought times or absences are removed once every month of those rows has been
  *   removed; the original file goes once no remaining import references its SHA-256.
  * - Shift swaps are removed two years after the end of the calendar year of their shift.

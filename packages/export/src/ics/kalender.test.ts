@@ -4,7 +4,8 @@ import { describe, expect, it } from "vitest";
 import { type IcsTermin, icsKalender } from "./kalender.ts";
 
 /*
- * The feed of S-503 after RFC 5545. The golden file is compared byte for byte (CRLF stays,
+ * The feed of the published plan after RFC 5545. The golden file is compared byte for byte (CRLF
+ * stays,
  * .gitattributes): a changed file is a changed feed, look at the difference before replacing it.
  */
 

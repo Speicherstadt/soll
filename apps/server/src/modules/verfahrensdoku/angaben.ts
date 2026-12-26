@@ -5,7 +5,7 @@ import { auditGlieder, verfahrensdokuAngaben } from "../../db/schema.ts";
 import { type Kontext, schreiben, zeilenId } from "../audit/index.ts";
 
 /*
- * The business's statements for its Verfahrensdokumentation (S-902): one row per business, written
+ * The business's statements for its Verfahrensdokumentation: one row per business, written
  * only through the audit chain, so every saved version stays traceable (GoBD Rz. 154).
  */
 

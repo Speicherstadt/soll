@@ -1,6 +1,6 @@
 /*
  * How the time sheet writes days, times and durations: German, as the sheet is a record under German
- * law (docs/plan.md, "Sprache des Stundenzettels"); durations as 7:30, never as decimals (DESIGN.md).
+ * law; durations as 7:30, never as decimals (DESIGN.md).
  */
 
 const MONATE = [

@@ -31,12 +31,12 @@ export const giltSchema = z.object({
   tag,
 });
 
-/** The hourly rates of the caller's business: for owner and planner only (docs/plan.md) */
+/** The hourly rates of the caller's business: for owner and planner only */
 export const satzRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .use(recht("projekte:verwalten"))
     .get("/", (c) => c.json({ saetze: saetzeLesen(db, c.get("betriebId")) }))
-    // the people a rate can name: whoever books project time (S-602), not a device
+    // the people a rate can name: whoever books project time, not a device
     .get("/personen", (c) =>
       c.json({
         personen: mitgliederAm(db, c.get("betriebId"), tagInBerlin(jetzt()))

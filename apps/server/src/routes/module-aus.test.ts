@@ -3,7 +3,7 @@ import { MODULE, type Modul } from "../modules/betrieb/index.ts";
 import { testServer } from "../test-server.ts";
 
 /**
- * A switched-off module is missing from the API (BAULISTE.md S-603): every route the app registers
+ * A switched-off module is missing from the API: every route the app registers
  * is read from the app itself, so a route added later is covered without being listed here.
  */
 
@@ -15,7 +15,7 @@ const OHNE_MODUL: readonly string[] = [
   "PATCH /api/v1/betrieb/module",
   "DELETE /api/v1/betrieb/hinweis",
   // the settings of the checks and what the rules need of a person hold for every rule of the
-  // business, in the plan and in the working time alike (S-502)
+  // business, in the plan and in the working time alike
   "GET /api/v1/betrieb/pruefung",
   "PUT /api/v1/betrieb/pruefung",
   "GET /api/v1/personen/:nutzerId/angaben",
@@ -45,11 +45,11 @@ const OHNE_MODUL: readonly string[] = [
   "POST /api/v1/konto/passkeys/optionen",
   "PATCH /api/v1/konto/passkeys/:passkeyId",
   "DELETE /api/v1/konto/passkeys/:passkeyId",
-  // a person's own tokens for the API serve every module (S-607)
+  // a person's own tokens for the API serve every module
   "GET /api/v1/zugaenge",
   "POST /api/v1/zugaenge",
   "DELETE /api/v1/zugaenge/:zugangId",
-  // an import serves several modules and refuses per record what a switched-off one would hold (S-701)
+  // an import serves several modules and refuses per record what a switched-off one would hold
   "GET /api/v1/importe",
   "POST /api/v1/importe",
   "POST /api/v1/importe/vorschau",
@@ -57,22 +57,21 @@ const OHNE_MODUL: readonly string[] = [
   "POST /api/v1/importe/abruf",
   "GET /api/v1/importe/:importId/datei",
   "GET /api/v1/importe/vorlagen/:datei",
-  // the right of access holds whatever the business switched (docs/plan.md, "Auskunft nach Art. 15")
+  // the right of access holds whatever the business switched
   "GET /api/v1/auskunft",
   // the Verfahrensdokumentation describes whatever the business switched on, a freelancer's too
-  // (docs/plan.md, "Verfahrensdokumentation: Angaben", S-902)
   "GET /api/v1/verfahrensdoku",
   "GET /api/v1/verfahrensdoku/datei",
   "PUT /api/v1/verfahrensdoku/angaben",
-  // public: whether one may sign up, an invitation and the check page of a Prüfwert (docs/plan.md, "Prüfseite")
+  // public: whether one may sign up, an invitation and the check page of a Prüfwert
   "GET /api/v1/anmeldung",
   "GET /api/v1/einladung/:token",
   "POST /api/v1/einladung/:token/annehmen",
   "POST /api/v1/pruefen",
   // the calendar feed with its secret token instead of a session, refused with its business's
-  // module Dienstplan by the feed itself (dienstplan-kalender.test.ts, S-503)
+  // module Dienstplan by the feed itself (dienstplan-kalender.test.ts)
   "GET /api/v1/ics/:datei",
-  // public: the description of the API (S-607)
+  // public: the description of the API
   "GET /api/v1/openapi.json",
   // the tablet's own API: a device token instead of a session, refused with its business's module
   // Terminal by kiosk.ts itself (terminal-kopplung.test.ts, "the module Terminal switched off")

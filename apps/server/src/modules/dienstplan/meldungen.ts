@@ -1,10 +1,9 @@
 import type { Tag } from "@soll/arbeitszeit";
 
 /*
- * Who hears what about the plan (S-503), as pure functions: a published week tells each person with
+ * Who hears what about the plan, as pure functions: a published week tells each person with
  * a shift in it once; a change to a published shift tells the person it was for and the person it
- * is for now. A draft tells nobody: it is not yet an instruction (docs/plan.md, "Entwurf und
- * Veröffentlichung").
+ * is for now. A draft tells nobody: it is not yet an instruction.
  */
 
 /** What a message needs of a shift, and what makes a change one */
@@ -23,7 +22,7 @@ export type Planstand = {
 /** The shift a message is about: its id names the notification, so each keeps its own */
 export type Zeitraum = { schichtId: string; tag: Tag; beginn: number; ende: number };
 
-/** The steps of a swap that tell someone (S-504) */
+/** The steps of a swap that tell someone */
 export type TauschArt =
   | "angeboten"
   | "uebernommen"

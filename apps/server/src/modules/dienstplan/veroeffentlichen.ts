@@ -10,8 +10,8 @@ import { schichtenZwischen } from "./schichten.ts";
 import { meldungTag, meldungText, meldungZiel } from "./texte.ts";
 
 /*
- * Publishing the plan (S-503): the drafts of a week at a site become what the people read, see in
- * their calendar and are told about. The moment is the notice of § 12 TzBfG (S-502).
+ * Publishing the plan: the drafts of a week at a site become what the people read, see in
+ * their calendar and are told about. The moment is the notice of § 12 TzBfG.
  */
 
 export type VeroeffentlichenErgebnis =
@@ -21,7 +21,7 @@ export type VeroeffentlichenErgebnis =
 /**
  * Publishes every draft of the week around `tag` at a site in one transaction, each through the
  * audit chain; drafts of other weeks and sites stay drafts. Refused if publishing a draft would
- * alter the plan-based Soll of a month already closed for its person (S-306, S-505). The messages
+ * alter the plan-based Soll of a month already closed for its person. The messages
  * tell each person with a newly published shift once.
  */
 export const wocheVeroeffentlichen = (
@@ -59,7 +59,7 @@ export const wocheVeroeffentlichen = (
 };
 
 /**
- * Tells the people of the messages over Web Push, else mail (S-307); not the one who made the change,
+ * Tells the people of the messages over Web Push, else mail; not the one who made the change,
  * and nobody who no longer reads the plan of the business. Without a way to send, nobody.
  */
 export const planMelden = async (

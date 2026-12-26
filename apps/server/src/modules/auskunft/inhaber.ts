@@ -4,9 +4,9 @@ import type { Auskunft } from "./index.ts";
 import { INHABERKOPIE } from "./tabellen.ts";
 
 /*
- * The owner's copy of someone else's Auskunft (S-309): picked part by part from the person's own
+ * The owner's copy of someone else's Auskunft: picked part by part from the person's own
  * copy, never the own copy minus a list. A part added to the own copy reaches the owner only once
- * it is named here and its tables are allowed in tabellen.ts (docs/plan.md, "Auskunft").
+ * it is named here and its tables are allowed in tabellen.ts.
  */
 
 /** Links of the chain on a table the owner's copy holds; a table the chain does not know stays out */
@@ -39,12 +39,12 @@ export const kopieFuerInhaber = (eigen: Auskunft) => ({
   karten: eigen.karten,
   // the owner sees every absence with its kind (abwesenheiten:gesundheit, docs/abwesenheiten.md)
   abwesenheiten: eigen.abwesenheiten,
-  // the owner reads and writes what the rules need of a person (personen:angaben, S-502)
+  // the owner reads and writes what the rules need of a person (personen:angaben)
   personenangaben: eigen.personenangaben,
   // the owner keeps the accounts by hand and gives the notices on leave expiring (konten:pflegen)
   kontoAnpassungen: eigen.kontoAnpassungen,
   urlaubshinweise: eigen.urlaubshinweise,
-  // the owner approves and sees every swap of a shift (plan:planen, S-504)
+  // the owner approves and sees every swap of a shift (plan:planen)
   schichttausche: eigen.schichttausche,
   auditKette: {
     zuDeinenDaten: eigen.auditKette.zuDeinenDaten.filter(freigegeben),

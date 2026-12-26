@@ -95,7 +95,7 @@ const pruefeSchicht = (schicht: PruefSchicht, grenzen: JugendGrenzen): JugendPau
 /**
  * § 11 JArbSchG per closed shift of a Jugendlicher (docs/regeln.md, R-16): the breaks it owes, each
  * block of work between Ruhepausen, and where the Ruhepausen of a shift that owes a break lie. Two
- * shifts of a day are judged apart, as in R-04: 9 hours or more lie between them (S-201).
+ * shifts of a day are judged apart, as in R-04: 9 hours or more lie between them.
  */
 export const jugendRuhepausen = (
   tage: readonly PruefTag[],

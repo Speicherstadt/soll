@@ -11,7 +11,7 @@ import {
 } from "./tagessoll.ts";
 import { ABWESENHEITSARTEN, type Abwesenheit } from "./typen.ts";
 
-/** A month's Soll and Ist: the absences and the working days (S-201) of the person */
+/** A month's Soll and Ist: the absences and the working days of the person */
 export type MonatsEingaben = SollGrundlagen & {
   abwesenheiten?: readonly Abwesenheit[];
   arbeitstage?: readonly PruefTag[];
@@ -20,7 +20,7 @@ export type MonatsEingaben = SollGrundlagen & {
 /**
  * Soll and Ist of a month, in whole minutes. Ist is the time worked (§ 2 Abs. 1 ArbZG, the closed
  * shifts of the working days that begin in the month) plus the minutes credited for absences;
- * the balance is what goes into the overtime account once the month is closed (S-306).
+ * the balance is what goes into the overtime account once the month is closed.
  */
 export type Monatsstand = {
   monat: Monat;
@@ -136,7 +136,7 @@ export const zeitraumstand = (
 };
 
 /**
- * Soll, Ist and balance of one month (BAULISTE.md S-208). A model change within the month counts
+ * Soll, Ist and balance of one month. A model change within the month counts
  * each day with the model in force on it. Any day without a model or holidays makes the whole month
  * "nicht hinterlegt", naming those days: a sum with a gap would be an estimate (CLAUDE.md, "Never").
  */

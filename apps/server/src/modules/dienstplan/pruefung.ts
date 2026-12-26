@@ -30,7 +30,7 @@ import { angabenLesen, planPersonAus } from "../personen/index.ts";
 import { standorteLesen } from "../standorte/index.ts";
 import type { Schicht } from "./schichten.ts";
 
-/** A finding of the plan for one person (S-502): what the week shows on a block and in its list */
+/** A finding of the plan for one person: what the week shows on a block and in its list */
 export type WochenBefund = PlanBefund & { nutzerId: string };
 
 /** Days after the last shift that its Ausgleichszeitraum may still reach: six months (§ 3 ArbZG) */
@@ -91,8 +91,8 @@ const ausModell = (db: Db, betriebId: string, nutzerId: string) => ({
  * The input of the check for one person: the stamps from 1 January of last year up to now (R-06
  * and R-08 count over the calendar year; a shift of yesterday ends with this morning's stamp, § 5
  * ArbZG measures the rest from it), the planned shifts from today on, the settings of the
- * business, the person's data and model. Mitteilung of a shift is the day it was published (S-503);
- * a draft is told today at the earliest (docs/plan.md, "Mitteilung bei Arbeit auf Abruf").
+ * business, the person's data and model. Mitteilung of a shift is the day it was published;
+ * a draft is told today at the earliest.
  */
 const pruefungFuer = (
   db: Db,
@@ -134,9 +134,10 @@ const standortVon = (db: Db, betriebId: string, standortId: string): Standort | 
 };
 
 /**
- * The findings for whoever takes over a shift (S-504), before it is approved: the rules of S-502 on
+ * The findings for whoever takes over a shift, before it is approved: the rules of the plan checks
+ * on
  * that person's work and plan as if the shift were theirs, with the holidays of its site. Told is the
- * shift with its approval, so the check counts today (docs/plan.md, "Schichttausch"). Only the
+ * shift with its approval, so the check counts today. Only the
  * findings that concern the shift; only whoever approves sees them (Art. 9 DSGVO).
  */
 export const tauschBefunde = (
@@ -157,10 +158,10 @@ export const tauschBefunde = (
 };
 
 /**
- * The findings of the plan that concern the shifts shown (S-502): for each person planned among
+ * The findings of the plan that concern the shifts shown: for each person planned among
  * them, the rules on what was worked and what is planned, with the holidays of the site of the week.
  * Days before today are the record of times, not the plan; a week that lies wholly before today has
- * no findings here. Findings warn, they never block a shift (docs/plan.md, "Befunde im Plan").
+ * no findings here. Findings warn, they never block a shift.
  */
 export const wochenBefunde = (
   db: Db,

@@ -21,7 +21,7 @@ export const einladenSchema = z
   .object({ rolle: z.enum(ROLLEN), name: z.string().trim().min(1).max(100) })
   .strict();
 
-/** The people of the setup's list (S-303); as many as the CSV import reads at once */
+/** The people of the setup's list; as many as the CSV import reads at once */
 export const listeSchema = z.object({ personen: z.array(einladenSchema).min(1).max(200) }).strict();
 
 const STATUS = { unbekannt: 404, angenommen: 409, keine_berechtigung: 403 } as const;

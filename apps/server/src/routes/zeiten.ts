@@ -30,12 +30,12 @@ import { type Anfrage, recht } from "./kontext.ts";
 import { geraeteRouten, offlineRouten, signaturFehler, signiertSchema } from "./offline.ts";
 import { antwort, art, koerper, kontextVon, zeitpunkt } from "./stempel-antwort.ts";
 
-/** A change by hand always says why (docs/plan.md, "Änderungen an Stempelungen") */
+/** A change by hand always says why */
 const grund = z.string().trim().min(1).max(500);
 const id = z.string().min(1).max(100);
 
 // No `nutzerId` and no instant: a person stamps only for themselves, and the server's clock counts;
-// a device that signs its stamps sends its number and signature along (S-305)
+// a device that signs its stamps sends its number and signature along
 export const stempelSchema = z
   .object({ art, geraetZeitpunkt: zeitpunkt.optional(), geraet: signiertSchema.optional() })
   .strict();
@@ -58,7 +58,7 @@ type Person =
 
 /**
  * The person a call is about: oneself, or a member of the business who stamps, for whoever may;
- * external staff and devices do not stamp here (docs/plan.md, "Wer Stempelungen ändert"). Whoever
+ * external staff and devices do not stamp here. Whoever
  * may see all times also reads the past stamps and absences of someone who left or no longer stamps.
  */
 export const person = (
@@ -175,7 +175,7 @@ const tagRouten = (db: Db, jetzt: () => number) =>
       const namen = namenVon(db, [wer.nutzerId, ...ansicht.aenderungen.map((a) => a.von)]);
       return c.json({
         ...ansicht,
-        // gaps in the numbers of the person's devices (S-305), for the person and whoever reads them
+        // gaps in the numbers of the person's devices, for the person and whoever reads them
         luecken: lueckenVon(db, c.get("betriebId"), wer.nutzerId),
         nutzerId: wer.nutzerId,
         name: namen.get(wer.nutzerId) ?? "",
@@ -209,7 +209,7 @@ const stempelRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
         stempeln(db, schreibDb, kontextVon(c, jetzt), {
           art,
           geraetZeitpunkt: geraetZeitpunkt ?? null,
-          // a program with a personal access token, not the person in the app (S-607)
+          // a program with a personal access token, not the person in the app
           quelle: c.get("zugangId") === null ? "app" : "api",
           signiert: geraet,
         }),
@@ -294,7 +294,7 @@ const personenRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
     });
 
 /**
- * Stamping and the times of a day, below /api/v1/arbeitszeit (S-304): refused while the module is
+ * Stamping and the times of a day, below /api/v1/arbeitszeit: refused while the module is
  * off. A person stamps and reads for themselves; owner and planner read and correct others' times
  * with a reason, payroll reads them (rollen.ts).
  */

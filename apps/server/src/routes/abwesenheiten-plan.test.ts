@@ -1,5 +1,6 @@
 /**
- * Absences and the shift plan (S-401 with S-501): a request shows the person's own planned shifts
+ * Absences and the shift plan (the absences with the shift plan): a request shows the person's own
+ * planned shifts
  * in its span, a sickness reports the planned shifts from today as open to whoever plans
  */
 import { describe, expect, it } from "vitest";
@@ -39,7 +40,8 @@ const mitPlan = async (optionen: Parameters<typeof weberMitAbwesenheiten>[0] = {
     });
     expect(antwort.status).toBe(201);
     const { schichtId } = (await json(antwort)) as { schichtId: string };
-    // publishing comes with S-503; until then the test publishes through the audit chain
+    // publishing comes with the published plan; until then the test publishes through the audit
+    // chain
     if (!entwurf)
       schreiben(
         w.server.schreibDb,
@@ -54,7 +56,7 @@ const mitPlan = async (optionen: Parameters<typeof weberMitAbwesenheiten>[0] = {
 
 const tageVon = (liste: unknown) => (liste as { tag: string }[]).map((s) => s.tag);
 
-describe("Antrag mit eigenen Schichten (S-401, S-501)", () => {
+describe("Antrag mit eigenen Schichten", () => {
   it("shows the person's own published shifts in the span, not drafts or others' shifts", async () => {
     const w = await mitPlan();
     const veroeffentlicht = await w.schicht(w.sandra, "2026-12-21");
@@ -91,7 +93,7 @@ describe("Antrag mit eigenen Schichten (S-401, S-501)", () => {
   });
 });
 
-describe("Krankmeldung mit offenen Schichten (S-401, S-501)", () => {
+describe("Krankmeldung mit offenen Schichten", () => {
   // Friday 20 November 2026; the certificate is due on Monday the 23rd (from the fourth day)
   const plan = async (w: Weber & { schicht: Awaited<ReturnType<typeof mitPlan>>["schicht"] }) => {
     await w.schicht(w.sandra, "2026-11-19");

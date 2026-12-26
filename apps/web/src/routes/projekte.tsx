@@ -24,8 +24,8 @@ const verwaltet = () => hatRolle("inhaber", "planer");
 
 /**
  * Projekte: orders and activities for everyone who books project time; customers and hourly rates
- * for owner and planner (S-601); the Stundennachweis for everyone who books (S-605); the link to
- * Haben for owner and planner, its access for the owner (S-606); the evaluation for everyone who
+ * for owner and planner; the Stundennachweis for everyone who books; the link to
+ * Haben for owner and planner, its access for the owner; the evaluation for everyone who
  * books, with money for owner and planner (#140)
  */
 const Projekte = () => {

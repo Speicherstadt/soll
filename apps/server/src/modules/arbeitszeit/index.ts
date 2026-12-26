@@ -1,6 +1,6 @@
 /**
  * The module working time: models, assignments, stamps, the working day, closing a month and what
- * payroll reads of it (S-303, S-304, S-306, S-308)
+ * payroll reads of it
  */
 export { abgeschlosseneMonate, monatAbgeschlossen } from "./abschluss.ts";
 export * from "./abwesenheiten/index.ts";

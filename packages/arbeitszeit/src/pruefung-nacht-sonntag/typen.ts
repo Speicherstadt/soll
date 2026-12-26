@@ -4,8 +4,8 @@ import { tagInBerlin } from "../kalender/zeit.ts";
 import { geschlossen, type PruefTag } from "../pruefung/typen.ts";
 
 /*
- * Helpers of the checks of §§ 2, 6, 9 to 11 ArbZG on top of the shapes of §§ 3 to 5 ArbZG (S-202,
- * pruefung/typen.ts): both read the same working days.
+ * Helpers of the checks of §§ 2, 6, 9 to 11 ArbZG on top of the shapes of §§ 3 to 5 ArbZG
+ * (pruefung/typen.ts): both read the same working days.
  */
 export {
   arbeitsMinutenAm,

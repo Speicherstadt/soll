@@ -16,7 +16,7 @@ const eintrag = {
   ausweis: "Zm9v",
 };
 
-describe("terminalNachricht (S-803)", () => {
+describe("terminalNachricht", () => {
   it("is a JSON array in a fixed order, whatever the order of the fields", () => {
     const umgekehrt = {
       ausweis: eintrag.ausweis,
@@ -84,7 +84,7 @@ const serverPaar = async () => {
   };
 };
 
-describe("ausweisVerschluesseln (S-803)", () => {
+describe("ausweisVerschluesseln", () => {
   it("opens with the server's private key and the same terminal, padded to one length", async () => {
     const server = await serverPaar();
     const chiffre = await ausweisVerschluesseln(

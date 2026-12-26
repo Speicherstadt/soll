@@ -2,7 +2,7 @@ import type { Abwesenheitsart, Monat, Stempelart, Stempelung, Tag } from "@soll/
 import type { ImportDaten } from "@soll/import";
 
 /*
- * The plan of a takeover (BAULISTE.md S-701): what an import would write, what is there already,
+ * The plan of a takeover: what an import would write, what is there already,
  * what the owner left out and what is refused with its line and reason. The dry run shows it, the
  * takeover writes exactly it. Computed by pure functions from the file, the mapping and `Stand`.
  */
@@ -20,8 +20,8 @@ export const ARTEN: readonly Art[] = [
 ];
 
 /**
- * What a plan counts: the records of the file; bookings are those the old tool kept (S-705) and
- * those made from times (S-702)
+ * What a plan counts: the records of the file; bookings are those the old tool kept and
+ * those made from times
  */
 export type PlanArt = Art;
 
@@ -40,7 +40,7 @@ export const PLAN_GRUENDE = [
   "taetigkeit_unbekannt",
   "zuordnung_abweichend",
   "geaendert_im_alten_tool",
-  // the balances on a cut-off date (S-708), refused by the rules of the accounts
+  // the balances on a cut-off date, refused by the rules of the accounts
   "saldo_vorhanden",
   "vor_eintritt",
   "widerspruch",
@@ -59,7 +59,7 @@ export type NeueAbwesenheit = {
   art: Abwesenheitsart;
   von: Tag;
   bis: Tag;
-  /** the first or the last day only half, as the old tool kept it (Personio, S-704) */
+  /** the first or the last day only half, as the old tool kept it (Personio) */
   ersterHalb: boolean;
   letzterHalb: boolean;
   externId: string;
@@ -73,10 +73,10 @@ export type NeuesProjekt = {
   externId: string;
 };
 
-/** An activity of another tool (S-705) */
+/** An activity of another tool */
 export type NeueTaetigkeit = { taetigkeitId: string; name: string; externId: string };
 
-/** A booking of project time made from a time with a project or an activity (S-702) */
+/** A booking of project time made from a time with a project or an activity */
 export type NeueBuchung = {
   nutzerId: string;
   projektId: string | null;
@@ -88,7 +88,7 @@ export type NeueBuchung = {
 };
 
 /**
- * A start balance on a cut-off date (S-708): of the overtime in minutes or of the leave in half
+ * A start balance on a cut-off date: of the overtime in minutes or of the leave in half
  * days, for the month of the cut-off date
  */
 export type NeuerSaldo = {
@@ -102,7 +102,7 @@ export type NeuerSaldo = {
 /** A start balance an earlier import wrote, by its id in the old tool */
 export type GespeicherterSaldo = { nutzerId: string; monat: string | null; wert: number | null };
 
-/** A planned shift of a shift planner, a draft at the site the owner chose (S-706) */
+/** A planned shift of a shift planner, a draft at the site the owner chose */
 export type NeueSchicht = {
   standortId: string;
   tag: Tag;
@@ -143,7 +143,7 @@ export type GespeicherteAbwesenheit = {
   letzterHalb: boolean;
 };
 
-/** A shift an earlier import wrote, by its id in the old tool (S-706) */
+/** A shift an earlier import wrote, by its id in the old tool */
 export type GespeicherteSchicht = {
   nutzerId: string | null;
   beginn: number;
@@ -171,13 +171,13 @@ export type Stand = {
     /** the customer created from an id, for its orders */
     kunden: ReadonlyMap<string, string>;
     projekte: ReadonlyMap<string, string>;
-    /** the activity created from an id (S-703, S-705) */
+    /** the activity created from an id */
     taetigkeiten: ReadonlyMap<string, string>;
-    /** the bookings made from times of this tool, by their id (S-702) */
+    /** the bookings made from times of this tool, by their id */
     buchungen: ReadonlySet<string>;
-    /** the start balances of this tool, by their id (S-708) */
+    /** the start balances of this tool, by their id */
     salden: ReadonlyMap<string, GespeicherterSaldo>;
-    /** the shifts of this tool, by their id, with what the row says (S-706) */
+    /** the shifts of this tool, by their id, with what the row says */
     schichten: ReadonlyMap<string, GespeicherteSchicht>;
   };
   /**
@@ -185,7 +185,7 @@ export type Stand = {
    * `ab` is the first day of the person's times taken over with it, which joining may not follow.
    */
   saldoPruefen: (saldo: NeuerSaldo, ab: Tag | null) => PlanGrund | null;
-  /** whether a span would overlap a booking of the person there already (S-702) */
+  /** whether a span would overlap a booking of the person there already */
   buchungUeberschneidet: (nutzerId: string, spanne: { beginn: number; ende: number }) => boolean;
   /** the customers and orders of the business, for a mapping to an existing one */
   kunden: ReadonlySet<string>;
@@ -195,9 +195,9 @@ export type Stand = {
   geschlossen: (nutzerId: string) => ReadonlySet<Monat>;
   /** a person's stamps in force, in time order */
   stempelVon: (nutzerId: string) => readonly Stempelung[];
-  /** whether new stamps would change the records of a closed month (S-306) */
+  /** whether new stamps would change the records of a closed month */
   stempelGesperrt: (nutzerId: string, neue: readonly Stempelung[]) => boolean;
-  /** a person's shifts in the plan (S-706) */
+  /** a person's shifts in the plan */
   schichtenVon: (nutzerId: string) => readonly { beginn: number; ende: number }[];
   /** a person's absences requested or approved */
   abwesenheitenVon: (nutzerId: string) => readonly VorhandeneAbwesenheit[];

@@ -8,7 +8,7 @@ import { PETERSEN } from "./fixtures/index.ts";
 import { clockifyAbzugText, clockifyLesen, togglAbzugText, togglLesen } from "./index.ts";
 
 /*
- * Tests for Toggl Track and Clockify (BAULISTE.md S-707):
+ * Tests for Toggl Track and Clockify:
  * - Toggl Track OpenAPI v9 (engineering.toggl.com) & Detailed report CSV (classic & Member)
  * - Clockify API v1 (docs.clockify.me) & Detailed report CSV
  * - Cross-way identity: export and API fetch produce the exact same externalId (SHA-256)

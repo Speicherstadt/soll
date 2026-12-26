@@ -45,7 +45,7 @@ describe("the connection the modules get", () => {
   });
 });
 
-describe("a database opened read-only from outside the server (S-904)", () => {
+describe("a database opened read-only from outside the server", () => {
   it("sees what the server's connection wrote and refuses every write", async () => {
     const { schreibDb, pfad } = testDatenbank();
     const { schreiben } = await import("../modules/audit/index.ts");

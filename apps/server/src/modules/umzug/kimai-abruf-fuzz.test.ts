@@ -5,7 +5,7 @@ import { kimaiAbrufen } from "./kimai-abruf.ts";
 import type { Abgerufen } from "./kimai-holen.ts";
 
 /*
- * Fuzzing of the fetch from Kimai (BAULISTE.md S-705): whatever an instance answers (any status,
+ * Fuzzing of the fetch from Kimai: whatever an instance answers (any status,
  * any paging header, any body), the fetch ends with a file or a reason and never throws, and the
  * file it makes is one the reader reads without throwing.
  */

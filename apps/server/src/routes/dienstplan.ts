@@ -179,7 +179,7 @@ const bedarfRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
 
 /**
  * Planned shifts: whoever plans adds, moves, changes and removes them; a new shift is a draft, a
- * change to a published one is told to the people it concerns (S-503)
+ * change to a published one is told to the people it concerns
  */
 const schichtRouten = (
   db: Db,
@@ -224,9 +224,9 @@ const schichtRouten = (
 export type PlanDeps = { zustellung: ZustellDeps | null; url: string };
 
 /**
- * The plan, below /api/v1/dienstplan (S-501): refused while the module is off. Owner and planner
+ * The plan, below /api/v1/dienstplan: refused while the module is off. Owner and planner
  * plan the draft and publish a week; everyone else who works for the business reads only what is
- * published, subscribes to their own shifts as a calendar (S-503) and swaps them (S-504).
+ * published, subscribes to their own shifts as a calendar and swaps them.
  */
 export const dienstplanRouten = (
   db: Db,

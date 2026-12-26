@@ -1,5 +1,5 @@
 /**
- * The budget of an order in whole minutes and whole cents (BAULISTE.md S-601): a warning from the
+ * The budget of an order in whole minutes and whole cents: a warning from the
  * order's threshold in percent, "aufgebraucht" from 100 %. Compared in whole numbers
  * (verbraucht × 100 ≥ budget × Prozent), no fractions (CLAUDE.md, "Never").
  */

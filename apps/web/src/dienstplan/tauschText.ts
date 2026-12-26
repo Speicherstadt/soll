@@ -2,7 +2,7 @@ import { m } from "../paraglide/messages.js";
 import type { Schichtkopf, TauschAnsicht, TauschStatus } from "./tausch.ts";
 import { spanneText, tagLang } from "./text.ts";
 
-/* What the swap says in the language of the app (S-504) */
+/* What the swap says in the language of the app */
 
 /** "Montag, 23. November · 14:00–22:00 · Service" */
 export const schichtZeile = (schicht: Schichtkopf): string =>

@@ -31,7 +31,8 @@ const normAus = (quelle: string): string =>
 
 /**
  * Counts the days of Kind krank of one year per child against the days of sickness benefit of that
- * year (§ 45 Abs. 2 and 2a SGB V, a Jahreswert of S-104, docs/regeln.md R-28): per child, and all
+ * year (§ 45 Abs. 2 and 2a SGB V, a Jahreswert of the yearly values, docs/regeln.md R-28): per
+ * child, and all
  * children together up to the maximum. Each working day counts once, a half one too: the benefit is
  * paid per day of release. A year without the value is "nicht hinterlegt", never another year's.
  */

@@ -4,7 +4,7 @@ import { IMP, weberZumUmzug } from "./importe-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
 /*
- * Review S-704, round 5. Existing in Soll: 29.9. 22:00 – 30.9. 06:00. New from Personio:
+ * Review, round 5. Existing in Soll: 29.9. 22:00 – 30.9. 06:00. New from Personio:
  * A 29.9. 08:00–13:30 and B 30.9. 14:30 – 1.10. 00:00. October closed, September open.
  * With A, the shift of 29.9. begins 08:00, B begins 30.5 h later and is its own shift of 30.9.
  * (schichten.ts `beginntSchicht`, 24 h), so A and B together leave October's records unchanged
@@ -24,7 +24,7 @@ const periode = (n: number, start: string, end: string) => ({
   approval: { status: "CONFIRMED" },
 });
 
-describe("review S-704 r5: working days of one run are checked together", () => {
+describe("review r5: working days of one run are checked together", () => {
   it("October closed: A and B are both taken in one run, as by hand", async () => {
     const daten = structuredClone(WEBER_IN_PERSONIO);
     const ersatz = personioErsatz({ clientId: ID, clientSecret: SECRET, daten });

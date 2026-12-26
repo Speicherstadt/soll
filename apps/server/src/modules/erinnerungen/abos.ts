@@ -8,7 +8,7 @@ import { entschluesseln, verschluesseln } from "../geheim/index.ts";
 import { type Abo, gueltigerPunkt } from "./webpush.ts";
 
 /*
- * The devices of a person that receive Web Push (S-307). The subscription is a capability: whoever
+ * The devices of a person that receive Web Push. The subscription is a capability: whoever
  * holds endpoint and auth can send to the device, so it is stored encrypted (CLAUDE.md, "Secrets").
  */
 

@@ -7,7 +7,8 @@ import type { BereitschaftEingabe, BereitschaftsTag, Spanne } from "./typen.ts";
 export { gehen, kommen } from "../arbeitstag/testhilfen.ts";
 /*
  * Helpers for the tests of R-11 and R-12. Wall-clock times carry their UTC offset, as in the tests
- * of S-201 and S-202, so every DST case states which side of the change it is on. Mo is 16.11.2026.
+ * of `arbeitstag/` and `pruefung/`, so every DST case states which side of the change it is on. Mo
+ * is 16.11.2026.
  */
 export { arbeit, pause, schicht, um, weiter } from "../pruefung/testhilfen.ts";
 

@@ -98,7 +98,7 @@ export const satzAnlegen = (
   );
 };
 
-/** Removes a rate; a booking keeps the rate it was billed with (S-602), so nothing names it */
+/** Removes a rate; a booking keeps the rate it was billed with, so nothing names it */
 export const satzEntfernen = (
   db: Db,
   schreibDb: SchreibDb,

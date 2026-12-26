@@ -117,7 +117,7 @@ const NeuerAuftrag = (props: { quelle: ProjektQuelle }) => {
   );
 };
 
-/** The orders: everyone who books project time reads them, owner and planner keep them (S-601) */
+/** The orders: everyone who books project time reads them, owner and planner keep them */
 export const Auftraege = (props: { quelle: ProjektQuelle }) => {
   const [fehler, setFehler] = createSignal("");
   const aktionen = zeilenAktionen("projekte", setFehler);

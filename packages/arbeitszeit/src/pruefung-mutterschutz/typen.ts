@@ -6,7 +6,7 @@ import { type MutterschutzGrenzen, mutterschutzGrenzenAm } from "./grenzen.ts";
 import type { Schutzfrist } from "./schutzfristen.ts";
 
 /*
- * Shapes and helpers of the checks of the MuSchG on top of the working days of S-202
+ * Shapes and helpers of the checks of the MuSchG on top of the working days of `pruefung/`
  * (pruefung/typen.ts): the same `PruefTag`, the same `Pruefergebnis`.
  */
 export {
@@ -37,7 +37,7 @@ export type MutterschutzOptionen = {
    * Arbeitszeitmodell; without it, the month is "nicht hinterlegt"
    */
   wochenarbeitszeitAm?: (tag: Tag) => number | null;
-  /** the place of work: its Land and regions decide the holidays (S-105) */
+  /** the place of work: its Land and regions decide the holidays */
   standort: Standort;
   /** decides whether a week for the Ersatzruhetag of § 6 Abs. 1 Satz 2 Nr. 3 has passed */
   jetzt: number;

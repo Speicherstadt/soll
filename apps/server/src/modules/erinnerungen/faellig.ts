@@ -15,7 +15,7 @@ import {
 } from "@soll/arbeitszeit";
 
 /*
- * Which reminders are due (S-307): a pure function of the data and the instant, so the loop in the
+ * Which reminders are due: a pure function of the data and the instant, so the loop in the
  * server only reads, calls this and sends. It never stamps: a shift stays open until the person
  * stamps Gehen (CLAUDE.md, "Never").
  */

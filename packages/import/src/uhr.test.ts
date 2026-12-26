@@ -3,7 +3,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { berlinerUhr } from "./uhr.ts";
 
-/* The fast Berlin clock gives what the slow one gives, on the days of the change too (S-705) */
+/* The fast Berlin clock gives what the slow one gives, on the days of the change too */
 
 const MINUTE = 60_000;
 

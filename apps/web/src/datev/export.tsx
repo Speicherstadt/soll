@@ -32,6 +32,7 @@ export const DatevExport = () => {
   const [ziel, setZiel] = createSignal<Ziel>("lodas");
   const [fehlend, setFehlend] = createSignal<Fehlend[]>([]);
   const [ohneModell, setOhneModell] = createSignal<string[]>([]);
+  const [ohneAuszahlung, setOhneAuszahlung] = createSignal<string[]>([]);
   const [fehler, setFehler] = createSignal("");
   const [laeuft, setLaeuft] = createSignal(false);
   const laden = async () => {
@@ -39,6 +40,7 @@ export const DatevExport = () => {
     const ergebnis = await herunterladen(monat(), ziel());
     setLaeuft(false);
     setOhneModell(ergebnis.ok ? ergebnis.ohneModell : []);
+    setOhneAuszahlung(ergebnis.ok ? ergebnis.ohneAuszahlung : []);
     setFehlend(!ergebnis.ok && "fehlend" in ergebnis ? ergebnis.fehlend : []);
     setFehler(
       !ergebnis.ok && "grund" in ergebnis
@@ -89,6 +91,11 @@ export const DatevExport = () => {
       <Show when={ohneModell().length > 0}>
         <p role="status" class="rounded-lg border border-border p-3">
           {m.datev_ohne_modell({ namen: ohneModell().join(", ") })}
+        </p>
+      </Show>
+      <Show when={ohneAuszahlung().length > 0}>
+        <p role="status" class="rounded-lg border border-border p-3">
+          {m.datev_ohne_auszahlung({ namen: ohneAuszahlung().join(", ") })}
         </p>
       </Show>
       <Fehler text={fehler()} />

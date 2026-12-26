@@ -218,4 +218,10 @@ describe("lohnmonat: absences and overtime paid out", () => {
       { art: "ueberstunden", minuten: 600 },
     ]);
   });
+
+  it("names the days of an absence without hours instead of leaving them out", () => {
+    expect(probleme(sandra("2026-06", [], { abwesendOhneStunden: ["2026-06-03"] }))).toEqual([
+      { art: "abwesenheit", nutzerId: "sandra", tage: ["2026-06-03"] },
+    ]);
+  });
 });

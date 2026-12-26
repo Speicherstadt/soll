@@ -64,15 +64,17 @@ export type LohnmonatEingabe = {
   modelle: readonly Lohnmodell[];
   /** the place whose holidays count; null when the business has none ("nicht hinterlegt") */
   standort: Standort | null;
-  /** absences of the month, until then none */
+  /** the credited absences of the month */
   abwesenheiten?: readonly Lohnabwesenheit[];
-  /** overtime paid out of the account in this month, until then none */
+  /** days whose absences have hours nobody can tell any more: named, never left out silently */
+  abwesendOhneStunden?: readonly Tag[];
+  /** overtime paid out of the account in this month */
   ueberstundenMinuten?: number;
 };
 
 /** What keeps a month from payroll, with the days it concerns */
 export type Lohnproblem = {
-  art: "modell" | "lohn" | "feiertage" | "zuschlaege" | "negativ";
+  art: "modell" | "lohn" | "feiertage" | "zuschlaege" | "abwesenheit" | "negativ";
   nutzerId: string;
   tage: Tag[];
 };
@@ -253,6 +255,9 @@ export const lohnmonat = (eingabe: LohnmonatEingabe): LohnmonatErgebnis => {
   for (const abwesenheit of eingabe.abwesenheiten ?? [])
     dazu(summen, abwesenheit.art, abwesenheit.minuten);
   dazu(summen, "ueberstunden", eingabe.ueberstundenMinuten ?? 0);
+  const ohneStunden = eingabe.abwesendOhneStunden ?? [];
+  if (ohneStunden.length > 0)
+    probleme.push({ art: "abwesenheit", nutzerId: eingabe.nutzerId, tage: [...ohneStunden] });
   const negativ = [...summen].filter(([, wert]) => wert < 0);
   if (negativ.length > 0) probleme.push({ art: "negativ", nutzerId: eingabe.nutzerId, tage: [] });
   return probleme.length > 0

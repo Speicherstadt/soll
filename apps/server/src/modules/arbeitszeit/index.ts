@@ -26,7 +26,7 @@ export {
 export { arbeitstagVon, sollGrundlagen, standortVon } from "./grundlagen.ts";
 export { istTage } from "./isttage.ts";
 export * from "./konten/index.ts";
-export { hatAbschluss, lohndaten, mitAbschluss } from "./lohndaten.ts";
+export { hatAbschluss, lohndaten, nochAbzurechnen } from "./lohndaten.ts";
 export {
   type EntfernenErgebnis,
   type Modell,

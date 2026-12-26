@@ -54,7 +54,7 @@ const weberAbgeschlossen = async (jonas: Page, sandra: Page) => {
     });
   await senden(sandra, "POST", "/api/v1/arbeitszeit/monat/bestaetigen", { monat });
   await senden(jonas, "POST", "/api/v1/arbeitszeit/monat/abschliessen", { monat, nutzerId });
-  return { monat };
+  return { monat, nutzerId };
 };
 
 const axeGruen = async (page: Page) => {
@@ -67,7 +67,7 @@ test("the owner maps the wage types and downloads the LODAS file of the closed m
   browser,
 }) => {
   const sandra = await zweiterBrowser(browser, test.info());
-  const { monat } = await weberAbgeschlossen(page, sandra);
+  const { monat, nutzerId } = await weberAbgeschlossen(page, sandra);
   const [jahr, mm] = monat.split("-");
 
   // without a mapping the export says what is missing instead of guessing
@@ -105,6 +105,14 @@ test("the owner maps the wage types and downloads the LODAS file of the closed m
   expect(text).toContain(`1;01.${mm}.${jahr};101;1000;1;8,00;\r\n`);
   await expect(page.getByRole("alert")).toHaveCount(0);
 
+  // overtime paid out to an hourly wage is not in the file, so the page names them
+  await senden(page, "POST", `/api/v1/arbeitszeit/konten/${nutzerId}/anpassungen`, {
+    art: "auszahlung",
+    monat,
+    minuten: 60,
+    grund: "Wunsch",
+  });
+
   // whoever worked without a model is not in the file, so the page names them
   await senden(page, "POST", "/api/v1/arbeitszeit/stempelungen/nachtrag", {
     art: "kommen",
@@ -113,9 +121,12 @@ test("the owner maps the wage types and downloads the LODAS file of the closed m
   });
   await page.getByRole("button", { name: t("datev_herunterladen") }).click();
   await expect(
+    page.getByRole("status").filter({ hasText: t("datev_ohne_modell", { namen: "Jonas Weber" }) }),
+  ).toBeVisible();
+  await expect(
     page
       .getByRole("status")
-      .filter({ hasText: t("datev_ohne_modell", { namen: "Jonas" }).slice(0, 20) }),
+      .filter({ hasText: t("datev_ohne_auszahlung", { namen: "Sandra Kühn" }) }),
   ).toBeVisible();
   await axeGruen(page);
 });

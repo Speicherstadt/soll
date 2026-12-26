@@ -32,6 +32,7 @@ const FEHLEND: Record<string, (f: { name: string; posten: string; tage: string }
   lohn: ({ name }) => m.datev_fehlend_lohn({ name }),
   feiertage: ({ name }) => m.datev_fehlend_feiertage({ name }),
   zuschlaege: ({ name, tage }) => m.datev_fehlend_zuschlaege({ name, tage }),
+  abwesenheit: ({ name, tage }) => m.datev_fehlend_abwesenheit({ name, tage }),
   negativ: ({ name }) => m.datev_fehlend_negativ({ name }),
 };
 

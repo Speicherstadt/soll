@@ -14,8 +14,8 @@ export {
 
 /**
  * The file of a month for LODAS or Lohn und Gehalt from the months the business closed, or what is
- * "nicht hinterlegt"; with who has records in the month but no model, so is not in the file. It only
- * reads: the closed months and the mapping stay as they are.
+ * "nicht hinterlegt"; with who has records in the month but no model, and whose overtime paid out is
+ * not in the file. It only reads: the closed months and the mapping stay as they are.
  */
 export const datevDatei = (
   db: Db,
@@ -23,8 +23,9 @@ export const datevDatei = (
   monat: Monat,
   ziel: DatevZiel,
   heute: Tag,
-): { ergebnis: DatevExportErgebnis; ohneModell: string[] } => {
-  const { ohneModell, ...daten } = lohndaten(db, betriebId, monat, heute);
+): { ergebnis: DatevExportErgebnis; ohneModell: string[]; auszahlungOhnePosten: string[] } => {
+  const { ohneModell, auszahlungOhnePosten, ...daten } = lohndaten(db, betriebId, monat, heute);
   const einstellungen = einstellungenLesen(db, betriebId);
-  return { ergebnis: datevExport({ ziel, monat, einstellungen, ...daten }), ohneModell };
+  const ergebnis = datevExport({ ziel, monat, einstellungen, ...daten });
+  return { ergebnis, ohneModell, auszahlungOhnePosten };
 };

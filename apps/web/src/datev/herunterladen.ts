@@ -2,7 +2,7 @@ import type { Fehlend, Ziel } from "./typen.ts";
 import { PFAD } from "./typen.ts";
 
 export type Ergebnis =
-  | { ok: true; ohneModell: string[] }
+  | { ok: true; ohneModell: string[]; ohneAuszahlung: string[] }
   | { ok: false; fehlend: Fehlend[] }
   | { ok: false; grund: "netz" | "server" };
 
@@ -10,8 +10,11 @@ export type Ergebnis =
 export const dateinameAus = (kopf: string | null): string | null =>
   /filename="([^"]+)"/.exec(kopf ?? "")?.[1] ?? null;
 
-/** Who has records in the month but no model, so is not in the file (X-Soll-Ohne-Modell) */
-export const ohneModellAus = (kopf: string | null): string[] =>
+/**
+ * The names in a header of the file: who has records in the month but no model (X-Soll-Ohne-Modell),
+ * whose overtime paid out is not in the file (X-Soll-Ohne-Auszahlung)
+ */
+export const namenAus = (kopf: string | null): string[] =>
   kopf ? (JSON.parse(decodeURIComponent(kopf)) as string[]) : [];
 
 /**
@@ -39,5 +42,9 @@ export const herunterladen = async (monat: string, ziel: Ziel): Promise<Ergebnis
   link.click();
   // the browser takes the file after this turn; the address is freed once it has
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  return { ok: true, ohneModell: ohneModellAus(antwort.headers.get("x-soll-ohne-modell")) };
+  return {
+    ok: true,
+    ohneModell: namenAus(antwort.headers.get("x-soll-ohne-modell")),
+    ohneAuszahlung: namenAus(antwort.headers.get("x-soll-ohne-auszahlung")),
+  };
 };

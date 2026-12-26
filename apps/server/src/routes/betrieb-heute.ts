@@ -60,7 +60,7 @@ const standVon = (db: Db, betriebId: string, { nutzerId }: Person, lage: Lage) =
   const ende = enden.length > 0 ? Math.max(...enden) : null;
   const abwesend = lage.abwesend.has(nutzerId);
   // only a published shift that has begun and that they have not been to: a draft is not yet
-  // anyone's plan (S-503)
+  // anyone's plan
   const schicht = schichtquelle(db)(
     betriebId,
     nutzerId,

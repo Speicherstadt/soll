@@ -99,8 +99,8 @@ describe("the one issue of the Gesetzeswächter", () => {
     });
     const blind: Befund = { schluessel: "normen-nicht-erreicht", titel: "Blind", text: "…" };
     await issueAbgleichen(api.gh, REPO, [blind, lohn]);
-    const { body } = api.schreibend[0]?.daten as { body: string };
-    const [jetzt, weg] = body.split("Nicht mehr dabei");
+    const kommentar = api.schreibend[0]?.daten as { body: string } | undefined;
+    const [jetzt, weg] = (kommentar?.body ?? "").split("Nicht mehr dabei");
     expect(jetzt).toContain("- Blind\n- Mindestlohn 2028 nicht hinterlegt");
     expect(weg).toContain("- § 3 ArbZG geändert");
     expect(weg).not.toContain("Mindestlohn");

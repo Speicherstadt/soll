@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Zuordnung, zuordnungAus } from "./formular.ts";
-import { dateinameAus, ohneModellAus } from "./herunterladen.ts";
+import { dateinameAus, listeAus, personenTageText } from "./herunterladen.ts";
 
 const ANSICHT: Zuordnung = {
   postenarten: ["stunden", "minijob", "sonntag_steuerfrei"],
@@ -48,9 +48,23 @@ describe("dateinameAus", () => {
   });
 });
 
-describe("ohneModellAus", () => {
+describe("listeAus", () => {
   it("reads the names the server encodes, and none without the header", () => {
-    expect(ohneModellAus(encodeURIComponent('["Müller, Eva"]'))).toEqual(["Müller, Eva"]);
-    expect(ohneModellAus(null)).toEqual([]);
+    expect(listeAus(encodeURIComponent('["Müller, Eva"]'))).toEqual(["Müller, Eva"]);
+    expect(listeAus(null)).toEqual([]);
+  });
+});
+
+describe("personenTageText", () => {
+  it("shows days in a row as one period", () => {
+    const zeitraeume = [
+      { von: "2026-10-08", bis: "2026-10-09" },
+      { von: "2026-10-12", bis: "2026-10-12" },
+    ];
+    const liste = [
+      { name: "Eva", zeitraeume },
+      { name: "Max", zeitraeume: zeitraeume.slice(1) },
+    ];
+    expect(personenTageText(liste, (tag) => tag.slice(8))).toBe("Eva (08 – 09; 12); Max (12)");
   });
 });

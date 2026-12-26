@@ -57,21 +57,32 @@ export const abwesenheitenAufloesen = (
   return summe(aufgeloest) > 2 ? null : { liste: aufgeloest, ohneBescheinigung: !nachgewiesen };
 };
 
+/** The minutes one absence of a day is credited with */
+export type Gutschrift = { art: Exclude<Abwesenheitsart, "ueberstundenabbau">; minuten: number };
+
+const istGutgeschrieben = (art: Abwesenheitsart): art is Gutschrift["art"] =>
+  GUTGESCHRIEBEN.has(art);
+
+const summeMinuten = (liste: readonly Gutschrift[]): number =>
+  liste.reduce((teil, { minuten }) => teil + minuten, 0);
+
 /**
- * The minutes credited to Ist for the day's absences: the Soll a whole day covers, half of it for a
- * half day rounded up (never to the person's disadvantage, CLAUDE.md), at most the Soll
+ * The minutes credited to Ist for each of the day's absences: the Soll a whole day covers, half of it
+ * for a half day rounded up (never to the person's disadvantage, CLAUDE.md), together at most the Soll
  */
+export const gutschriften = (liste: readonly Abwesenheit[], sollMinuten: number): Gutschrift[] =>
+  liste
+    .reduce<Gutschrift[]>((bisher, { art, halb }) => {
+      if (!istGutgeschrieben(art)) return bisher;
+      const rest = sollMinuten - summeMinuten(bisher);
+      const eigene = halb === true ? Math.ceil(sollMinuten / 2) : sollMinuten;
+      return bisher.concat({ art, minuten: Math.min(rest, eigene) });
+    }, [])
+    .filter(({ minuten }) => minuten > 0);
+
+/** The minutes credited to Ist for all of the day's absences */
 export const gutschrift = (liste: readonly Abwesenheit[], sollMinuten: number): number =>
-  Math.min(
-    sollMinuten,
-    liste
-      .filter((abwesenheit) => GUTGESCHRIEBEN.has(abwesenheit.art))
-      .reduce(
-        (teil, abwesenheit) =>
-          teil + (abwesenheit.halb === true ? Math.ceil(sollMinuten / 2) : sollMinuten),
-        0,
-      ),
-  );
+  summeMinuten(gutschriften(liste, sollMinuten));
 
 /**
  * The leave a day charges, in half days: only a day with Soll, so neither a holiday nor a day off in

@@ -220,11 +220,10 @@ describe("POST /konten/:nutzerId/anpassungen: changes by hand", () => {
     expect(zweiter.status).toBe(409);
   });
 
-  it("refuses what is no change: a payout of nothing or less, a correction of nothing, no reason", async () => {
+  it("refuses what is no change: a payout of nothing, a correction of nothing, no reason", async () => {
     const { jonas, sandra, server } = await weberMitAbwesenheiten();
     for (const body of [
       { art: "auszahlung", monat: "2026-11", minuten: 0 },
-      { art: "auszahlung", monat: "2026-11", minuten: -60 },
       { art: "korrektur", monat: "2026-11", minuten: 0 },
       { art: "urlaub_korrektur", jahr: 2026, halbtage: 0 },
       { art: "startsaldo", monat: "2026-13", minuten: 60 },

@@ -26,7 +26,9 @@ Die Datei entsteht aus dem Inhalt, mit dem der Betrieb den Monat
 [abgeschlossen](monatsabschluss.md) hat, also aus den Stempelungen, für die der Prüfwert jeder
 Person steht. Was danach geschieht, ändert sie nicht: Ein Gegeneintrag zu einem abgeschlossenen Tag
 zählt im Monat, in dem er gebucht wird, und erscheint in dessen Datei. Ein zweiter Export desselben
-Monats gibt dieselbe Datei.
+Monats gibt dieselbe Datei, solange niemand für ihn eine Auszahlung von Überstunden nachträgt oder
+zurücknimmt. Ändern sich nach dem Abschluss der letzte Tag der Person, der Standort oder die Feiertage,
+können sich Feiertagsstunden und Abwesenheiten noch ändern.
 
 Solange eine Person mit Arbeitszeitmodell den Monat nicht abgeschlossen hat, gibt es keine Datei:
 Ihre Zahlen könnten sich noch ändern, und eine Datei ohne sie wäre unvollständig. Das gilt auch für
@@ -38,7 +40,7 @@ nicht in der Datei und hält sie auch nicht auf. Damit kein Lohn unbemerkt fehlt
 Personen beim Herunterladen, die API im Kopf `X-Soll-Ohne-Modell` (die Namen als JSON,
 URL-kodiert). Solange der Monat offen ist, kann der Inhaber das Modell über die API mit einem
 früheren `gueltigAb` nachtragen; danach klärt er den Lohn mit dem Lohnbüro, denn ein abgeschlossener Monat bekommt kein Modell mehr. Schließt er den Monat von
-jemandem ohne Modell ab, der noch im Betrieb ist, ist das Modell „nicht hinterlegt“, und es gibt keine
+jemandem ohne Modell ab, der gestempelt hat und noch im Betrieb ist, ist das Modell „nicht hinterlegt“, und es gibt keine
 Datei.
 
 Wer früher ganz aus dem Betrieb entfernt wurde, hat keinen letzten Tag. Hat diese Person im
@@ -52,15 +54,44 @@ Je Person und Monat ein Posten je Art, der vorkommt; Posten mit null fallen weg.
 | --- | --- | --- |
 | Stunden (Stundenlohn) | Stunden | gearbeitete Minuten der Tage mit einem Modell „je Stunde“, dazu die Gegeneinträge des Monats |
 | Stunden (Minijob mit Stundenlohn) | Stunden | ebenso für ein Minijob-Modell „je Stunde“ |
-| Feiertagsstunden | Stunden | für Stundenlohn das Soll des Modells an einem gesetzlichen Feiertag am Standort, abzüglich der an ihm gearbeiteten Minuten (§ 2 Abs. 1 EntgFG: bezahlt wird die Zeit, die „infolge eines gesetzlichen Feiertages ausfällt“; nicht an Tagen mit [Soll aus dem Plan](dienstplan.md#soll-aus-dem-plan)) |
-| Urlaub, Krank, Kind krank, Sonderurlaub | Stunden | die Gutschrift der Abwesenheit (siehe [Konten](konten.md)); noch nicht im Export, bitte im Lohnprogramm von Hand eintragen |
-| Ausgezahlte Überstunden | Stunden | eine Auszahlung aus dem Überstundenkonto; noch nicht im Export, bitte im Lohnprogramm von Hand eintragen |
+| Feiertagsstunden | Stunden | für Stundenlohn das Soll des Modells an einem gesetzlichen Feiertag am Standort, abzüglich der an ihm gearbeiteten Minuten (§ 2 Abs. 1 EntgFG: bezahlt wird die Zeit, die „infolge eines gesetzlichen Feiertages ausfällt“; nicht nach dem letzten Tag der Person und nicht an Tagen mit [Soll aus dem Plan](dienstplan.md#soll-aus-dem-plan)) |
+| Urlaub, Krank, Kind krank, Sonderurlaub | Stunden | die Gutschrift der Abwesenheit im abgeschlossenen Monat (siehe [Konten](konten.md)), auch bei Monatslohn; Krank und Kind krank ohne die an dem Tag gearbeitete Zeit |
+| Ausgezahlte Überstunden | Stunden | die Auszahlungen aus dem [Überstundenkonto](konten.md#uberstundenkonto) für diesen Monat, außer bei Stundenlohn, auch einem früheren |
 | Nachtzuschlag, steuerfrei und steuerpflichtig | Euro | [Zuschläge](zuschlaege.md) nach § 3b EStG |
 | Sonntagszuschlag, steuerfrei und steuerpflichtig | Euro | ebenso |
 | Feiertagszuschlag, steuerfrei und steuerpflichtig | Euro | ebenso, mit 24.12. und 31.12. ab 14 Uhr und dem Satz von 150 % |
 
 - **Monatslohn ist kein Posten**: Gehalt und Festbezüge pflegt das Lohnbüro in den Stammdaten des
-  Lohnprogramms. Für Personen mit Monatslohn stehen nur Zuschläge und Abwesenheiten in der Datei.
+  Lohnprogramms. Für Personen mit Monatslohn stehen nur Zuschläge, Abwesenheiten und
+  ausgezahlte Überstunden in der Datei.
+- **Abwesenheiten bei Monatslohn**: Das Gehalt läuft bei Urlaub und Krankheit weiter. Die Lohnart muss
+  im Lohnprogramm deshalb so angelegt sein, dass sie bei Monatslohn nichts zusätzlich zahlt. Kläre das
+  vor dem ersten Import mit dem Lohnbüro.
+- **Mittags krank geworden**: Eine Krankmeldung gilt für den ganzen Tag, und das Konto schreibt ihn ganz
+  gut. In der Datei steht nur, was ausgefallen ist: 4 Stunden gearbeitet und 4 Stunden krank, nicht 8.
+  Sonst wäre der Vormittag bei Stundenlohn doppelt bezahlt (§ 3 Abs. 1, § 4 Abs. 1 EntgFG).
+- **Kranktag später korrigiert**: Ein Gegeneintrag ändert die Stunden in der Datei seines Monats, aber nicht
+  die Krankstunden in der alten Datei. Bei Stundenlohn kann der Tag dann zu viel oder zu wenig bezahlt
+  sein. Soll nennt Person und Tage beim Herunterladen (Kopf `X-Soll-Krank-Korrigiert`); den Ausgleich
+  klärst du mit dem Lohnbüro.
+- **Unklare Stunden**: Der abgeschlossene Monat enthält die Summe der Gutschriften, nicht die Stunden
+  jedes Tages. Soll rechnet sie nach; ergeben sie die Summe nicht mehr oder fehlt an dem Tag das Modell,
+  stehen die Stunden nicht in der Datei, und Soll nennt Person und Tage beim Herunterladen (Kopf
+  `X-Soll-Ohne-Abwesenheit`). Wurde der Monat ohne Summen abgeschlossen, gilt das auch für Tage nach dem
+  letzten Tag der Person. Kläre sie mit dem Lohnbüro.
+- **Überstundenabbau** ist kein Posten: Der freie Tag kommt aus dem Überstundenkonto.
+- **Auszahlung bei Stundenlohn**: Alle gearbeiteten Stunden stehen schon in der Datei ihres Monats, auch
+  die Überstunden. Damit sie nicht doppelt bezahlt werden, lässt Soll die Auszahlung weg und nennt die
+  Personen beim Herunterladen (Kopf `X-Soll-Ohne-Auszahlung`). Das gilt auch, wenn
+  die Person früher Stundenlohn hatte und jetzt Monatslohn bekommt: Das Konto weiß nicht, aus welcher
+  Zeit die Überstunden stammen. Stunden aus der Zeit vor Soll (Startsaldo) klärst du mit dem Lohnbüro.
+- **Auszahlung nachträglich**: Sie gehört zu dem Monat, für den sie eingetragen ist, auch wenn er schon
+  abgeschlossen ist oder die Person nicht mehr im Betrieb arbeitet. Ist die Datei schon beim Lohnbüro,
+  trägst du die Auszahlung besser für den nächsten Monat ein. Eine Korrektur des Kontos ändert die
+  Datei nicht.
+- **Auszahlung vertippt**: Trage dieselben Stunden mit Minus als Auszahlung für denselben Monat ein. Soll
+  nimmt höchstens zurück, was in dem Monat ausgezahlt ist. Hat das Lohnbüro die Datei schon, gib ihm die neue oder sag ihm
+  Bescheid.
 - **Zuschläge als Betrag**: Soll rechnet sie mit dem Grundlohn und den Sätzen des
   Arbeitszeitmodells auf den Cent, getrennt in den steuerfreien Teil und den steuerpflichtigen Rest.
   Das Lohnprogramm übernimmt die Beträge mit den Lohnarten des Betriebs, statt sie aus Stunden noch
@@ -88,7 +119,7 @@ Unter **Einstellungen → DATEV-Lohnexport**, für Inhaber und Lohnbüro:
 | Lohnart je Posten | bis 4 Ziffern | jede Zeile |
 
 Eine Personalnummer bekommt jedes Mitglied, das im Betrieb arbeitet, und jeder, der ihn mit einem
-abgeschlossenen Monat verlassen hat: Auch dessen Monat geht noch an die Lohnabrechnung.
+abgeschlossenen Monat oder einer Auszahlung verlassen hat: Auch das geht noch an die Lohnabrechnung.
 
 Welche Lohnart welcher Posten bekommt, legt der Betrieb mit dem Lohnbüro fest; Soll schlägt keine
 Nummern vor, denn sie hängen von den Lohnarten des Mandanten ab. Die Lohnarten der Zuschläge legt
@@ -114,7 +145,7 @@ Die API dazu (Rolle Inhaber oder Lohnbüro, Modul Arbeitszeit eingeschaltet):
 | --- | --- |
 | `GET /api/v1/arbeitszeit/datev` | Zuordnung, Posten und Personen mit Personalnummer |
 | `PUT /api/v1/arbeitszeit/datev` | Zuordnung setzen; eine Personalnummer `null` entfernt sie |
-| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend`; Kopf `X-Soll-Ohne-Modell` nennt, wer ohne Modell fehlt |
+| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend`; Kopf `X-Soll-Ohne-Modell` nennt, wer ohne Modell fehlt, `X-Soll-Ohne-Auszahlung`, wessen Auszahlung nicht in der Datei steht, `X-Soll-Ohne-Abwesenheit`, wessen Abwesenheiten an welchen Tagen (`name`, `zeitraeume` mit `von` und `bis`), und ebenso `X-Soll-Krank-Korrigiert` korrigierte Kranktage |
 
 ## LODAS
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Zuordnung, zuordnungAus } from "./formular.ts";
-import { dateinameAus, namenAus } from "./herunterladen.ts";
+import { dateinameAus, listeAus } from "./herunterladen.ts";
 
 const ANSICHT: Zuordnung = {
   postenarten: ["stunden", "minijob", "sonntag_steuerfrei"],
@@ -48,9 +48,9 @@ describe("dateinameAus", () => {
   });
 });
 
-describe("namenAus", () => {
+describe("listeAus", () => {
   it("reads the names the server encodes, and none without the header", () => {
-    expect(namenAus(encodeURIComponent('["Müller, Eva"]'))).toEqual(["Müller, Eva"]);
-    expect(namenAus(null)).toEqual([]);
+    expect(listeAus(encodeURIComponent('["Müller, Eva"]'))).toEqual(["Müller, Eva"]);
+    expect(listeAus(null)).toEqual([]);
   });
 });

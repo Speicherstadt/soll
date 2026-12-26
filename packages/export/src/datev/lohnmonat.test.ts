@@ -219,9 +219,17 @@ describe("lohnmonat: absences and overtime paid out", () => {
     ]);
   });
 
-  it("names the days of an absence without hours instead of leaving them out", () => {
-    expect(probleme(sandra("2026-06", [], { abwesendOhneStunden: ["2026-06-03"] }))).toEqual([
-      { art: "abwesenheit", nutzerId: "sandra", tage: ["2026-06-03"] },
-    ]);
+  it("counts sickness only for the part of the day not worked, leave as it is", () => {
+    const vormittag = { tag: "2026-06-03", von: "08:00", bis: "12:00" };
+    const eingabe = (art: "krank" | "kind_krank" | "urlaub", minuten: number) =>
+      posten(
+        sandra("2026-06", [vormittag], {
+          modelle: [monatsModell(320_000)],
+          abwesenheiten: [{ tag: "2026-06-03", art, minuten }],
+        }),
+      );
+    expect(eingabe("krank", 480)).toEqual([{ art: "krank", minuten: 240 }]);
+    expect(eingabe("kind_krank", 480)).toEqual([{ art: "kind_krank", minuten: 240 }]);
+    expect(eingabe("urlaub", 240)).toEqual([{ art: "urlaub", minuten: 240 }]);
   });
 });

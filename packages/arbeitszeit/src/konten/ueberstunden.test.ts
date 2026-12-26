@@ -76,7 +76,7 @@ describe("R-33: Überstundenkonto aus den Abschlüssen", () => {
     expect(ergebnis.luecken).toEqual([]);
   });
 
-  it("refuses two closings of a month, two start balances, entries before the start and a negative payout", () => {
+  it("refuses two closings of a month, two start balances, entries before the start and more payout taken back than paid", () => {
     const okt = abschluss("2026-10", "176:00", "176:00");
     const start = (monat: string): KontoAnpassung => ({ monat, art: "startsaldo", minuten: 60 });
     expect(ueberstundenkonto([okt, okt]).ok).toBe(false);
@@ -85,6 +85,14 @@ describe("R-33: Überstundenkonto aus den Abschlüssen", () => {
     expect(ueberstundenkonto([], [{ monat: "2026-11", art: "auszahlung", minuten: -60 }]).ok).toBe(
       false,
     );
+    const zahlung = (monat: string, minuten: number): KontoAnpassung => ({
+      monat,
+      art: "auszahlung",
+      minuten,
+    });
+    const nov = zahlung("2026-11", 60);
+    expect(ueberstundenkonto([], [nov, zahlung("2026-11", -60)]).ok).toBe(true);
+    expect(ueberstundenkonto([], [nov, zahlung("2026-12", -60)]).ok).toBe(false);
     expect(ueberstundenkonto([{ monat: "2026-11", sollMinuten: 0.5, istMinuten: 0 }]).ok).toBe(
       false,
     );

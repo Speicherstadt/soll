@@ -66,15 +66,15 @@ export type LohnmonatEingabe = {
   standort: Standort | null;
   /** the credited absences of the month */
   abwesenheiten?: readonly Lohnabwesenheit[];
-  /** days whose absences have hours nobody can tell any more: named, never left out silently */
-  abwesendOhneStunden?: readonly Tag[];
+  /** the last day of the employment, if one is entered: no holiday is paid after it */
+  letzterTag?: Tag | null;
   /** overtime paid out of the account in this month */
   ueberstundenMinuten?: number;
 };
 
 /** What keeps a month from payroll, with the days it concerns */
 export type Lohnproblem = {
-  art: "modell" | "lohn" | "feiertage" | "zuschlaege" | "abwesenheit" | "negativ";
+  art: "modell" | "lohn" | "feiertage" | "zuschlaege" | "negativ";
   nutzerId: string;
   tage: Tag[];
 };
@@ -153,6 +153,7 @@ const feiertagsstunden = (
 ): Lohnproblem[] => {
   const stuendlich = eingabe.tage.filter(
     (tag) =>
+      (eingabe.letzterTag == null || tag.tag <= eingabe.letzterTag) &&
       tag.planMinuten === undefined &&
       (tag.modellMinuten ?? 0) > 0 &&
       modellAm(eingabe.modelle, tag.tag)?.lohnArt === "stunde",
@@ -170,6 +171,28 @@ const feiertagsstunden = (
     if (ausfall > 0) dazu(summen, "feiertag", ausfall);
   }
   return [];
+};
+
+/**
+ * The absences with the hours payroll counts. Sickness and Kind krank are entered for whole days: who
+ * falls sick at noon has worked that morning, and only the time that was lost is paid as sickness
+ * (§ 3 Abs. 1, § 4 Abs. 1 EntgFG) or not paid (§ 45 Abs. 3 SGB V). So they are the Soll of the day less
+ * what was worked and other absences; the account credits them in full (docs/konten.md).
+ */
+const ausgefallen = (eingabe: LohnmonatEingabe, tage: readonly Arbeitstag[]): Lohnabwesenheit[] => {
+  const gearbeitetAm = new Map(tage.map((tag) => [tag.tag, bezahlteMinuten(eingabe, tag)]));
+  const sollAm = new Map(eingabe.tage.map((t) => [t.tag, t.planMinuten ?? t.modellMinuten]));
+  const alle = eingabe.abwesenheiten ?? [];
+  return alle.map((abwesenheit) => {
+    const { tag, art, minuten } = abwesenheit;
+    const soll = sollAm.get(tag);
+    if ((art !== "krank" && art !== "kind_krank") || soll == null) return abwesenheit;
+    const andere = alle
+      .filter((a) => a !== abwesenheit && a.tag === tag)
+      .reduce((summe, a) => summe + a.minuten, 0);
+    const rest = soll - (gearbeitetAm.get(tag) ?? 0) - andere;
+    return { tag, art, minuten: Math.min(minuten, Math.max(0, rest)) };
+  });
 };
 
 const zahltZuschlaege = (saetze: Zuschlagssaetze): boolean =>
@@ -252,12 +275,8 @@ export const lohnmonat = (eingabe: LohnmonatEingabe): LohnmonatErgebnis => {
     ...feiertagsstunden(eingabe, tage, summen),
     ...zuschlaegeDesMonats(eingabe, tage, summen),
   ];
-  for (const abwesenheit of eingabe.abwesenheiten ?? [])
-    dazu(summen, abwesenheit.art, abwesenheit.minuten);
+  for (const { art, minuten } of ausgefallen(eingabe, tage)) dazu(summen, art, minuten);
   dazu(summen, "ueberstunden", eingabe.ueberstundenMinuten ?? 0);
-  const ohneStunden = eingabe.abwesendOhneStunden ?? [];
-  if (ohneStunden.length > 0)
-    probleme.push({ art: "abwesenheit", nutzerId: eingabe.nutzerId, tage: [...ohneStunden] });
   const negativ = [...summen].filter(([, wert]) => wert < 0);
   if (negativ.length > 0) probleme.push({ art: "negativ", nutzerId: eingabe.nutzerId, tage: [] });
   return probleme.length > 0

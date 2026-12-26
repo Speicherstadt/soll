@@ -5,8 +5,8 @@ import { feld } from "../einrichtung/stil.ts";
 import { Auswahl } from "../monat/auswahl.tsx";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { herunterladen } from "./herunterladen.ts";
-import { fehlendText } from "./texte.ts";
+import { type Hinweise, herunterladen } from "./herunterladen.ts";
+import { fehlendText, ohneAbwesenheitText } from "./texte.ts";
 import type { Fehlend, Ziel } from "./typen.ts";
 
 /** What is "nicht hinterlegt", one line each, as the server listed it */
@@ -18,6 +18,29 @@ const FehlendListe = (props: { fehlend: Fehlend[] }) => (
     </ul>
   </div>
 );
+
+/** Whom the file leaves out something of, one box for each reason */
+const HinweisListe = (props: { hinweise: Hinweise }) => {
+  const texte = () => {
+    const { ohneModell, ohneAuszahlung, ohneAbwesenheit } = props.hinweise;
+    return [
+      ohneModell.length > 0 ? [m.datev_ohne_modell({ namen: ohneModell.join(", ") })] : [],
+      ohneAuszahlung.length > 0
+        ? [m.datev_ohne_auszahlung({ namen: ohneAuszahlung.join(", ") })]
+        : [],
+      ohneAbwesenheit.length > 0 ? [ohneAbwesenheitText(ohneAbwesenheit)] : [],
+    ].flat();
+  };
+  return (
+    <For each={texte()}>
+      {(text) => (
+        <p role="status" class="rounded-lg border border-border p-3">
+          {text}
+        </p>
+      )}
+    </For>
+  );
+};
 
 /**
  * The DATEV payroll export: month and payroll program, then the file; only closed months,
@@ -31,16 +54,14 @@ export const DatevExport = () => {
   );
   const [ziel, setZiel] = createSignal<Ziel>("lodas");
   const [fehlend, setFehlend] = createSignal<Fehlend[]>([]);
-  const [ohneModell, setOhneModell] = createSignal<string[]>([]);
-  const [ohneAuszahlung, setOhneAuszahlung] = createSignal<string[]>([]);
+  const [hinweise, setHinweise] = createSignal<Hinweise | null>(null);
   const [fehler, setFehler] = createSignal("");
   const [laeuft, setLaeuft] = createSignal(false);
   const laden = async () => {
     setLaeuft(true);
     const ergebnis = await herunterladen(monat(), ziel());
     setLaeuft(false);
-    setOhneModell(ergebnis.ok ? ergebnis.ohneModell : []);
-    setOhneAuszahlung(ergebnis.ok ? ergebnis.ohneAuszahlung : []);
+    setHinweise(ergebnis.ok ? ergebnis : null);
     setFehlend(!ergebnis.ok && "fehlend" in ergebnis ? ergebnis.fehlend : []);
     setFehler(
       !ergebnis.ok && "grund" in ergebnis
@@ -88,16 +109,7 @@ export const DatevExport = () => {
       <Show when={fehlend().length > 0}>
         <FehlendListe fehlend={fehlend()} />
       </Show>
-      <Show when={ohneModell().length > 0}>
-        <p role="status" class="rounded-lg border border-border p-3">
-          {m.datev_ohne_modell({ namen: ohneModell().join(", ") })}
-        </p>
-      </Show>
-      <Show when={ohneAuszahlung().length > 0}>
-        <p role="status" class="rounded-lg border border-border p-3">
-          {m.datev_ohne_auszahlung({ namen: ohneAuszahlung().join(", ") })}
-        </p>
-      </Show>
+      <Show when={hinweise()}>{(h) => <HinweisListe hinweise={h()} />}</Show>
       <Fehler text={fehler()} />
     </section>
   );

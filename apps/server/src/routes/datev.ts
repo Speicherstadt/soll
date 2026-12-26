@@ -79,16 +79,27 @@ const mitNamen = (db: Db, fehlend: readonly Fehlend[]) => {
   return fehlend.map((f) => ("nutzerId" in f ? { ...f, name: namen.get(f.nutzerId) ?? "" } : f));
 };
 
-/** Headers of a file: who has records in the month but no model, and whose payout is not in it */
-const OHNE_MODELL = "x-soll-ohne-modell";
-const OHNE_AUSZAHLUNG = "x-soll-ohne-auszahlung";
-/** Names in a header, as percent-encoded JSON */
-const namenKopf = (db: Db, kopf: string, ids: readonly string[]): Record<string, string> => {
-  if (ids.length === 0) return {};
+/**
+ * Headers of a file, as percent-encoded JSON: the names of who has records in the month but no model
+ * and of whose payout is not in it, and the names with the days whose absences are not in it
+ */
+const hinweisKoepfe = (db: Db, h: Omit<ReturnType<typeof datevDatei>, "ergebnis">) => {
+  const ids = [...h.ohneModell, ...h.ohneAuszahlung, ...h.ohneAbwesenheit.map((a) => a.nutzerId)];
   const namen = namenVon(db, ids);
-  return {
-    [kopf]: encodeURIComponent(JSON.stringify(ids.map((id) => namen.get(id) ?? ""))),
-  };
+  const name = (id: string) => namen.get(id) ?? "";
+  const koepfe: [string, unknown[]][] = [
+    ["x-soll-ohne-modell", h.ohneModell.map(name)],
+    ["x-soll-ohne-auszahlung", h.ohneAuszahlung.map(name)],
+    [
+      "x-soll-ohne-abwesenheit",
+      h.ohneAbwesenheit.map(({ nutzerId, tage }) => ({ name: name(nutzerId), tage })),
+    ],
+  ];
+  return Object.fromEntries(
+    koepfe
+      .filter(([, liste]) => liste.length > 0)
+      .map(([kopf, liste]) => [kopf, encodeURIComponent(JSON.stringify(liste))]),
+  );
 };
 
 const kontextVon = (c: Context<Anfrage>, jetzt: () => number) => ({
@@ -118,13 +129,7 @@ export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       const { monat, ziel } = eingabe.data;
       const heute = tagInBerlin(jetzt());
-      const { ergebnis, ohneModell, auszahlungOhnePosten } = datevDatei(
-        db,
-        c.get("betriebId"),
-        monat,
-        ziel,
-        heute,
-      );
+      const { ergebnis, ...hinweise } = datevDatei(db, c.get("betriebId"), monat, ziel, heute);
       if (!ergebnis.ok)
         return c.json({ fehler: "nicht_hinterlegt", fehlend: mitNamen(db, ergebnis.fehlend) }, 409);
       const { dateiname, bytes } = ergebnis.datei;
@@ -132,8 +137,7 @@ export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =
         headers: {
           "content-type": "text/plain; charset=windows-1252",
           "content-disposition": `attachment; filename="${dateiname}"`,
-          ...namenKopf(db, OHNE_MODELL, ohneModell),
-          ...namenKopf(db, OHNE_AUSZAHLUNG, auszahlungOhnePosten),
+          ...hinweisKoepfe(db, hinweise),
         },
       });
     });

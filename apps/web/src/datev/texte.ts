@@ -1,5 +1,6 @@
 import { tageText } from "../monat/text.ts";
 import { m } from "../paraglide/messages.js";
+import type { OhneAbwesenheit } from "./herunterladen.ts";
 import type { Fehlend } from "./typen.ts";
 
 /** The name of each item of payroll (packages/export, POSTENARTEN) */
@@ -32,9 +33,14 @@ const FEHLEND: Record<string, (f: { name: string; posten: string; tage: string }
   lohn: ({ name }) => m.datev_fehlend_lohn({ name }),
   feiertage: ({ name }) => m.datev_fehlend_feiertage({ name }),
   zuschlaege: ({ name, tage }) => m.datev_fehlend_zuschlaege({ name, tage }),
-  abwesenheit: ({ name, tage }) => m.datev_fehlend_abwesenheit({ name, tage }),
   negativ: ({ name }) => m.datev_fehlend_negativ({ name }),
 };
+
+/** Whose absences are not in the file, each with the days: "Eva Müller (8.10.2026)" */
+export const ohneAbwesenheitText = (liste: readonly OhneAbwesenheit[]): string =>
+  m.datev_ohne_abwesenheit({
+    liste: liste.map(({ name, tage }) => `${name} (${tageText(tage)})`).join("; "),
+  });
 
 /** One line of what is "nicht hinterlegt", in the language of the app */
 export const fehlendText = (f: Fehlend): string =>

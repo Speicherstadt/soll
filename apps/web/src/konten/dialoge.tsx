@@ -171,6 +171,9 @@ const AnpassungFelder = (props: { id: string; k: Konten }) => {
       <Show when={art() === "startsaldo" || art() === "urlaub_stichtag"}>
         <p class="text-muted-foreground">{m.konten_stichtag_hilfe()}</p>
       </Show>
+      <Show when={art() === "auszahlung"}>
+        <p class="text-muted-foreground">{m.konten_auszahlung_hilfe()}</p>
+      </Show>
     </>
   );
 };

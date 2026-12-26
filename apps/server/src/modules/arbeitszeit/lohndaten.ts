@@ -21,7 +21,7 @@ import { standortVon } from "./grundlagen.ts";
 import { lohnabwesenheiten } from "./lohnabwesenheiten.ts";
 import type { Monatsinhalt } from "./monatsinhalt.ts";
 import { abwesendIn } from "./monatspersonen.ts";
-import { lohnmodelle, modellAm } from "./zuordnungen.ts";
+import { lohnmodelle } from "./zuordnungen.ts";
 
 /*
  * What payroll reads of a month: only months the business closed, from the content they were
@@ -104,20 +104,6 @@ const beschaeftigt = (db: Db, betriebId: string, monat: Monat): string[] => {
   return [...new Set([...modell, ...entfernt])];
 };
 
-/** Whether a month of the person was ever closed in the business, also after they left */
-export const hatAbschluss = (db: Db, betriebId: string, nutzerId: string): boolean =>
-  db
-    .select({ nutzerId: monatsabschluesse.nutzerId })
-    .from(monatsabschluesse)
-    .where(
-      and(
-        eq(monatsabschluesse.betriebId, betriebId),
-        eq(monatsabschluesse.nutzerId, nutzerId),
-        eq(monatsabschluesse.schritt, "abgeschlossen"),
-      ),
-    )
-    .get() !== undefined;
-
 /** The persons with a closed month in the business, members or not */
 const mitAbschluss = (db: Db, betriebId: string): string[] =>
   db
@@ -148,7 +134,7 @@ const auszahlungen = (db: Db, betriebId: string, monat?: Monat): Map<string, num
     .all();
   for (const { nutzerId, minuten } of zeilen)
     summen.set(nutzerId, (summen.get(nutzerId) ?? 0) + (minuten ?? 0));
-  return summen;
+  return new Map([...summen].filter(([, minuten]) => minuten !== 0));
 };
 
 /** Whoever payroll may have to pay after they left: with a closed month or overtime paid out */
@@ -170,58 +156,78 @@ const abwesendImBetrieb = (db: Db, betriebId: string, monat: Monat): string[] =>
   return abwesendIn(db, betriebId, monat).filter((id) => !vorher.has(id));
 };
 
-/**
- * What payroll takes of a month: the closed months as `datevExport` takes them; `offen`, whose
- * month is not closed yet; `ohneModell`, who has records in it but no model, so their hours are not
- * in the file; and `auszahlungOhnePosten`, whose overtime paid out is not in it: with an hourly wage
- * every hour worked is in the file of its month already, and would be paid twice. Overtime paid out
- * in a month without a closing, as after the last day, is in the file all the same. Someone who left without a model never holds the file up, also with their month
- * closed: a model can no longer be assigned to it.
- */
-export const lohndaten = (
-  db: Db,
-  betriebId: string,
-  monat: Monat,
-  heute: Tag,
-): {
+/** What payroll takes of a month, and whom it has to be told about */
+export type Lohndaten = {
   monate: LohnmonatEingabe[];
+  /** whose month is not closed yet */
   offen: string[];
+  /** who has records in it but no model, so their hours are not in the file */
   ohneModell: string[];
-  auszahlungOhnePosten: string[];
-} => {
+  /** whose overtime paid out is not in the file */
+  ohneAuszahlung: string[];
+  /** whose absences on some days are not in the file, as their hours are not known */
+  ohneAbwesenheit: { nutzerId: string; tage: Tag[] }[];
+};
+
+/** Whether the person had an hourly wage on some day up to the end of the month */
+const warJeStunde = (db: Db, betriebId: string, nutzerId: string, monat: Monat): boolean =>
+  lohnmodelle(db, betriebId, nutzerId).some(
+    ({ ab, lohnArt }) => lohnArt === "stunde" && ab <= letzterTag(monat),
+  );
+
+/**
+ * The overtime paid out in a month: `inDatei` per person, and whose is only named. With an hourly
+ * wage every hour worked is in the file of its month already and would be paid twice; so may be
+ * overtime of someone who had one before, as the account does not say when it was worked.
+ */
+const auszahlungenDesMonats = (db: Db, betriebId: string, monat: Monat) => {
+  const alle = auszahlungen(db, betriebId, monat);
+  const genannt = [...alle.keys()].filter((id) => warJeStunde(db, betriebId, id, monat));
+  return { inDatei: new Map([...alle].filter(([id]) => !genannt.includes(id))), genannt };
+};
+
+/**
+ * What payroll takes of a month: the closed months as `datevExport` takes them. Overtime paid out in
+ * a month without a closing, as after the last day, is in the file all the same. Someone who left
+ * without a model never holds the file up, also with their month closed: a model can no longer be
+ * assigned to it.
+ */
+export const lohndaten = (db: Db, betriebId: string, monat: Monat, heute: Tag): Lohndaten => {
   const standort = standortVon(db, betriebId);
   const modell = new Set(mitModell(db, betriebId, monat));
   const gegangen = ausgeschieden(db, betriebId, heute);
+  const letzte = new Map(
+    mitgliedschaftenIn(db, betriebId).map((m) => [m.nutzerId, m.letzterTag] as const),
+  );
   const alle = abgeschlossene(db, betriebId, monat);
   const zahlbar = (id: string) => modell.has(id) || !gegangen.has(id);
-  const ausgezahlt = auszahlungen(db, betriebId, monat);
-  const jeStunde = [...ausgezahlt.keys()].filter(
-    (id) => modellAm(db, betriebId, id, letzterTag(monat))?.lohnArt === "stunde",
-  );
-  for (const id of jeStunde) ausgezahlt.delete(id);
+  const { inDatei, genannt } = auszahlungenDesMonats(db, betriebId, monat);
   const abgerechnet = alle
     .filter(({ nutzerId }) => zahlbar(nutzerId))
-    .map(
-      ({ nutzerId, inhalt }): LohnmonatEingabe => ({
+    .map(({ nutzerId, inhalt }) => {
+      const letzter = letzte.get(nutzerId) ?? null;
+      const { stunden, unklar } = lohnabwesenheiten(db, betriebId, inhalt, letzter);
+      const eingabe: LohnmonatEingabe = {
         nutzerId,
         monat,
         tage: inhalt.tage,
         gegeneintraege: inhalt.gegeneintraege.map(({ tag, minuten }) => ({ tag, minuten })),
         modelle: lohnmodelle(db, betriebId, nutzerId),
         standort,
-        ...lohnabwesenheiten(db, betriebId, inhalt),
-        ueberstundenMinuten: ausgezahlt.get(nutzerId) ?? 0,
-      }),
-    );
+        letzterTag: letzter,
+        abwesenheiten: stunden,
+        ueberstundenMinuten: inDatei.get(nutzerId) ?? 0,
+      };
+      return { eingabe, unklar };
+    });
   const geschlossen = new Set([
     ...alle.map((m) => m.nutzerId),
     ...ausgesondert(db, betriebId, monat),
   ]);
   const offen = beschaeftigt(db, betriebId, monat).filter((id) => !geschlossen.has(id));
-  const schonDa = new Set([...abgerechnet.map((m) => m.nutzerId), ...offen]);
-  const weg = new Set(ausgesondert(db, betriebId, monat));
-  const nurAuszahlung = [...ausgezahlt]
-    .filter(([id]) => !schonDa.has(id) && !weg.has(id))
+  const schonDa = new Set([...abgerechnet.map((a) => a.eingabe.nutzerId), ...offen]);
+  const nurAuszahlung = [...inDatei]
+    .filter(([id]) => !schonDa.has(id))
     .map(
       ([nutzerId, ueberstundenMinuten]): LohnmonatEingabe => ({
         nutzerId,
@@ -240,10 +246,14 @@ export const lohndaten = (
       .filter(({ nutzerId, inhalt }) => !zahlbar(nutzerId) && inhalt.gegeneintraege.length > 0)
       .map(({ nutzerId }) => nutzerId),
   ]);
+  const ohneModell = [...aufgezeichnet].filter((id) => !modell.has(id)).sort();
   return {
-    monate: [...abgerechnet, ...nurAuszahlung],
+    monate: [...abgerechnet.map((a) => a.eingabe), ...nurAuszahlung],
     offen: offen.sort(),
-    ohneModell: [...aufgezeichnet].filter((id) => !modell.has(id)).sort(),
-    auszahlungOhnePosten: jeStunde.sort(),
+    ohneModell,
+    ohneAuszahlung: genannt.sort(),
+    ohneAbwesenheit: abgerechnet
+      .filter(({ eingabe, unklar }) => unklar.length > 0 && !ohneModell.includes(eingabe.nutzerId))
+      .map(({ eingabe, unklar }) => ({ nutzerId: eingabe.nutzerId, tage: unklar })),
   };
 };

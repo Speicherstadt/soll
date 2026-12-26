@@ -1,8 +1,18 @@
 import type { Fehlend, Ziel } from "./typen.ts";
 import { PFAD } from "./typen.ts";
 
+/** A person with the days whose absences are not in the file */
+export type OhneAbwesenheit = { name: string; tage: string[] };
+
+/** What a file does not hold: the names of whom it leaves out, and why they are named */
+export type Hinweise = {
+  ohneModell: string[];
+  ohneAuszahlung: string[];
+  ohneAbwesenheit: OhneAbwesenheit[];
+};
+
 export type Ergebnis =
-  | { ok: true; ohneModell: string[]; ohneAuszahlung: string[] }
+  | ({ ok: true } & Hinweise)
   | { ok: false; fehlend: Fehlend[] }
   | { ok: false; grund: "netz" | "server" };
 
@@ -10,12 +20,9 @@ export type Ergebnis =
 export const dateinameAus = (kopf: string | null): string | null =>
   /filename="([^"]+)"/.exec(kopf ?? "")?.[1] ?? null;
 
-/**
- * The names in a header of the file: who has records in the month but no model (X-Soll-Ohne-Modell),
- * whose overtime paid out is not in the file (X-Soll-Ohne-Auszahlung)
- */
-export const namenAus = (kopf: string | null): string[] =>
-  kopf ? (JSON.parse(decodeURIComponent(kopf)) as string[]) : [];
+/** The list in a header of the file (docs/datev.md, X-Soll-Ohne-…) */
+export const listeAus = <T = string>(kopf: string | null): T[] =>
+  kopf ? (JSON.parse(decodeURIComponent(kopf)) as T[]) : [];
 
 /**
  * Fetches the file of a month and hands it to the browser as a download; a month that cannot be
@@ -44,7 +51,8 @@ export const herunterladen = async (monat: string, ziel: Ziel): Promise<Ergebnis
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   return {
     ok: true,
-    ohneModell: namenAus(antwort.headers.get("x-soll-ohne-modell")),
-    ohneAuszahlung: namenAus(antwort.headers.get("x-soll-ohne-auszahlung")),
+    ohneModell: listeAus(antwort.headers.get("x-soll-ohne-modell")),
+    ohneAuszahlung: listeAus(antwort.headers.get("x-soll-ohne-auszahlung")),
+    ohneAbwesenheit: listeAus<OhneAbwesenheit>(antwort.headers.get("x-soll-ohne-abwesenheit")),
   };
 };

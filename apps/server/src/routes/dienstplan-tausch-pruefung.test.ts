@@ -16,7 +16,7 @@ import {
 } from "./dienstplan-testhilfen.ts";
 
 /*
- * The rules of S-502 for whoever takes over a shift, before it is approved (S-504): shown only to
+ * The rules of the plan checks for whoever takes over a shift, before it is approved: shown only to
  * whoever approves. The test clock stands on Monday 21 September 2026.
  */
 

@@ -8,7 +8,7 @@ export type GegeneintragErgebnis =
   | { ok: false; grund: "offen" | "abgeschlossen" };
 
 /**
- * A counter-entry to a day of a closed month (S-306): whole minutes with a sign and a reason, counted
+ * A counter-entry to a day of a closed month: whole minutes with a sign and a reason, counted
  * in the month it is entered in. The closed rows and the Prüfwert stay as they are; a day of an open
  * month is corrected on its stamps instead (`offen`).
  */

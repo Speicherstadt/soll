@@ -7,7 +7,7 @@ import { betriebMitTerminal, neuerServer } from "./terminal-testhilfen.ts";
  * (NXP AN12196, section 3.4; sun.ts): a card entered with another length could never be recognised,
  * and each of its taps would count toward the terminal's lock
  */
-describe("the UID of an NTAG 424 DNA (S-802)", { timeout: 20_000 }, () => {
+describe("the UID of an NTAG 424 DNA", { timeout: 20_000 }, () => {
   it.each([
     ["4 bytes", "04A1B2C3"],
     ["10 bytes", "04A1B2C3D4E5F60718A9"],

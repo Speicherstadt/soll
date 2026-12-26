@@ -1,9 +1,9 @@
 import type { Stempelart } from "../arbeitstag/stempelungen.ts";
 
 /**
- * Stamps taken on a device without a network (S-305): what the device signs, where the numbers of a
+ * Stamps taken on a device without a network: what the device signs, where the numbers of a
  * device have gaps, and which instant an entry gets. Shared by the server and the app, so both sides
- * sign and check the same bytes (docs/plan.md, "Offline-Stempeln").
+ * sign and check the same bytes.
  */
 
 /** An entry of the offline queue as the device signs it */
@@ -46,9 +46,9 @@ export const nummernLuecken = (nummern: readonly number[]): Luecke[] => {
 
 /**
  * The instant of an entry sent late: the device's time, moved by how far its clock is off from the
- * server's when it sends (`empfangen − gesendetAm`), so a phone that runs wrong shifts no working time
- * (docs/plan.md, "Zeit einer Live-Stempelung"). The device measures only the time between stamping
- * and sending; an entry stamped after it was sent is refused.
+ * server's when it sends (`empfangen − gesendetAm`), so a phone that runs wrong shifts no working
+ * time. The device measures only the time between stamping and sending; an entry stamped after it
+ * was sent is refused.
  */
 export const offlineZeitpunkt = (angaben: {
   geraetZeitpunkt: number;

@@ -24,7 +24,7 @@ describe("GET /api/v1/auskunft", () => {
   });
 
   it("decides every table for the owner's copy of someone else's too: allowed or left out, with a reason", () => {
-    // a new table fails here until someone decides whether the owner may see it (docs/plan.md)
+    // a new table fails here until someone decides whether the owner may see it
     expect(alleTabellen()).toEqual(Object.keys(INHABERKOPIE).sort());
     for (const [tabelle, { grund }] of Object.entries(INHABERKOPIE))
       expect(grund.length, tabelle).toBeGreaterThan(10);

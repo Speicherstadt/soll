@@ -7,11 +7,10 @@ export type TagAnsicht = Daten<typeof ressourcen.tag>;
 
 /**
  * A stamp in force; `wartend` marks one still in this device's queue, not on the server yet
- * (S-305)
  */
 export type Stempel = TagAnsicht["stempelungen"][number] & { wartend?: true };
 
-/** Numbers missing from a device of the person (S-305) */
+/** Numbers missing from a device of the person */
 export type Luecke = TagAnsicht["luecken"][number];
 
 /** A change by hand: who, when, what before and after, and why */

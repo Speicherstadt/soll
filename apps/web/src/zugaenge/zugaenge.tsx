@@ -125,7 +125,7 @@ const Liste = (props: { zugaenge: Zugang[]; widerrufen: (zugang: Zugang) => void
 );
 
 /**
- * Personal access tokens in the settings (S-607): for other programs and AI assistants, with the
+ * Personal access tokens in the settings: for other programs and AI assistants, with the
  * rights of one's role. The server refuses the terminal's device with 403, and the section stays away.
  */
 export const Zugaenge = () => {

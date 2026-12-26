@@ -54,7 +54,7 @@ const haben = (s: DokuStandDaten): string => {
     : "Haben: Eine Übergabe der Projektzeit an eine Buchhaltung ist nicht eingerichtet.";
 };
 
-/** The takeover from other tools (S-701, docs/umzug.md) and how often the business used it */
+/** The takeover from other tools (docs/umzug.md) and how often the business used it */
 const importe = (i: DokuStandDaten["importe"], arbeitszeit: boolean): string[] => [
   "Importe: Daten aus anderen Programmen übernimmt nur der Inhaber, nach Vorschau und einem Probelauf, der nichts schreibt. Die Originaldatei liegt unverändert unter ihrem SHA-256 im Datenverzeichnis; jeder Import ist eine nur angefügte Zeile mit Werkzeug, Datei, Zuordnung und Ergebnis, und jede übernommene Zeile trägt den Import und ihre Kennung im alten Programm und steht in der Audit-Kette. Was nicht übernommen wurde, bleibt im bisherigen Verfahren; es gehört in einen eigenen Abschnitt am Ende.",
   arbeitszeit

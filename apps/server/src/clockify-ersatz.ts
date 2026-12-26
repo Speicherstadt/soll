@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
 /*
- * Stand-in for Clockify's API v1 (docs.clockify.me, BAULISTE.md S-707):
+ * Stand-in for Clockify's API v1 (docs.clockify.me):
  * X-Api-Key auth, GET /user, /workspaces/:ws/clients, /projects, /projects/:id/tasks,
  * /user/:userId/time-entries with page, page-size and Last-Page header. 401 on wrong key,
  * 403 on missing permission, 429 on rate limit.

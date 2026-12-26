@@ -3,7 +3,7 @@ import { finished, runTool } from "@speicherstadt/mcp";
 import { type Aufruf, WERKZEUGE } from "./werkzeuge.ts";
 
 /*
- * Builds one stateless McpServer per request for Soll's /mcp endpoint (S-607), backed by
+ * Builds one stateless McpServer per request for Soll's /mcp endpoint, backed by
  * @speicherstadt/mcp and the official TypeScript SDK v2 (@modelcontextprotocol/server).
  */
 

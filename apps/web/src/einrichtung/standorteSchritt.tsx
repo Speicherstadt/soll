@@ -105,7 +105,7 @@ const NeuerStandort = (props: {
   );
 };
 
-/** Step 2: where people work; the Land and regions of a site decide its holidays (S-105) */
+/** Step 2: where people work; the Land and regions of a site decide its holidays */
 export const StandorteSchritt = (props: {
   land: string;
   nummer: number;

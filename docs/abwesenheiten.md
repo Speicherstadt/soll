@@ -30,8 +30,8 @@ Im Antrag stehen Art, erster und letzter Tag; der erste und der letzte Tag könn
 Absenden nennt Soll, wie viele Urlaubstage der Antrag kostet: Wochenenden, Feiertage am Standort und
 Tage, die das Arbeitszeitmodell frei hat, zählen nicht (§ 3 Abs. 2 BUrlG). Oben auf der Seite steht
 der Resturlaub des Jahres: der Urlaub des Jahres (mit Teilurlaub und Zusatzurlaub, siehe
-[Urlaub](konten.md#urlaub)) abzüglich des genehmigten Urlaubs. Übertragung und Verfall zeigt Soll in
-der App mit S-402. Unter **Meine Abwesenheiten** stehen die Anträge und Abwesenheiten des Jahres und
+[Urlaub](konten.md#urlaub)) abzüglich des genehmigten Urlaubs. Übertragung und Verfall stehen
+bei den [Konten](konten.md). Unter **Meine Abwesenheiten** stehen die Anträge und Abwesenheiten des Jahres und
 alle späteren, auch Urlaub im Januar, der im Dezember beantragt wird.
 
 | Schritt | Wer | Danach |
@@ -242,7 +242,7 @@ weder Soll noch Ist und steht deshalb nicht im Inhalt.
 | `ueberstundenkonto` | Überstunden aus den Abschlüssen und den Anpassungen |
 | `feiertageZwischen(standort, von, bis)` | die Feiertage eines Standorts im Zeitraum |
 
-Der Dienstplan (S-501) liefert über sein `index.ts` eine `Schichtquelle`
+Der Dienstplan liefert über sein `index.ts` eine `Schichtquelle`
 (`schichtquelle` in `apps/server/src/modules/dienstplan/abwesenheit.ts`, der Typ in
 `apps/server/src/modules/arbeitszeit/abwesenheiten/plan.ts`): Sie gibt die Schichten einer Person
 in einem Zeitraum, auf Wunsch mit Entwurf, für den Antrag und die offenen Schichten einer

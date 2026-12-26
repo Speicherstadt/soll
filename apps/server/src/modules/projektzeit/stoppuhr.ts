@@ -12,7 +12,7 @@ import {
 import { type Ergebnis, nein, ok } from "./ergebnis.ts";
 
 /**
- * The stopwatch (S-602): one running booking per person. Starting while one runs is the switch in
+ * The stopwatch: one running booking per person. Starting while one runs is the switch in
  * one tap: the running booking ends on the minute the next begins, in the same transaction, so
  * nothing is lost between them and nothing overlaps. Instants are taken to the start of their
  * minute; a booking stopped within its first minute has no minute and is removed.

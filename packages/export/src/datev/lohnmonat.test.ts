@@ -158,7 +158,7 @@ describe("lohnmonat: holidays of an hourly wage (§ 2 Abs. 1 EntgFG)", () => {
   });
 });
 
-describe("lohnmonat: surcharges (§ 3b EStG, S-207)", () => {
+describe("lohnmonat: surcharges (§ 3b EStG)", () => {
   const sonntag = { tag: "2026-06-07", von: "10:00", bis: "14:00" };
 
   it("books paid surcharges in cents, the tax-free part apart from the taxable rest", () => {
@@ -198,7 +198,7 @@ describe("lohnmonat: surcharges (§ 3b EStG, S-207)", () => {
   });
 });
 
-describe("lohnmonat: absences and overtime paid out (inputs of S-401 and S-208)", () => {
+describe("lohnmonat: absences and overtime paid out", () => {
   it("books credited absences and paid-out overtime as hours of their own", () => {
     const eingabe = sandra("2026-06", [], {
       abwesenheiten: [

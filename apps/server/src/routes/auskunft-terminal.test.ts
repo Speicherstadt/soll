@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Json, json, weber } from "./monat-testhilfen.ts";
 
-/** The person's QR code for the terminal (S-801) in the Auskunft (S-309) */
+/** The person's QR code for the terminal in the Auskunft */
 describe("GET /api/v1/auskunft with the terminal", () => {
   it("says when and by whom the person's QR code was issued, without its value or hash", async () => {
     const w = await weber();
@@ -39,7 +39,7 @@ describe("GET /api/v1/auskunft with the terminal", () => {
   });
 });
 
-/** The person's NFC cards (S-802) in the Auskunft */
+/** The person's NFC cards in the Auskunft */
 describe("GET /api/v1/auskunft with NFC cards", () => {
   it("names the person's cards with kind and dates, without UID, keys or counter", async () => {
     const w = await weber();

@@ -19,10 +19,10 @@ const kontextVon = (
 });
 
 /**
- * The PINs of the terminal, below /api/v1/terminal/pins, so they are refused with the module Terminal
- * (S-603): PUT /:nutzerId, the owner sets a member's PIN of 6 to 8 digits, which also lifts a lock; a
- * PIN another member holds is refused (409 `pin_vergeben`), as the terminal finds a person by the PIN
- * alone (S-801); POST /:nutzerId/pruefen, the terminal checks one
+ * The PINs of the terminal, below /api/v1/terminal/pins, so they are refused with the module
+ * Terminal: PUT /:nutzerId, the owner sets a member's PIN of 6 to 8 digits, which also lifts a
+ * lock; a PIN another member holds is refused (409 `pin_vergeben`), as the terminal finds a person
+ * by the PIN alone; POST /:nutzerId/pruefen, the terminal checks one
  */
 export const pinRouten = (
   db: Db,

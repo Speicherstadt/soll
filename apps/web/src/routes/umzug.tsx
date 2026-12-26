@@ -8,7 +8,7 @@ import { Assistent } from "../umzug/assistent.tsx";
 import { ImportListe } from "../umzug/liste.tsx";
 
 /**
- * The move from other tools (S-701), for the owner: the server refuses every other role, the page
+ * The move from other tools, for the owner: the server refuses every other role, the page
  * says so instead of showing steps that would fail
  */
 const Umzug = () => {

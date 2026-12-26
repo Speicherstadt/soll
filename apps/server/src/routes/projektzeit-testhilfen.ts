@@ -1,6 +1,6 @@
 import { testServer } from "../test-server.ts";
 
-/** Helpers for the tests of the module Projektzeit (S-601) */
+/** Helpers for the tests of the module Projektzeit */
 export const json = async (antwort: Response) => (await antwort.json()) as Record<string, unknown>;
 
 export const PZ = "/api/v1/projektzeit";

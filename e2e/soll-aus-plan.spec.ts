@@ -5,7 +5,7 @@ import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
 /*
- * Soll aus dem Plan (S-505): the owner switches the daily target source to the published shift
+ * Soll aus dem Plan: the owner switches the daily target source to the published shift
  * plan in Settings, and the month view shows the published shift as Soll against Ist.
  */
 

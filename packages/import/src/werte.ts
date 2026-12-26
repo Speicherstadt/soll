@@ -3,7 +3,7 @@ import { istTag } from "@soll/arbeitszeit";
 /*
  * The values of an export as German tools and Excel write them: days in ISO or as `01.09.2026`,
  * times of day as `7:00`, durations as minutes or `0:30`. A value that is not one of these is null,
- * never a guess: the reader names its line instead (BAULISTE.md S-701).
+ * never a guess: the reader names its line instead.
  */
 
 const zwei = (text: string): string => text.padStart(2, "0");

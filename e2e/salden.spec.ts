@@ -5,7 +5,7 @@ import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
 /*
- * The balances on a cut-off date (BAULISTE.md S-708): the owner takes them over from a Soll-CSV and
+ * The balances on a cut-off date: the owner takes them over from a Soll-CSV and
  * sees them in the preview; the person sees her start balance in her accounts and in the month of
  * the cut-off date, which its Prüfwert will cover.
  */

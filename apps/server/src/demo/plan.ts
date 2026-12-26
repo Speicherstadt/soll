@@ -6,7 +6,7 @@ import { weberEreignisse } from "./weber.ts";
 import { um, type Zeitraum, zeitraumVon } from "./zeitraum.ts";
 
 /**
- * The whole story of the demo (BAULISTE.md S-909) as an ordered list of events, a pure function of
+ * The whole story of the demo as an ordered list of events, a pure function of
  * `heute`: the same day gives the same events, the same minutes and the same order.
  */
 

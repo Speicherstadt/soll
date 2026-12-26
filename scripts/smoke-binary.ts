@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 /**
- * Starts the compiled server binary on a free port and asks /health (BAULISTE.md S-101): the binary
+ * Starts the compiled server binary on a free port and asks /health: the binary
  * that ships must start on its own, not only the sources under Bun.
  */
 export const binary = "apps/server/dist/soll";
@@ -19,7 +19,7 @@ const umgebung: Record<string, string | undefined> = {
 };
 delete umgebung.SOLL_SECRET_KEY;
 
-// Without SOLL_SECRET_KEY the server refuses to start (BAULISTE.md S-106)
+// Without SOLL_SECRET_KEY the server refuses to start
 const ohneSchluessel = Bun.spawnSync([binary], { env: umgebung, stdout: "pipe", stderr: "pipe" });
 if (
   ohneSchluessel.exitCode === 0 ||

@@ -4,7 +4,7 @@ import { datevExport } from "./export.ts";
 import { GOLDEN_FAELLE } from "./golden-faelle.ts";
 
 /*
- * Golden files (S-308, "Fertig, wenn"): Stundenlohn, Minijob and Zuschläge, for LODAS and for Lohn
+ * Golden files: Stundenlohn, Minijob and Zuschläge, for LODAS and for Lohn
  * und Gehalt, byte for byte (Windows-1252, CR LF). A changed file is a changed export: look at the
  * difference before replacing one (the numbers are worked out in golden-faelle.ts).
  */

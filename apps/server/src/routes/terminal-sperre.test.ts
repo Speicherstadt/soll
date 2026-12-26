@@ -10,7 +10,7 @@ import {
 } from "./terminal-testhilfen.ts";
 
 /*
- * The lock of the terminal, second review of S-801: PINs from before S-801, parallel tries, QR codes
+ * The lock of the terminal, second review: PINs from before the terminal, parallel tries, QR codes
  * in the same count, and what the owner can do about a lock until midnight.
  */
 /** Twenty wrong PINs, waiting out each short lock: the terminal is locked until midnight */
@@ -27,12 +27,13 @@ const bisMitternachtGesperrt = async (
 
 const MITTERNACHT = Date.parse("2026-11-21T00:00:00+01:00");
 
-describe("lock of the terminal, second review (S-801)", { timeout: 60_000 }, () => {
-  it("does not recognise a four-digit PIN from before S-801 until the owner sets a new one", async () => {
+describe("lock of the terminal, second review", { timeout: 60_000 }, () => {
+  it("does not recognise a four-digit PIN from before the terminal until the owner sets a new one", async () => {
     const server = neuerServer();
     const { inhaber, mitarbeiterin } = await betriebMitTerminal(server);
     const kontext = { betriebId: inhaber.betriebId, akteur: inhaber.nutzerId, jetzt: JETZT };
-    // a PIN as S-106 stored it: four digits, an Argon2id hash and no keyed hash
+    // a PIN as Soll stored it before the terminal: four digits, an Argon2id hash and no keyed
+    // hash
     const pinHash = await Bun.password.hash("4712", { algorithm: "argon2id" });
     schreiben(server.schreibDb, kontext, (s) =>
       s.aendern(

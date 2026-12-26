@@ -13,7 +13,7 @@ import {
 import { anlegen, json } from "./projektzeit-testhilfen.ts";
 import { baustelle } from "./stundennachweis-testhilfen.ts";
 
-/** The link to Haben (S-606): access, contacts; the transfer is in haben-uebergabe.test.ts */
+/** The link to Haben: access, contacts; the transfer is in haben-uebergabe.test.ts */
 
 describe("the access to Haben: address and token, the token encrypted", () => {
   it("keeps the address and shows that a token is kept, never the token", async () => {

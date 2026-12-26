@@ -1,5 +1,5 @@
 /**
- * Reminders (S-307): Ausstempeln vergessen, Pause fällig, Monat bestätigen, by Web Push and mail.
+ * Reminders: Ausstempeln vergessen, Pause fällig, Monat bestätigen, by Web Push and mail.
  * Nothing here writes a stamp.
  */
 export {

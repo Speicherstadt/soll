@@ -5,7 +5,7 @@ import { aussonderungen, monatsabschluesse } from "../../db/schema.ts";
 import { kanonisch } from "../audit/hash.ts";
 import { aufzeichnungen, lesefenster, type Monatsinhalt } from "./monatsinhalt.ts";
 
-/** The months of a person whose content was removed after the retention period (S-901) */
+/** The months of a person whose content was removed after the retention period */
 export const ausgesonderteMonate = (db: Db, betriebId: string, nutzerId: string): Set<Monat> =>
   new Set(
     db
@@ -17,8 +17,8 @@ export const ausgesonderteMonate = (db: Db, betriebId: string, nutzerId: string)
   );
 
 /**
- * The months the business closed for a person (S-306); a closed month locks its records, also once
- * its content was removed after the retention period (S-901)
+ * The months the business closed for a person; a closed month locks its records, also once
+ * its content was removed after the retention period
  */
 export const abgeschlosseneMonate = (db: Db, betriebId: string, nutzerId: string): Set<Monat> =>
   new Set([
@@ -37,7 +37,7 @@ export const abgeschlosseneMonate = (db: Db, betriebId: string, nutzerId: string
     ...ausgesonderteMonate(db, betriebId, nutzerId),
   ]);
 
-/** Whether the month of `tag` is closed for a person (docs/plan.md, "Monat gesperrt") */
+/** Whether the month of `tag` is closed for a person */
 export const monatAbgeschlossen = (
   db: Db,
   betriebId: string,
@@ -45,7 +45,7 @@ export const monatAbgeschlossen = (
   tag: Tag,
 ): boolean => abgeschlosseneMonate(db, betriebId, nutzerId).has(monatVon(tag));
 
-/** The content the month of `tag` was closed with; null while open or once removed (S-901) */
+/** The content the month of `tag` was closed with; null while open or once removed */
 export const abgeschlossenerInhalt = (
   db: Db,
   betriebId: string,
@@ -84,7 +84,7 @@ const stempelDesMonats = (monat: Monat, stempelungen: readonly Stempelung[]) => 
  * records, and a shift its shifts would join or be cut by, is locked. `vorher` loads the stamps in
  * force from `von` to before `bis` (only when a month is closed), `nachher` gives them as the change
  * would leave them. Months in `ausser` are not compared: the removal after the retention period
- * (S-901) changes the records of the month it removes.
+ * changes the records of the month it removes.
  */
 export const aenderungGesperrt = <S extends Stempelung>(
   db: Db,

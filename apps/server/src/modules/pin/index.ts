@@ -3,15 +3,15 @@ import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { pins } from "../../db/schema.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 
-/** Wrong tries in a row after which a PIN is locked until the owner sets a new one (S-106) */
+/** Wrong tries in a row after which a PIN is locked until the owner sets a new one */
 export const MAX_FEHLVERSUCHE = 5;
 
-/** A PIN as checked: 4 to 8 digits, as PINs set before S-801 may have four */
+/** A PIN as checked: 4 to 8 digits, as PINs set before the terminal may have four */
 export const istPin = (pin: string): boolean => /^\d{4,8}$/.test(pin);
 
 /**
  * A PIN as set: 6 to 8 digits. At the terminal the PIN alone finds the person, so every guess hits
- * any PIN of the business (docs/plan.md, "PIN am Terminal")
+ * any PIN of the business
  */
 export const istNeuePin = (pin: string): boolean => /^\d{6,8}$/.test(pin);
 
@@ -28,7 +28,7 @@ const doppelt = (fehler: unknown): boolean =>
 
 /**
  * Sets or replaces a PIN, stored as an Argon2id hash and as the keyed hash by which the terminal
- * finds the person (`kennung`, S-801); a new PIN lifts a lock. A PIN another member of the business
+ * finds the person (`kennung`); a new PIN lifts a lock. A PIN another member of the business
  * holds is refused (`vergeben`): the terminal recognises a person by the PIN alone.
  */
 export const pinSetzen = async (
@@ -57,7 +57,7 @@ export const pinSetzen = async (
 };
 
 /**
- * The person of a PIN in a business by its keyed hash (S-801); a locked PIN counts at the terminal
+ * The person of a PIN in a business by its keyed hash; a locked PIN counts at the terminal
  * only once the owner set a new one
  */
 export const personVonPin = (

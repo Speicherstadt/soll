@@ -46,7 +46,7 @@ const STUNDE = 60 * MINUTE;
 /**
  * Time off from 9 hours on ends a shift: the shortest rest the law allows at all is 11 hours
  * shortened by up to two (§ 5 Abs. 1 with § 7 Abs. 1 Nr. 3 ArbZG), so anything shorter is an
- * interruption of the same Werktag, and the rest is left for S-202 to judge (§ 5 ArbZG).
+ * interruption of the same Werktag, and the rest is left for `pruefung/` to judge (§ 5 ArbZG).
  */
 export const NEUE_SCHICHT_AB = 9 * STUNDE;
 /** A shift never reaches 24 hours past its start: § 3 ArbZG counts the Werktag from its beginning */

@@ -8,7 +8,7 @@ import { monatJetzt } from "./monat.ts";
 import { bestaetigungGilt, inhaltHash, type Monatsinhalt } from "./monatsinhalt.ts";
 
 /*
- * Closing a month (S-306): the person confirms, then the business closes. The closing row carries
+ * Closing a month: the person confirms, then the business closes. The closing row carries
  * the month's content and its hash; its link in the audit chain is the person's Prüfwert.
  */
 
@@ -89,7 +89,7 @@ export type MonatStatus = {
   bestaetigung: Bestaetigung | null;
   abschluss: Abschluss | null;
   /**
-   * the month was closed and its content removed after the retention period (S-901): it stays
+   * the month was closed and its content removed after the retention period: it stays
    * locked, and neither its records nor its closing can be shown any more
    */
   ausgesondert: Ausgesondert | null;
@@ -104,8 +104,7 @@ export type MonatStatus = {
 
 /**
  * 9 h after the last stamp a month records (`NEUE_SCHICHT_AB`, as the shifts are cut): before then a
- * Kommen would continue its last shift, and the lock would refuse to record it (BAG 1 ABR 22/21;
- * docs/plan.md, "Abschluss nach der letzten Schicht")
+ * Kommen would continue its last shift, and the lock would refuse to record it (BAG 1 ABR 22/21)
  */
 const schichtEndetSicher = (inhalt: Monatsinhalt): number | null => {
   const zeitpunkte = inhalt.tage.flatMap((tag) => tag.stempel.map(([, zeitpunkt]) => zeitpunkt));
@@ -134,7 +133,7 @@ export const monatStatus = (
           von: bestaetigt.erstelltVon,
           am: bestaetigt.erstelltAm,
           // a confirmation holds for the records the person saw, not for a later change, nor for
-          // a start balance added after it (S-708)
+          // a start balance added after it
           gueltig: bestaetigungGilt(
             inhaltVon(bestaetigt),
             geschlossen ? inhaltVon(geschlossen) : jetztStand.inhalt,
@@ -235,8 +234,7 @@ export const monatBestaetigen = (
 
 /**
  * The business closes a person's month, which locks it: after a valid confirmation of the person,
- * else only with a reason (docs/plan.md, "Reihenfolge des Abschlusses"). Two at once: the unique
- * index lets only the first through.
+ * else only with a reason. Two at once: the unique index lets only the first through.
  */
 export const monatAbschliessen = (
   db: Db,
@@ -268,7 +266,7 @@ export const monatAbschliessen = (
 };
 
 /**
- * Closes a month the old tool had closed, after an import took it over (S-701): no confirmation of
+ * Closes a month the old tool had closed, after an import took it over: no confirmation of
  * the person, whose records the old tool kept; `grund` says where it came from and stands on the
  * time sheet. Otherwise as any closing: only a past month without an open shift, only once, and its
  * link is the Prüfwert.

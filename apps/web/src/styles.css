@@ -1,7 +1,7 @@
 @import "@soll/ui/styles.css";
 @source "../../../packages/ui/src";
 
-/* Printing a QR card (S-801): when a `data-druck` card dialog is open, only that card is on the page */
+/* Printing a QR card: when a `data-druck` card dialog is open, only that card is on the page */
 @media print {
   body:has(dialog[open] [data-druck]) * {
     visibility: hidden;

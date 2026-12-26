@@ -15,7 +15,7 @@ import {
 import type { KontoLuecke } from "./urlaub.ts";
 
 /*
- * The overtime account of a person (S-402, S-208): Ist − Soll of every closed month as it was closed,
+ * The overtime account of a person: Ist − Soll of every closed month as it was closed,
  * with the changes by hand. A month closed without sums ("nicht hinterlegt") or removed after its
  * retention period leaves the balance unknown: Soll names the months instead of a wrong number.
  */
@@ -28,8 +28,7 @@ const startVon = (anpassungen: readonly AnpassungZeile[]): Monat | undefined =>
 
 /**
  * The start balance stands for everything before its month: a month before it closed only later
- * counts not (docs/plan.md, "Anpassungen der Konten"; review S-402), else the account could never
- * be computed again
+ * counts not (review), else the account could never be computed again
  */
 const abStart = <T extends Monat | Abschluss>(liste: readonly T[], start: Monat | undefined): T[] =>
   liste.filter((e) => start === undefined || (typeof e === "string" ? e : e.monat) >= start);

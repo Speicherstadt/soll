@@ -1,6 +1,6 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-/* The business's statements for its Verfahrensdokumentation (S-902); re-exported by ../schema.ts */
+/* The business's statements for its Verfahrensdokumentation; re-exported by ../schema.ts */
 
 /**
  * What only the business can state for its Verfahrensdokumentation (GoBD Rz. 151 ff., § 146 Abs. 2

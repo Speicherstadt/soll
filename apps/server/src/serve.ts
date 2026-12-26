@@ -43,7 +43,7 @@ const lesen = () => {
   }
 };
 
-/** The shift planners' addresses, or all of one stand-in, whose paths do not overlap (S-706) */
+/** The shift planners' addresses, or all of one stand-in, whose paths do not overlap */
 const adressenVon = (ersatz: string | null): SchichtplanerAdressen =>
   ersatz === null
     ? SCHICHTPLANER_ADRESSEN
@@ -75,12 +75,12 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     registrierungOffen: env.registrierungOffen,
   });
 
-  // The instance creates its VAPID key pair on the first start (S-307)
+  // The instance creates its VAPID key pair on the first start
   const vapid = vapidLaden(db, schreibDb, env.geheimerSchluessel, Date.now());
   const mail = env.smtp ? smtpMailer(env.smtp.url, env.smtp.von) : null;
   const kontakt = vapidKontakt(env.url, env.smtp?.von);
 
-  // the original files of imports beside the database (S-701)
+  // the original files of imports beside the database
   const dateien = dateispeicher({ verzeichnis: () => join(env.dataDir, "dateien") });
   // inside `dateien`, so a file moves within one disk; the storage lists only its own folders
   const papierkorb = dateispeicher({
@@ -98,30 +98,30 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     geheimerSchluessel: env.geheimerSchluessel,
     vapidOeffentlich: vapid.oeffentlich,
     webVerzeichnis: env.webDir,
-    // messages about the plan go the same way as the reminders (S-503)
+    // messages about the plan go the same way as the reminders
     push: { vapid, kontakt, senden: pushPerFetch },
     dateien,
-    // a business's Haben (S-606): public https only, unless the operator allows an origin
+    // a business's Haben: public https only, unless the operator allows an origin
     habenFetch: habenHolen(env.importErlaubt),
-    // Clockodo's API for imports (S-703); another address only for a stand-in in the e2e tests
+    // Clockodo's API for imports; another address only for a stand-in in the e2e tests
     clockodo: { fetch, basis: env.clockodoApi ?? CLOCKODO_API },
-    // Kimai instances for imports (S-705): public https only, unless the operator allows an origin
+    // Kimai instances for imports: public https only, unless the operator allows an origin
     kimai: { holen: sicherHolen(), erlaubt: env.importErlaubt },
-    // Personio's API for imports (S-704) at its fixed address; another only for the e2e stand-in
+    // Personio's API for imports at its fixed address; another only for the e2e stand-in
     personio: { holen: sicherHolen(), basis: env.personioApi ?? PERSONIO_API },
     // MOCO's API at the account's subdomain of mocoapp.com, a request a second; the e2e stand-in
     // without the pause
     moco: env.mocoApi
       ? { holen: sicherHolen(), basis: env.mocoApi, pauseMs: 0 }
       : { holen: sicherHolen(), basis: MOCO_API },
-    // Papershift, Planday and Crewmeister at their own addresses (S-706); a stand-in only in e2e
+    // Papershift, Planday and Crewmeister at their own addresses; a stand-in only in e2e
     schichtplaner: { holen: sicherHolen(), adressen: adressenVon(env.schichtplanerApi) },
-    // Toggl Track and Clockify at their fixed addresses (S-707); stand-ins only in e2e
+    // Toggl Track and Clockify at their fixed addresses; stand-ins only in e2e
     toggl: { holen: sicherHolen(), basis: env.togglApi ?? TOGGL_API },
     clockify: { holen: sicherHolen(), basis: env.clockifyApi },
   });
 
-  // Reminders every minute; the loop reads stamps and never writes one (S-307)
+  // Reminders every minute; the loop reads stamps and never writes one
   erinnerungsSchleife(
     {
       db,
@@ -137,7 +137,7 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     (zeile) => console.log(zeile),
   );
 
-  // Removal after the retention period, at the start and every 6 hours (S-901), then of whatever
+  // Removal after the retention period, at the start and every 6 hours, then of whatever
   // let someone in and has expired (#217)
   const log = (zeile: string) => console.log(zeile);
   aussonderungsSchleife(db, schreibDb, Date.now, log, undefined, {

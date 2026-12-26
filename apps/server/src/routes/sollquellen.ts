@@ -18,7 +18,7 @@ export const sollquelleSchema = z
   .strict();
 
 /**
- * Soll aus dem Plan (S-505), below /api/v1/arbeitszeit/sollquellen: everyone in the business may
+ * Soll aus dem Plan, below /api/v1/arbeitszeit/sollquellen: everyone in the business may
  * read which source holds from when; only the owner sets it, never into a closed month, and the
  * plan only while the module Dienstplan is active.
  */

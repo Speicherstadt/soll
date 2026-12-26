@@ -9,7 +9,7 @@ import { m } from "../paraglide/messages.js";
 import { Fehler, KartenSeite } from "../rahmen/karte.tsx";
 import { sitzungNeu } from "../sitzung/sitzung.ts";
 
-/** Better Auth signs in by e-mail, or by username for people invited without one (S-106) */
+/** Better Auth signs in by e-mail, or by username for people invited without one */
 const anmelden = (kennung: string, passwort: string) =>
   kennung.includes("@")
     ? api("/api/auth/sign-in/email", { body: { email: kennung, password: passwort } })

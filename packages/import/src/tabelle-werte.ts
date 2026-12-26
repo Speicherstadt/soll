@@ -2,8 +2,8 @@ import { istTag } from "@soll/arbeitszeit";
 import { seriellAus, tagAusSeriell } from "./excel-zahl.ts";
 
 /*
- * The values of a spreadsheet as people in Germany type them and Excel saves them (BAULISTE.md
- * S-702): days as `01.09.2026`, `1.9.26`, `2026-09-01` or an Excel serial number, times as `7:00`,
+ * The values of a spreadsheet as people in Germany type them and Excel saves them: days as
+ * `01.09.2026`, `1.9.26`, `2026-09-01` or an Excel serial number, times as `7:00`,
  * `07:00:00`, `700` or a fraction of a day, durations as `7,5` hours or `7:30`, breaks in minutes.
  * Whole minutes from integers only (CLAUDE.md: no floats for time). What is none of these is null,
  * never a guess; the reader names the line and the column instead. Where seconds or fractions of a
@@ -125,7 +125,7 @@ export const pauseFrei = (text: string): number | null => {
  * A duration exactly as written, in seconds as `wert / nenner`, and the unit of its last digit
  * (`einheit / nenner`): `8:01` is to the minute, `7:30:15` to the second, `7,5` to a tenth of an
  * hour; whole hours (`8`) count as written to the minute. A span agrees with it when it lies within
- * half that unit (review S-702, round 2)
+ * half that unit (review, round 2)
  */
 export type GenaueDauer = { wert: number; nenner: number; einheit: number };
 

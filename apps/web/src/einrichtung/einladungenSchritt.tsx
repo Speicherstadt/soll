@@ -27,7 +27,7 @@ export const LinkZeile = (props: { einladung: Einladung }) => (
   </li>
 );
 
-/** Step 5: one invitation link per person of the list, without e-mail (S-106) */
+/** Step 5: one invitation link per person of the list, without e-mail */
 export const EinladungenSchritt = (props: {
   personen: Person[];
   setzePersonen: (personen: Person[]) => void;

@@ -18,7 +18,7 @@ import { type Anfrage, recht } from "./kontext.ts";
 
 const feld = (name: AngabeName) => z.string().trim().max(ANGABEN_FELDER[name].max);
 
-/** The business's statements: every field at once, empty for one not given (S-902) */
+/** The business's statements: every field at once, empty for one not given */
 export const angabenSchema = z
   .object({
     ...(Object.fromEntries(ANGABE_NAMEN.map((name) => [name, feld(name)])) as {
@@ -40,7 +40,7 @@ export const angabenSchema = z
 export const dateiSchema = z.object({ format: z.enum(["md", "pdf"]) }).strict();
 
 /**
- * The Verfahrensdokumentation below /api/v1/verfahrensdoku (S-902): the document made from the
+ * The Verfahrensdokumentation below /api/v1/verfahrensdoku: the document made from the
  * business's state at each call, its download as Markdown or PDF and the statements only the
  * business can make; for the owner only (`verfahrensdoku:verwalten`), not behind a module
  */

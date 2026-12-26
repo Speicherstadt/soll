@@ -33,8 +33,8 @@ und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
 
 > [!NOTE]
 > Das Image liegt auf Docker Hub (`tristanteu/soll`) und unter `ghcr.io/speicherstadt/soll`, die Änderungen je Version
-> stehen beim [neuesten Release](https://github.com/Speicherstadt/soll/releases/latest). Was bis Soll 1.0
-> noch offen ist, steht in der [Bauliste](BAULISTE.md).
+> stehen beim [neuesten Release](https://github.com/Speicherstadt/soll/releases/latest). Was als
+> Nächstes kommt, steht in der [Roadmap](https://soll.work/roadmap.html).
 
 ## Warum Soll?
 
@@ -195,8 +195,8 @@ in [AGENTS.md](AGENTS.md).
 
 Fehler und Ideen gern als [Issue](https://github.com/Speicherstadt/soll/issues). Programmieren musst du dafür nicht:
 Fehler melden, die Doku korrigieren und neue Versionen testen hilft genauso. Wer mitbauen will, sucht sich eine Aufgabe
-in den offenen Issues oder in der [Bauliste](BAULISTE.md), ein Punkt je Pull Request. Was vor einem Pull Request laufen
-muss und was er enthält, steht unter [Mitwirken](https://soll.work/mitwirken.html).
+im [Board](https://github.com/orgs/Speicherstadt/projects/11) aus, etwa mit dem Label `einstieg`, und
+kommentiert im Issue `/übernehmen`. Was vor einem Pull Request laufen muss und was er enthält, steht unter [Mitwirken](https://soll.work/mitwirken.html).
 
 ---
 

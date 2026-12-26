@@ -18,7 +18,7 @@ export const centAus = (text: string): number | null => {
 };
 
 /**
- * Basis points of a percentage ("25" → 2500, "12,5" → 1250), the unit of the surcharges (S-207), up
+ * Basis points of a percentage ("25" → 2500, "12,5" → 1250), the unit of the surcharges, up
  * to 1000 %; null if it is none
  */
 export const basispunkteAus = (text: string): number | null => {

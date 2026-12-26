@@ -10,7 +10,7 @@ const { version } = JSON.parse(readFileSync("../../package.json", "utf8")) as { 
 
 // The API of the Hono server, reached through Vite under the app's own origin, so the session cookie
 // and Better Auth's origin check see one site (dev: 18200, e2e: 28200; CLAUDE.md, "Working rules");
-// the MCP server beside it (S-607)
+// the MCP server beside it
 const server = `http://127.0.0.1:${process.env.SOLL_API_PORT ?? "18200"}`;
 const api = { "/api": server, "/mcp": server };
 
@@ -18,7 +18,7 @@ const api = { "/api": server, "/mcp": server };
 // default for Vite): a fresh page fetched some 1250 message modules and under parallel e2e tests
 // took longer than a test may run. The build keeps the default, which tree-shakes per message;
 // one module per language would load every text in all six languages on every page (shared chunk
-// 43 KB → 188 KB gzipped). docs/plan.md, "Entscheidungen"; e2e/dev-server.spec.ts.
+// 43 KB → 188 KB gzipped). Checked by e2e/dev-server.spec.ts.
 const paraglideOutput = (development: boolean) =>
   development ? { outputStructure: "locale-modules" as const } : {};
 

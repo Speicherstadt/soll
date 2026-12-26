@@ -22,7 +22,7 @@ export type TagesBefund =
   | RuhezeitBefund;
 
 /**
- * A working day as Heute and the times of a day show it (BAULISTE.md S-304): the person's state now,
+ * A working day as Heute and the times of a day show it: the person's state now,
  * the minutes of the day so far, its findings, and on the running day the next finding ahead.
  */
 export type Tagesstand = {

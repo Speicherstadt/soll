@@ -9,7 +9,7 @@ import { tagVon } from "./werte.ts";
 import { zeitenAus } from "./zeiten.ts";
 
 /*
- * Personio (BAULISTE.md S-704): the file a fetch from its API v2 became (abzug.ts), read into the
+ * Personio: the file a fetch from its API v2 became (abzug.ts), read into the
  * common model. Persons are the persons of the mapping, attendance periods the spans of work,
  * absence periods the absences, all with Personio's ids.
  */

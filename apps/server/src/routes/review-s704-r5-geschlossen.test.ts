@@ -5,7 +5,7 @@ import { pruefen } from "./monat-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
 /*
- * Review S-704, round 5: CLAUDE.md "Never: change a closed month". Existing in Soll (Sandra):
+ * Review, round 5: CLAUDE.md "Never: change a closed month". Existing in Soll (Sandra):
  * 29.9. 18:30–19:00, 30.9. 03:30–06:00 and 1.10. 00:00–00:30 (a shift of its own on 1.10., in
  * October, which is then closed with its Prüfwert). New from Personio: N2 29.9. 01:00–10:00 and
  * N1 30.9. 14:30–15:30. Each alone leaves October as it is, so each working day passes
@@ -25,7 +25,7 @@ const periode = (n: number, start: string, end: string) => ({
   approval: { status: "CONFIRMED" },
 });
 
-describe("review S-704 r5: two working days of one run must not alter a closed month together", () => {
+describe("review r5: two working days of one run must not alter a closed month together", () => {
   it("October closed: the Prüfwert of October still matches after the import", async () => {
     const daten = structuredClone(WEBER_IN_PERSONIO);
     const ersatz = personioErsatz({ clientId: ID, clientSecret: SECRET, daten });

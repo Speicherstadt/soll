@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import weber from "./fixtures/weber-personio.json" with { type: "json" };
 import { personioAbzugText, personioLesen } from "./index.ts";
 
-// Review S-704: a night shift on the last day of the fetch whose break lies after midnight.
+// Review: a night shift on the last day of the fetch whose break lies after midnight.
 // Personio keeps a day as WORK and BREAK periods (n8n-nodes-personio-hr,
-// AttendancePeriodDescription.ts); BAULISTE S-704: "die Pausen werden aus der Arbeit
+// AttendancePeriodDescription.ts); the Personio import: "die Pausen werden aus der Arbeit
 // herausgenommen". The break begins on the next day, outside the period, so neither the fetch
 // (`start.date_time.lte` = bis T23:59:59) nor the reader (begin day in the head's period) keeps it.
 const id = (n: number) => `a1b2c3d4-0000-4000-8000-${String(n).padStart(12, "0")}`;
@@ -33,7 +33,7 @@ const minutenAus = (von: string, bis: string, arbeit: string[], pause: string[])
   return daten.zeiten.reduce((summe, z) => summe + ((z.ende - z.beginn + 1440) % 1440), 0);
 };
 
-describe("review S-704: night shift on the last day of the period", () => {
+describe("review: night shift on the last day of the period", () => {
   it("control: inside the period the break after midnight is taken out", () => {
     expect(
       minutenAus(
@@ -86,7 +86,8 @@ describe("review S-704: night shift on the last day of the period", () => {
       ).daten.zeiten.map((z) => [z.tag, z.beginn, z.ende]);
     expect(lesen("2026-09-01", "2026-09-30")).toEqual([
       ["2026-09-30", 1320, 60],
-      // the piece after the break is a span of its own, on the day it begins (as S-703, S-705)
+      // the piece after the break is a span of its own, on the day it begins (as the Clockodo
+      // import)
       ["2026-10-01", 90, 360],
     ]);
     expect(lesen("2026-10-01", "2026-10-31")).toEqual([["2026-10-01", 480, 720]]);

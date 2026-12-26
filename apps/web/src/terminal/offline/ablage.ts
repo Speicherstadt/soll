@@ -1,7 +1,7 @@
 import type { KioskEintrag } from "./schlange.ts";
 
 /**
- * Where the tablet keeps its key and its queue (S-803): IndexedDB in the browser, a map in the
+ * Where the tablet keeps its key and its queue: IndexedDB in the browser, a map in the
  * tests. The private key is a non-extractable CryptoKey that IndexedDB stores as it is, so its bytes
  * never reach JavaScript; a credential is stored only encrypted to the server.
  */

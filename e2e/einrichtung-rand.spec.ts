@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { ALLE_MODULE, betriebAnlegen, senden } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
-// Edge cases of the setup assistant's own logic (BAULISTE.md S-303): going back and forth, double
+// Edge cases of the setup assistant's own logic: going back and forth, double
 // clicks, a failing last step, and what a form shows after it was sent
 test.use({ locale: "de" });
 const de = messagesOf("de");

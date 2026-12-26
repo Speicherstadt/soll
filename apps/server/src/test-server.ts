@@ -19,21 +19,21 @@ type Optionen = {
   mail?: Mailer | null;
   schichten?: Schichtquelle;
   webVerzeichnis?: string | null;
-  /** The stand-in for Haben the server calls (S-606) */
+  /** The stand-in for Haben the server calls */
   habenFetch?: typeof fetch;
-  /** The stand-in for Clockodo's API an import fetches from (S-703) */
+  /** The stand-in for Clockodo's API an import fetches from */
   clockodoFetch?: (anfrage: Request) => Promise<Response>;
-  /** The stand-in for the push service of messages about the plan (S-503) */
+  /** The stand-in for the push service of messages about the plan */
   push?: PushSenden;
-  /** The stand-in for a Kimai instance an import fetches from (S-705) */
+  /** The stand-in for a Kimai instance an import fetches from */
   kimaiFetch?: (anfrage: Request) => Promise<Response> | Response;
-  /** The stand-in for Personio's API an import fetches from (S-704) */
+  /** The stand-in for Personio's API an import fetches from */
   personioFetch?: (anfrage: Request) => Promise<Response> | Response;
   /** The stand-in for MOCO's API an import fetches from */
   mocoFetch?: (anfrage: Request) => Promise<Response> | Response;
-  /** The stand-ins for Papershift, Planday and Crewmeister, by the host asked (S-706) */
+  /** The stand-ins for Papershift, Planday and Crewmeister, by the host asked */
   schichtplanerFetch?: (anfrage: Request) => Promise<Response> | Response;
-  /** The stand-ins for Toggl Track and Clockify (S-707) */
+  /** The stand-ins for Toggl Track and Clockify */
   togglFetch?: (anfrage: Request) => Promise<Response> | Response;
   clockifyFetch?: (anfrage: Request) => Promise<Response> | Response;
   /** Better Auth rate limit; off in tests unless a test exercises it directly */

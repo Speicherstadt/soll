@@ -70,7 +70,7 @@ const Liste = (props: { zeilen: UebergabeZeile[] }) => (
 );
 
 /**
- * The transfer to Haben (S-606): choose order and days, see each booking's state, hand over what is
+ * The transfer to Haben: choose order and days, see each booking's state, hand over what is
  * still open; the bookings are billed and locked by it
  */
 export const Uebergabe = (props: { projekte: Projekt[] }) => {

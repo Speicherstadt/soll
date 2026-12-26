@@ -1,6 +1,6 @@
 import { type Daten, PFAD as PFADE, type ressourcen } from "../abfragen/schluessel.ts";
 
-/** The DATEV payroll export as the server gives it (S-308, apps/server/src/routes/datev.ts) */
+/** The DATEV payroll export as the server gives it (apps/server/src/routes/datev.ts) */
 
 export type DatevAnsicht = Daten<typeof ressourcen.datev>;
 

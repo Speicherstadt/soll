@@ -17,7 +17,7 @@ const hinweis = (tag: string, eingaben: Partial<UrlaubskontoEingaben> = {}) => {
 };
 
 /*
- * What a notice on leave expiring names (BAULISTE.md S-402; § 7 Abs. 3 BUrlG, EuGH C-684/16, BAG,
+ * What a notice on leave expiring names (§ 7 Abs. 3 BUrlG, EuGH C-684/16, BAG,
  * 19.02.2019, 9 AZR 541/15): every day open on its day, per year, with the day it expires at the end
  * of once the notice is given
  */

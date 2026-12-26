@@ -6,7 +6,7 @@ import * as stundennachweise from "../routes/stundennachweise.ts";
 import type { Operation } from "./dokument.ts";
 import { unter } from "./module.ts";
 
-/** Project time booked (S-602): the stopwatch and the bookings */
+/** Project time booked: the stopwatch and the bookings */
 export const BUCHUNGEN: readonly Operation[] = unter("/api/v1/projektzeit", "Projektzeit", [
   {
     methode: "get",
@@ -51,7 +51,7 @@ export const BUCHUNGEN: readonly Operation[] = unter("/api/v1/projektzeit", "Pro
   },
 ]);
 
-/** The utilisation of a past month (S-604); per person only while the business switched it on */
+/** The utilisation of a past month; per person only while the business switched it on */
 export const AUSLASTUNG: readonly Operation[] = unter("/api/v1/projektzeit", "Projektzeit", [
   {
     methode: "get",
@@ -114,7 +114,7 @@ export const AUSWERTUNG: readonly Operation[] = unter(
   ],
 );
 
-/** The record of hours the customer signs on the phone (S-605) */
+/** The record of hours the customer signs on the phone */
 export const STUNDENNACHWEISE: readonly Operation[] = unter(
   "/api/v1/projektzeit/stundennachweise",
   "Projektzeit",

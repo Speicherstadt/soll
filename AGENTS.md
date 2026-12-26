@@ -17,7 +17,7 @@ die die Änderung berühren.
 
 | Was | Wo |
 | --- | --- |
-| Was als Nächstes gebaut wird, Kriterien, wie der Loop arbeitet | `BAULISTE.md` |
+| Was als Nächstes gebaut wird, was bewusst nicht kommt | [Board](https://github.com/orgs/Speicherstadt/projects/11), `docs/roadmap.md` |
 | Aufbau, Befehle, Datenbank, Konventionen, Quellen | `docs/entwicklung.md` |
 | Aussehen und Verhalten der Oberfläche | `DESIGN.md`, das Mockup in `design/mockup/` (den Bildschirm lesen, bevor er gebaut wird) |
 | Solid 2.0 (vor jedem Solid-Code; das Gedächtnis kennt meist 1.x) | `docs/solid-2.0/MIGRATION.md`, `docs/solid-2.0/CHEATSHEET.md`, die verbotenen Formen in `docs/entwicklung.md`, „Solid 2.0“ |
@@ -42,12 +42,6 @@ Board auf GitHub), `release`, `fehler-eingrenzen` (Ursache eines Fehlers über e
 `vorhaben-klaeren` (einen Plan vor dem Bauen mit der Person durchfragen). Aus diesem Projekt: `checks` (alle
 Prüfungen, auch die gemeinsamen Checks, Doku und Image).
 
-## Der Loop
-
-Die Bauliste abarbeiten, wie `BAULISTE.md` unter „So arbeitet der Loop“ beschreibt: ein Punkt je Pull Request, Tests
-zuerst, unabhängiges Review (`tdd-review`), dann selbst mergen ([Wer mergt was](docs/mitwirken.md#wer-mergt-was)).
-Angefangene Arbeit und Merges ohne Review stehen dort unter „Übergabe“; zuerst lesen.
-
 ## Nie
 
 - Floats für Geld oder Zeit: Dauern in ganzen Minuten, Geld in Cent, Urlaub in halben Tagen.
@@ -67,7 +61,7 @@ Angefangene Arbeit und Merges ohne Review stehen dort unter „Übergabe“; zue
 - Issues und Pull Requests ohne Auftrag anlegen oder kommentieren.
 - Eine Abhängigkeit hinzufügen, ohne zuerst eigenen Code zu versuchen und den Grund je Paket unter
   „## Neue Abhängigkeiten“ im Pull Request zu nennen.
-- `firsttris/haben` aus dem Loop dieses Repositorys ändern; Haben ist eine Quelle zum Lesen und Abschreiben.
+- `firsttris/haben` aus diesem Repository heraus ändern; Haben ist eine Quelle zum Lesen und Abschreiben.
 - Ein Geheimnis außerhalb einer verschlüsselten Spalte speichern.
 - Befehle als root (`sudo`, `pkexec`) ausführen oder umgehen; die führt die Nutzerin oder der Nutzer aus. Ihre
   laufenden Prozesse stoppen.

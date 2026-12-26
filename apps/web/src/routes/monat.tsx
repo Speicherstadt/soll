@@ -25,7 +25,7 @@ import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { ZeitenWechsler } from "../zeiten/ansichtWechsler.tsx";
 
 /**
- * A month that has ended and is not closed yet (a removed month was closed, S-901); one an owner did
+ * A month that has ended and is not closed yet (a removed month was closed); one an owner did
  * not stamp in, as they do not stamp (#141), is nobody's to close
  */
 const offen = (a: MonatAnsicht) =>
@@ -116,7 +116,7 @@ const Inhalt = (props: { ansicht: MonatAnsicht }) => {
 };
 
 /**
- * Monatsabschluss (S-306): the days of a month with Soll and Ist, confirmed by the person and closed
+ * Monatsabschluss: the days of a month with Soll and Ist, confirmed by the person and closed
  * by the owner, the time sheet as PDF and the Prüfwert (design/mockup/Monatsabschluss.dc.html)
  */
 const MonatSeite = () => {

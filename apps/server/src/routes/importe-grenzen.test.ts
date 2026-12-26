@@ -13,7 +13,7 @@ import { json } from "./projektzeit-testhilfen.ts";
 const KOPF = "Typ;Kennung;Person;Datum;Beginn;Ende;Pause;Bis;Art;Kunde;Name;Nummer";
 const csv = (...zeilen: string[]) => [KOPF, ...zeilen, ""].join("\r\n");
 
-describe("imports: closed months, Prüfwert and two at once (S-701)", () => {
+describe("imports: closed months, Prüfwert and two at once", () => {
   it("closes no month as taken over when nothing of it was taken over", async () => {
     const { weber, sandra, max } = await weberZumUmzug();
     // Sandra's 1 September is recorded in Soll already (entered by the owner)

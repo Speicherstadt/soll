@@ -1,5 +1,5 @@
 /**
- * The roles of a business (BAULISTE.md S-106) and what each may do in Soll. Better Auth stores the
+ * The roles of a business and what each may do in Soll. Better Auth stores the
  * role at the member; the rights are checked here, on the server, for every route.
  */
 export const ROLLEN = [
@@ -66,43 +66,43 @@ const RECHTE_JE_ROLLE: Record<Rolle, readonly Recht[]> = {
     "zeiten:alle",
     "zeiten:korrigieren",
     "modelle:zuordnen",
-    // the business confirms and closes a month: the owner, who answers for the records (S-306)
+    // the business confirms and closes a month: the owner, who answers for the records
     "monat:abschliessen",
-    // S-401: approves leave, sees sickness (it pays it, § 3 EntgFG) and sets when a certificate is due
+    // approves leave, sees sickness (it pays it, § 3 EntgFG) and sets when a certificate is due
     "abwesenheiten:freigeben",
     "abwesenheiten:gesundheit",
     "abwesenheiten:einstellen",
-    // S-402: changes the accounts by hand (start, payout, correction) and records the notice on
+    // changes the accounts by hand (start, payout, correction) and records the notice on
     // leave expiring, which is the employer's duty (§ 7 Abs. 3 BUrlG, BAG 9 AZR 541/15)
     "konten:pflegen",
-    // customers, orders, activities and hourly rates (S-601)
+    // customers, orders, activities and hourly rates
     "projekte:lesen",
     "projekte:verwalten",
-    // the times of the reminders hold for the whole business (S-307)
+    // the times of the reminders hold for the whole business
     "erinnerungen:regeln",
     "plan:lesen",
     "plan:planen",
     // birth date, Mutterschutz and the like are the employer's records, read and kept by the owner;
-    // whoever plans sees only the findings they lead to (Art. 5 Abs. 1 lit. c, Art. 9 DSGVO; S-502)
+    // whoever plans sees only the findings they lead to (Art. 5 Abs. 1 lit. c, Art. 9 DSGVO)
     "personen:angaben",
-    // pairs and revokes terminals, issues QR codes (S-801): the owner, who also sets the PINs
+    // pairs and revokes terminals, issues QR codes: the owner, who also sets the PINs
     "terminal:verwalten",
-    // the DATEV payroll export: mapping and file (S-308)
+    // the DATEV payroll export: mapping and file
     "lohn:datev",
-    // personal access tokens for the REST API and MCP, with the rights of one's role (S-607)
+    // personal access tokens for the REST API and MCP, with the rights of one's role
     "api:zugang",
     // the business answers an Art. 15 request, also of someone who left and has no access any more;
     // the Auskunft holds health data, which only the owner and payroll see (R-31)
     "auskunft:erteilen",
-    // the Verfahrensdokumentation: the business answers for its procedure (GoBD Rz. 151 ff., S-902)
+    // the Verfahrensdokumentation: the business answers for its procedure (GoBD Rz. 151 ff.)
     "verfahrensdoku:verwalten",
-    // imports from other tools write times, absences and closings of everyone (S-701): the owner,
+    // imports from other tools write times, absences and closings of everyone: the owner,
     // who answers for the records and closes the months
     "umzug:importieren",
   ],
   // the member list with e-mail addresses: for managing people, payroll and the works council
-  // (BetrVG § 80 Abs. 2); employees and external staff see their own data (docs/plan.md)
-  // planners correct times with a reason (docs/plan.md, "Änderungen an Stempelungen")
+  // (BetrVG § 80 Abs. 2); employees and external staff see their own data
+  // planners correct times with a reason
   planer: [
     "betrieb:lesen",
     "mitglieder:lesen",
@@ -112,17 +112,17 @@ const RECHTE_JE_ROLLE: Record<Rolle, readonly Recht[]> = {
     "zeiten:korrigieren",
     // planners approve leave for the plan, but see sickness only as "abwesend" (Art. 9 DSGVO)
     "abwesenheiten:freigeben",
-    // the office keeps customers, orders and rates (docs/plan.md, "Wer Stundensätze sieht")
+    // the office keeps customers, orders and rates
     "projekte:lesen",
     "projekte:verwalten",
-    // the draft of the plan is for owner and planner until it is published (S-501, S-503)
+    // the draft of the plan is for owner and planner until it is published
     "plan:lesen",
     "plan:planen",
     "api:zugang",
   ],
-  // everyone who works for the business stamps, and sees and corrects their own times (S-304);
-  // whoever books project time reads the orders and activities, without rates and money (S-601);
-  // the plan they read once it is published (S-503)
+  // everyone who works for the business stamps, and sees and corrects their own times;
+  // whoever books project time reads the orders and activities, without rates and money;
+  // the plan they read once it is published
   mitarbeiter: ["betrieb:lesen", "stempeln", "projekte:lesen", "plan:lesen", "api:zugang"],
   // wages in the working-time models: for the owner and payroll only (Art. 5 Abs. 1 lit. c DSGVO)
   // payroll sees sickness: continued pay and the eAU go through its program (§ 109 SGB IV)
@@ -135,7 +135,7 @@ const RECHTE_JE_ROLLE: Record<Rolle, readonly Recht[]> = {
     "abwesenheiten:gesundheit",
     "projekte:lesen",
     "plan:lesen",
-    // the payroll office chooses the wage types with the business and takes the file (S-308)
+    // the payroll office chooses the wage types with the business and takes the file
     "lohn:datev",
     "api:zugang",
   ],
@@ -148,11 +148,11 @@ const RECHTE_JE_ROLLE: Record<Rolle, readonly Recht[]> = {
     "api:zugang",
   ],
   extern: ["betrieb:lesen", "projekte:lesen", "api:zugang"],
-  // the terminal checks PINs and nothing else (S-801); a device has no tokens (S-607)
+  // the terminal checks PINs and nothing else; a device has no tokens
   geraet: ["pin:pruefen"],
 };
 
-/** The rights of one role, for the Verfahrensdokumentation (S-902) */
+/** The rights of one role, for the Verfahrensdokumentation */
 export const rechteDerRolle = (rolle: Rolle): readonly Recht[] => RECHTE_JE_ROLLE[rolle];
 
 export const istRolle = (wert: unknown): wert is Rolle => ROLLEN.includes(wert as Rolle);
@@ -171,7 +171,7 @@ export const nurInhaber = (rolle: string): boolean =>
 export const darf = (rolle: string, recht: Recht): boolean =>
   rollenVon(rolle).some((teil) => istRolle(teil) && RECHTE_JE_ROLLE[teil].includes(recht));
 
-/** Roles whoever may invite but is no owner may give; the owner gives all of them (S-106) */
+/** Roles whoever may invite but is no owner may give; the owner gives all of them */
 const PLANER_DARF: readonly string[] = ["mitarbeiter", "extern"];
 
 /** Whether someone may invite people with a role, and change people to it who have such a role */
@@ -181,7 +181,7 @@ export const darfEinladen = (rolleDesAufrufers: string, rolle: string): boolean 
 
 /**
  * Roles of people who work for the business: while one of them is a member, working time cannot be
- * switched off (docs/plan.md, "Module"). The owner alone, external staff and devices are not.
+ * switched off. The owner alone, external staff and devices are not.
  */
 export const BESCHAEFTIGT: readonly Rolle[] = ["planer", "mitarbeiter", "lohnbuero", "betriebsrat"];
 

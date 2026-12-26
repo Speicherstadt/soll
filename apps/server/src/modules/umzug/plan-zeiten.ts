@@ -12,10 +12,10 @@ import type { ImportZeit } from "@soll/import";
 import type { NeueStempelung, PlanGrund, Stand } from "./plan-typen.ts";
 
 /*
- * A span of work of another tool as stamps of Soll (BAULISTE.md S-701): Kommen at the begin, Gehen
- * at the end, a break in the middle of the span as in the plan (S-502), all on whole minutes of a
+ * A span of work of another tool as stamps of Soll: Kommen at the begin, Gehen
+ * at the end, a break in the middle of the span as in the plan, all on whole minutes of a
  * clock in Berlin. The tool keeps no instants of a break, so the middle is the honest place. The
- * spans of one person that form a shift are taken or refused together (review S-704).
+ * spans of one person that form a shift are taken or refused together (review).
  */
 
 const MINUTE = 60_000;
@@ -101,7 +101,7 @@ const spanneGrund = (
 /**
  * The working day of each span by Soll's own month content: `stempeltage` over the person's stamps
  * there already and those of the spans to take, so a span that continues a shift (one already in
- * Soll included) is filed under the day that shift began (CLAUDE.md, "Time"; review S-704)
+ * Soll included) is filed under the day that shift began (CLAUDE.md, "Time"; review)
  */
 const arbeitstageVon = (teile: readonly Teil[], vorhanden: readonly Stempelung[]) => {
   const tage = stempeltage(
@@ -121,7 +121,7 @@ const arbeitstageVon = (teile: readonly Teil[], vorhanden: readonly Stempelung[]
  * `aenderungGesperrt`), for all their stamps with those the run already takes on earlier days
  * (`genommen`), so a shift is never taken by halves, two days that each alone leave a closed month
  * as it was cannot change it together, and the import refuses what Soll would refuse by hand and
- * nothing more (CLAUDE.md: never change a closed month; GoBD Rz. 107 ff.; review S-704 round 5)
+ * nothing more (CLAUDE.md: never change a closed month; GoBD Rz. 107 ff.; review round 5)
  */
 const tagPlanen = (
   tag: Tag,
@@ -189,7 +189,7 @@ const runde = (
 
 /**
  * The plan of the new spans of one person, by span: each first on its own in the order of the file
- * (the future, an overlap; of two overlapping spans the earlier in the file stays, review 2 S-705),
+ * (the future, an overlap; of two overlapping spans the earlier in the file stays, review 2),
  * then the rest by working day
  */
 export const zeitenEinerPerson = (
@@ -222,7 +222,7 @@ export const zeitenEinerPerson = (
   const genommeneStempel: Stempelung[] = [];
   const vorhanden = stand.stempelVon(nutzerId);
   // a span taken later can free a refused one (it cuts the shift elsewhere), so the refused are
-  // asked again as long as the run takes something (review S-704 round 5)
+  // asked again as long as the run takes something (review round 5)
   const entscheiden = (offen: readonly Teil[]): void => {
     const vorher = genommeneStempel.length;
     runde(offen, nutzerId, stand, vorhanden, plaene, genommeneSpannen, genommeneStempel);

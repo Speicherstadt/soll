@@ -4,7 +4,7 @@ export type Zelle = { zeile: number; spalte: number };
 const begrenzt = (wert: number, anzahl: number) => Math.min(Math.max(wert, 0), anzahl - 1);
 
 /**
- * Where the target of a shift picked up with the keyboard goes for a key (S-501, drag and drop
+ * Where the target of a shift picked up with the keyboard goes for a key (drag and drop
  * without a mouse): up and down between people, left and right between days (mirrored in
  * right-to-left text, so "next day" follows the reading order), Home and End to Monday and Sunday.
  * It stops at the edges instead of wrapping, so a person never lands on the wrong week's day.

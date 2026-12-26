@@ -33,7 +33,7 @@ export type NachtSonntagGrenzen = {
 };
 
 /**
- * The limits per rule version (docs/plan.md, Entscheidungen, "Regeln"): a reform adds a version and
+ * The limits per rule version: a reform adds a version and
  * leaves this one for the days before it. Text of §§ 2, 6, 9 to 11 ArbZG on
  * gesetze-im-internet.de/arbzg/, as of 20.11.2026.
  */

@@ -1,7 +1,7 @@
 import type { Tag } from "../kalender/tag.ts";
 
 /**
- * Yearly values with their period of validity (BAULISTE.md S-104). `von` and `bis` are Berlin
+ * Yearly values with their period of validity. `von` and `bis` are Berlin
  * calendar days, both included; `bis: null` only where the law has no end date (rule versions). An
  * amount ends with its year, so a year without an entry is "nicht hinterlegt" and never inherits the
  * value of the year before (CLAUDE.md, "Never"). Each value names its source; law before secondary

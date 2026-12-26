@@ -10,7 +10,7 @@ import { Fehler } from "../rahmen/karte.tsx";
 const MODELL_AENDERT = [alle(PFAD.personen), alle(PFAD.tag), alle(PFAD.monat)];
 
 /**
- * The working-time model of a person from today on, for the owner (S-304): the target of each day
+ * The working-time model of a person from today on, for the owner: the target of each day
  * comes from it; without one it is "nicht hinterlegt"
  */
 export const ModellWahl = (props: { nutzerId: string; modellId: string | null }) => {

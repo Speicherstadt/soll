@@ -4,7 +4,7 @@ import type { Operation } from "./dokument.ts";
 
 const PFAD = "/api/v1/importe";
 
-/** Imports from other tools (S-701, S-702, S-705): for the owner, in no module */
+/** Imports from other tools: for the owner, in no module */
 export const IMPORTE: readonly Operation[] = [
   {
     methode: "get",

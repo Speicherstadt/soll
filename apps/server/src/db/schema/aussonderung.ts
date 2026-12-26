@@ -1,13 +1,13 @@
 import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-/* The record of each removal after the retention period (S-901); re-exported by ../schema.ts */
+/* The record of each removal after the retention period; re-exported by ../schema.ts */
 
 /**
- * A closed month of one person whose content was removed once its retention period ended
- * (docs/plan.md, "Aufbewahrung je Monatsabschluss"). The row is itself a link in the audit chain, so
- * the removal shows there; it keeps no content of the month, only which month it was, which closing
- * (`abschluss_id`, so the check page still recognises the person's Prüfwert), the years of the
- * period and the count of rows and stored contents removed. The month stays locked.
+ * A closed month of one person whose content was removed once its retention period ended. The row
+ * is itself a link in the audit chain, so the removal shows there; it keeps no content of the
+ * month, only which month it was, which closing (`abschluss_id`, so the check page still recognises
+ * the person's Prüfwert), the years of the period and the count of rows and stored contents
+ * removed. The month stays locked.
  */
 export const aussonderungen = sqliteTable(
   "aussonderungen",

@@ -22,7 +22,7 @@ import { type AnpassungZeile, anpassungenVon, ausgesondertAb, hinweiseVon } from
 import { type Urlaubsbeginn, urlaubsbeginnVon } from "./stichtag.ts";
 
 /*
- * The leave account of a person (S-402, R-23): from the year Soll knows the leave from, each year's
+ * The leave account of a person (R-23): from the year Soll knows the leave from, each year's
  * leave, the approved leave, the changes by hand and the notices on leave expiring, as
  * `urlaubskonto` takes them.
  */
@@ -46,7 +46,7 @@ export type UrlaubsGrundlage = {
   ok: true;
   /** the first year of the account: of the leave brought in (`urlaub_start`), else of joining */
   startJahr: number;
-  /** the first day the account holds: 1 January of `startJahr`, or the cut-off date (S-708) */
+  /** the first day the account holds: 1 January of `startJahr`, or the cut-off date */
   beginn: Tag;
   /** the day the person joined, as Soll knows it (`beschaeftigungVon`) */
   eintritt: Tag;
@@ -73,7 +73,7 @@ const abStichtag = (eingaben: UrlaubskontoEingaben, beginn: Urlaubsbeginn) => {
 /**
  * The leave of each year from `start` to this one; Teilurlaub under § 5 Abs. 1 Buchst. a BUrlG is
  * carried into the whole next year, as if the person asked for it (§ 7 Abs. 3 Satz 4 BUrlG): Soll
- * does not know the request and takes the reading better for the person (docs/plan.md)
+ * does not know the request and takes the reading better for the person
  */
 const jahreVon = (grundlagen: SollGrundlagen, start: number, bis: number): Urlaubsjahr[] | null => {
   const jahre: Urlaubsjahr[] = [];
@@ -163,7 +163,7 @@ export const urlaubsGrundlage = (
       genommen: genommen.filter((g) => g.tag <= heute),
       anpassungen: urlaubsAnpassungen(anpassungen),
       hinweise: hinweise.map((h) => h.tag as Tag),
-      // a notice makes expire only what it named (review S-708; EuGH C-684/16)
+      // a notice makes expire only what it named (review; EuGH C-684/16)
       benannt: hinweise.map((h) => ({ tag: h.tag as Tag, posten: h.inhalt })),
       heute,
     },

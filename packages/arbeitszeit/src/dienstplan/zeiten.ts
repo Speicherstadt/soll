@@ -8,10 +8,10 @@ const MINUTE = 60_000;
 
 /**
  * The instants of a shift typed as a day and two times on the Berlin clock. An end at or before the
- * beginning lies on the next day: the shift belongs to the day it begins on (docs/plan.md, "Schicht
- * und Arbeitstag"). A time the clocks skip in March does not exist and gives null, as does an end
- * equal to the beginning (no shift, or one of 24 hours, which § 3 ArbZG never allows); of the hour
- * that comes twice in October the first counts, as when a time is typed for a stamp.
+ * beginning lies on the next day: the shift belongs to the day it begins on. A time the clocks skip
+ * in March does not exist and gives null, as does an end equal to the beginning (no shift, or one
+ * of 24 hours, which § 3 ArbZG never allows); of the hour that comes twice in October the first
+ * counts, as when a time is typed for a stamp.
  */
 export const schichtZeiten = (
   tag: Tag,

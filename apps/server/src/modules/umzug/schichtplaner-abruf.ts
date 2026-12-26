@@ -3,7 +3,7 @@ import { type KimaiFehler, statusFehler } from "./kimai-abruf.ts";
 import type { Holen } from "./kimai-holen.ts";
 
 /*
- * What the fetches from the shift planners share (BAULISTE.md S-706: Papershift, Planday,
+ * What the fetches from the shift planners share (Papershift, Planday,
  * Crewmeister): requests one after the other at an address of the tool (never one the owner
  * types), a JSON body or why there is none, and lists page by page until the tool says there are
  * no more. The access goes with this one fetch and is kept nowhere; an error names its reason and
@@ -21,7 +21,7 @@ export const SCHICHTPLANER_ADRESSEN = {
 export type SchichtplanerAdressen = { [K in keyof typeof SCHICHTPLANER_ADRESSEN]: string };
 export type SchichtplanerDeps = { holen: Holen; adressen: SchichtplanerAdressen };
 
-/** The reasons of Kimai's fetch (S-705); an address the owner typed is never one */
+/** The reasons of Kimai's fetch; an address the owner typed is never one */
 export type SchichtplanerFehler = KimaiFehler;
 export type Ergebnis<T> = { ok: true; wert: T } | ({ ok: false } & SchichtplanerFehler);
 

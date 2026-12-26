@@ -244,7 +244,7 @@ export const TageTabelle = (props: { zeilen: Zeile[]; nutzerId: string }) => {
   );
 };
 
-/** The counter-entries to closed months entered in this month (S-306) */
+/** The counter-entries to closed months entered in this month */
 export const Gegeneintraege = (props: { eintraege: Gegeneintrag[] }) => {
   const id = createUniqueId();
   return (

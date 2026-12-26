@@ -4,9 +4,9 @@ import type { Meldung, TauschArt, Zeitraum } from "./meldungen.ts";
 import { TAUSCH_TEXTE } from "./tauschtexte.ts";
 
 /*
- * The texts of the plan outside the app (S-503): the notifications in the language of each device
+ * The texts of the plan outside the app: the notifications in the language of each device
  * (the mail German, as every mail of Soll) and the words of the calendar feed in the language the
- * app had when the feed was issued. The six languages of the app (docs/plan.md, "Sprachen").
+ * app had when the feed was issued. The six languages of the app.
  */
 
 export type Werte = { kw: number; datum: string; zeit: string };
@@ -157,7 +157,7 @@ export const meldungZiel = (meldung: Meldung): string =>
 /**
  * The tag of the notification on the device, which replaces an earlier one with the same tag: one
  * per shift for its changes, so a later change replaces the earlier of the same shift and never the
- * message about another; one per week and site for a publication (review of S-503)
+ * message about another; one per week and site for a publication (review)
  */
 export const meldungTag = (meldung: Meldung): string =>
   meldung.art === "veroeffentlicht"

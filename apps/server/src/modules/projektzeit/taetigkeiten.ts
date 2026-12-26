@@ -148,7 +148,7 @@ export const taetigkeitAendern = (
   );
 };
 
-/** Whether a booking names the activity (S-602) */
+/** Whether a booking names the activity */
 const gebucht = (db: Db, betriebId: string, taetigkeitId: string): boolean =>
   db
     .select({ id: projektzeiten.buchungId })

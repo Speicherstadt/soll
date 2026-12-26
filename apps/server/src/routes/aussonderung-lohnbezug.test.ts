@@ -1,5 +1,5 @@
 /**
- * S-901: October (monthly wage, 2 years) is removed while September (hourly wage,
+ * October (monthly wage, 2 years) is removed while September (hourly wage,
  * 8 years) is kept; what October's removal must not take from September, and whether October,
  * from which payroll posts hours through a counter-entry, is kept as a voucher.
  */
@@ -80,7 +80,7 @@ const mitStundenlohnImSeptember = (gegeneintrag: boolean) =>
     w.server.stelleUhr(JETZT);
   });
 
-describe("September (8 years) kept, October (2 years) removed (S-901)", () => {
+describe("September (8 years) kept, October (2 years) removed", () => {
   it("keeps the correction history of a September shift for September's 8 years", async () => {
     const { server } = await mitStundenlohnImSeptember(false);
     const { ausgesondert } = aussondern(server.db, server.schreibDb, NEUJAHR_2029);

@@ -10,7 +10,7 @@ import {
   tablet,
 } from "./terminal-testhilfen.ts";
 
-describe("pairing a terminal (S-801)", () => {
+describe("pairing a terminal", () => {
   it("trades a code of the owner once for a device token", async () => {
     const server = neuerServer();
     const { inhaber } = await betriebMitTerminal(server);

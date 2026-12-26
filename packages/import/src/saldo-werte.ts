@@ -1,5 +1,5 @@
 /*
- * The balances on a cut-off date as old tools and spreadsheets write them (BAULISTE.md S-708):
+ * The balances on a cut-off date as old tools and spreadsheets write them:
  * overtime as hours and minutes with a sign (`-12:30`, `+3:05`) or as decimal hours (`7,5`, `-0.25`),
  * leave as days in steps of a half (`8`, `8,5`). Read with whole numbers only, never a float
  * (CLAUDE.md, "Never"); a value that is no whole number of minutes or half days is null, never a

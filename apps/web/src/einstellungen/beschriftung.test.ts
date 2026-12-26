@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 /*
  * A button whose name is longer than its text (with the person or terminal it acts on) must hold
  * its visible text, or a voice user who says what they see cannot press it (WCAG 2.5.3, axe
- * "label-content-name-mismatch"). The terminal's settings in every language (S-801).
+ * "label-content-name-mismatch"). The terminal's settings in every language.
  */
 const PAARE: readonly [sichtbar: string, name: string][] = [
   ["terminal_pin_setzen", "terminal_pin_setzen_name"],

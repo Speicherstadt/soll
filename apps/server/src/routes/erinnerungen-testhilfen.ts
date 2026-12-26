@@ -1,4 +1,4 @@
-/** Café Elbblick with a push service and an SMTP server stood in, for the tests of S-307 */
+/** Café Elbblick with a push service and an SMTP server stood in, for the tests of the reminders */
 import { erinnerungsLauf, type LaufDeps, vapidKontakt } from "../modules/erinnerungen/index.ts";
 import { pushDienstErsatz, testAbo } from "../modules/erinnerungen/push-test.ts";
 import { smtpMailer } from "../modules/mail/index.ts";

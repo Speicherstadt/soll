@@ -14,12 +14,12 @@ import { koerper, kontextVon } from "./stempel-antwort.ts";
 /** The language of the feed's words: the app's language when it is issued */
 export const kalenderSchema = z.object({ sprache: z.enum(SPRACHEN).default("de") }).strict();
 
-/** Where the feed of a token is read: below /api/v1/ics, outside the session (S-503) */
+/** Where the feed of a token is read: below /api/v1/ics, outside the session */
 export const feedPfad = (url: string, token: string) => `${url}/api/v1/ics/${token}.ics`;
 
 /**
- * The caller's own calendar feed, below /api/v1/dienstplan/kalender (S-503): everyone who reads the
- * plan; issued and revoked only with a session, as a token never makes another (S-607). The link
+ * The caller's own calendar feed, below /api/v1/dienstplan/kalender: everyone who reads the
+ * plan; issued and revoked only with a session, as a token never makes another. The link
  * with the token is in the answer to issuing it only.
  */
 export const kalenderRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number, url: string) =>
@@ -44,7 +44,7 @@ export const kalenderRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
     );
 
 /**
- * The feed itself, for a calendar app without a session: the token is the only key (S-503). Read
+ * The feed itself, for a calendar app without a session: the token is the only key. Read
  * only; not cached by anyone in between, and kept out of the log (log.ts) and of referrers.
  */
 export const feedRouten = (db: Db, jetzt: () => number) =>

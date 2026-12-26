@@ -1,5 +1,5 @@
 /*
- * Gesetzeswächter (BAULISTE.md S-906): fetches the norms Soll relies on from gesetze-im-internet.de,
+ * Gesetzeswächter: fetches the norms Soll relies on from gesetze-im-internet.de,
  * compares the SHA-256 of their normalised text with scripts/gesetze/normen.json, looks for missing
  * yearly values and writes a report. Runs weekly in .github/workflows/gesetze.yml; after
  * firsttris/haben, scripts/jahreswerte/pruefen.ts.

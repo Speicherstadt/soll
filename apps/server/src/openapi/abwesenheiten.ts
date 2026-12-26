@@ -9,7 +9,7 @@ const bereich = "Abwesenheiten";
 type Kurz = Omit<Operation, "bereich" | "pfad"> & { pfad: string };
 
 /**
- * Absences in the module working time (S-401): requests, sickness, decisions and the certificate;
+ * Absences in the module working time: requests, sickness, decisions and the certificate;
  * who sees the kind of another person's absence follows docs/abwesenheiten.md ("Wer sieht krank")
  */
 export const ABWESENHEITEN: readonly Operation[] = (
@@ -92,7 +92,7 @@ export const ABWESENHEITEN: readonly Operation[] = (
 const KONTEN = "/api/v1/arbeitszeit/konten";
 
 /**
- * The accounts of a person (S-402): leave with carry-over and expiry, overtime, the changes by hand
+ * The accounts of a person: leave with carry-over and expiry, overtime, the changes by hand
  * and the notices on leave expiring
  */
 export const KONTEN_OPERATIONEN: readonly Operation[] = (

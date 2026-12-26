@@ -25,7 +25,7 @@ const SPALTE = {
 
 export type Betrieb = typeof betriebe.$inferSelect;
 
-/** The business row for a new organization, with working time switched on (docs/plan.md) */
+/** The business row for a new organization, with working time switched on */
 export const betriebAnlegen = (schreibDb: SchreibDb, kontext: Kontext, name: string): Betrieb =>
   schreiben(schreibDb, kontext, (s) =>
     s.einfuegen("betriebe", { betriebId: kontext.betriebId, name, angelegtAm: kontext.jetzt }),
@@ -45,7 +45,7 @@ export const modulAktiv = (db: Db, betriebId: string, modul: Modul): boolean => 
   return betrieb ? betrieb[SPALTE[modul]] : false;
 };
 
-/** The businesses that use a module, for the reminder loop (S-307) */
+/** The businesses that use a module, for the reminder loop */
 export const betriebeMitModul = (db: Db, modul: Modul): string[] =>
   db
     .select({ betriebId: betriebe.betriebId })
@@ -74,7 +74,7 @@ const mitArbeitszeit = (
 /**
  * Switches working time back on once the business has employees, whichever way they came (an
  * invitation, a change of role): the duty to record holds for them (BAG 1 ABR 22/21, § 3 Abs. 2
- * Nr. 1 ArbSchG). Called after every change of membership; the owner is told why (S-603).
+ * Nr. 1 ArbSchG). Called after every change of membership; the owner is told why.
  */
 export const arbeitszeitPflichtWahren = (db: Db, schreibDb: SchreibDb, kontext: Kontext): void => {
   const betrieb = betriebLesen(db, kontext.betriebId);
@@ -97,7 +97,7 @@ export const arbeitszeitPflichtWahren = (db: Db, schreibDb: SchreibDb, kontext: 
   );
 };
 
-/** What Soll tells the owner about a change it made itself: working time switched on (S-603) */
+/** What Soll tells the owner about a change it made itself: working time switched on */
 export type Hinweis = { art: "arbeitszeit_eingeschaltet"; am: number };
 
 export const hinweisVon = (betrieb: Betrieb): Hinweis | null =>
@@ -156,7 +156,7 @@ export type EinrichtenErgebnis =
   | { ok: false; grund: "arbeitszeit_pflicht" | "kein_betrieb" };
 
 /**
- * The first step of the setup: name, Land and the modules the four questions switch (S-303), in one
+ * The first step of the setup: name, Land and the modules the four questions switch, in one
  * write. "No employees" cannot switch working time off while the business has employees.
  */
 export const betriebEinrichten = (
@@ -237,7 +237,7 @@ export {
   pruefeinstellungenSetzen,
   pruefeinstellungenVon,
 } from "./pruefung.ts";
-/** From which day of a sickness the business wants the certificate (§ 5 Abs. 1 EntgFG, S-401) */
+/** From which day of a sickness the business wants the certificate (§ 5 Abs. 1 EntgFG) */
 export const bescheinigungAbTagSetzen = (
   schreibDb: SchreibDb,
   kontext: Kontext,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { nummernLuecken, offlineZeitpunkt, stempelNachricht } from "./offline.ts";
 
-describe("stempelNachricht (S-305)", () => {
+describe("stempelNachricht", () => {
   const eintrag = {
     geraetId: "6f1c2a1e-6d4f-4c7e-9a43-2c1f0e9b7d10",
     nummer: 3,
@@ -40,7 +40,7 @@ describe("stempelNachricht (S-305)", () => {
   });
 });
 
-describe("nummernLuecken (S-305)", () => {
+describe("nummernLuecken", () => {
   it("has no gap for 1 to n in any order, nor for nothing", () => {
     expect(nummernLuecken([])).toEqual([]);
     expect(nummernLuecken([1])).toEqual([]);
@@ -72,7 +72,7 @@ describe("nummernLuecken (S-305)", () => {
   });
 });
 
-describe("offlineZeitpunkt (S-305)", () => {
+describe("offlineZeitpunkt", () => {
   const um = (zeit: string) => Date.parse(`2026-11-20T${zeit}+01:00`);
 
   it("takes the device's time when its clock matches the server's", () => {

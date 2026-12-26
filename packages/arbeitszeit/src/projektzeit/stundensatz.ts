@@ -1,5 +1,5 @@
 /**
- * The hourly rate of a booking of project time (BAULISTE.md S-601, docs/projektzeit.md). A rate names
+ * The hourly rate of a booking of project time (docs/projektzeit.md). A rate names
  * any of activity, order (project), customer and person; one that names an order names no customer,
  * since the order belongs to one. The most specific fitting rate wins, in the order of the rate scores
  * of Kimai (kimai/kimai b4ac77a, src/Entity/ActivityRate.php 5, ProjectRate.php 3, CustomerRate.php 1,

@@ -8,9 +8,9 @@ import { projekteLesen } from "./projekte.ts";
 import { taetigkeitenLesen } from "./taetigkeiten.ts";
 
 /*
- * Customers and orders taken over from another tool (S-701), and bookings made from the project and
- * activity of a time in a spreadsheet (S-702), written by an import in its one transaction with the
- * import, the tool and their id there (`extern_quelle`, `extern_id`, S-601).
+ * Customers and orders taken over from another tool, and bookings made from the project and
+ * activity of a time in a spreadsheet, written by an import in its one transaction with the
+ * import, the tool and their id there (`extern_quelle`, `extern_id`).
  */
 
 export type Herkunft = { importId: string; quelle: string };
@@ -45,7 +45,7 @@ export const kundenUebernehmen = (
 export type UebernommeneTaetigkeit = { taetigkeitId: string; name: string; externId: string };
 
 /**
- * Activities from another tool (services in Clockodo, S-703), not billed: whether a service was
+ * Activities from another tool (services in Clockodo), not billed: whether a service was
  * billed in Clockodo is decided per customer and project there, so the owner sets it here
  */
 export const taetigkeitenUebernehmen = (
@@ -87,7 +87,7 @@ export const projekteUebernehmen = (
     });
 };
 
-/** A booking of a span of work taken over: on the working day of its time (S-702) */
+/** A booking of a span of work taken over: on the working day of its time */
 export type UebernommeneBuchung = {
   nutzerId: string;
   projektId: string | null;
@@ -152,7 +152,7 @@ export type BuchbareTaetigkeit = { taetigkeitId: string; name: string; fest: boo
 
 /**
  * What a booking may be on now: orders whose customer and they are not archived, and activities not
- * archived (`bezugPruefen`, S-601)
+ * archived (`bezugPruefen`)
  */
 export const buchbar = (
   db: Db,

@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { t } from "./kiosk.ts";
 
 /**
- * Whether the tablet registered the key of its offline queue (IndexedDB "soll-kiosk", S-803); the
+ * Whether the tablet registered the key of its offline queue (IndexedDB "soll-kiosk"); the
  * database is opened only once the kiosk made it, as opening creates an empty one
  */
 const schluesselAngemeldet = (tablet: Page) =>

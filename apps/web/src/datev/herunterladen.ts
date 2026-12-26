@@ -16,7 +16,7 @@ export const ohneModellAus = (kopf: string | null): string[] =>
 
 /**
  * Fetches the file of a month and hands it to the browser as a download; a month that cannot be
- * exported comes back with what is "nicht hinterlegt" (S-308)
+ * exported comes back with what is "nicht hinterlegt"
  */
 export const herunterladen = async (monat: string, ziel: Ziel): Promise<Ergebnis> => {
   let antwort: Response;

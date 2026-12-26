@@ -74,7 +74,7 @@ const Werte = <W extends { abrechenbarProzent: number | null }>(props: {
   </div>
 );
 
-/** A month's utilisation (S-604): the stamped time and what of it is booked */
+/** A month's utilisation: the stamped time and what of it is booked */
 export const AuslastungWerte = (props: { werte: Auslastung }) => (
   <Werte
     name={m.auslastung_anwesend()}

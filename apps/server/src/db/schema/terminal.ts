@@ -1,17 +1,17 @@
 import { isNull } from "drizzle-orm";
 import { integer, primaryKey, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-/* The tables of the terminal (S-801, S-802); re-exported by ../schema.ts */
+/* The tables of the terminal; re-exported by ../schema.ts */
 
 /**
- * A tablet in kiosk mode (S-801). The owner creates it with a pairing code (`kopplung_hash`, valid
+ * A tablet in kiosk mode. The owner creates it with a pairing code (`kopplung_hash`, valid
  * until `kopplung_bis`, used once); the tablet trades the code for its device token
  * (`token_hash`). Both are random values kept only as SHA-256. A revoked terminal
  * (`widerrufen_am`) is refused. Wrong PINs and QR codes (`fehlversuche`) lock it until
  * `gesperrt_bis`, each lock (`sperren`) longer than the last; both count per calendar day
  * (`fehler_tag`, Europe/Berlin), and a person recognised lifts nothing. `schluessel` is the public
  * half of the tablet's non-extractable ECDSA P-256 key (JWK, canonical JSON of kty, crv, x and y),
- * against which the server checks the entries of its offline queue (S-803); set once per pairing.
+ * against which the server checks the entries of its offline queue; set once per pairing.
  */
 export const terminals = sqliteTable(
   "terminals",
@@ -36,7 +36,7 @@ export const terminals = sqliteTable(
 );
 
 /**
- * A person's QR code for the terminal (S-801): a random token, kept only as SHA-256; issuing a new
+ * A person's QR code for the terminal: a random token, kept only as SHA-256; issuing a new
  * one replaces the old, removing the row revokes it
  */
 export const ausweise = sqliteTable(
@@ -52,7 +52,7 @@ export const ausweise = sqliteTable(
 );
 
 /**
- * A person's NFC card for the terminal (S-802). `art` "uid" is a plain card: its UID can be copied,
+ * A person's NFC card for the terminal. `art` "uid" is a plain card: its UID can be copied,
  * so it recognises the person only together with their PIN; "ntag424" is an NTAG 424 DNA that
  * recognises the person alone by its SUN message. The UID is kept only as a keyed hash
  * (`uid_kennung`, like the PIN's), once per business among the cards in use; the card's
@@ -83,7 +83,7 @@ export const karten = sqliteTable(
 );
 
 /**
- * Every entry of a terminal's offline queue the server received with a valid signature (S-803), by
+ * Every entry of a terminal's offline queue the server received with a valid signature, by
  * its running number: the SHA-256 of the signed text (`inhalt_hash`) and what came of it, the stamp
  * made (`stempel_id`) or why it was refused (`grund`). The same entry again gives the same answer;
  * another content under a number already taken is refused; a missing number is a gap the owner

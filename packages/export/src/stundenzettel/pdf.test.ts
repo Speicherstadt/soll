@@ -115,7 +115,7 @@ describe("stundenzettelPdf", () => {
     expect(text).toContain("30.09.2026: -0:15 · Grund: Pause nachgetragen");
   });
 
-  it("names the start balances on the first day of the month (S-708)", async () => {
+  it("names the start balances on the first day of the month", async () => {
     const text = pdfText(
       await stundenzettelPdf(
         zettel({
@@ -149,7 +149,7 @@ describe("stundenzettelPdf", () => {
     expect(Buffer.from(await stundenzettelPdf(zettel({ tage })))).toEqual(Buffer.from(pdf));
   });
 
-  it("writes a day's absence before its notes (S-401)", async () => {
+  it("writes a day's absence before its notes", async () => {
     const tage = [
       {
         tag: "2026-10-08",

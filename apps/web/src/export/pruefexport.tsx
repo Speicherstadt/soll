@@ -44,7 +44,7 @@ const PersonWahl = (props: {
 );
 
 /**
- * The Prüfexport (S-309): a period and the people, then CSV or PDF; a person without the right to
+ * The Prüfexport: a period and the people, then CSV or PDF; a person without the right to
  * see others gets their own days
  */
 export const Pruefexport = () => {

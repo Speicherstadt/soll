@@ -58,7 +58,7 @@ export const feiertage = (jahr: number, standort: Standort): FeiertageErgebnis =
 };
 
 /**
- * The holidays at a place from `von` to `bis`, both included (the team calendar of a site, S-402);
+ * The holidays at a place from `von` to `bis`, both included (the team calendar of a site);
  * "nicht hinterlegt" when a year of the span is
  */
 export const feiertageZwischen = (standort: Standort, von: Tag, bis: Tag): FeiertageErgebnis => {

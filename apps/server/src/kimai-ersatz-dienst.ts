@@ -1,7 +1,7 @@
 import { kimaiErsatz, WEBER_IN_KIMAI } from "./kimai-ersatz.ts";
 
 /**
- * The stand-in for a Kimai instance (S-705, built after Kimai's source) as a server of its own, for
+ * The stand-in for a Kimai instance (built after Kimai's source) as a server of its own, for
  * Playwright (scripts/e2e-server.ts): the API server fetches from it through the guarded connection,
  * its origin allowed with SOLL_IMPORT_ALLOWED_ORIGINS. Never started outside the tests. Two records
  * a page, so paging is exercised; every timesheet is the owner's, the only member of the business

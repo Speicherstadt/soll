@@ -16,7 +16,7 @@ import { betragText, datumText, stundenText } from "./zahlen.ts";
  * [C] huskycare/odoo_german_wage_supplements, rcs_wage_type/models/hr_attendance_export.py
  * [D] replikativ/kontor, modules/payroll-de-datev/src/kontor/payroll_de_datev/emit.clj
  *
- * A test import at a tax office is one of the steps for people (BAULISTE.md).
+ * A test import at a tax office is one of the steps for people.
  */
 
 /** The record type number of the movement data, declared in [Satzbeschreibung] ([A], [B], [C]) */

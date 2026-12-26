@@ -1,7 +1,7 @@
 import { json, PZ } from "./projektzeit-testhilfen.ts";
 import { buchen, type Person, stempeln, um, werkstatt } from "./stoppuhr-testhilfen.ts";
 
-/** Helpers for the tests of the utilisation (S-604) */
+/** Helpers for the tests of the utilisation */
 
 export const AL = `${PZ}/auslastung`;
 /** The month the tests look at, from a day after it */

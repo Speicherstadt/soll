@@ -67,7 +67,7 @@ const fehlerAntwort = (
 const VERWALTEN = "projekte:verwalten";
 
 /**
- * The link to Haben below /api/v1/projektzeit/haben (S-606): the owner keeps address and token;
+ * The link to Haben below /api/v1/projektzeit/haben: the owner keeps address and token;
  * owner and planner link customers with contacts of Haben and hand bookings over as Leistungen
  */
 export const habenRouten = (

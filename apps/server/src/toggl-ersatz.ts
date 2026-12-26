@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 
 /*
- * Stand-in for Toggl Track's API v9 (engineering.toggl.com, BAULISTE.md S-707):
+ * Stand-in for Toggl Track's API v9 (engineering.toggl.com):
  * GET /me, /me/clients, /me/projects, /me/tasks, /me/time_entries with Basic auth
  * `<token>:api_token`. 403 on wrong token, 402 with X-Toggl-Quota-Resets-In when quota is
  * exhausted, 429 on rate limit.

@@ -2,7 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { ab, angabenSetzen, befundZeigt, betriebMitPlan, heute, planen, t } from "./plan.ts";
 
 /*
- * The JArbSchG (R-15 to R-20) and the MuSchG (R-21) in the plan (BAULISTE.md S-502), with the data
+ * The JArbSchG (R-15 to R-20) and the MuSchG (R-21) in the plan, with the data
  * only the owner enters: a birth date 17 years ago, a span of the Mutterschutz from today.
  */
 

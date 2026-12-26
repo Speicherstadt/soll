@@ -4,14 +4,14 @@ import { type KimaiFehler, KOPFWERT, statusFehler } from "./kimai-abruf.ts";
 import type { Holen, VerbindungsFehler } from "./kimai-holen.ts";
 
 /*
- * The fetch from Personio's API v2 (BAULISTE.md S-704). The token after credentials-service-api-v2
+ * The fetch from Personio's API v2. The token after credentials-service-api-v2
  * (developer.personio.de/openapi, mirrored in github.com/Hochfrequenz/personio_client.py: a form
  * with `grant_type=client_credentials`, `client_id` and `client_secret`; `POST /v2/auth/revoke`),
  * the lists with their filters after persons-service-api-v2 and the v2 clients
  * PK-Consulting/n8n-nodes-personio-hr and ninjaneers-team/pysonio (pages by `_meta.links.next.href`
  * with a cursor). The address is Personio's own, never one the owner types; the credentials and the
- * token go with this one fetch and are kept nowhere (docs/plan.md, "API-Zugang eines Werkzeugs").
- * Requests go one after the other, and a refusal is an answer, not a retry.
+ * token go with this one fetch and are kept nowhere. Requests go one after the other, and a refusal
+ * is an answer, not a retry.
  */
 
 /** Where Personio's API is; the tests point the server at a stand-in (SOLL_PERSONIO_API) */
@@ -19,7 +19,7 @@ export const PERSONIO_API = "https://api.personio.de";
 
 export type PersonioDeps = { holen: Holen; basis: string };
 export type PersonioZugang = { clientId: string; clientSecret: string };
-/** The reasons of Kimai's fetch (S-705); an address Personio does not have is never one */
+/** The reasons of Kimai's fetch; an address Personio does not have is never one */
 export type PersonioFehler = KimaiFehler;
 type Ergebnis<T> = { ok: true; wert: T } | ({ ok: false } & PersonioFehler);
 

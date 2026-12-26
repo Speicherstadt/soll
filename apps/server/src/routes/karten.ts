@@ -50,7 +50,7 @@ export const karteSchema = z.discriminatedUnion("art", [
 ]);
 
 /**
- * The NFC cards of the terminal (S-802), below /api/v1/terminal/karten behind the module's switch:
+ * The NFC cards of the terminal, below /api/v1/terminal/karten behind the module's switch:
  * the owner lists them by name, enters one for a person who stamps (409 `karte_vergeben` for a UID in use)
  * and revokes one
  */

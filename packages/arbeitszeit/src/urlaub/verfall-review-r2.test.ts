@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { tage } from "./testhilfen.ts";
 import { type UrlaubskontoEingaben, urlaubskonto } from "./verfall.ts";
 
-/* Review S-708 round 2: only leave a notice named and that is still open may expire (EuGH C-684/16) */
+/* Review round 2: only leave a notice named and that is still open may expire (EuGH C-684/16) */
 const konto = (e: Partial<UrlaubskontoEingaben>) => {
   const r = urlaubskonto({
     jahre: [{ jahr: 2026, anspruchHalbtage: tage(20) }],

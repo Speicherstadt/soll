@@ -1,6 +1,6 @@
 /**
- * DATEV, CSV and PDF exports (S-306, S-308, S-309, S-605, #140), the ICS feed of the plan (S-503) and the
- * Verfahrensdokumentation (S-902).
+ * DATEV, CSV and PDF exports (#140), the ICS feed of the plan and the
+ * Verfahrensdokumentation.
  */
 
 export { type CsvWert, csvDatei, csvZelle } from "./csv.ts";

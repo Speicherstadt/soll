@@ -4,7 +4,7 @@ import type { betriebe } from "../../db/schema.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 
 /**
- * The settings of a business the rules read (S-502, docs/plan.md "Einstellungen zur Prüfung"). Null
+ * The settings of a business the rules read. Null
  * keeps the default, which is never less strict than the law: no shortened rest (§ 5 Abs. 2 ArbZG),
  * no work on Sundays and holidays (§ 9 ArbZG), both Ausgleichszeiträume from 1 January 2026.
  */

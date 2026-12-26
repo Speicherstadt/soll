@@ -3,7 +3,7 @@ import type { Lohnarten } from "./posten.ts";
 import { HAMBURG, minijobModell, monatsModell, monatsTage, stundenModell } from "./testdaten.ts";
 
 /*
- * The cases of the golden files (S-308, "Fertig, wenn"): the file each case must give, byte for
+ * The cases of the golden files: the file each case must give, byte for
  * byte, lies in golden/<fall>.<ziel>.txt. The numbers are worked out by hand in the comments.
  */
 

@@ -21,14 +21,14 @@ import { kontextVon } from "./stempel-antwort.ts";
 export const kopplungSchema = z.object({ name: z.string().trim().min(1).max(80) }).strict();
 
 /**
- * The owner's side of the terminal (S-801), below /api/v1/terminal behind the module's switch:
+ * The owner's side of the terminal, below /api/v1/terminal behind the module's switch:
  * pairing codes and the list of terminals, revoking one or lifting its lock, and the people with
  * PIN and QR code
  */
 export const terminalRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .use(recht("terminal:verwalten"))
-    // each with the gaps in the numbers of its offline queue and the entries refused (S-803)
+    // each with the gaps in the numbers of its offline queue and the entries refused
     .get("/geraete", (c) => {
       const betriebId = c.get("betriebId");
       const terminals = terminalsVon(db, betriebId, jetzt()).map((terminal) => ({

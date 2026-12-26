@@ -6,7 +6,7 @@ import { importe } from "../../db/schema.ts";
 import { namenVon } from "../mitglieder/index.ts";
 import { keineZahlen, type Zahlen } from "./plan-typen.ts";
 
-/* The imports a business took over, newest first, and the original file of each (S-701) */
+/* The imports a business took over, newest first, and the original file of each */
 
 export type ImportEintrag = {
   importId: string;
@@ -32,7 +32,7 @@ const alsEintrag = (zeile: Zeile, namen: Map<string, string>): ImportEintrag => 
   dateiSha256: zeile.dateiSha256,
   dateiBytes: zeile.dateiBytes,
   abgeschlossenBis: zeile.abgeschlossenBis,
-  // an import before S-703 knew no activities: none of them
+  // an import before the Clockodo import knew no activities: none of them
   zahlen: { ...keineZahlen(), ...(JSON.parse(zeile.zahlen) as Partial<Zahlen>) },
   von: namen.get(zeile.erstelltVon) ?? "",
   am: zeile.erstelltAm,

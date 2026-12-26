@@ -4,7 +4,7 @@ import type { ArbzgGrenzen } from "../pruefung/grenzen.ts";
 import { arbeitOhnePausen, bloeckeVon, gedauert, ruhepausenVon } from "../pruefung/pausen.ts";
 
 /**
- * The next finding ahead on the running day (BAULISTE.md S-304, DESIGN.md "Befund mit Norm"): the
+ * The next finding ahead on the running day (DESIGN.md "Befund mit Norm"): the
  * break owed under § 4 ArbZG with the minutes still to take, 8 and 10 hours under § 3 ArbZG, and
  * after Gehen the end of the rest under § 5 ArbZG. `inMinuten` from now, `um` the instant.
  */

@@ -10,7 +10,7 @@ import {
 } from "./dienstplan-testhilfen.ts";
 
 /*
- * Helpers of the tests of the shift swap (S-504): Café Elbblick with Tom's published late shift on
+ * Helpers of the tests of the shift swap: Café Elbblick with Tom's published late shift on
  * Monday 23 November and Yusuf and Olena, who work there too. The test clock stands on Monday 21
  * September 2026.
  */

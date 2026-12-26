@@ -2,7 +2,7 @@ import type { TagAnsicht } from "../zeiten/typen.ts";
 import type { Eintrag } from "./warteschlange.ts";
 
 /**
- * Where the device keeps its key, its queue and the day last seen (S-305): IndexedDB in the browser,
+ * Where the device keeps its key, its queue and the day last seen: IndexedDB in the browser,
  * a map in the tests. The private key is a non-extractable CryptoKey; IndexedDB stores it as it is
  * (structured clone), so its bytes never reach JavaScript.
  */

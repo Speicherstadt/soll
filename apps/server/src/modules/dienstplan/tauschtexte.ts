@@ -3,7 +3,7 @@ import type { TauschArt } from "./meldungen.ts";
 import type { Vorlage } from "./texte.ts";
 
 /*
- * The notifications of a shift swap (S-504) in the six languages of the app, the mail German as
+ * The notifications of a shift swap in the six languages of the app, the mail German as
  * every mail of Soll. They name the shift, never the colleague or a reason: the lock screen of a
  * phone is no place for either (Art. 5 Abs. 1 lit. c DSGVO).
  */

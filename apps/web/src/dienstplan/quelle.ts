@@ -80,7 +80,7 @@ export const eingabeVon = (schicht: Schicht): SchichtEingabe => ({
   vorlageId: schicht.vorlageId,
 });
 
-/** Publishes the drafts of the week around a day at a site (S-503) */
+/** Publishes the drafts of the week around a day at a site */
 export const wocheVeroeffentlichen = (standortId: string, tag: Tag) =>
   anfrage(
     route<typeof dienstplanRouten, "/veroeffentlichen", "$post">(`${PLAN}/veroeffentlichen`),

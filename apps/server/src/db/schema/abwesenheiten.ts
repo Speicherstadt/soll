@@ -7,10 +7,10 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
-/* The table of absences (S-401); re-exported by ../schema.ts */
+/* The table of absences; re-exported by ../schema.ts */
 
 /**
- * An absence of a person from `von` to `bis`, both included (S-401): leave and the other kinds a
+ * An absence of a person from `von` to `bis`, both included: leave and the other kinds a
  * request asks for are `beantragt` until the business approves or refuses them, the person may
  * withdraw a request, and the business cancels approved leave only with a reason; a sickness is
  * reported and counts at once, `bis` stays open until its end is known. The first and the last day
@@ -41,7 +41,7 @@ export const abwesenheiten = sqliteTable(
     entschiedenAm: integer("entschieden_am"),
     erstelltVon: text("erstellt_von").notNull(),
     erstelltAm: integer("erstellt_am").notNull(),
-    // S-701: the import it was taken over in, the tool and its id there, once per business
+    // the import it was taken over in, the tool and its id there, once per business
     importId: text("import_id"),
     externQuelle: text("extern_quelle"),
     externId: text("extern_id"),

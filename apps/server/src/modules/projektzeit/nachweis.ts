@@ -52,7 +52,7 @@ const vergeben = (fehler: unknown) =>
   fehler instanceof Error && /UNIQUE constraint failed/.test(fehler.message);
 
 /**
- * Signs a Stundennachweis (S-605): the bookings the preview showed, frozen with names, the remark and
+ * Signs a Stundennachweis: the bookings the preview showed, frozen with names, the remark and
  * the customer's name and signature, the time from the server. The report and the lock of each of
  * its bookings go through the audit chain in one transaction; the link of the report hashes its
  * row, and with it `inhalt_hash`, the SHA-256 the PDF prints.
@@ -158,7 +158,7 @@ export const nachweisLesen = (
 
 /**
  * The PDF of a signed report from its frozen content: the same file each time, for downloading and
- * for S-606, which attaches it to the Leistungen it sends to Haben
+ * for the transfer to Haben, which attaches it to the Leistungen it sends to Haben
  */
 export const nachweisPdf = async (
   db: Db,

@@ -1,7 +1,7 @@
 import type { Monat, Tag } from "@soll/arbeitszeit";
 
 /**
- * What happens in the demo (BAULISTE.md S-909), as data: each event is one thing a person does in
+ * What happens in the demo, as data: each event is one thing a person does in
  * the app at an instant. The plan is made by pure functions and only then played through the HTTP
  * API (ablauf.ts), so the same `--heute` gives the same events.
  */

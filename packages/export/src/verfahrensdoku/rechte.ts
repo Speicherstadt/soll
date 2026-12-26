@@ -88,7 +88,7 @@ export const rechtAktiv = (recht: string, module: Module): boolean => {
 
 export const rolleName = (rolle: string): string => ROLLEN_NAMEN[rolle] ?? rolle;
 
-/** What a right holds besides, while a module is on: the owner's setting of the swap (S-504) */
+/** What a right holds besides, while a module is on: the owner's setting of the swap */
 const ZUSATZ: Record<string, { modul: keyof Module; text: string }> = {
   "betrieb:einrichten": {
     modul: "dienstplan",

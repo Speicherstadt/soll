@@ -17,7 +17,7 @@ const MIT_BUCHUNG: Zuordnung = {
   buchung: { projekte: { "Bad Elbhof": "bad" }, taetigkeiten: { Montage: "montage", "": "fahrt" } },
 };
 
-describe("bookings from the project and activity of a time (S-702)", () => {
+describe("bookings from the project and activity of a time", () => {
   it("books each piece of work before and after the break in the middle", () => {
     const plan = planen(mitZeiten(montage()), MIT_BUCHUNG, null, stand());
     expect(plan.zahlen.zeiten.neu).toBe(1);

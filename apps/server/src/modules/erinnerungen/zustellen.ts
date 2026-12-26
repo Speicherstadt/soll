@@ -9,7 +9,7 @@ import { type PushAnfrage, pushAnfrage, type VapidPaar } from "./webpush.ts";
 
 /*
  * Delivering a message to a person: Web Push to each of their devices, and mail when no device
- * took it (S-307). The reminders use it, and so does the plan for what it publishes (S-503).
+ * took it. The reminders use it, and so does the plan for what it publishes.
  */
 
 /** Sends one message to a push service; the stand-in in tests, fetch in production */
@@ -20,7 +20,7 @@ export type Push = { vapid: VapidPaar; kontakt: string; senden: PushSenden };
 
 export type Kanal = "push" | "mail" | "keiner";
 
-/** A message in the language of each device; the mail is German (docs/plan.md, "Sprachen") */
+/** A message in the language of each device; the mail is German */
 export type Nachricht = {
   text: (sprache: Sprache) => { titel: string; text: string };
   /** where a tap or the link in the mail leads, a path of the app */

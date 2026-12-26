@@ -4,7 +4,7 @@ import { anpassen, hinweis, type Json, json, konten } from "./konten-testhilfen.
 import { abschliessen, bestaetigen, pruefen } from "./monat-testhilfen.ts";
 
 /*
- * The balances on a cut-off date by hand (S-708, docs/regeln.md R-34). Sandra works full time from
+ * The balances on a cut-off date by hand (docs/regeln.md R-34). Sandra works full time from
  * 1 October 2026; today is 20 November 2026.
  */
 
@@ -108,7 +108,7 @@ describe("POST /konten/:nutzerId/anpassungen: leave on a cut-off date", () => {
   });
 });
 
-describe("the content of the month of the cut-off date (S-708)", () => {
+describe("the content of the month of the cut-off date", () => {
   it("carries the start balances, so the Prüfwert the person holds covers them", async () => {
     const w = await weberMitAbwesenheiten();
     for (const body of [

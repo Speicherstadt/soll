@@ -10,7 +10,7 @@ import type { Holen, VerbindungsFehler } from "./kimai-holen.ts";
  * (rel="next"). Users with the archived ones, presences of the period, schedules of the period
  * without public holidays (absence_code 2, Soll keeps its own). The host is always a subdomain of
  * mocoapp.com, never one the owner types in full; the key goes with this one fetch and is kept
- * nowhere (docs/plan.md, "API-Zugang eines Werkzeugs"). One request after the other, no retry.
+ * nowhere. One request after the other, no retry.
  */
 
 /** Where MOCO's API is; `{domain}` is the account's subdomain. Tests point it at a stand-in */

@@ -7,7 +7,7 @@ import type { Stand } from "./plan-typen.ts";
 import { type Genommen, zeitenEinerPerson } from "./plan-zeiten.ts";
 
 /*
- * Review S-704, round 5: closed months. Oracle = Soll's own rule (abschluss.ts
+ * Review, round 5: closed months. Oracle = Soll's own rule (abschluss.ts
  * `aenderungGesperrt`/`stempelDesMonats`): a change is refused iff it alters the records of a
  * closed month read from its window. Soundness: the import never alters a closed month.
  * Completeness: a working day refused as `monat_abgeschlossen` would also be refused if stamped
@@ -71,7 +71,7 @@ const lauf = (alt: [number, number][], neu: [number, number][], zu: string[]) =>
 
 const zuArb = fc.subarray(["2026-09", "2026-10"]);
 
-describe("review S-704 r5: closed months decided as Soll decides them", () => {
+describe("review r5: closed months decided as Soll decides them", () => {
   it("soundness: the import never alters a closed month", () => {
     fc.assert(
       fc.property(

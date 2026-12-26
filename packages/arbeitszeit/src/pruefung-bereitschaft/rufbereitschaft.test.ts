@@ -62,7 +62,7 @@ describe("R-12: Rufbereitschaft", () => {
 
   describe("Matzak mit Tarif: § 7 Abs. 1 Nr. 1 Buchst. a ArbZG names only Arbeitsbereitschaft and Bereitschaftsdienst", () => {
     // a Rufbereitschaft that counts fully is working time for every limit, but no
-    // Bereitschaftsdienst: it does not open the agreement (docs/plan.md, Entscheidungen)
+    // Bereitschaftsdienst: it does not open the agreement
     const TARIF = { tarif: { fundstelle: "TV-Ärzte/VKA § 10 Abs. 1" } };
     const tageslimit = (ergebnis: ReturnType<typeof pruefe>) =>
       kurz(ergebnis).filter(([regel]) => regel === "R-02" || regel === "R-11");

@@ -6,7 +6,7 @@ import { alsMarkdown, markdownText } from "./markdown.ts";
 import type { DokuStandDaten, Module } from "./typen.ts";
 
 /**
- * Review of S-902: a module that is off is named as off, and none of its procedures is described
+ * Review: a module that is off is named as off, and none of its procedures is described
  * in any section; entity references stay as the business wrote them.
  */
 
@@ -85,7 +85,7 @@ describe("entity references", () => {
   });
 });
 
-describe("imports (S-701)", () => {
+describe("imports", () => {
   it("names how many imports came from which tools, and where their files lie", () => {
     const cafe = alsMarkdown(verfahrensdokuAus(elbblick, TAG));
     expect(cafe).toContain("Bisher übernommen: 2 Importe aus soll-csv.");

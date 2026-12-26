@@ -1,6 +1,6 @@
 /**
- * The module Dienstplan: templates, shifts and the need per role and site (S-501), publishing with
- * its messages and the calendar feed (S-503), the shift swap (S-504)
+ * The module Dienstplan: templates, shifts and the need per role and site, publishing with
+ * its messages and the calendar feed, the shift swap
  */
 export { schichtquelle } from "./abwesenheit.ts";
 export { type BedarfAngaben, bedarfAnlegen, bedarfEntfernen, bedarfeLesen } from "./bedarf.ts";

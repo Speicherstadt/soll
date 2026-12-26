@@ -4,7 +4,7 @@ import { planen } from "./plan.ts";
 import { stand, um, ZUORDNUNG, zeit } from "./plan-testhilfen.ts";
 
 /*
- * The plan of the bookings a tool kept itself (BAULISTE.md S-705): on the project and activity the
+ * The plan of the bookings a tool kept itself: on the project and activity the
  * import creates or matches for the ids they name, left out with them, refused when they overlap.
  */
 
@@ -104,7 +104,7 @@ describe("bookings a tool kept itself", () => {
     expect(plan.zahlen.buchungen.ausgelassen).toBe(1);
   });
 
-  it("handles S-707 projects without customer, internal bookings and ohne Taetigkeit", () => {
+  it("handles projects of the solo tools without customer, internal bookings and ohne Taetigkeit", () => {
     const ohneKunde = {
       ...leer(),
       projekte: [

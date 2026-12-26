@@ -8,7 +8,7 @@ import {
 } from "./schichtplaner-ersatz.ts";
 
 /*
- * A stand-in for Crewmeister's API v3 (BAULISTE.md S-706), after github.com/mztechnik/
+ * A stand-in for Crewmeister's API v3, after github.com/mztechnik/
  * hacs-crewmeister (api/client.py: `POST /api/v3/auth/user/` with `username` and `password`, a JWT
  * in `token`, a bearer on every call, 401 when refused) and github.com/HelpCode-ai/anythingmcp
  * (adapters/de/crewmeister.json: pages from 0, `pageSize` up to 100 and 20 by default, the page as

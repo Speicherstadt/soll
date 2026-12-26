@@ -12,7 +12,7 @@ import { projektLesen } from "./projekte.ts";
 import { taetigkeitenLesen } from "./taetigkeiten.ts";
 
 /**
- * A finished booking on an order as a transfer to another program reads it (S-606): its row with
+ * A finished booking on an order as a transfer to another program reads it: its row with
  * the rate it was billed with, the person's and the activity's name, whether the activity is billed,
  * the order with its customer (and the customer's reference in the other source) and the number of
  * the signed Stundennachweis that holds it

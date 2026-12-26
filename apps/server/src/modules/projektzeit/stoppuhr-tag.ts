@@ -27,7 +27,7 @@ import { erfasstArbeitszeit } from "./personen.ts";
 /** A span of stamped working time without a booking, in whole minutes */
 export type Luecke = { beginn: number; ende: number; minuten: number };
 
-/** The stopwatch's day of one person (GET /stoppuhr, S-602) */
+/** The stopwatch's day of one person (GET /stoppuhr) */
 export type StoppuhrTag = {
   nutzerId: string;
   tag: Tag;

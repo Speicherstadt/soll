@@ -4,7 +4,7 @@ import { schichtplanerAbzugText, schichtplanerLesen } from "./index.ts";
 import { type PapershiftAntworten, papershiftAbzug } from "./papershift.ts";
 
 /*
- * Papershift's answers through the file to the common model (BAULISTE.md S-706). The fixture
+ * Papershift's answers through the file to the common model. The fixture
  * follows Papershift's public API v1 as Papershift's own github.com/Papershift/hosted_pages_template
  * (working sessions), github.com/maluramichael/papershift-cli (`user_id`, `breaks`),
  * github.com/bestit/bamboohr-connector (absences until "T24:00", `full_day`) and the excerpts of

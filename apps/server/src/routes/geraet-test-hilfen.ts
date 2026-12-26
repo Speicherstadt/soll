@@ -2,7 +2,7 @@ import { type Offlineeintrag, type Stempelart, stempelNachricht } from "@soll/ar
 
 /**
  * A device as the app makes it (apps/web/src/offline/schluessel.ts): a non-extractable ECDSA P-256
- * key pair from WebCrypto, its public key as JWK, and entries signed with it (S-305)
+ * key pair from WebCrypto, its public key as JWK, and entries signed with it
  */
 export const testGeraet = async (geraetId: string = crypto.randomUUID()) => {
   const paar = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, [

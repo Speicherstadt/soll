@@ -110,4 +110,4 @@ mit `-32020`), eine unbekannte Fassung bekommt 400 (mit `-32022` im 2026-07-28-P
 `-32000` für ältere Fassungen) und nennt die unterstützten Fassungen. `GET` und `DELETE` beantwortet
 er mit 405: Er hat keinen eigenen Strom und keine Sitzungen.
 
-Projektzeit buchen kommt mit der Stoppuhr (S-602) als Werkzeug dazu.
+Projektzeit buchen geht über MCP noch nicht ([#255](https://github.com/Speicherstadt/soll/issues/255)).

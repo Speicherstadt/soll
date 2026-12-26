@@ -162,7 +162,7 @@ describe("Urlaubskonto", () => {
   });
 });
 
-/* docs/regeln.md, R-23 „Hinweis nennt weniger“ (review S-708) */
+/* docs/regeln.md, R-23 „Hinweis nennt weniger“ (review) */
 describe("R-23: a notice makes expire only the leave it named", () => {
   it("3 days of 2026 open, the notice on 1.10.2026 named 2: on 1.4.2027 2 expired, 1 stays with „Hinweis auf Verfall fehlt“", () => {
     const wert = konto({

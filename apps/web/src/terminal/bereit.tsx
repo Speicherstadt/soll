@@ -31,7 +31,7 @@ const Punkte = (props: { anzahl: number }) => (
 /**
  * The right half while nobody is recognised: the PIN with the number pad, the QR code button where
  * the browser reads QR codes, and what went wrong last. A lock disables the pad until it ends. With
- * a plain card held to the tablet the PIN goes with the card (S-802); where Chrome waits for a tap to
+ * a plain card held to the tablet the PIN goes with the card; where Chrome waits for a tap to
  * allow NFC, a button asks for it. The keyboard comes in through `tastatur`, which keeps a USB
  * reader's number out of the PIN (leser.ts).
  */

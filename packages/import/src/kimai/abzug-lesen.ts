@@ -7,7 +7,7 @@ import { sekundenLesen, zeitpunktLesen } from "./werte.ts";
 /*
  * Reads the file of a fetch from Kimai's API (abzug.ts) line by line. A line that is no JSON object,
  * names no known kind or holds a field of the wrong type is refused with its line; nothing a file
- * holds makes the reader throw (BAULISTE.md S-705, fuzzed).
+ * holds makes the reader throw (fuzzed).
  */
 
 type Satz = Record<string, unknown>;

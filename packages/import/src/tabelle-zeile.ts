@@ -13,8 +13,8 @@ import {
 } from "./tabelle-werte.ts";
 
 /*
- * One line of a spreadsheet with free columns read into a time of the import model (BAULISTE.md
- * S-702), or the first reason it cannot be, with the field and the header of its column.
+ * One line of a spreadsheet with free columns read into a time of the import model, or the first
+ * reason it cannot be, with the field and the header of its column.
  */
 
 /** The fields of a spreadsheet, each in the column the owner chooses */

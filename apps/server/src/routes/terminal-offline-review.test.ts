@@ -27,7 +27,7 @@ const elbblick = async () => {
   return { server, inhaber, lea, geraet, paar, offline, tagVonLea, stand };
 };
 
-describe("review of S-803: the offline queue of the terminal", { timeout: 60_000 }, () => {
+describe("review: the offline queue of the terminal", { timeout: 60_000 }, () => {
   it("does not let an encrypted credential be reused in another entry", async () => {
     const e = await elbblick();
     // Lea's PIN, typed once while offline, as it lies encrypted in the tablet's IndexedDB

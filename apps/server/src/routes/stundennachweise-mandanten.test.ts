@@ -19,7 +19,7 @@ const zwei = async () => {
   return { ...w, nachweis, mia, fest: fest.projektId as string };
 };
 
-describe("no business sees or signs another's reports or bookings (S-605)", () => {
+describe("no business sees or signs another's reports or bookings", () => {
   it("GET /stundennachweise lists one's own business only", async () => {
     const w = await zwei();
     expect((await json(await w.mia.anfrage(SN))).nachweise).toEqual([]);

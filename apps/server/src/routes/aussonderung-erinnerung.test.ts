@@ -1,5 +1,5 @@
 /**
- * S-901: a genuine removal that happens while the reminder run awaits a push
+ * a genuine removal that happens while the reminder run awaits a push
  * service. The reminder run took its `jetzt` before the await and writes its next link with it, so
  * a later link carries an earlier time than the removal.
  */
@@ -12,7 +12,7 @@ import { TEST_URL } from "../test-server.ts";
 import { PFAD } from "./erinnerungen-testhilfen.ts";
 import { abgeschlossen, pruefen, um } from "./monat-testhilfen.ts";
 
-describe("a removal during a reminder run (S-901)", () => {
+describe("a removal during a reminder run", () => {
   it("still recognises October 2026 as removed", async () => {
     const { server, jonas, sandra, pruefwert } = await abgeschlossen();
     for (const [wer, name] of [

@@ -4,7 +4,7 @@ import { schichtplanerAbzugText, schichtplanerLesen } from "./index.ts";
 import { type PlandayAntworten, plandayAbzug } from "./planday.ts";
 
 /*
- * Planday's answers through the file to the common model (BAULISTE.md S-706). The fixture follows
+ * Planday's answers through the file to the common model. The fixture follows
  * Planday's Open API as github.com/borgels/mcp-server-planday (src/planday/resources.ts, its schemas
  * after Planday's OpenAPI documents) describes it: local times without an offset, read in
  * Europe/Berlin.

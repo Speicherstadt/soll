@@ -21,7 +21,7 @@ describe("the check page", () => {
     expect((await pruefen(server, jonas.betriebId, getippt)).ergebnis).toBe("uebereinstimmend");
   });
 
-  it("shows a later change of a closed month as Abweichung with the day (Fertig, wenn)", async () => {
+  it("shows a later change of a closed month as Abweichung with the day", async () => {
     const { server, jonas, pruefwert, ids } = await abgeschlossen();
     // whoever runs the server changes the database past the chain
     server.sqlite

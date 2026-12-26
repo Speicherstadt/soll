@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { kimaiAbrufen } from "./kimai-abruf.ts";
 import { sicherHolen } from "./kimai-holen.ts";
 
-// Review S-705: BAULISTE.md S-705 "Zugang … Fehler als Werte mit eigenem Grund"; CLAUDE.md "errors
+// Review: the requirement "Zugang … Fehler als Werte mit eigenem Grund"; CLAUDE.md "errors
 // as values". The route takes any token up to 500 chars and any user name (Zod) and hands them to
 // node:https as header values; a value node:http refuses must become an error value, not a throw.
 let server: ReturnType<typeof Bun.serve>;
@@ -17,7 +17,7 @@ const deps = () => ({
 });
 const zeitraum = { von: "2026-09-01", bis: "2026-09-30" };
 
-describe("review S-705: header values", () => {
+describe("review: header values", () => {
   it("a user name outside Latin-1 (Polish Ł) for X-AUTH-USER", async () => {
     const zugang = {
       instanz: `http://kimai.weber.test:${server.port}`,

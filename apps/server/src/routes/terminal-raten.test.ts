@@ -9,11 +9,11 @@ import {
 } from "./terminal-testhilfen.ts";
 
 /*
- * Guessing PINs at the terminal (review of S-801): with the PIN alone identifying a person, every PIN
+ * Guessing PINs at the terminal (review): with the PIN alone identifying a person, every PIN
  * in the business is a target of each guess, so what the lock lets through in a day decides how
- * likely a falsified stamp in someone else's name is (docs/plan.md, "Sperre am Terminal").
+ * likely a falsified stamp in someone else's name is.
  */
-describe("guessing PINs at the terminal (S-801)", { timeout: 60_000 }, () => {
+describe("guessing PINs at the terminal", { timeout: 60_000 }, () => {
   it("does not let one's own PIN between guesses lift the lock", async () => {
     const server = neuerServer();
     const { inhaber } = await betriebMitTerminal(server);

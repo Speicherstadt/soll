@@ -4,12 +4,12 @@ import type { kioskRouten } from "../../../server/src/routes/kiosk.ts";
 /** What the tablet keeps of its pairing (POST /api/v1/kiosk/koppeln) */
 export type Kopplung = RoutenAntwort<typeof kioskRouten, "/koppeln", "$post">;
 
-/** GET /api/v1/kiosk, with the server's key the tablet encrypts its offline queue to (S-803) */
+/** GET /api/v1/kiosk, with the server's key the tablet encrypts its offline queue to */
 export type KioskStand = RoutenAntwort<typeof kioskRouten, "/">;
 
 /**
  * What identifies a person: the PIN alone, the value of a QR code, a card's UID with the PIN, the
- * SUN message of an NTAG 424 DNA or the receipt the server gave for one (S-802)
+ * SUN message of an NTAG 424 DNA or the receipt the server gave for one
  */
 export type Ausweis =
   | { pin: string }

@@ -40,7 +40,7 @@ const nurOhneArbeitszeit =
   };
 
 /**
- * The utilisation below /api/v1/projektzeit/auslastung (S-604): stamped against booked time of a
+ * The utilisation below /api/v1/projektzeit/auslastung: stamped against booked time of a
  * month. The team for owner and planner, only for a month that has ended and only for a group of
  * at least three; per person only while the owner has switched it on, then for owner and planner
  * all, for everyone their own. A business without Arbeitszeit has none of these: there everyone

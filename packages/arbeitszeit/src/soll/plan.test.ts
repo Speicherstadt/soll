@@ -9,7 +9,7 @@ import { tagesSoll } from "./tagessoll.ts";
 import { abwesend, gearbeitet, hm, SANDRA, werktageMoFr } from "./testhilfen.ts";
 
 /*
- * docs/regeln.md, R-33 „Soll aus dem Plan“ (S-505): from the day the business chose, the Soll of a
+ * docs/regeln.md, R-33 „Soll aus dem Plan“: from the day the business chose, the Soll of a
  * day is what the published plan holds for the person, in whole minutes, on the day a shift begins.
  */
 const AB_NOVEMBER: Sollquelle[] = [{ ab: "2026-11-01", quelle: "plan" }];
@@ -23,7 +23,7 @@ const stand = (monat: Monat, schichten: PlanSchicht[], eingaben: Partial<MonatsE
 
 const frueh = (tag: string) => schicht(tag, "06:00", "14:30", { pauseMinuten: 30 });
 
-describe("the planned minutes of a day (S-505)", () => {
+describe("the planned minutes of a day", () => {
   it("counts work without the break on the day a shift begins, a night shift included", () => {
     const minuten = planMinutenJeTag([
       frueh("2026-11-23"),
@@ -50,7 +50,7 @@ describe("the planned minutes of a day (S-505)", () => {
   });
 });
 
-describe("the source of the Soll (S-505)", () => {
+describe("the source of the Soll", () => {
   const quellen: Sollquelle[] = [
     { ab: "2026-12-01", quelle: "modell" },
     { ab: "2026-11-16", quelle: "plan" },
@@ -77,7 +77,7 @@ describe("the source of the Soll (S-505)", () => {
   });
 });
 
-describe("R-33 with the Soll from the plan (S-505)", () => {
+describe("R-33 with the Soll from the plan", () => {
   it("erlaubt: November 2026, the plan holds 8:00 on 21 days, 7:30 worked – Saldo −10:30", () => {
     const tage = werktageMoFr("2026-11");
     const monat = stand("2026-11", tage.map(frueh), { arbeitstage: gearbeitet(tage, hm("7:30")) });

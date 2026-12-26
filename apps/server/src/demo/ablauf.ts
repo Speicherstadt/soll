@@ -4,7 +4,7 @@ import { type Anfrage, erwarten } from "./client.ts";
 import type { Ereignis, Handlung, PlanSchicht } from "./ereignis.ts";
 
 /**
- * Plays the events of the demo through the HTTP API (BAULISTE.md S-909), with the app's clock set to
+ * Plays the events of the demo through the HTTP API, with the app's clock set to
  * each event's instant first: Soll records the stamps, requests and closings at the time they happen
  * in the story, as it would have recorded them live.
  */

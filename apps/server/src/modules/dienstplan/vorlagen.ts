@@ -5,7 +5,7 @@ import { type Kontext, schreiben } from "../audit/index.ts";
 
 export type Vorlage = typeof schichtvorlagen.$inferSelect;
 
-/** What a template holds: times on the Berlin clock, break and role (S-501) */
+/** What a template holds: times on the Berlin clock, break and role */
 export type VorlageAngaben = {
   name: string;
   beginnMinute: number;

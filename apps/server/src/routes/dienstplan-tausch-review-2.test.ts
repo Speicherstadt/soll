@@ -3,7 +3,7 @@ import { angeboten, elbblickZumTausch, schritt, TAUSCH } from "./dienstplan-taus
 import { json } from "./dienstplan-testhilfen.ts";
 
 /*
- * Second review of S-504: the change of a shift's person written by a swap names neither the earlier
+ * Second review: the change of a shift's person written by a swap names neither the earlier
  * holder nor whoever approved it in the Auskunft of a later holder; ordinary planning keeps its name
  */
 
@@ -13,7 +13,7 @@ const kette = async (wer: { anfrage: (pfad: string) => Promise<Response> }) =>
   ((await json(await wer.anfrage("/api/v1/auskunft"))).auditKette as { zuDeinenDaten: Glied[] })
     .zuDeinenDaten;
 
-describe("second review of S-504", () => {
+describe("second review", () => {
   it("names no earlier party of a swap through the links on the shift itself", async () => {
     const c = await elbblickZumTausch();
     await c.mia.anfrage(`${TAUSCH}/regel`, { method: "PUT", body: { ohneFreigabe: true } });

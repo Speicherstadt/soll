@@ -2,8 +2,8 @@ import type { ImportZeit, Zuordnung } from "@soll/import";
 import type { NeueBuchung, NeueStempelung, PlanGrund, Stand } from "./plan-typen.ts";
 
 /*
- * Bookings of project time from the project and the activity of a time in a spreadsheet (BAULISTE.md
- * S-702): one booking for each piece of work of the time, before and after the break in the middle
+ * Bookings of project time from the project and the activity of a time in a spreadsheet: one
+ * booking for each piece of work of the time, before and after the break in the middle
  * (the stamps of plan-zeiten.ts), on the order and activity the owner mapped the file's words to.
  * A time without a project and an activity has none; the time itself is taken over either way.
  */

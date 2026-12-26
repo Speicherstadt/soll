@@ -15,7 +15,7 @@ export const bereinigt = (text: string): string => text.replace(/\s+/g, " ").tri
 
 /**
  * The text of a file's bytes: UTF-8, or Windows-1252 when they are none, as Excel in a German locale
- * saves a CSV (S-701)
+ * saves a CSV
  */
 export const textAusBytes = (bytes: Uint8Array): string => {
   try {

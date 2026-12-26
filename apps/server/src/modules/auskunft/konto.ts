@@ -117,7 +117,7 @@ const einladungenVon = (db: Db, betriebId: string, nutzerId: string) =>
       gueltigBis: iso(zeile.gueltigBis),
     }));
 
-/** The person's tokens for the API (S-607): name and dates, never the hash or the start of a token */
+/** The person's tokens for the API: name and dates, never the hash or the start of a token */
 const zugaengeVon = (db: Db, betriebId: string, nutzerId: string) =>
   db
     .select()
@@ -156,7 +156,7 @@ const passwortVorgaengeVon = (
       gesetztAm: zeile.gesetztAm === null ? null : iso(zeile.gesetztAm),
     }));
 
-/** The person's calendar feed (S-503): when it was issued and its language, never the hash */
+/** The person's calendar feed: when it was issued and its language, never the hash */
 const kalenderVon = (db: Db, betriebId: string, nutzerId: string) => {
   const zeile = db
     .select()

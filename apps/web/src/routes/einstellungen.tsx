@@ -44,13 +44,13 @@ const Einstellungen = () => {
     await navigate({ to: "/anmelden" });
   };
 
-  // the move from other tools writes everyone's records (S-701), and the Verfahrensdokumentation
-  // describes the business's procedure (S-902): both the owner's
+  // the move from other tools writes everyone's records, and the Verfahrensdokumentation
+  // describes the business's procedure: both the owner's
   const inhaber = () => {
     const betrieb = aktuellerBetrieb();
     return betrieb ? istInhaber(betrieb) : false;
   };
-  // the terminal is the owner's: pairing tablets, PINs, QR codes (S-801) and NFC cards (S-802)
+  // the terminal is the owner's: pairing tablets, PINs, QR codes and NFC cards
   const terminal = () => {
     const betrieb = aktuellerBetrieb();
     if (!betrieb?.module.terminal) return false;

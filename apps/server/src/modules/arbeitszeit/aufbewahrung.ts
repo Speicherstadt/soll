@@ -2,7 +2,7 @@ import { type Monat, type Tag, tageImMonat, tagInBerlin } from "@soll/arbeitszei
 import type { Lohnmodell } from "@soll/export";
 
 /*
- * The retention period of a closed month (S-901, docs/plan.md "Aufbewahrung je Monatsabschluss"):
+ * The retention period of a closed month:
  * pure functions, no database.
  */
 
@@ -14,7 +14,7 @@ const modellAm = (modelle: readonly Lohnmodell[], tag: Tag): Lohnmodell | undefi
   modelle.filter((modell) => modell.ab <= tag).at(-1);
 
 /**
- * Whether payroll posts something from the day's times (docs/plan.md, "Posten des DATEV-Exports"):
+ * Whether payroll posts something from the day's times:
  * hours for an hourly wage and a mini-job, amounts for surcharges; a monthly wage is no posting.
  * A day without a model counts as posted, as nothing shows that it is not.
  */

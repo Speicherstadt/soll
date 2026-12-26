@@ -1,7 +1,7 @@
 import type { Angaben } from "@soll/export";
 import { testServer } from "../test-server.ts";
 
-/** Helpers for the tests of the Verfahrensdokumentation (S-902) */
+/** Helpers for the tests of the Verfahrensdokumentation */
 
 export const ANGABEN: Angaben = {
   rechtsform: "Einzelunternehmen",

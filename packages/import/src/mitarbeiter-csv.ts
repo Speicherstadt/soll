@@ -2,7 +2,7 @@ import { type CsvZeile, csvZeilen, trennzeichenVon } from "./csv.ts";
 import { schluessel } from "./text.ts";
 
 /**
- * A list of employees from a spreadsheet, for the setup (BAULISTE.md S-303): one person per line with
+ * A list of employees from a spreadsheet, for the setup: one person per line with
  * a name (or first and last name) and an optional role. What it reads becomes invitations by link, so
  * a person needs nothing but a name; the server checks the list again (Zod) before it invites anyone.
  */

@@ -40,7 +40,7 @@ describe("the four questions of the setup", () => {
           }
   });
 
-  it("knows the four modules in the order of docs/plan.md", () => {
+  it("knows the four modules in their order", () => {
     expect(MODULE).toEqual(["arbeitszeit", "dienstplan", "projektzeit", "terminal"]);
   });
 });

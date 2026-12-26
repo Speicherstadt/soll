@@ -1,8 +1,8 @@
 /*
- * The customer's signature on a Stundennachweis (BAULISTE.md S-605): strokes drawn with a finger,
+ * The customer's signature on a Stundennachweis: strokes drawn with a finger,
  * kept as whole-number points on a fixed surface of 600 × 200, whatever the size of the screen. Only
  * the shape is kept: no time, pressure or speed of the strokes, which would make it a biometric
- * signature (Art. 9 DSGVO; docs/plan.md, "Unterschrift des Kunden").
+ * signature (Art. 9 DSGVO).
  */
 
 /** The fixed surface and the most a signature may hold */

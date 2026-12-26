@@ -10,8 +10,8 @@ export type RasterZeile<S extends PlanSchicht = PlanSchicht> = {
 /**
  * The grid of the week view (DESIGN.md, "Dienstplan"): people as rows in the order given, then
  * anyone else who has a shift in the week (who left since, say), then the open shifts; days as
- * columns. A shift stands on the day it begins on, also over midnight (docs/plan.md, "Schicht und
- * Arbeitstag"); in a cell the shifts follow their beginning.
+ * columns. A shift stands on the day it begins on, also over midnight; in a cell the shifts follow
+ * their beginning.
  */
 export const wochenRaster = <S extends PlanSchicht>(
   tage: readonly Tag[],

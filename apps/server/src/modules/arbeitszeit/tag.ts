@@ -20,7 +20,7 @@ import { type Stempel, stempelungenIn } from "./stempelungen.ts";
 import { tageswerte, tageswerteDesInhalts } from "./tageswerte.ts";
 import { modellAm } from "./zuordnungen.ts";
 
-/** A working day of one person as Heute and the times of a day show it (S-304) */
+/** A working day of one person as Heute and the times of a day show it */
 export type TagAnsicht = {
   tag: Tag;
   /** the server's clock when it answered, so the app counts on from there */

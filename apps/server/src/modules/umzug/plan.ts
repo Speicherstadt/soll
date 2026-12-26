@@ -36,7 +36,7 @@ import { type Genommen, type Zeitplan, zeitenEinerPerson } from "./plan-zeiten.t
 
 /*
  * The plan of a takeover from the records of a file, the owner's mapping and the business as it
- * stands (BAULISTE.md S-701). Pure: what it reads comes in with `Stand`, so the dry run and the
+ * stands. Pure: what it reads comes in with `Stand`, so the dry run and the
  * takeover compute the same plan, and Vitest checks every rule without a database.
  */
 
@@ -44,7 +44,7 @@ type Satz = { zeile: number; externalId: string };
 
 /**
  * The plan being built, with the months each person's records reach that are taken over now or
- * were before: only those may be closed as taken over (a refused record closes nothing, S-306)
+ * were before: only those may be closed as taken over (a refused record closes nothing)
  */
 type Bau = Plan & { beruehrt: Map<string, Set<Monat>> };
 
@@ -91,7 +91,7 @@ const schonDa = (
   beruehren(bau, nutzerId, fund.monate);
 };
 
-/** The bookings of a time that becomes stamps now (S-702) */
+/** The bookings of a time that becomes stamps now */
 const buchungenVon = (
   bau: Bau,
   zeit: ImportZeit,
@@ -143,7 +143,7 @@ const zeitenPlanen = (
   stand: Stand,
 ): VerworfeneZeiten => {
   const plaene = neueZeitenPlanen(daten, zuordnung, stand);
-  // the ids of the times not taken over, whose bookings of the tool stay out with them (S-705)
+  // the ids of the times not taken over, whose bookings of the tool stay out with them
   const verworfen = new Set<string>();
   for (const zeit of daten.zeiten) {
     const nutzerId = personVon(bau, "zeiten", zeit, zuordnung, stand);
@@ -210,7 +210,7 @@ const uebernehmen = <T>(
   return ergebnis.art === "neu" || ergebnis.art === "vorhanden" ? ergebnis.id : null;
 };
 
-/** Customers, orders and activities (S-703); the ids in Soll of orders and activities (S-705) */
+/** Customers, orders and activities; the ids in Soll of orders and activities */
 const projekteUndKundenPlanen = (
   bau: Bau,
   daten: ImportDaten,
@@ -238,7 +238,7 @@ const projekteUndKundenPlanen = (
   return { projekte, taetigkeiten };
 };
 
-/** The bookings the old tool kept itself (S-705), on the orders and activities planned before */
+/** The bookings the old tool kept itself, on the orders and activities planned before */
 const toolBuchungenPlanen = (
   bau: Bau,
   daten: ImportDaten,
@@ -265,7 +265,7 @@ const erstePlanTage = (stempel: readonly NeueStempelung[]): Map<string, Tag> => 
 };
 
 /**
- * The balances on a cut-off date (S-708); they close no month: the takeover writes them before the
+ * The balances on a cut-off date; they close no month: the takeover writes them before the
  * months closed as taken over, whose contents then carry them
  */
 const saldenPlanen = (bau: Bau, daten: ImportDaten, zuordnung: Zuordnung, stand: Stand) => {
@@ -317,7 +317,7 @@ export const planen = (
   toolBuchungenPlanen(bau, daten, { zuordnung, stand, ids, verworfen });
   abwesenheitenPlanen(bau, daten, zuordnung, stand);
   saldenPlanen(bau, daten, zuordnung, stand);
-  // shifts are the plan, not records: they close no month (S-706)
+  // shifts are the plan, not records: they close no month
   const schichten = schichtenPlanen(daten.schichten, zuordnung, stand);
   bau.schichten.push(...schichten.neu);
   bau.zahlen.schichten = schichten.zahlen;

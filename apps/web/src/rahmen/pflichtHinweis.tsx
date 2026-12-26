@@ -8,7 +8,7 @@ import { Fehler } from "./karte.tsx";
 
 /**
  * Soll switched working time on by itself, because the first employed person joined a business
- * without it (S-603): the owner reads why, on every page, until confirming it. The server sends the
+ * without it: the owner reads why, on every page, until confirming it. The server sends the
  * notice to the owner only.
  */
 export const PflichtHinweis = () => {

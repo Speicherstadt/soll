@@ -3,7 +3,7 @@ import { weberMitAbwesenheiten } from "./abwesenheit-testhilfen.ts";
 import { anpassen, hinweis, json, konten } from "./konten-testhilfen.ts";
 import { abschliessen, bestaetigen } from "./monat-testhilfen.ts";
 
-/* Review S-402, round 2. Sandra joined on 1 October 2026; today is 20 November 2026. */
+/* Review, round 2. Sandra joined on 1 October 2026; today is 20 November 2026. */
 
 describe("review 2: a start balance after the current month", () => {
   it("does not let a start balance set ahead silently drop a month closed later", async () => {
@@ -73,7 +73,7 @@ describe("review 2: a notice before the account begins", () => {
       jahr: 2027,
       halbtage: 4,
     });
-    // else the notice of 1 October 2026 lies before the account begins (BAULISTE.md S-402)
+    // else the notice of 1 October 2026 lies before the account begins
     expect(start.status).toBe(409);
     expect(await json(start)).toEqual({ fehler: "widerspruch" });
   });

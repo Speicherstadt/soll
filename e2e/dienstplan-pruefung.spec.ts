@@ -16,7 +16,7 @@ import {
 } from "./plan.ts";
 
 /*
- * Every rule of Phase 2 that reads planned shifts has its case in the plan (BAULISTE.md S-502):
+ * Every rule of Phase 2 that reads planned shifts has its case in the plan:
  * the ArbZG, the minimum wage, the mini-job limit and § 12 TzBfG here, the JArbSchG and the MuSchG
  * in dienstplan-schutz.spec.ts.
  */

@@ -13,7 +13,7 @@ import type { DokuStandDaten } from "./typen.ts";
 import { terminal, weitergabe } from "./weitergabe.ts";
 
 /*
- * The Verfahrensdokumentation of one business (S-902), made from its state at each call: structure
+ * The Verfahrensdokumentation of one business, made from its state at each call: structure
  * after GoBD, BMF-Schreiben vom 28.11.2019, Rz. 151 to 155 (general description, user
  * documentation, technical system documentation, operations documentation) and Rz. 100 ff.
  * (internal control system), as `buildProcedureDocument` in firsttris/haben,

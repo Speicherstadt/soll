@@ -74,7 +74,7 @@ const auswahlVon = (
 const sichtbarFuer = (c: Context<Anfrage>) => (fuerAlle(c) ? null : c.get("nutzerId"));
 
 /**
- * The Stundennachweis below /api/v1/projektzeit/stundennachweise (S-605): preview, signature, list,
+ * The Stundennachweis below /api/v1/projektzeit/stundennachweise: preview, signature, list,
  * one report and its PDF, for whoever books project time
  */
 export const stundennachweisRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>

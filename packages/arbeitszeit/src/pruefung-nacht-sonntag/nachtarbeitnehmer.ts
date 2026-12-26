@@ -101,7 +101,7 @@ const bewerteArt = (gruppen: readonly Gruppe[], optionen: NachtAusgleichOptionen
 
 /**
  * Without a choice either period will do, so a period over the average counts only when one of the
- * other kind is over it too (as in R-03, S-202): a Verstoß once that one has ended as well
+ * other kind is over it too (as in R-03): a Verstoß once that one has ended as well
  */
 const zaehlt = (eigene: Bewertet, andere: readonly Bewertet[] | undefined): boolean => {
   if (andere === undefined) return true;

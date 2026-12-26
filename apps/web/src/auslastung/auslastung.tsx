@@ -118,7 +118,7 @@ const Monatsbereich = (props: {
 const dieserMonat = (): Monat => monatVon(tagInBerlin(Date.now()));
 
 /**
- * The utilisation of a month (S-604) on Auswertungen: for owner and planner the team, the switch
+ * The utilisation of a month on Auswertungen: for owner and planner the team, the switch
  * of the view per person and, while it is on, every person; for everyone else, while it is on,
  * their own month. The month before this one first: the team view only shows months that ended.
  */

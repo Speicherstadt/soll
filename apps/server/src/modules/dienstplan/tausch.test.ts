@@ -10,7 +10,7 @@ import {
   ueberschneiden,
 } from "./tausch.ts";
 
-/* The shift swap as pure functions (S-504) */
+/* The shift swap as pure functions */
 
 const tausch = (felder: Partial<Tausch> = {}): Tausch => ({
   betriebId: "elbblick",

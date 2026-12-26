@@ -34,7 +34,7 @@ const envSchema = betriebsSchema
     // the static build of apps/web (the image sets /app/web); unset, the server serves the API only
     SOLL_WEB_DIR: z.string().min(1).optional(),
     SOLL_SECRET_KEY: schluessel,
-    // mail over SMTP (S-306): both or neither; the password in the URL stays in the environment
+    // mail over SMTP: both or neither; the password in the URL stays in the environment
     SOLL_SMTP_URL: z
       .url({ protocol: /^smtps?$/ })
       .refine(
@@ -53,12 +53,12 @@ const envSchema = betriebsSchema
       )
       .optional(),
     SOLL_MAIL_VON: z.string().min(3).optional(),
-    // Clockodo's API for imports (S-703); set only to point the tests at a stand-in
+    // Clockodo's API for imports; set only to point the tests at a stand-in
     SOLL_CLOCKODO_API: z
       .url({ protocol: /^https?$/ })
       .optional()
       .transform((url) => url?.replace(/\/+$/, "")),
-    // Personio's API for imports (S-704); set only to point the tests at a stand-in
+    // Personio's API for imports; set only to point the tests at a stand-in
     SOLL_PERSONIO_API: z
       .url({ protocol: /^https?$/ })
       .optional()
@@ -68,12 +68,12 @@ const envSchema = betriebsSchema
       .url({ protocol: /^https?$/ })
       .optional()
       .transform((url) => url?.replace(/\/+$/, "")),
-    // one stand-in for Papershift, Planday and Crewmeister (S-706); set only in the e2e tests
+    // one stand-in for Papershift, Planday and Crewmeister; set only in the e2e tests
     SOLL_SCHICHTPLANER_API: z
       .url({ protocol: /^https?$/ })
       .optional()
       .transform((url) => url?.replace(/\/+$/, "")),
-    // stand-ins for Toggl Track and Clockify (S-707); set only in the e2e tests
+    // stand-ins for Toggl Track and Clockify; set only in the e2e tests
     SOLL_TOGGL_API: z
       .url({ protocol: /^https?$/ })
       .optional()
@@ -82,7 +82,7 @@ const envSchema = betriebsSchema
       .url({ protocol: /^https?$/ })
       .optional()
       .transform((url) => url?.replace(/\/+$/, "")),
-    // origins an import or the link to Haben may call although http or private (S-705, S-606)
+    // origins an import or the link to Haben may call although http or private
     SOLL_IMPORT_ALLOWED_ORIGINS: z.string().optional(),
     // who may create an account without an invitation; "zu" still lets an empty instance start
     SOLL_REGISTRIERUNG: z.enum(["offen", "zu"]).default("offen"),
@@ -114,18 +114,18 @@ export type Env = {
   url: string;
   /** SMTP for mail, or null when the instance sends none */
   smtp: { url: string; von: string } | null;
-  /** Clockodo's API for imports, or null for its real address (S-703) */
+  /** Clockodo's API for imports, or null for its real address */
   clockodoApi: string | null;
-  /** Personio's API for imports, or null for its real address (S-704) */
+  /** Personio's API for imports, or null for its real address */
   personioApi: string | null;
   /** MOCO's API for imports, or null for its real address */
   mocoApi: string | null;
-  /** One stand-in for the shift planners' APIs, or null for their real addresses (S-706) */
+  /** One stand-in for the shift planners' APIs, or null for their real addresses */
   schichtplanerApi: string | null;
-  /** Stand-ins for Toggl Track and Clockify, or null for their real addresses (S-707) */
+  /** Stand-ins for Toggl Track and Clockify, or null for their real addresses */
   togglApi: string | null;
   clockifyApi: string | null;
-  /** Origins an import or the link to Haben may call although http or private (S-705, S-606) */
+  /** Origins an import or the link to Haben may call although http or private */
   importErlaubt: ReadonlySet<string>;
   /** Whether anyone may create an account, not only the first and the invited (SOLL_REGISTRIERUNG) */
   registrierungOffen: boolean;

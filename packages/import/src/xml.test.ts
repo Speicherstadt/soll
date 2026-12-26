@@ -13,7 +13,7 @@ const ereignisse = (xml: string): string[] | null => {
   return ok ? liste : null;
 };
 
-describe("the small XML reader (S-702)", () => {
+describe("the small XML reader", () => {
   it("reads tags, attributes and text, without namespace prefixes", () => {
     expect(
       ereignisse('<?xml version="1.0"?><x:row r="2"><c r=\'A2\' t="s"><v>3</v></c><c/></x:row>'),

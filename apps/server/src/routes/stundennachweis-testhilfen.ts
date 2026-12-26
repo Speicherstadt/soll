@@ -1,7 +1,7 @@
 import { json, PZ } from "./projektzeit-testhilfen.ts";
 import { buchen, type Person, um, werkstatt } from "./stoppuhr-testhilfen.ts";
 
-/** Helpers for the tests of the Stundennachweis (S-605) */
+/** Helpers for the tests of the Stundennachweis */
 
 export const SN = `${PZ}/stundennachweise`;
 

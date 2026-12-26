@@ -17,7 +17,7 @@ export type Sonntagsausnahme =
   | { art: "bewilligung"; fundstelle: string; tage?: ReadonlySet<Tag> };
 
 export type SonntagsruheOptionen = {
-  /** the place of work: its Land and regions decide the holidays (S-105) */
+  /** the place of work: its Land and regions decide the holidays */
   standort: Standort;
   /** default none: no work on Sundays and holidays */
   ausnahmen?: readonly Sonntagsausnahme[];

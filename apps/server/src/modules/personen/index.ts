@@ -5,8 +5,8 @@ import { personenangaben } from "../../db/schema.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 
 /*
- * What the rules need of a person (S-502): only these fields, kept by the owner, written into the
- * audit chain (docs/plan.md, "Daten zur Person").
+ * What the rules need of a person: only these fields, kept by the owner, written into the
+ * audit chain.
  */
 
 export type Spanne = { von: Tag; bis: Tag | null };

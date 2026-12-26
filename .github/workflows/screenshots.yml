@@ -1,7 +1,7 @@
 name: Update screenshots
 
-# The pictures of README.md and docs/ (BAULISTE.md S-908, docs/entwicklung.md "Screenshots"):
-# `bun run screenshots` builds the app, writes the demo data (S-909) into a fresh temporary
+# The pictures of README.md and docs/ (docs/entwicklung.md "Screenshots"):
+# `bun run screenshots` builds the app, writes the demo data into a fresh temporary
 # directory, starts the server there on a fixed clock and takes every screen of
 # scripts/screenshots/bildschirme.ts light and dark on desktop, phone and the terminal. After each
 # successful release, but only if something the pictures show changed since the last ones

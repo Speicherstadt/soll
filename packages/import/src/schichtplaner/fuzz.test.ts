@@ -7,9 +7,8 @@ import { papershiftAbzug } from "./papershift.ts";
 import { plandayAbzug } from "./planday.ts";
 
 /*
- * Fuzzing of the shift planners' reader and of the turning of their answers into records
- * (BAULISTE.md S-706): no file and no answer makes them throw or take longer than 1 s
- * (docs/plan.md, "Zeitgrenze der Leser in den Tests"), and every error names a line of the file.
+ * Fuzzing of the shift planners' reader and of the turning of their answers into records: no file
+ * and no answer makes them throw or take longer than 1 s, and every error names a line of the file.
  */
 
 const KOPF = JSON.stringify({

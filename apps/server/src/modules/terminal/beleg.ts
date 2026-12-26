@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 /*
  * A SUN message counts once (sun.ts, read counter), yet the person recognised by it still picks
- * Kommen, Pause or Gehen. So the terminal gets a receipt instead (S-802): terminal, person and
+ * Kommen, Pause or Gehen. So the terminal gets a receipt instead: terminal, person and
  * expiry, signed with HMAC-SHA-256 under a key derived for this purpose. It names the person only
  * at the terminal it was issued to, and only for as long as the kiosk shows the person.
  */

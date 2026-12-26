@@ -24,7 +24,7 @@ const Abschnitt = (props: { titel: string; text?: string; children: JSX.Element 
 };
 
 /**
- * Haben under Projekte (S-606), for owner and planner: the access, the customers linked with
+ * Haben under Projekte, for owner and planner: the access, the customers linked with
  * contacts of Haben, and the transfer of bookings as Leistungen
  */
 export const Haben = (props: { projekte: ProjektQuelle; inhaber: boolean }) => {

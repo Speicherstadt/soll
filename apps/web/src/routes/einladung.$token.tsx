@@ -19,7 +19,7 @@ type Einladung = Daten<typeof einladungVon>;
 
 const rollenName = (rolle: string) => ROLLEN_NAMEN[rolle as keyof typeof ROLLEN_NAMEN]?.() ?? rolle;
 
-/** Accepting an invitation by link: a username and a password, no e-mail address (S-106) */
+/** Accepting an invitation by link: a username and a password, no e-mail address */
 const Annehmen = (props: { token: string; einladung: Einladung }) => {
   const navigate = useNavigate();
   const [fehler, setFehler] = createSignal("");

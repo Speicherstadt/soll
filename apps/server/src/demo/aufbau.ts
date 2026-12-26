@@ -3,8 +3,8 @@ import { type Betrieb, CAFE, DEMO_PASSWORT, geburtstagVonLeon, WEBER } from "./b
 import { type Anfrage, browser, erwarten, type Holen, tablet } from "./client.ts";
 
 /**
- * Sets up the two businesses through the HTTP API, as Jonas and Mia would in the browser (BAULISTE.md
- * S-909): sign-up, business, setup wizard, site, models, invitation links, accepting them, models
+ * Sets up the two businesses through the HTTP API, as Jonas and Mia would in the browser: sign-up,
+ * business, setup wizard, site, models, invitation links, accepting them, models
  * assigned; at Weber the orders and Leon's birth date, at the café the terminal and the PINs.
  */
 export type Mitglied = { nutzerId: string; anfrage: Anfrage; anmeldung: string };

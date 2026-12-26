@@ -3,11 +3,11 @@ import { weberMitAbwesenheiten } from "./abwesenheit-testhilfen.ts";
 import { anpassen, hinweis, type Json, json, konten, um } from "./konten-testhilfen.ts";
 import { abschliessen, bestaetigen, pruefen } from "./monat-testhilfen.ts";
 
-/* Review S-708 (tdd-review): a notice, the cut-off date and closed months */
+/* Review (tdd-review): a notice, the cut-off date and closed months */
 
 const urlaub = (k: Json) => k.urlaub as Json;
 
-describe("review S-708: notice and cut-off date", () => {
+describe("review: notice and cut-off date", () => {
   it("does not let leave expire that a notice given before the cut-off balance did not name", async () => {
     const w = await weberMitAbwesenheiten();
     const h = await hinweis(w.jonas, w.sandra, "2026-10-15");
@@ -56,7 +56,7 @@ describe("review S-708: notice and cut-off date", () => {
   });
 });
 
-describe("review S-708: closed months and their Prüfwert", () => {
+describe("review: closed months and their Prüfwert", () => {
   it("keeps a closed month's content and Prüfwert when a start balance comes later", async () => {
     const w = await weberMitAbwesenheiten();
     expect((await bestaetigen(w.sandra)).status).toBe(201);
@@ -77,12 +77,13 @@ describe("review S-708: closed months and their Prüfwert", () => {
     });
   });
 
-  it("keeps an old closing whose month holds a start balance from before S-708", async () => {
+  it("keeps an old closing whose month holds a start balance from before the cut-off balances", async () => {
     const w = await weberMitAbwesenheiten();
     expect((await bestaetigen(w.sandra)).status).toBe(201);
     const zu = await json(await abschliessen(w.jonas, w.sandra.nutzerId));
     const vorher = zu.abschluss as Json;
-    // a row S-402 allowed in the closed month itself (bypassing the chain only to simulate old data)
+    // a row the accounts allowed in the closed month itself (bypassing the chain only to simulate
+    // old data)
     w.server.sqlite.run(
       `INSERT INTO konto_anpassungen (betrieb_id, anpassung_id, nutzer_id, art, monat, minuten, grund, erstellt_von, erstellt_am)
        VALUES (?, 'alt', ?, 'startsaldo', '2026-10', 60, 'alt', 'x', 0)`,

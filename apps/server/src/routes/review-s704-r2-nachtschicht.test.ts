@@ -5,7 +5,7 @@ import { IMP, weberZumUmzug } from "./importe-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
 /*
- * Review S-704, round 2: the night shift 30.9. 22:00 – 1.10. 06:00 with a break 01:00–01:30 is now
+ * Review, round 2: the night shift 30.9. 22:00 – 1.10. 06:00 with a break 01:00–01:30 is now
  * two spans, 22:00–01:00 dated 30.9. and 01:30–06:00 dated 1.10. In Soll a working day is the day
  * the shift starts (CLAUDE.md; schichten.ts: a gap under 9 h is an interruption of the same shift),
  * so the whole shift belongs to September. Whether a month is closed must decide the shift as one:
@@ -77,7 +77,7 @@ const aufbau = async () => {
   return { w, daten, uebernehmen, nachtStempel };
 };
 
-describe("review S-704 r2: a night shift across the month end and closed months", () => {
+describe("review r2: a night shift across the month end and closed months", () => {
   it("September closed: the part after the break is not taken alone into the closed shift", async () => {
     const { daten, uebernehmen, nachtStempel } = await aufbau();
     // the first takeover closes September as Personio had (as in importe-personio.test.ts)
@@ -108,7 +108,7 @@ describe("review S-704 r2: a night shift across the month end and closed months"
 });
 
 /*
- * The same night shift from Kimai (S-705): one timesheet 30.9. 22:00 – 1.10. 06:00 with a break of
+ * The same night shift from Kimai: one timesheet 30.9. 22:00 – 1.10. 06:00 with a break of
  * 30 min, which the reader places in the middle, so it too becomes two spans dated 30.9. and 1.10.
  */
 const KIMAI_TOKEN = "kimai_e2e_4711";
@@ -159,7 +159,7 @@ const kimaiAufbau = async () => {
   return { uebernehmen, nachtStempel, schliessen };
 };
 
-describe("review S-704 r2: the same night shift from Kimai", () => {
+describe("review r2: the same night shift from Kimai", () => {
   it("October closed, September open: the shift of 30.9. is taken whole", async () => {
     const k = await kimaiAufbau();
     await k.schliessen("2026-10");

@@ -13,7 +13,7 @@ const tagDes = (befund: PlanBefund, tage: readonly string[]): string =>
 /**
  * "Hinweise zum Plan" below the grid (design/mockup/Dienstplan.dc.html): every finding of the week
  * with its severity as a word, the person, the day, what it is and its norm. They warn; nothing is
- * refused (docs/plan.md, "Befunde im Plan").
+ * refused.
  */
 export const BefundListe = (props: {
   befunde: readonly PlanBefund[];

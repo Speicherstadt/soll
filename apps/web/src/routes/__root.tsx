@@ -45,7 +45,7 @@ export const Route = createRootRoute({
   // Leads to the sign-in, the setup or away from a switched-off module before a page renders; the
   // server refuses those routes anyway, this only spares a page that cannot work
   beforeLoad: async ({ location }) => {
-    // the terminal has no session to ask about (S-801)
+    // the terminal has no session to ask about
     if (location.pathname === TERMINAL) return;
     const ziel = zielFuer(await sitzungLaden(), location.pathname);
     if (ziel && ziel !== location.pathname) throw redirect({ to: ziel as "/" });

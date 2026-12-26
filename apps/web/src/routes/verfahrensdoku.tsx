@@ -11,7 +11,7 @@ import { AngabenFormular } from "../verfahrensdoku/angaben.tsx";
 import { DokumentAnsicht, DokumentKopf } from "../verfahrensdoku/dokument.tsx";
 
 /**
- * The Verfahrensdokumentation of the business (S-902): its state and downloads, the statements only
+ * The Verfahrensdokumentation of the business: its state and downloads, the statements only
  * the owner can make, and the document as the downloads carry it. Only the owner sees it; the
  * server refuses everyone else.
  */

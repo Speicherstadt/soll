@@ -18,7 +18,7 @@ import { veroeffentlichteSchichten } from "../plandaten/index.ts";
 import { monatAbgeschlossen } from "./abschluss.ts";
 
 /*
- * Where the daily Soll of a business comes from (S-505): the working-time model, or from a day on
+ * Where the daily Soll of a business comes from: the working-time model, or from a day on
  * the published shift plan. Stored as a history so already closed months keep the source they were
  * closed with.
  */
@@ -125,8 +125,8 @@ export const planSollImMonat = (
 
 /**
  * Whether changing or publishing a shift for `nutzerId` on `tag` would alter the Soll of a month
- * already closed for that person (GoBD / S-306): only when the month is closed AND that day's Soll
- * comes from the published plan.
+ * already closed for that person (GoBD / the monthly closing): only when the month is closed AND
+ * that day's Soll comes from the published plan.
  */
 export const schichtGesperrt = (
   db: Db,

@@ -21,7 +21,7 @@ import { kontoteil } from "./konto.ts";
 import { iso } from "./zeit.ts";
 
 /*
- * The Auskunft under Art. 15 DSGVO (S-309): everything Soll keeps about a person in one business,
+ * The Auskunft under Art. 15 DSGVO: everything Soll keeps about a person in one business,
  * as JSON, without other people's data. It reads the tables of the other modules directly, read
  * only: it is the one place that has to see all of them, and auskunft.test.ts fails for a table it
  * neither covers nor names as excepted.

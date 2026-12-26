@@ -17,7 +17,7 @@ import {
 
 /**
  * Who calls, for which business, in which role: set by `angemeldet` for every route of /api/v1.
- * `zugangId` names the personal access token of the call, null for a session (S-607); `sitzungId` the
+ * `zugangId` names the personal access token of the call, null for a session; `sitzungId` the
  * session, null for a token.
  */
 export type Anfrage = {
@@ -134,7 +134,7 @@ export const recht =
 
 /**
  * Only with a session: a token makes no way in of its own (token, invitation, tablet, card, PIN, device for messages) and
- * changes none, or a leaked one would outlive its revocation (docs/plan.md, "Zugänge")
+ * changes none, or a leaked one would outlive its revocation
  */
 export const nurSitzung: MiddlewareHandler<Anfrage> = async (c, next) => {
   if (c.get("zugangId") !== null) return c.json({ fehler: "nur_sitzung" }, 403);

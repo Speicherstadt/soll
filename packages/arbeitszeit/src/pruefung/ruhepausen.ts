@@ -33,7 +33,7 @@ const pauseNoetig = (arbeitsMinuten: number, grenzen: ArbzgGrenzen): number =>
 
 /**
  * The Ruhepausen of a shift: only interruptions of 15 minutes or more (§ 4 Satz 2 ArbZG), which
- * S-201 marks; a shorter one is working time and is in `arbeitsMinuten` already
+ * `arbeitstag/` marks; a shorter one is working time and is in `arbeitsMinuten` already
  */
 const ruhepausenMinuten = (schicht: PruefSchicht): number =>
   schicht.pausen.reduce((summe, pause) => summe + (pause.ruhepause ? pause.minuten : 0), 0);
@@ -77,7 +77,7 @@ const zuLangOhnePause = (schicht: PruefSchicht, grenzen: ArbzgGrenzen): OhnePaus
 
 /**
  * § 4 ArbZG per closed shift: the breaks it owes, and each block of work between Ruhepausen. Two
- * shifts of one day are judged apart: between them lie 9 hours or more (S-201), more than any break
+ * shifts of one day are judged apart: between them lie 9 hours or more, more than any break
  * owed. docs/regeln.md, R-04.
  */
 export const ruhepausen = (tage: readonly PruefTag[]): Pruefergebnis<RuhepausenBefund> =>

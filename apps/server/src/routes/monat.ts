@@ -76,7 +76,7 @@ const ansicht = (db: Db, c: Context<Anfrage>, nutzerId: string, status: MonatSta
   const gesundheit = siehtGesundheit(c, nutzerId);
   return {
     ...status,
-    // sickness only as „abwesend“ for whoever may not see it (Art. 9 DSGVO, S-401)
+    // sickness only as „abwesend“ for whoever may not see it (Art. 9 DSGVO)
     inhalt: inhaltSicht(status.inhalt, gesundheit),
     /** each day's Soll, holiday and credit by R-33, computed now and no part of the content (#183) */
     tageswerte: tageswerteDesInhalts(db, betriebId, status.inhalt),
@@ -178,7 +178,7 @@ const zettelSenden = async (
 };
 
 /**
- * Closing a month, below /api/v1/arbeitszeit/monat (S-306): reading a month and its time sheet as
+ * Closing a month, below /api/v1/arbeitszeit/monat: reading a month and its time sheet as
  * the day view allows, everyone's state for owner and planner (#213), confirming one's own month,
  * closing by the owner, counter-entries to closed months by owner and planner.
  */
@@ -222,7 +222,7 @@ export const monatRouten = (
       .get("/stundenzettel", async (c) => {
         const gelesen = lesbar(c);
         if (!gelesen.ok) return c.json({ fehler: gelesen.fehler }, gelesen.status);
-        // the content is gone after the retention period (S-901): no sheet to make from it
+        // the content is gone after the retention period: no sheet to make from it
         if (gelesen.status.ausgesondert) return c.json({ fehler: "ausgesondert" }, 410);
         const zettel = zettelVon(db, c, gelesen.nutzerId, gelesen.status, optionen.url, jetzt());
         const pdf = await stundenzettelPdf(zettel);

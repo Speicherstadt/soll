@@ -1,5 +1,5 @@
 /**
- * S-901: the check page after a removal whose 8 years came from a counter-entry booked in the month
+ * the check page after a removal whose 8 years came from a counter-entry booked in the month
  */
 import { describe, expect, it } from "vitest";
 import { aussondern } from "../modules/arbeitszeit/index.ts";
@@ -66,7 +66,7 @@ type S = Awaited<ReturnType<typeof fall>>["server"];
 const falsche = (server: S) =>
   server.sqlite.query("SELECT entfernt FROM stempelungen WHERE zeitpunkt = ?").all(FALSCHES_GEHEN);
 
-describe("S-901 review 2: removed stamps are removed at all", () => {
+describe("review 2: removed stamps are removed at all", () => {
   it("removes the removed Gehen once September (8 y) follows October (2 y)", async () => {
     const { server } = await fall(true);
     aussondern(server.db, server.schreibDb, um("2029-01-01T00:00:00+01:00"));

@@ -5,7 +5,7 @@ import { buchbar, kundenLesen, projekteLesen, taetigkeitenLesen } from "../proje
 import { buchendeMitglieder } from "./stand.ts";
 
 /*
- * Whether a mapping names only what belongs to the business (BAULISTE.md S-701): members who
+ * Whether a mapping names only what belongs to the business: members who
  * stamp or book project time, customers, orders and activities of its own. A person or a customer of another business is refused
  * before anything is planned, so no import ever writes into another business's rows.
  */
@@ -21,8 +21,8 @@ const gesetzt = (ziele: Record<string, string | null> | undefined): string[] =>
   Object.values(ziele ?? {}).filter((id): id is string => id !== null);
 
 /**
- * Whether the bookings of a spreadsheet name only orders and activities a booking may be on now
- * (S-702): of the business and not archived
+ * Whether the bookings of a spreadsheet name only orders and activities a booking may be on now: of
+ * the business and not archived
  */
 const buchungPruefen = (
   db: Db,
@@ -59,7 +59,7 @@ export const zuordnungPruefen = (
   const taetigkeiten = new Set(taetigkeitenLesen(db, betriebId).map((t) => t.taetigkeitId));
   if (ids(zuordnung.taetigkeiten).some((id) => !taetigkeiten.has(id)))
     return "taetigkeit_unbekannt";
-  // the site of the shifts (S-706): one of the business, never another's
+  // the site of the shifts: one of the business, never another's
   if (zuordnung.standort && !standortVorhanden(db, betriebId, zuordnung.standort))
     return "standort_unbekannt";
   return buchungPruefen(db, betriebId, zuordnung);

@@ -6,7 +6,7 @@ import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { zeitpunktText } from "../zeiten/text.ts";
 
 /**
- * The utilisation per person is on (S-604): every member reads it on every page, with the norm
+ * The utilisation per person is on: every member reads it on every page, with the norm
  * (DESIGN.md, "Kontrolle sichtbar machen"; docs/regeln.md R-30). The server sends the instant to
  * every member while the modules Projektzeit and Arbeitszeit are on.
  */

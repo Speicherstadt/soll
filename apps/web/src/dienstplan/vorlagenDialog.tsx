@@ -96,7 +96,7 @@ const VorlageFelder = (props: { entwurf: Entwurf; setze: (teil: Partial<Entwurf>
 );
 
 /**
- * The shift templates of the business (S-501): add, change and remove. A shift planned from a
+ * The shift templates of the business: add, change and remove. A shift planned from a
  * template keeps its own times when the template changes later.
  */
 export const VorlagenDialog = (props: {

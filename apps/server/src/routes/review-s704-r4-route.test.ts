@@ -4,7 +4,7 @@ import { IMP, weberZumUmzug } from "./importe-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
 /*
- * Review S-704, round 4: a new span that continues a shift already in Soll (gap < 9 h,
+ * Review, round 4: a new span that continues a shift already in Soll (gap < 9 h,
  * schichten.ts `beginntSchicht`) belongs to the month that shift began in (CLAUDE.md: a working day
  * is the day the shift starts). October closed, September open: the shift of 30.9. may still grow,
  * as a stamp by hand would (abschluss.ts `aenderungGesperrt` compares the month contents).
@@ -20,7 +20,7 @@ const periode = (n: number, start: string, end: string) => ({
   approval: { status: "CONFIRMED" },
 });
 
-describe("review S-704 r4: a new span continuing an existing shift", () => {
+describe("review r4: a new span continuing an existing shift", () => {
   it("October closed, September open: 1.10. 01:30–06:00 after the existing 30.9. 22:00–01:00 is taken", async () => {
     const daten = structuredClone(WEBER_IN_PERSONIO);
     const ersatz = personioErsatz({ clientId: ID, clientSecret: SECRET, daten });

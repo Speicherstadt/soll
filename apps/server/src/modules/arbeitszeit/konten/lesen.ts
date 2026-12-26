@@ -6,8 +6,8 @@ import { ausgesonderteMonate } from "../abschluss.ts";
 import type { Monatsinhalt } from "../monatsinhalt.ts";
 
 /*
- * What the accounts of a person are computed from (S-402): the closed months, the changes by hand
- * and the notices on leave expiring. Nothing of the balances is stored (docs/plan.md, "Konten").
+ * What the accounts of a person are computed from: the closed months, the changes by hand
+ * and the notices on leave expiring. Nothing of the balances is stored.
  */
 
 export type AnpassungZeile = typeof kontoAnpassungen.$inferSelect;

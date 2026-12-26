@@ -13,7 +13,7 @@ import {
 } from "./schichtplaner-abruf.ts";
 
 /*
- * The fetch from Papershift's public API v1 (BAULISTE.md S-706). Sources, as
+ * The fetch from Papershift's public API v1. Sources, as
  * developers.papershift.com is not reachable: Papershift's own github.com/Papershift/
  * hosted_pages_template (src/api/index.js: `app.papershift.com/public_api/v1`, `api_token` as a
  * parameter, `/working_sessions` with `range_start`, `range_end`, `page`), github.com/
@@ -21,7 +21,7 @@ import {
  * anythingmcp (adapters/de/papershift.json: 25 per page from 1, `interface_language` on every
  * request, the rows under the resource's name, `/users`, `/absences`, `/absence_types`). The token
  * goes in the query as Papershift demands; no error and no answer of Soll carries the address.
- * Papershift's shifts are not fetched (docs/plan.md, "Schichten aus Papershift").
+ * Papershift's shifts are not fetched.
  */
 
 export type PapershiftZugang = { token: string };

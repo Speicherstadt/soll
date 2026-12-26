@@ -90,7 +90,7 @@ describe("R-15: Arbeitszeit der Jugendlichen", () => {
     });
   });
 
-  it("Feiertag: the Soll of the day replaces the 8 hours once it is known (S-208)", () => {
+  it("Feiertag: the Soll of the day replaces the 8 hours once it is known", () => {
     const tage = woche("2026-05-25", ["", "8:30", "8:30", "8:30", "7:00"]);
     expect(arten(tage, { ...LEON, feiertagsausfall: () => 7 * 60 + 30 })).toEqual([]);
   });

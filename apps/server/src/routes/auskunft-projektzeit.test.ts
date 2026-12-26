@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Json, json, weber } from "./monat-testhilfen.ts";
 
-/** The person's own hourly rates (S-601) in the Auskunft under Art. 15 DSGVO (S-309) */
+/** The person's own hourly rates in the Auskunft under Art. 15 DSGVO */
 describe("GET /api/v1/auskunft with project time", () => {
   it("holds the rates set for the person, not the business's or another person's", async () => {
     const w = await weber();

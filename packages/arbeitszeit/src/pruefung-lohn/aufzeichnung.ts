@@ -13,7 +13,7 @@ import { type LohnGrenzen, lohnGrenzenAm, type SchwarzArbGBranche } from "./gren
 import type { LohnErgebnis } from "./lohn.ts";
 
 /**
- * A version of a stamp as it was recorded (S-304): `erfasst` is when it was written, `ersetzt` when a
+ * A version of a stamp as it was recorded: `erfasst` is when it was written, `ersetzt` when a
  * change or deletion replaced it (null or missing while it stands). A stamp changed once is two
  * versions: the old one replaced at the instant the new one was recorded. Instants in UTC ms.
  */

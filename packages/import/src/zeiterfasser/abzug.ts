@@ -1,6 +1,6 @@
 /*
  * The files a fetch from Toggl Track's API v9 (engineering.toggl.com) or Clockify's API v1
- * (docs.clockify.me) becomes (BAULISTE.md S-707): JSON Lines, one head line and one record per line,
+ * (docs.clockify.me) becomes: JSON Lines, one head line and one record per line,
  * holding only the fields Soll reads (no e-mail, no description, no tags, no rates), sorted by kind
  * and id so the same state yields the same file and SHA-256.
  */

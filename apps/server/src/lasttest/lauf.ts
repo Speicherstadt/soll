@@ -1,7 +1,7 @@
 import type { Messung } from "./auswertung.ts";
 
 /**
- * The load test's run (BAULISTE.md S-904): businesses and people are set up through the app's own
+ * The load test's run: businesses and people are set up through the app's own
  * HTTP API, as the owner and the invited people would do it in the browser (sign-up, organization,
  * invitation list, accepting, sign-in), then every person stamps "kommen" at the same moment.
  */

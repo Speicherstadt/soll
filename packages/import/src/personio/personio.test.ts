@@ -3,7 +3,7 @@ import weber from "./fixtures/weber-personio.json" with { type: "json" };
 import { personioAbzugText, personioLesen } from "./index.ts";
 
 /*
- * The reader of a fetch from Personio's API v2 (BAULISTE.md S-704). The fixture holds the answers of
+ * The reader of a fetch from Personio's API v2. The fixture holds the answers of
  * the API as its descriptions define them: persons after persons-service-api-v2 (developer.personio.de
  * /openapi, mirrored in github.com/Hochfrequenz/personio_client.py, openapi/v2), attendance and
  * absence periods and absence types after the v2 clients github.com/PK-Consulting/

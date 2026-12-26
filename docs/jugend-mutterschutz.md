@@ -55,11 +55,11 @@ montags bis donnerstags 8:30 arbeitet und freitags frei hat, verstößt gegen §
 | Tage auf Bau- und Montagestellen | keine | 10 Stunden Schichtzeit |
 | Berufsschultage mit Unterricht vor 9 Uhr | nicht eingetragen: jeder Tag kann einer sein | nach 20 Uhr nur, wenn feststeht, dass am nächsten Tag keine Berufsschule vor 9 Uhr ist |
 | Ausnahmen nach § 16 Abs. 2 Nr. 1 bis 11 und § 17 Abs. 2 Nr. 1 bis 8 | keine; die Branche bringt ihre mit (Gaststätten Samstag und Sonntag, Schausteller Samstag und Sonntag, Landwirtschaft und Tierhaltung, Bäckereien und Konditoreien Samstag) | ohne Ausnahme kein Samstag, Sonntag und Feiertag |
-| Ausfall an Feiertagen | 8 Stunden (siehe oben) | bis das Soll aus dem Arbeitszeitmodell kommt (S-208) |
+| Ausfall an Feiertagen | 8 Stunden (siehe oben) | bis das Soll aus dem Arbeitszeitmodell kommt |
 
 Nicht geprüft werden die Regeln für Kinder unter 15 (§§ 5 bis 7), die Verteilung nach § 8 Abs. 2
 und 3, die Ausnahmen nach § 14 Abs. 5 bis 7 (ohne sie gelten die strengeren Grenzen) und die
-Freistellung für einen Feiertag an einem Werktag (§ 18 Abs. 3), die den Dienstplan braucht (S-502).
+Freistellung für einen Feiertag an einem Werktag (§ 18 Abs. 3), die den Dienstplan braucht.
 
 ## Mutterschutz (R-21)
 

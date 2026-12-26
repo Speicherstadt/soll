@@ -12,10 +12,10 @@ import {
 import { bereinigt, ohneBom, schluessel } from "./text.ts";
 
 /*
- * The reference format of Soll's imports (BAULISTE.md S-701), with which the whole import is tested
+ * The reference format of Soll's imports, with which the whole import is tested
  * from file to takeover: one CSV (RFC 4180, the separator found as for employees) whose column
  * `Typ` says what a line holds: a time, an absence, a customer, an order or the balances
- * on a cut-off date (S-708). The vendors' formats (S-702 to S-707) read into the same model.
+ * on a cut-off date. The vendors' formats read into the same model.
  */
 
 export { SOLL_CSV_FELDER, type SollCsvFeld };

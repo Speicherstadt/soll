@@ -84,7 +84,7 @@ const arbeitszeit = (module: Module): string[] =>
         "Das Modul Arbeitszeit ist ausgeschaltet: Der Betrieb hat keine Beschäftigten, deren Arbeitszeit Soll aufzeichnet. Sobald eine beschäftigte Person Mitglied wird, schaltet Soll es wieder ein, weil die Pflicht zur Aufzeichnung dann gilt.",
       ];
 
-/** The shift swap (S-504) as the owner set it: with approval, or a clean takeover at once */
+/** The shift swap as the owner set it: with approval, or a clean takeover at once */
 const tauschText = (ohneFreigabe: boolean): string =>
   `Schichttausch: Wer eine veröffentlichte Schicht hat, die noch nicht begonnen hat, bietet sie allen an, die sie übernehmen können, oder einer Kollegin mit Namen, ohne Grund. Wer zur selben Zeit keine Schicht hat, übernimmt sie; ${
     ohneFreigabe

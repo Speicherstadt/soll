@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { testAbo } from "../modules/erinnerungen/push-test.ts";
 import { type Json, json, weber } from "./monat-testhilfen.ts";
 
-describe("Auskunft given by the owner for someone else (review of S-309)", () => {
+describe("Auskunft given by the owner for someone else (review)", () => {
   it("does not hand the owner the person's sign-in addresses, browsers or sign-in methods", async () => {
     const w = await weber();
     // Better Auth keeps the address and browser of each sign-in; the test requests send neither
@@ -23,7 +23,7 @@ describe("Auskunft given by the owner for someone else (review of S-309)", () =>
   });
 });
 
-describe("Auskunft given by the owner for someone else (second review of S-309)", () => {
+describe("Auskunft given by the owner for someone else (second review)", () => {
   it("leaves out the person's reminder wishes, sent reminders and push devices, and keeps them in her own copy", async () => {
     const w = await weber();
     const abo = testAbo("https://fcm.googleapis.com/fcm/send/sandra").json;
@@ -41,7 +41,7 @@ describe("Auskunft given by the owner for someone else (second review of S-309)"
     const eigeneKette = eigen.auditKette as { zuDeinenDaten: Json[]; vonDir: Json[] };
     expect(eigeneKette.vonDir.map((g) => g.tabelle)).toContain("pushAbos");
     // the owner sees neither anywhere else in Soll: which reminders she switched off, on how many
-    // devices and in which language she uses the app, and when she set them up (docs/plan.md)
+    // devices and in which language she uses the app, and when she set them up
     const fremd = await json(
       await w.jonas.anfrage(`/api/v1/auskunft?nutzerId=${w.sandra.nutzerId}`),
     );

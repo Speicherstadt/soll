@@ -14,7 +14,7 @@ const montageVon = async () => {
   return { ...w, buchung };
 };
 
-describe("bookings by hand, changes and removal (S-602)", () => {
+describe("bookings by hand, changes and removal", () => {
   it("adds a booking by hand on whole minutes, in the past, at most 24 hours long", async () => {
     const { sandra, projekt, montage, buchung } = await montageVon();
     expect(buchung).toMatchObject({ minuten: 120, tag: "2026-11-20", nutzerId: sandra.nutzerId });
@@ -143,7 +143,7 @@ describe("bookings by hand, changes and removal (S-602)", () => {
   });
 });
 
-describe("abgerechnet locks a booking (S-602)", () => {
+describe("abgerechnet locks a booking", () => {
   it("is set by owner and planner with the rate in force, and then refuses changes", async () => {
     const { weber, sandra, buchung, projekt } = await montageVon();
     await weber.anfrage(`${PZ}/saetze`, {

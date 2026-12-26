@@ -8,7 +8,7 @@ export const BASIS = PFAD.abwesenheiten;
 
 /**
  * What a step on an absence changes: the absences, and the day, the month and the plan's week that
- * count or show them (Soll, R-24, „abwesend“ in the plan) and the accounts (leave left, S-402)
+ * count or show them (Soll, R-24, „abwesend“ in the plan) and the accounts (leave left)
  */
 export const ABWESENHEIT_AENDERT = [
   alle(PFAD.abwesenheiten),

@@ -6,7 +6,7 @@ const url = (text: string) => ({
   data: new DataView(new TextEncoder().encode(text).buffer),
 });
 
-describe("what the kiosk reads from an NFC card (S-802)", () => {
+describe("what the kiosk reads from an NFC card", () => {
   it("takes PICCData and MAC from the URL of an NTAG 424 DNA (AN12196, e and c)", () => {
     expect(
       sunAusUrl("https://ntag.nxp.com/424?e=EF963FF7828658A599F3041510671E88&c=94EED9EE65337086"),

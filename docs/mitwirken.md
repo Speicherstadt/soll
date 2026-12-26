@@ -18,7 +18,6 @@ Vor jedem Push dieselben Prüfungen wie in der CI; die Befehle stehen im Skill [
 - **Änderungen am Aussehen** mit Screenshots vorher und nachher in der Beschreibung; die Bilder für „vorher“ entstehen vor der ersten Änderung.
 - **Texte der App** in jeder Datei unter `messages/` (Paraglide), keiner im Code; Normen bleiben in jeder Sprache auf Deutsch ([Entwicklung, Sprachen](entwicklung.md#sprachen)).
 - **Regeln des Arbeitsrechts:** Eine Regel in `packages/arbeitszeit` kommt mit den Fällen aus dem [Regelwerk](regeln.md); jedes Detail nennt seine Norm ([Entwicklung, Quellen](entwicklung.md#quellen)).
-- **Bauliste:** Was für Soll 1.0 noch fehlt, steht in der [Bauliste](https://github.com/Speicherstadt/soll/blob/main/BAULISTE.md); ein Punkt je Pull Request, der Titel beginnt mit seiner Nummer (`S-505: Soll aus dem Plan`).
 
 ## Etwas übernehmen { #etwas-uebernehmen }
 
@@ -114,7 +113,6 @@ Für Markdown gibt es keinen roten Test: Ein Befund braucht ein Zitat und den Be
 | Alles nach Review bei grüner CI | per Squash vom Maintainer oder, mit dessen Zustimmung, von einem Collaborator |
 | Fachlich heikel (`heikel` in `.github/werkbank.json`) | erst nach einem „OK“ des Maintainers auf eine kurze Zusammenfassung mit Quelle |
 | Ohne Issue, grundsätzliche Entscheidung, Ablehnen | entscheidet der Maintainer zuerst |
-| Ein Punkt der Bauliste aus dem Agenten-Loop | vom Loop selbst per Squash, wenn das unabhängige Review keine Befunde mehr hat und die CI grün ist (Bauliste, „So arbeitet der Loop“) |
 | Release | nur nach ausdrücklichem „OK“ des Maintainers (Skill `release`) |
 | Reparatur eines roten `main` | direkt auf `main`, vom Maintainer oder auf seine Anweisung: nur was den Check wieder grün macht, kein Test abgeschwächt |
 | Rote CI durch den Pull Request, Code ohne TDD-Review, Markdown ohne Doku-Prüfung | nicht |

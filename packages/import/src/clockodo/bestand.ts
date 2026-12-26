@@ -1,7 +1,7 @@
 import type { LeseFehler } from "../modell.ts";
 
 /*
- * What Soll reads of Clockodo, whichever way it came (BAULISTE.md S-703): the CSV backup of entries
+ * What Soll reads of Clockodo, whichever way it came: the CSV backup of entries
  * or the records fetched from the API. Both readers fill this, `ausBestand` turns it into the
  * common model. Ids are Clockodo's own, as text, so a run over the file finds what a run over the
  * API took over. Field names follow the models of the public SDK `clockodo`

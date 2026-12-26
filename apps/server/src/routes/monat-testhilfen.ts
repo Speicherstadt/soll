@@ -1,4 +1,4 @@
-/** Weber Haustechnik with a month to close, for the tests of S-306 */
+/** Weber Haustechnik with a month to close, for the tests of the monthly closing */
 import { expect } from "vitest";
 import { testServer } from "../test-server.ts";
 

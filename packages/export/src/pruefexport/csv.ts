@@ -47,7 +47,7 @@ const zeile = (person: PruefPerson, tag: PruefTag): CsvWert[] => {
   ];
 };
 
-/** The Prüfexport as CSV: semicolons, UTF-8 with BOM, CRLF (docs/plan.md, "CSV der Exporte") */
+/** The Prüfexport as CSV: semicolons, UTF-8 with BOM, CRLF */
 export const pruefexportCsv = (daten: Pruefexport): string =>
   csvDatei([
     PRUEF_SPALTEN,

@@ -24,17 +24,17 @@ const server = Bun.spawn(
       SOLL_SECRET_KEY: Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString("base64"),
       // the origin the browser calls from (the Vite server on the e2e port), for Better Auth's origin check
       SOLL_URL: "http://localhost:5178",
-      // imports from Clockodo fetch from its stand-in (S-703), never from Clockodo itself
+      // imports from Clockodo fetch from its stand-in, never from Clockodo itself
       SOLL_CLOCKODO_API: "http://127.0.0.1:28211/api",
-      // Kimai (S-705) and Haben (S-606) are stand-ins on this machine, allowed by their origins
+      // Kimai and Haben are stand-ins on this machine, allowed by their origins
       SOLL_IMPORT_ALLOWED_ORIGINS: "http://127.0.0.1:28213,http://127.0.0.1:28210",
-      // imports from Personio fetch from its stand-in (S-704), never from api.personio.de
+      // imports from Personio fetch from its stand-in, never from api.personio.de
       SOLL_PERSONIO_API: "http://127.0.0.1:28214",
       // imports from MOCO fetch from its stand-in, never from mocoapp.com
       SOLL_MOCO_API: "http://127.0.0.1:28217",
-      // imports from Papershift, Planday and Crewmeister fetch from one stand-in (S-706)
+      // imports from Papershift, Planday and Crewmeister fetch from one stand-in
       SOLL_SCHICHTPLANER_API: "http://127.0.0.1:28215",
-      // imports from Toggl Track and Clockify fetch from one stand-in (S-707)
+      // imports from Toggl Track and Clockify fetch from one stand-in
       SOLL_TOGGL_API: "http://127.0.0.1:28216",
       SOLL_CLOCKIFY_API: "http://127.0.0.1:28216",
     },
@@ -42,8 +42,8 @@ const server = Bun.spawn(
     stderr: "inherit",
   },
 );
-// the stand-ins the tests connect to, each on its own port: Haben (S-606), Clockodo (S-703), Kimai
-// (S-705), Personio (S-704), MOCO, the shift planners (S-706) and Toggl/Clockify (S-707)
+// the stand-ins the tests connect to, each on its own port: Haben, Clockodo, Kimai, Personio, MOCO,
+// the shift planners and Toggl/Clockify
 const ersatz = [
   "apps/server/src/haben-ersatz-dienst.ts",
   "apps/server/src/clockodo-ersatz-dienst.ts",

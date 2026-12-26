@@ -2,8 +2,8 @@ import type { Modul, Module } from "@soll/arbeitszeit";
 
 /**
  * Which areas a business sees: an area of a switched-off module is missing from the navigation, as its
- * routes are refused by the server (docs/plan.md, "Module"). The terminal has no area of its own; it is
- * a view on a tablet (S-801).
+ * routes are refused by the server. The terminal has no area of its own; it is
+ * a view on a tablet.
  */
 const MODUL_VON_PFAD: Readonly<Record<string, Modul>> = {
   "/zeiten": "arbeitszeit",

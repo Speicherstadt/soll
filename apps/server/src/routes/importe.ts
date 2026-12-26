@@ -25,7 +25,7 @@ import { type Anfrage, recht } from "./kontext.ts";
 import { koerper, kontextVon, ungueltig } from "./projektzeit-gemeinsam.ts";
 
 /*
- * Imports from other tools below /api/v1/importe (BAULISTE.md S-701): preview, dry run, takeover and
+ * Imports from other tools below /api/v1/importe: preview, dry run, takeover and
  * the list with the original files, for the owner only. The routes belong to no module; what a
  * switched-off module would hold is refused per record (`modul_aus`).
  */
@@ -45,7 +45,7 @@ const zielSchema = z.union([
 
 const zielId = z.string().min(1).max(100).nullable();
 
-/** The order and activity of each project and activity of a spreadsheet's times (S-702) */
+/** The order and activity of each project and activity of a spreadsheet's times */
 const buchungSchema = z
   .object({ projekte: z.record(schluessel, zielId), taetigkeiten: z.record(schluessel, zielId) })
   .strict();
@@ -62,10 +62,10 @@ export const uebernahmeSchema = vorschauSchema
         arten: z.record(schluessel, z.enum(ABWESENHEITSARTEN).nullable()),
         kunden: z.record(schluessel, zielSchema),
         projekte: z.record(schluessel, zielSchema),
-        // S-703: activities (Clockodo's services); none in a file without them
+        // activities (Clockodo's services); none in a file without them
         taetigkeiten: z.record(schluessel, zielSchema).default({}),
         buchung: buchungSchema.optional(),
-        // S-706: the site the planned shifts of a shift planner go to; none: not taken over
+        // the site the planned shifts of a shift planner go to; none: not taken over
         standort: z.string().min(1).max(100).nullable().optional(),
       })
       .strict(),
@@ -73,8 +73,8 @@ export const uebernahmeSchema = vorschauSchema
   })
   .strict();
 
-/** The templates of a spreadsheet of times (S-702), by file name: the same bytes on every call */
-// a Map, so a name like "constructor" or "__proto__" finds nothing (review S-702)
+/** The templates of a spreadsheet of times, by file name: the same bytes on every call */
+// a Map, so a name like "constructor" or "__proto__" finds nothing (review)
 const VORLAGEN = new Map<string, { typ: string; bytes: () => Uint8Array }>([
   [
     "soll-zeiten.csv",
@@ -106,7 +106,7 @@ const eingabeLesen = async <S extends typeof vorschauSchema | typeof uebernahmeS
   if (!eingabe.success) return { ok: false, antwort: ungueltig(c) };
   const tool = quelleVon(eingabe.data.quelle);
   if (!tool) return { ok: false, antwort: c.json({ fehler: "quelle_unbekannt" }, 422) };
-  // a column is chosen only for a field the tool reads (S-702)
+  // a column is chosen only for a field the tool reads
   if (Object.keys(eingabe.data.spalten).some((feld) => !tool.felder.includes(feld)))
     return { ok: false, antwort: c.json({ fehler: "spalte_unbekannt" }, 422) };
   const bytes = new Uint8Array(Buffer.from(eingabe.data.datei.inhalt, "base64"));

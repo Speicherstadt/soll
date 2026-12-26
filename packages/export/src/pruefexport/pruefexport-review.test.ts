@@ -5,7 +5,7 @@ import type { Pruefexport } from "./typen.ts";
 
 const ms = (text: string) => Date.parse(text);
 
-describe("pruefexportPdf (review of S-309)", () => {
+describe("pruefexportPdf (review)", () => {
   it("shows every finding of a day with several, as the CSV does", async () => {
     const daten: Pruefexport = {
       betrieb: "Weber Haustechnik",

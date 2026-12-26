@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { planen } from "./plan.ts";
 import { stand, um, ZUORDNUNG, zeit } from "./plan-testhilfen.ts";
 
-// Review 2 S-705: the mapping lets two persons of the tool name one member (importe.ts,
+// Review 2: the mapping lets two persons of the tool name one member (importe.ts,
 // `personen: z.record(...)`, no uniqueness) – e.g. an old and a new Kimai account of Sandra.
 // The time of the first account is taken over; the second account's overlapping time is refused
-// (ueberschneidung). The booking of the time taken over must stay: BAULISTE.md S-705 "Aus jeder
+// (ueberschneidung). The booking of the time taken over must stay: the requirement "Aus jeder
 // übernommenen Zeitbuchung mit Projekt wird eine Buchung der Projektzeit". Fix 2 matches refused
 // times only by member and span and drops it as `ausgelassen`.
 const daten: ImportDaten = {
@@ -33,7 +33,7 @@ const daten: ImportDaten = {
   ],
 };
 
-describe("review 2 S-705: two tool accounts on one member", () => {
+describe("review 2: two tool accounts on one member", () => {
   it("keeps the booking of the time taken over when another account's time is refused", () => {
     const zuordnung = {
       ...ZUORDNUNG,

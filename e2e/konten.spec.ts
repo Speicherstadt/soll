@@ -80,7 +80,7 @@ test("Sandra sees apart what a notice lets expire and the leave no notice named 
   const heute = inTagen(0);
   const pfad = `/api/v1/arbeitszeit/konten/${nutzerId}`;
   await senden(jonas, "POST", `${pfad}/hinweise`, { tag: heute });
-  // one more day of this year after the notice: no notice names it (review S-708)
+  // one more day of this year after the notice: no notice names it (review)
   await senden(jonas, "POST", `${pfad}/anpassungen`, {
     art: "urlaub_korrektur",
     jahr: Number(heute.slice(0, 4)),

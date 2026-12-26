@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { planen } from "./plan.ts";
 import { stand, um, ZUORDNUNG } from "./plan-testhilfen.ts";
 
-/* The planned shifts of a shift planner in the plan of a takeover (BAULISTE.md S-706) */
+/* The planned shifts of a shift planner in the plan of a takeover */
 
 const schicht = (id: string, von: string, bis: string, extra: Partial<ImportSchicht> = {}) => ({
   externalId: id,

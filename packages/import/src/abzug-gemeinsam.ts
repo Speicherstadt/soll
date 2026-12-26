@@ -3,7 +3,7 @@ import { MAX_TEXT } from "./modell.ts";
 import { bereinigt } from "./text.ts";
 
 /*
- * What the readers of a fetch over an API share (Clockodo S-703, Kimai S-705): a file of JSON Lines
+ * What the readers of a fetch over an API share (Clockodo, Kimai): a file of JSON Lines
  * with one flat record per line, ids as whole numbers, short texts, each id once per kind, and the
  * names of the users as the persons of the mapping.
  */
@@ -120,9 +120,9 @@ const nachId = (a: Record<string, Wert>, b: Record<string, Wert>): number => {
 };
 
 /**
- * The file of a fetch (Personio S-704, MOCO): the head line, then each kind's records flat, with
- * only the fields kept (a nested one by its path), sorted by id, each line ending in LF; the same
- * data gives the same file and the same SHA-256
+ * The file of a fetch (Personio, MOCO): the head line, then each kind's records
+ * flat, with only the fields kept (a nested one by its path), sorted by id, each line ending in LF;
+ * the same data gives the same file and the same SHA-256
  */
 export const jsonlText = <A extends string>(
   kopf: Record<string, unknown>,

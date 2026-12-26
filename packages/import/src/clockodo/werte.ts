@@ -1,6 +1,6 @@
 export { kennungVon, kurzerText } from "../abzug-gemeinsam.ts";
 
-/* The values of Clockodo's data, read without a guess: what is not one of them is null (S-703) */
+/* The values of Clockodo's data, read without a guess: what is not one of them is null */
 
 /**
  * An instant in ISO 8601 as Clockodo writes it in UTC ("2021-10-19T12:58:36Z", with the header

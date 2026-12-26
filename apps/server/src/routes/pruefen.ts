@@ -14,7 +14,7 @@ export const pruefSchema = z
 const PRUEFUNGEN_JE_MINUTE = 60;
 
 /**
- * The check page's API, without sign-in (S-306, docs/plan.md "Prüfseite"): a person, also one who
+ * The check page's API, without sign-in: a person, also one who
  * left, or an inspector holding the time sheet checks its Prüfwert against the business's database.
  * Month, name and changed days are shown only for a Prüfwert whose link still matches: holding it
  * proves one was given the sheet. Not behind the module switch: a business must not hide its

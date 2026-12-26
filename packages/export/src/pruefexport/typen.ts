@@ -1,5 +1,5 @@
 /*
- * What the Prüfexport carries (S-309): a person's working days in a period as an authority asks for
+ * What the Prüfexport carries: a person's working days in a period as an authority asks for
  * them (§ 16 Abs. 2 ArbZG, § 17 Abs. 1 MiLoG), with the Prüfwert of each closed month. Whole minutes,
  * instants in UTC milliseconds, days as YYYY-MM-DD in Europe/Berlin.
  */

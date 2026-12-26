@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { TABELLE_VORLAGE_CSV, tabelleVorlageXlsx } from "./vorlage.ts";
 
-describe("the templates of a spreadsheet of times (S-702)", () => {
+describe("the templates of a spreadsheet of times", () => {
   it("are the same bytes on every call", () => {
     expect(tabelleVorlageXlsx()).toEqual(tabelleVorlageXlsx());
     expect(new TextEncoder().encode(TABELLE_VORLAGE_CSV)).toEqual(

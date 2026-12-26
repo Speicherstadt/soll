@@ -2,7 +2,7 @@ import type { Antwort } from "../api.ts";
 import { KURZE_FRIST_MS } from "../frist.ts";
 
 /*
- * Web Push on this device (S-307): the browser's subscription for the server's VAPID key, sent to
+ * Web Push on this device: the browser's subscription for the server's VAPID key, sent to
  * the server and taken back. The browser comes in as a dependency, so the tests use a stand-in.
  */
 

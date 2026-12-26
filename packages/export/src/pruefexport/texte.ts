@@ -4,7 +4,7 @@ import type { PruefAenderung, PruefGegeneintrag, PruefTag, Stempelart } from "./
 
 /*
  * The words of the Prüfexport, the same in CSV and PDF; German, as it is a record for German
- * authorities (docs/plan.md, "Sprache des Stundenzettels")
+ * authorities
  */
 
 const ARTEN: Record<Stempelart, string> = {

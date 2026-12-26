@@ -51,7 +51,7 @@ const hoehen = (pdf: Uint8Array) =>
 /** The drawn text with its line breaks taken out: a wrapped cell reads as one again */
 const ohneUmbruch = async (pdf: Uint8Array) => pdfText(pdf).replaceAll("\n", " ");
 
-describe("Stundennachweis PDF: each row in full (BAULISTE S-605: je Zeile Tätigkeit und Notiz)", () => {
+describe("Stundennachweis PDF: each row in full (je Zeile Tätigkeit und Notiz)", () => {
   it("prints a booking's whole note, not a cut-off one", async () => {
     const notiz = "Vorwand gesetzt, Spülkasten montiert, beide Eckventile getauscht";
     const text = await ohneUmbruch(await stundennachweisPdf(nachweis([buchung(notiz)]), HASH));

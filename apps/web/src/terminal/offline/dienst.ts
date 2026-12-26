@@ -17,7 +17,7 @@ import {
 } from "./schlange.ts";
 
 /**
- * The tablet's offline queue at work (S-803): the key pair is made once per pairing and its public
+ * The tablet's offline queue at work: the key pair is made once per pairing and its public
  * half registered; an entry gets the next number, its credential is encrypted to the server and the
  * whole entry signed before it is stored; the queue then sends what waits in the order of the
  * numbers and stops at the first entry that cannot go now. Every effect comes in as a dependency,
@@ -58,7 +58,7 @@ const mitToken = (token: string) => ({ authorization: `Bearer ${token}` });
 
 /**
  * Changes the stored record of the tablet under the lock, from its latest state: the network calls
- * run outside the lock, so a stamp taken meanwhile is never held up by them (review of S-803)
+ * run outside the lock, so a stamp taken meanwhile is never held up by them (review)
  */
 const geraetAendern = (
   abh: KioskAbhaengigkeiten,
@@ -134,7 +134,7 @@ export const kioskSchlange = (abh: KioskAbhaengigkeiten) => {
     ausweis: OfflineAusweis,
     art: Stempelart,
     // the tap of an online /stempeln that timed out, so the server finds its live stamp (review
-    // of S-803, round 5); else now, before waiting for the lock
+    // of the terminal's offline queue, round 5); else now, before waiting for the lock
     geraetZeitpunkt = abh.jetzt(),
   ) => {
     return abh.sperre(async (): Promise<KioskEintrag | null> => {
@@ -193,7 +193,7 @@ export const kioskSchlange = (abh: KioskAbhaengigkeiten) => {
    * Sends what waits, oldest number first; an entry taken or refused for good leaves the tablet,
    * at the first that cannot go now the queue stops, so the numbers arrive in order. A call waits
    * for a run under way and then starts its own, so every entry stored before the call has had its
-   * turn when it returns (before a SUN message goes online, review of S-803, round 3).
+   * turn when it returns (before a SUN message goes online, review, round 3).
    */
   const uebertragen = async (token: string, terminalId: string): Promise<Versand> => {
     while (laeuft) await laeuft.catch(() => undefined);

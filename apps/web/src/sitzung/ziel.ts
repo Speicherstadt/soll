@@ -5,7 +5,7 @@ import { sichtbar } from "../rahmen/module.ts";
 /** The business of the session as GET /api/v1/betrieb returns it */
 type Gesendet = RoutenAntwort<typeof betriebRouten, "/">;
 
-/** What a business stored on the device by an older version may lack: it came later (S-603, S-604, #141) */
+/** What a business stored on the device by an older version may lack: it came later */
 type Spaeter = "nutzerName" | "hinweis" | "auswertungJePersonSeit" | "stempeltNicht";
 
 /** The business of the session: as the server sends it, or as the device kept it */
@@ -25,9 +25,9 @@ export const EINRICHTUNG = "/einrichtung";
 /** The page of a link someone was given: an invitation, or a new password (#208); for everyone */
 export const istLinkSeite = (pfad: string) =>
   pfad.startsWith("/einladung/") || pfad.startsWith("/passwort/");
-/** The check page of a Prüfwert: for everyone, signed in or not (S-306) */
+/** The check page of a Prüfwert: for everyone, signed in or not */
 export const PRUEFSEITE = "/pruefen";
-/** The terminal on a tablet: no session at all, only the device token of its pairing (S-801) */
+/** The terminal on a tablet: no session at all, only the device token of its pairing */
 export const TERMINAL = "/terminal";
 
 /** Better Auth joins several roles by commas (its parseRoles) */

@@ -25,7 +25,7 @@ const zeichnen = (flaeche: HTMLCanvasElement, striche: Striche) => {
 /**
  * The surface the customer signs on with a finger, a pen or the mouse (Pointer Events). It keeps
  * whole-number points on the fixed surface of 600 × 200, whatever the screen, and nothing about time,
- * pressure or speed (docs/plan.md, "Unterschrift des Kunden"). Reports the strokes after each one.
+ * pressure or speed. Reports the strokes after each one.
  */
 export const UnterschriftFlaeche = (props: { onAendern: (striche: Striche) => void }) => {
   const id = createUniqueId();

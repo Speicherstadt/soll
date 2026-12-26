@@ -7,7 +7,7 @@ import { aufnahmen, BILDSCHIRME, STANDARD_HEUTE, ZIEL } from "./bildschirme.ts";
 
 /**
  * `bun run screenshots [--heute <JJJJ-MM-TT>] [--ziel <verzeichnis>] [--nur <name>]…
- * [--ohne-build]` (BAULISTE.md S-908, docs/entwicklung.md "Screenshots"): builds the web app, starts
+ * [--ohne-build]` (docs/entwicklung.md "Screenshots"): builds the web app, starts
  * the screenshot server on fresh demo data (apps/server/src/screenshots/main.ts) and writes every
  * picture of scripts/screenshots/bildschirme.ts.
  */

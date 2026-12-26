@@ -1,5 +1,5 @@
 /**
- * S-901: a removal whose link is dated after the time of the check (a server clock set
+ * a removal whose link is dated after the time of the check (a server clock set
  * forward, then back) must not pass as a genuine removal after the retention period
  */
 import { describe, expect, it } from "vitest";
@@ -7,7 +7,7 @@ import { aussondern } from "../modules/arbeitszeit/index.ts";
 import { kettePruefen } from "../modules/audit/index.ts";
 import { abgeschlossen, JETZT, nachtrag, pruefen, um } from "./monat-testhilfen.ts";
 
-describe("a removal dated in the future (S-901)", () => {
+describe("a removal dated in the future", () => {
   it("does not recognise October 2026 as removed in November 2026", async () => {
     const { server, jonas, sandra, pruefwert } = await abgeschlossen();
     // the clock stood at 2029 for one run of the loop, then was set back

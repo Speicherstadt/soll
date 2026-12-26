@@ -13,7 +13,7 @@ import {
 import type { Schicht } from "./schichten.ts";
 import type { Tausch } from "./tausch.ts";
 
-/* What the swap (S-504) reads of the database, and how a change to a shift ends its offers */
+/* What the swap reads of the database, and how a change to a shift ends its offers */
 
 export const tauschLesen = (db: Db, betriebId: string, tauschId: string): Tausch | undefined =>
   db
@@ -70,7 +70,7 @@ export const kannUebernehmen = (db: Db, betriebId: string, nutzerId: string, tag
   );
 };
 
-/** Who can take over a shift of a day, by name; names only (docs/plan.md, "Schichttausch") */
+/** Who can take over a shift of a day, by name; names only */
 export const uebernehmende = (db: Db, betriebId: string, tag: Tag) =>
   mitgliederAm(db, betriebId, tag)
     .filter(({ rolle }) => darf(rolle, "stempeln") && darf(rolle, "plan:lesen"))
@@ -103,7 +103,7 @@ export const ohneFreigabe = (db: Db, betriebId: string): boolean =>
 
 /**
  * A change to a shift or its removal by whoever plans ends its open offers (`hinfaellig`), in the
- * same transaction: whoever took it agreed to the shift as it was (S-504)
+ * same transaction: whoever took it agreed to the shift as it was
  */
 export const offeneBeenden = (
   s: Schreiber,

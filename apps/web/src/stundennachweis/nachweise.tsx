@@ -11,7 +11,7 @@ import { VorschauTabelle } from "./vorschau.tsx";
 import { NachweisWahlFelder, type WahlFelder } from "./wahl.tsx";
 
 /**
- * The Stundennachweis (S-605) under Projekte: choose order and days, show the customer the bookings,
+ * The Stundennachweis under Projekte: choose order and days, show the customer the bookings,
  * let them sign on the phone, then download or share the PDF
  */
 export const Stundennachweise = (props: { projekte: ProjektQuelle }) => {

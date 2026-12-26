@@ -4,9 +4,9 @@ import type { Tag } from "../kalender/tag.ts";
 import { type ArbzgGrenzen, arbzgGrenzenAm } from "./grenzen.ts";
 
 /**
- * What the rules of §§ 3 to 5 ArbZG read from a shift. A shift built from stamps (S-201) has this
- * shape; a planned shift (S-502) is built in the same shape, so one check serves both.
- * `einsaetze` are the blocks that are call-outs in Rufbereitschaft (R-12, S-206): working time like
+ * What the rules of §§ 3 to 5 ArbZG read from a shift. A shift built from stamps has this
+ * shape; a planned shift is built in the same shape, so one check serves both.
+ * `einsaetze` are the blocks that are call-outs in Rufbereitschaft (R-12): working time like
  * any block, but the end of one begins a rest and its start ends none (`ruhezeit`). Without them
  * every block is ordinary work.
  */

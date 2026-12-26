@@ -56,7 +56,7 @@ const uidLesen = (onUid: (uid: string) => void) => {
 };
 
 /**
- * Entering a card for a person (S-802): its kind, its UID, typed or read on this device by NFC or by
+ * Entering a card for a person: its kind, its UID, typed or read on this device by NFC or by
  * a USB reader (#171), and for an NTAG 424 DNA the two keys it was personalised with; the keys go to
  * the server once and are kept there encrypted, never shown again
  */

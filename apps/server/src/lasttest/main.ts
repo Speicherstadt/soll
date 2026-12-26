@@ -9,11 +9,11 @@ import { alleStempeln, aufbauen } from "./lauf.ts";
 import { pruefen } from "./pruefung.ts";
 
 /**
- * `bun run lasttest` (BAULISTE.md S-904): starts the server on a fresh database in an empty
+ * `bun run lasttest`: starts the server on a fresh database in an empty
  * temporary directory (never one with real data, CLAUDE.md) on port 28300, sets up 50 businesses
  * with 50 people each through the HTTP API, lets all 2,500 stamp "kommen" at the same moment and
  * checks latency, errors, that every stamp landed once and that every audit chain verifies.
- * Exit code 0 only if all of it holds (threshold: docs/plan.md, "Entscheidungen", "Lasttest").
+ * Exit code 0 only if all of it holds (threshold: auswertung.ts).
  */
 const { values } = parseArgs({
   options: {

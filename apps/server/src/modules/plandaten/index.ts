@@ -4,7 +4,7 @@ import type { Db } from "../../db/oeffnen.ts";
 import { schichten } from "../../db/schema.ts";
 
 /*
- * Leaf query module for published shift data read by `arbeitszeit` (Soll aus dem Plan, S-505),
+ * Leaf query module for published shift data read by `arbeitszeit` (Soll aus dem Plan),
  * keeping `arbeitszeit` and `dienstplan` free of circular imports.
  */
 

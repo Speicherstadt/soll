@@ -12,7 +12,7 @@ import { ereignisseBis } from "./plan.ts";
 import { weberTage } from "./weber.ts";
 import { zeitraumVon } from "./zeitraum.ts";
 
-// One run of `bun run demo` into a temporary directory (BAULISTE.md S-909), read afterwards as the
+// One run of `bun run demo` into a temporary directory, read afterwards as the
 // server would open it. 25.11.2026 puts August to October 2026 in the closed months, and the last
 // Saturday of October (24.10.) before the night the clocks go back.
 const HEUTE = "2026-11-25";
@@ -58,7 +58,7 @@ afterAll(() => {
   rmSync(ziel, { recursive: true, force: true });
 });
 
-describe("bun run demo (S-909)", () => {
+describe("bun run demo", () => {
   it("sets up both businesses with the people of CLAUDE.md, and both chains verify", () => {
     expect(ergebnis.anmeldungen.map((a) => `${a.betrieb}: ${a.name.split(" ")[0]}`)).toEqual([
       "Weber Haustechnik: Jonas",

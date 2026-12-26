@@ -46,7 +46,7 @@ export const buchendePerson = (
     : { ok: false, fehler: "person_unbekannt", status: 422 };
 };
 
-/** The stopwatch below /api/v1/projektzeit/stoppuhr (S-602): for whoever books project time */
+/** The stopwatch below /api/v1/projektzeit/stoppuhr: for whoever books project time */
 export const stoppuhrRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>
   new Hono<Anfrage>()
     .use(recht("projekte:lesen"))

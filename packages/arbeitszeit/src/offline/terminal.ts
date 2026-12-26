@@ -1,9 +1,9 @@
 import type { Stempelart } from "../arbeitstag/stempelungen.ts";
 
 /**
- * The offline queue of a tablet terminal (S-803): what the tablet signs for an entry, and how it
+ * The offline queue of a tablet terminal: what the tablet signs for an entry, and how it
  * hides the person's credential from itself. Shared by the server and the app, so both sides sign,
- * check, encrypt and decrypt the same bytes (docs/plan.md, "Warteschlange am Terminal").
+ * check, encrypt and decrypt the same bytes.
  */
 
 /** An entry of a terminal's queue as the tablet signs it */
@@ -39,7 +39,7 @@ export type AusweisBindung = Omit<Terminaleintrag, "ausweis">;
  * The additional data of a credential's encryption: terminal, number, kind and time of its own
  * entry. The credential opens only inside the entry it was typed for, whose number the server takes
  * once; whoever holds the tablet and its signing key cannot put a queued credential into a new entry
- * (review of S-803)
+ * (review)
  */
 export const ausweisZusatz = (bindung: AusweisBindung): string =>
   JSON.stringify([
@@ -77,7 +77,7 @@ export const base64url = (bytes: Uint8Array): string =>
  * entry, HKDF-SHA-256 over the shared secret with the fresh public key as salt, AES-256-GCM with
  * `zusatz` (`ausweisZusatz` of its entry) as additional data. The result is base64url of the fresh public key, the
  * nonce and the cipher text with its tag. Only the server's private key opens it, so a tablet that
- * is stolen or read out holds no PIN in the clear (docs/plan.md, "Ausweis in der Warteschlange").
+ * is stolen or read out holds no PIN in the clear.
  */
 export const ausweisVerschluesseln = async (
   subtle: SubtleCrypto,

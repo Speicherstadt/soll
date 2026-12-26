@@ -107,9 +107,9 @@ export const PFAD = {
   habenKontakte: `${PZ}/haben/kontakte`,
   habenBuchungen: `${PZ}/haben/buchungen`,
   habenUebergabe: `${PZ}/haben/uebergabe`,
-  // the Verfahrensdokumentation with the business's statements, for the owner (S-902)
+  // the Verfahrensdokumentation with the business's statements, for the owner
   verfahrensdoku: "/api/v1/verfahrensdoku",
-  // imports from other tools, for the owner (S-701)
+  // imports from other tools, for the owner
   importe: "/api/v1/importe",
 } as const;
 

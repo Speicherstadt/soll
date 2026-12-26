@@ -103,7 +103,7 @@ const OhneFreigabe = (props: {
 );
 
 /**
- * "Schichttausch" below the plan (S-504): the own shifts to offer, the offers meant for the person,
+ * "Schichttausch" below the plan: the own shifts to offer, the offers meant for the person,
  * the own swaps with their state; for whoever plans every swap with the check for whoever took it,
  * to approve or refuse; for the owner whether a swap needs approval
  */

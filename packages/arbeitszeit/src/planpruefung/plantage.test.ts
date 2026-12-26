@@ -5,7 +5,7 @@ import { arbeitImPlan, planTage } from "./plantage.ts";
 
 const um = (text: string) => Date.parse(text);
 
-describe("planned shifts as working days (S-502, docs/plan.md 'Pause im Plan')", () => {
+describe("planned shifts as working days", () => {
   it("puts a Ruhepause in the middle of the working time", () => {
     const geplant = schicht("2026-11-23", "08:00", "17:00", { pauseMinuten: 60 });
     expect(arbeitImPlan(geplant)).toEqual([
@@ -38,7 +38,7 @@ describe("planned shifts as working days (S-502, docs/plan.md 'Pause im Plan')",
     expect(tagVon.get(spaet.schichtId)).toBe("2026-11-23");
   });
 
-  it("begins a new shift after 9 hours off, as S-201 does", () => {
+  it("begins a new shift after 9 hours off, as `arbeitstag/` does", () => {
     const abend = schicht("2026-11-23", "14:00", "22:00");
     const morgen = schicht("2026-11-24", "07:00", "12:00");
     const { tage } = planTage([abend, morgen], [], "2026-11-23");

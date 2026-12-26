@@ -6,7 +6,7 @@ import { entschluesseln, verschluesseln } from "../geheim/index.ts";
 import { kartenKennung, type TerminalSchluessel } from "./geheimnis.ts";
 import { type Sun, sunPruefen } from "./sun.ts";
 
-/** What the owner enters for a card (S-802): the UID, normalised, and for an NTAG 424 DNA its keys */
+/** What the owner enters for a card: the UID, normalised, and for an NTAG 424 DNA its keys */
 export type KartenEingabe =
   | { nutzerId: string; art: "uid"; uid: string }
   | { nutzerId: string; art: "ntag424"; uid: string; meta: string; datei: string };
@@ -89,7 +89,7 @@ export const karteEintragen = (
 /**
  * Revokes a card: it stops at once, the row keeps the read counter. Its keys are deleted from the
  * row and from the stored contents of every link that wrote it (each holds the row with its keys);
- * the links stay, so the chain still verifies (docs/plan.md, "Schlüssel entzogener Karten").
+ * the links stay, so the chain still verifies.
  */
 export const karteEntziehen = (
   db: Db,

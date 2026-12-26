@@ -14,9 +14,9 @@ import { type Stempel, stempelungenIn } from "../arbeitszeit/index.ts";
 export type BuchungZeile = typeof projektzeiten.$inferSelect;
 
 /**
- * A booking as the API shows it (S-602): its whole minutes (a running one up to now) and `kommen`,
+ * A booking as the API shows it: its whole minutes (a running one up to now) and `kommen`,
  * the Kommen of the shift it falls in as the stamps stand now (its id and instant), or null. The rate it was billed with
- * is money and stays out (docs/plan.md, "Wer Stundensätze sieht").
+ * is money and stays out.
  */
 export type Buchung = Omit<BuchungZeile, "betriebId" | "centProStunde" | "angelegtAm"> & {
   minuten: number;

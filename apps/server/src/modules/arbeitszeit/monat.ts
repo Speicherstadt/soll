@@ -43,7 +43,7 @@ import { stempelungenIn } from "./stempelungen.ts";
 import { modellAm, modellabschnitte, sollAm } from "./zuordnungen.ts";
 
 /*
- * A person's month as the database holds it now, brought into the form of `monatsinhalt` (S-306).
+ * A person's month as the database holds it now, brought into the form of `monatsinhalt`.
  */
 
 /** The stamps a month is read from (`lesefenster`) */
@@ -53,7 +53,7 @@ const stempelDesMonats = (db: Db, betriebId: string, nutzerId: string, monat: Mo
 };
 
 /**
- * The approved absences of a month (S-401); an open sickness counts up to today, or to the month's
+ * The approved absences of a month; an open sickness counts up to today, or to the month's
  * last day once the month is over
  */
 const abwesenheitenDesMonats = (
@@ -132,9 +132,9 @@ const pruefoptionen = (
 };
 
 /**
- * R-01 from the stamps, R-02, R-04 and R-05 as the day view checks them (S-304), R-03 over the
+ * R-01 from the stamps, R-02, R-04 and R-05 as the day view checks them, R-03 over the
  * periods that reach into the month (docs/stempeln.md: the Ausgleichszeitraum comes with closing),
- * with the days of absence neutral (S-401), all with the settings of the business
+ * with the days of absence neutral, all with the settings of the business
  */
 const befundeDesMonats = (
   tage: readonly Arbeitstag[],
@@ -161,7 +161,7 @@ const summenDesMonats = (
   abwesenheiten: readonly Abwesenheit[],
   plan: ReadonlyMap<Tag, number>,
 ): { summen: Summen | null; nichtHinterlegt: Tag[]; befunde: Befund[] } => {
-  // a day of the plan needs no model: the plan is its Soll (S-505)
+  // a day of the plan needs no model: the plan is its Soll
   const ohneModell = aufzeichnung
     .filter((tag) => tag.modellMinuten === null && tag.planMinuten === undefined)
     .map((t) => t.tag);
@@ -210,8 +210,8 @@ const summenDesMonats = (
 };
 
 /**
- * A counter-entry counts in the month it is entered in (docs/plan.md, "Korrektur nach dem
- * Abschluss"): its minutes go into the Ist and the balance of that month
+ * A counter-entry counts in the month it is entered in: its minutes go into the Ist and the balance
+ * of that month
  */
 const mitGegeneintraegen = (summen: Summen, gegeneintraege: readonly Gegeneintrag[]): Summen => {
   const minuten = gegeneintraege.reduce((summe, eintrag) => summe + eintrag.minuten, 0);

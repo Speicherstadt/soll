@@ -17,7 +17,7 @@ const zweiBetriebe = async () => {
   return { ...elbe, jonas };
 };
 
-describe("no business sees or changes another's data of a person or settings (S-502)", () => {
+describe("no business sees or changes another's data of a person or settings", () => {
   it("GET and PUT angaben do not reach a person of another business", async () => {
     const { mia, jonas, tom } = await zweiBetriebe();
     const pfad = `/api/v1/personen/${tom.nutzerId}/angaben`;

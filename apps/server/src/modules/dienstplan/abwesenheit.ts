@@ -6,9 +6,9 @@ import type { Schichtquelle } from "../arbeitszeit/index.ts";
 import { modulAktiv } from "../betrieb/index.ts";
 
 /**
- * The plan's answer to absences (S-401, S-501): the shifts of one person whose working day falls in
+ * The plan's answer to absences: the shifts of one person whose working day falls in
  * a span, ordered by their beginning. Drafts only when asked for, as only whoever plans may know
- * them (S-503); nothing while the business has the module switched off.
+ * them; nothing while the business has the module switched off.
  */
 export const schichtquelle =
   (db: Db): Schichtquelle =>

@@ -64,7 +64,7 @@ const zeitraeume = (db: Db, betriebId: string, nutzerId: string): { ab: Tag; mod
 };
 
 /**
- * The person's models as sections for `monatsstand` (S-208). Days a model does not hold yet are
+ * The person's models as sections for `monatsstand`. Days a model does not hold yet are
  * caught by `sollAm`.
  */
 export const modellabschnitte = (db: Db, betriebId: string, nutzerId: string): Modellabschnitt[] =>
@@ -75,7 +75,7 @@ export const modellabschnitte = (db: Db, betriebId: string, nutzerId: string): M
     urlaubHalbtage: modell.urlaubHalbtage,
   }));
 
-/** The person's models as payroll needs them: wage, mini-job and surcharges (S-308) */
+/** The person's models as payroll needs them: wage, mini-job and surcharges */
 export const lohnmodelle = (db: Db, betriebId: string, nutzerId: string): Lohnmodell[] =>
   zeitraeume(db, betriebId, nutzerId).map(({ ab, modell }) => ({
     ab,
@@ -108,7 +108,7 @@ const naechsteZuordnung = (db: Db, betriebId: string, nutzerId: string, tag: Tag
 
 /**
  * Assigns a model of the business to a person from a day on; the same day again replaces it. Refused
- * when it would change the Soll of a month closed for the person (S-306).
+ * when it would change the Soll of a month closed for the person.
  */
 export const modellZuordnen = (
   db: Db,

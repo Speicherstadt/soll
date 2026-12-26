@@ -8,7 +8,7 @@ import { ART_NAMEN, uhrzeitText } from "../../zeiten/text.ts";
 import { RUHE_TERMINAL_MS, sekundenBis } from "../eingabe.ts";
 
 /**
- * What the kiosk shows without a network (S-803): the state of the queue on the clock's side, the
+ * What the kiosk shows without a network: the state of the queue on the clock's side, the
  * choice without the person's state, and the stamp kept on the tablet
  */
 
@@ -18,7 +18,7 @@ const Zurueck = (props: { bis: number; jetzt: number }) => (
   </span>
 );
 
-/** Kommen, Pause and Gehen; after a break the person taps Kommen (docs/plan.md, R-01) */
+/** Kommen, Pause and Gehen; after a break the person taps Kommen (R-01) */
 const KNOEPFE = [
   { art: "kommen", name: () => m.stempeln_kommen(), icon: LogIn },
   { art: "pause_beginn", name: () => m.stempeln_pause_starten(), icon: Pause },

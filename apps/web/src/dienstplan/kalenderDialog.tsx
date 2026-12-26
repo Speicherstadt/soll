@@ -57,7 +57,7 @@ const NeuerLink = (props: { url: string }) => {
 };
 
 /**
- * The own shifts as a calendar (S-503): issue a secret link, issue it again (the old one stops) or
+ * The own shifts as a calendar: issue a secret link, issue it again (the old one stops) or
  * revoke it. The link leaves the server only in the answer to issuing it, so it shows this once.
  */
 export const KalenderDialog = (props: { onSchliessen: () => void }) => {

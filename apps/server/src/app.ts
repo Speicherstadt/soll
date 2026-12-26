@@ -87,35 +87,35 @@ export type AppDeps = {
   auth: Auth;
   /** Where the instance is reached, for links in invitations and on time sheets */
   url: string;
-  /** Mail over SMTP from the configuration; null while none is set (S-306) */
+  /** Mail over SMTP from the configuration; null while none is set */
   mail: Mailer | null;
-  /** The planned shifts for absences (S-401); the plan itself (S-501) unless a test passes one */
+  /** The planned shifts for absences; the plan itself unless a test passes one */
   schichten?: Schichtquelle;
   /**
-   * The key of the encrypted columns (SOLL_SECRET_KEY; the key of the PIN lookup is derived from it,
-   * S-801) and the public VAPID key (S-307)
+   * The key of the encrypted columns (SOLL_SECRET_KEY; the key of the PIN lookup is derived from
+   * it) and the public VAPID key
    */
   geheimerSchluessel: Uint8Array;
   vapidOeffentlich: string;
   /** The static build of apps/web (SOLL_WEB_DIR); absent, the server serves the API only */
   webVerzeichnis?: string | null;
-  /** How the server calls a business's Haben (S-606), by default public https addresses only; a stand-in in tests */
+  /** How the server calls a business's Haben, by default public https addresses only; a stand-in in tests */
   habenFetch?: typeof fetch;
-  /** Web Push for messages about the plan (S-503); without it they go by mail only */
+  /** Web Push for messages about the plan; without it they go by mail only */
   push?: Push | null;
-  /** The content-addressed store of the original files of imports (S-701) */
+  /** The content-addressed store of the original files of imports */
   dateien: Dateispeicher;
-  /** How the server calls Clockodo's API for an import (S-703); a stand-in in tests */
+  /** How the server calls Clockodo's API for an import; a stand-in in tests */
   clockodo?: ClockodoDeps;
-  /** How the server calls a Kimai instance for an import (S-705); a stand-in in tests */
+  /** How the server calls a Kimai instance for an import; a stand-in in tests */
   kimai?: KimaiDeps;
-  /** How the server calls Personio's API for an import (S-704); a stand-in in tests */
+  /** How the server calls Personio's API for an import; a stand-in in tests */
   personio?: PersonioDeps;
   /** How the server calls MOCO's API for an import; a stand-in in tests */
   moco?: MocoDeps;
-  /** How the server calls Papershift, Planday and Crewmeister for an import (S-706) */
+  /** How the server calls Papershift, Planday and Crewmeister for an import */
   schichtplaner?: SchichtplanerDeps;
-  /** How the server calls Toggl Track and Clockify for an import (S-707) */
+  /** How the server calls Toggl Track and Clockify for an import */
   toggl?: TogglDeps;
   clockify?: ClockifyDeps;
 };
@@ -246,15 +246,15 @@ export const createApp = (deps: AppDeps) => {
   app.route("/api/v1/pruefen", pruefRouten(db, now));
   app.route("/api/v1/openapi.json", openapiRouten({ version, url }));
 
-  // one limit per token for the REST API and the MCP server together (S-607)
+  // one limit per token for the REST API and the MCP server together
   const zugang = { schreibDb, jetzt: now, grenze: ratenGrenze() };
   app.route(
     "/mcp",
     mcpRouten({ db, zugang, version, url, fetch: (anfrage, env) => app.fetch(anfrage, env) }),
   );
-  // the calendar feed with its secret token, for a calendar app without a session (S-503)
+  // the calendar feed with its secret token, for a calendar app without a session
   app.route("/api/v1/ics", feedRouten(db, now));
-  // the tablet with its device token, not a session (S-801)
+  // the tablet with its device token, not a session
   app.route("/api/v1/kiosk", kioskRouten(db, schreibDb, now, terminalSchluessel));
 
   // one count of tries for everything that asks for the current password (#208, #211)

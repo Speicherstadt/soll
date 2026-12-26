@@ -53,8 +53,8 @@ const Tagesinhalt = (props: { datum: Tag; nutzerId: string | undefined }) => {
 
 /**
  * Zeiten: the times of a day or a week (#139). Everyone sees their own; owner, planner and payroll
- * choose a person, owner and planner correct with a reason, the owner assigns the working-time model
- * (S-304). Person, day and view stand in the address, so a row of the week or the month opens its day
+ * choose a person, owner and planner correct with a reason, the owner assigns the working-time
+ * model. Person, day and view stand in the address, so a row of the week or the month opens its day
  * and the way back keeps them.
  */
 const Zeiten = () => {

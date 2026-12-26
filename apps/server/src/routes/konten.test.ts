@@ -4,7 +4,7 @@ import { anpassen, hinweis, type Json, json, konten, um } from "./konten-testhil
 import { abschliessen, bestaetigen, type Person } from "./monat-testhilfen.ts";
 
 /*
- * The accounts in the app (S-402). Sandra works full time (five days) from 1 October 2026: her
+ * The accounts in the app. Sandra works full time (five days) from 1 October 2026: her
  * leave of 2026 is Teilurlaub under § 5 Abs. 1 Buchst. a BUrlG, 3/12 of 20 days = 5 days, carried
  * into 2027 on request (§ 7 Abs. 3 Satz 4 BUrlG), which Soll assumes. Today is 20 November 2026.
  */
@@ -183,7 +183,7 @@ describe("POST /konten/:nutzerId/anpassungen: changes by hand", () => {
     });
     expect(danach.status).toBe(409);
     expect(await json(danach)).toEqual({ fehler: "widerspruch" });
-    // in the closed month itself neither: its content and Prüfwert would not hold it (S-708)
+    // in the closed month itself neither: its content and Prüfwert would not hold it
     const darin = await anpassen(w.jonas, w.sandra, {
       art: "startsaldo",
       monat: "2026-10",
@@ -263,7 +263,7 @@ describe("who reads whose accounts", () => {
     const planer = await konten(w.anna, w.sandra.nutzerId);
     expect(planer.urlaub).toEqual({ ok: true, restHalbtage: 10, geplantHalbtage: 0 });
     expect(planer).toMatchObject({ hinweise: [], anpassungen: [] });
-    // of the overtime only the balance: the months would show the payout (review S-402)
+    // of the overtime only the balance: the months would show the payout (review)
     const u = eigen.ueberstunden as Json;
     expect(planer.ueberstunden).toEqual({ ok: true, saldoMinuten: u.saldoMinuten, luecken: [] });
   });

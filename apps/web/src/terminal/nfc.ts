@@ -1,5 +1,5 @@
 /*
- * Reading NFC cards at the terminal with Web NFC (S-802; W3C Community Group draft "Web NFC",
+ * Reading NFC cards at the terminal with Web NFC (W3C Community Group draft "Web NFC",
  * `NDEFReader`). Chrome ships it on Android only, in a visible top-level page over HTTPS; the first
  * `scan()` asks for permission and needs a tap (transient activation), later ones do not. Where the
  * browser has no `NDEFReader`, the kiosk stays with PIN, QR code and a USB reader (leser.ts).

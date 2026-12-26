@@ -224,8 +224,8 @@ const organisationPlugin = (db: Db, schreibDb: SchreibDb, kontext: KontextFn) =>
   });
 
 /**
- * Better Auth with one organization per business, passkeys and usernames for people without e-mail
- * (BAULISTE.md S-106). Its tables stay outside the audit chain; its hooks mirror every business,
+ * Better Auth with one organization per business, passkeys and usernames for people without e-mail.
+ * Its tables stay outside the audit chain; its hooks mirror every business,
  * membership and role into Soll's tables, so these changes stand in the chain (CLAUDE.md).
  */
 const betterAuthFuer = (

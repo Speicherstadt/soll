@@ -3,7 +3,7 @@ import { betriebAnlegen, senden } from "./betrieb.ts";
 import { messagesOf } from "./locales.ts";
 
 /*
- * Helpers of the checks of the plan (S-502): a business with a site, its owner as the person
+ * Helpers of the checks of the plan: a business with a site, its owner as the person
  * planned, days counted from the Monday of next week so every case lies ahead of today.
  */
 

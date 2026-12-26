@@ -1,7 +1,7 @@
 import { xlsxSchreiben, type Zelle } from "./xlsx-schreiben.ts";
 
 /*
- * The template of a spreadsheet of times (BAULISTE.md S-702), as CSV and as Excel workbook: the
+ * The template of a spreadsheet of times, as CSV and as Excel workbook: the
  * header with the fields of the mapping and one line as an example. Pure and the same on every call,
  * so the file to download never changes unless this code does.
  */

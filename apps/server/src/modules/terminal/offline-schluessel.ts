@@ -2,11 +2,10 @@ import { createDecipheriv, createECDH, hkdfSync } from "node:crypto";
 import { AUSWEIS_ZWECK, NONCE_BYTES, PUNKT_BYTES } from "@soll/arbeitszeit";
 
 /**
- * The server's key pair for the credentials in a terminal's offline queue (S-803): the tablet
+ * The server's key pair for the credentials in a terminal's offline queue: the tablet
  * encrypts each credential to the public half (`ausweisVerschluesseln` in @soll/arbeitszeit), only
  * the server opens it. The pair is derived from SOLL_SECRET_KEY with HKDF under a purpose of its
- * own, so it needs no storage of its own and is the same after every restart (docs/plan.md,
- * "Ausweis in der Warteschlange").
+ * own, so it needs no storage of its own and is the same after every restart.
  */
 
 /** A public key of P-256 as JWK, as GET /api/v1/kiosk hands it to the tablet */

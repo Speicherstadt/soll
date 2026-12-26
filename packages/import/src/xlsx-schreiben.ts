@@ -2,9 +2,10 @@ import { zipSync } from "fflate";
 
 /*
  * A workbook of one sheet, as small as Excel and LibreOffice open it (ECMA-376 Part 1, the minimal
- * SpreadsheetML package of section 12.2 with a style part): for the template of S-702. Text goes
- * inline (`inlineStr`), days and times are serial numbers with the built-in formats 14 (date) and
- * 20 (`h:mm`). The same rows give the same bytes: no clock, a fixed date in the ZIP.
+ * SpreadsheetML package of section 12.2 with a style part): for the template of the spreadsheet
+ * import. Text goes inline (`inlineStr`), days and times are serial numbers with the built-in
+ * formats 14 (date) and 20 (`h:mm`). The same rows give the same bytes: no clock, a fixed date in
+ * the ZIP.
  */
 
 export type Zelle = { text: string } | { tag: string } | { minuten: number } | { zahl: number };

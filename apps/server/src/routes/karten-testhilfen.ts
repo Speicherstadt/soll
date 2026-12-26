@@ -3,7 +3,7 @@ import { json, type Server } from "./terminal-testhilfen.ts";
 
 type Person = Awaited<ReturnType<Server["inhaberMitBetrieb"]>>;
 
-/** A plain card and an NTAG 424 DNA with keys of its own (S-802) */
+/** A plain card and an NTAG 424 DNA with keys of its own */
 export const UID_KARTE = "04:a1:b2:c3:d4:e5:f6";
 export const NTAG_UID = "041D3C8A2D6B80";
 export const NTAG_SCHLUESSEL = {

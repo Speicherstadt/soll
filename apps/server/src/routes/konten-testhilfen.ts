@@ -1,4 +1,4 @@
-/** Weber Haustechnik with accounts, for the tests of S-402 */
+/** Weber Haustechnik with accounts, for the tests of the accounts */
 import { type Json, json, type Person } from "./monat-testhilfen.ts";
 
 export { type Json, json, um } from "./monat-testhilfen.ts";

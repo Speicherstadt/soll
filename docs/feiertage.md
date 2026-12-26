@@ -84,4 +84,4 @@ für ein Jahr vor 1583 oder nach 9999 gibt sie kein Datum zurück.
 Für 2026 bis 2035 vergleichen Tests jedes Land und jede Region mit festen Listen. Die Listen sind
 aus den Datensätzen der Bibliotheken date-holidays und feiertagejs abgeglichen und gegen die
 Gesetze geprüft; die Portale des Landesrechts waren beim Bau nicht erreichbar. Die juristische
-Durchsicht steht unter „Schritte für Menschen“ in der Bauliste.
+Durchsicht steht noch aus.

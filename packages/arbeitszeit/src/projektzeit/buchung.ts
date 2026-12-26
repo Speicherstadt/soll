@@ -4,7 +4,7 @@ import type { Tag } from "../kalender/tag.ts";
 import { tagInBerlin } from "../kalender/zeit.ts";
 
 /**
- * Bookings of project time (BAULISTE.md S-602, docs/projektzeit.md): instants on whole minutes,
+ * Bookings of project time (docs/projektzeit.md): instants on whole minutes,
  * the working day a booking falls in, and the hint when a day has more project time than stamped
  * working time. Pure functions; durations in whole minutes (CLAUDE.md, "Never").
  */

@@ -1,6 +1,6 @@
 {
   "quelle": [
-    "Feiertagsgesetze der 16 Länder (docs/feiertage.md nennt jedes); die Listen sind mit date-holidays 3.39.2 erzeugt und mit feiertagejs 1.5.1 abgeglichen. Abweichungen: Mariä Himmelfahrt in Bayern gilt nur in überwiegend katholischen Gemeinden (Art. 1 Abs. 1 Nr. 2 BayFTG), feiertagejs führt ihn landesweit; der 17. Juni 2028 in Berlin steht im Feiertagsgesetz Berlin (GVBl. 2024, pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf), feiertagejs fehlt er. Die amtlichen Portale des Landesrechts waren aus der Umgebung des Loops nicht erreichbar (BAULISTE.md S-105)."
+    "Feiertagsgesetze der 16 Länder (docs/feiertage.md nennt jedes); die Listen sind mit date-holidays 3.39.2 erzeugt und mit feiertagejs 1.5.1 abgeglichen. Abweichungen: Mariä Himmelfahrt in Bayern gilt nur in überwiegend katholischen Gemeinden (Art. 1 Abs. 1 Nr. 2 BayFTG), feiertagejs führt ihn landesweit; der 17. Juni 2028 in Berlin steht im Feiertagsgesetz Berlin (GVBl. 2024, pardok.parlament-berlin.de/starweb/adis/citat/VT/19/gvbl/g24280460.pdf), feiertagejs fehlt er. Die amtlichen Portale des Landesrechts waren aus der Umgebung des Loops nicht erreichbar."
   ],
   "laender": {
     "BW": {

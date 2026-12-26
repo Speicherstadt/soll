@@ -4,7 +4,7 @@ import { papershiftErsatz } from "./papershift-ersatz.ts";
 import { plandayErsatz } from "./planday-ersatz.ts";
 
 /**
- * The stand-ins for Papershift, Planday and Crewmeister (S-706, built after each tool's sources) as
+ * The stand-ins for Papershift, Planday and Crewmeister (built after each tool's sources) as
  * one server of its own, for Playwright (scripts/e2e-server.ts, SOLL_SCHICHTPLANER_API): their paths
  * do not overlap (`/public_api/v1`, `/connect/token` and Planday's, `/api/v3`). Never started
  * outside the tests. Tom's records are those of the owner, the only member of the business

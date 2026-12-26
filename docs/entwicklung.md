@@ -10,7 +10,7 @@ description: >-
 Soll ist ein Monorepo mit Bun-Workspaces. Wie ein Beitrag entsteht, steht unter
 [Mitwirken](mitwirken.md), was Agenten zusätzlich beachten, in
 [AGENTS.md](https://github.com/Speicherstadt/soll/blob/main/AGENTS.md), was als Nächstes gebaut
-wird, in der [Bauliste](https://github.com/Speicherstadt/soll/blob/main/BAULISTE.md). Wie gebaut
+wird, in der [Roadmap](roadmap.md). Wie gebaut
 wird, steht unten unter [Konventionen](#konventionen), worauf sich Details stützen, unter
 [Quellen](#quellen).
 
@@ -223,7 +223,7 @@ Ladern aus Effekt und Signal:
   Terminal erscheint, und nach einem Laden ohne Netz, sobald das Netz zurück ist, sonst alle 15
   Sekunden; das Terminal selbst fragt ihn nie ab. Der Cache gehört einer Person in
   einem Betrieb; beim Abmelden oder Wechsel leert ihn `sitzung.ts`.
-- Die Offline-Warteschlange von Heute (S-305, `apps/web/src/offline/`) bleibt eigen; nach dem
+- Die Offline-Warteschlange von Heute (`apps/web/src/offline/`) bleibt eigen; nach dem
   Senden macht sie den Tag ungültig.
 - Das Terminal fragt seinen Stand mit dem Token des Geräts statt einer Sitzung ab, als Abfrage je
   Terminal; gesperrt fragt es alle 15 Sekunden nach (`refetchInterval`), und jede Antwort zählt,
@@ -373,8 +373,8 @@ Array.from; ein leeres `{} as …`, das später `Object.assign` oder Zuweisungen
   Yusuf in Schichten; Olena und Piotr im Minijob). Adressen unter `.test`.
 - Bildschirmgrößen: Desktop ab `md` (768 px), Handys ein Bildschirm nach dem anderen mit Tab-Leiste,
   das Terminal auf einem Tablet quer (1280 × 800).
-- Die Übersetzungen nach `tr`, `pl`, `uk` und `ar` schreibt der Loop selbst; Muttersprachler prüfen
-  sie später (Bauliste, „Schritte für Menschen“).
+- Die Übersetzungen nach `tr`, `pl`, `uk` und `ar` schreiben Agenten; die Prüfung durch
+  Muttersprachler steht noch aus.
 
 ## Quellen { #quellen }
 

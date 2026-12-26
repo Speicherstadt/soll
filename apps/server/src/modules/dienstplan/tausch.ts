@@ -2,7 +2,7 @@ import type { schichttausche } from "../../db/schema.ts";
 import type { Meldung, Zeitraum } from "./meldungen.ts";
 
 /*
- * The shift swap (S-504) as pure functions: what a swap is now, who sees it, who may take it and who
+ * The shift swap as pure functions: what a swap is now, who sees it, who may take it and who
  * hears of each step. The writes are in tauschen.ts.
  */
 
@@ -69,7 +69,7 @@ const zeitraum = ({ schichtId, tag, beginn, ende }: Zeitraum): Zeitraum => ({
 });
 
 /**
- * Who hears of a step of the swap (S-504): the offer whoever it is meant for, a takeover the one who
+ * Who hears of a step of the swap: the offer whoever it is meant for, a takeover the one who
  * offered and whoever approves, an approval or refusal both parties, a withdrawal the one who took
  * it. planMelden leaves out whoever acts.
  */

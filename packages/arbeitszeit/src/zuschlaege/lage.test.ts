@@ -5,7 +5,7 @@ const um = (text: string) => Date.parse(text);
 
 /*
  * § 3b Abs. 3 EStG: „Wenn die Nachtarbeit vor 0 Uhr aufgenommen wird“ – Soll asks whether the shift
- * worked between 20 Uhr and 0 Uhr of the evening before (docs/plan.md, Entscheidungen, "Zuschläge").
+ * worked between 20 Uhr and 0 Uhr of the evening before.
  */
 describe("Nachtarbeit vor 0 Uhr aufgenommen", () => {
   it("Beginn So 19:00 (vor der Nachtzeit), Arbeit bis Mo 2:00 – 0 bis 2 Uhr 40 % + 50 %", () => {

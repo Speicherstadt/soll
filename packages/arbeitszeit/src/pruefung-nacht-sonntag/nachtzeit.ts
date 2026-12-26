@@ -15,7 +15,7 @@ export type NachtOptionen = {
   baeckerei?: boolean;
   /**
    * § 2 Abs. 5 Nr. 1 ArbZG: the person normally works nights in Wechselschicht (a mark on the
-   * employee, S-303); default false, and Soll counts the days of Nr. 2 in any case
+   * employee); default false, and Soll counts the days of Nr. 2 in any case
    */
   wechselschicht?: boolean;
 };

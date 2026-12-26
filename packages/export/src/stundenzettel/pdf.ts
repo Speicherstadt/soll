@@ -29,7 +29,7 @@ export type ZettelTag = {
   sollMinuten: number | null;
   /** the minutes the day's absences credit to Ist; Dauer and Saldo of the row include them */
   gutschriftMinuten?: number;
-  /** the day's approved absences in words, e.g. „Urlaub“ (S-401); null without one */
+  /** the day's approved absences in words, e.g. „Urlaub“; null without one */
   abwesenheit?: string | null;
   hinweise: string[];
 };
@@ -41,12 +41,12 @@ export type ZettelBefund = {
   tage: string[];
 };
 
-/** A start balance: overtime in minutes or leave in half days, with its reason (S-708) */
+/** A start balance: overtime in minutes or leave in half days, with its reason */
 export type ZettelStartsaldo =
   | { art: "ueberstunden"; minuten: number; grund: string }
   | { art: "urlaub"; halbtage: number; grund: string };
 
-/** What a time sheet shows (S-306); the server builds it from the month's content */
+/** What a time sheet shows; the server builds it from the month's content */
 export type Stundenzettel = {
   betrieb: string;
   person: string;
@@ -63,7 +63,7 @@ export type Stundenzettel = {
   nichtHinterlegt: string[];
   befunde: ZettelBefund[];
   gegeneintraege: { tag: string; minuten: number; grund: string }[];
-  /** the start balances on the first day of the month (S-708), as its content records them */
+  /** the start balances on the first day of the month, as its content records them */
   startsalden?: ZettelStartsaldo[];
   bestaetigt: { name: string; am: number } | null;
   abgeschlossen: { name: string; am: number; grund: string | null } | null;
@@ -378,7 +378,7 @@ const pruefwert = (s: Schreiber, zettel: Stundenzettel) => {
   );
 };
 
-/** The time sheet as a PDF with pdf-lib (docs/plan.md, "Exporte"), A4, German */
+/** The time sheet as a PDF with pdf-lib, A4, German */
 export const stundenzettelPdf = async (zettel: Stundenzettel): Promise<Uint8Array> => {
   const doc = await PDFDocument.create();
   const schrift = await schriften(doc);

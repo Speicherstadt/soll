@@ -1,6 +1,6 @@
 import { index, integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-/* The tables of the shift swap (S-504); re-exported by ../schema.ts */
+/* The tables of the shift swap; re-exported by ../schema.ts */
 
 export const TAUSCH_STATUS = [
   "offen",
@@ -12,7 +12,7 @@ export const TAUSCH_STATUS = [
 ] as const;
 
 /**
- * A swap of a published shift (S-504): `anbieter_id` offers it, to everyone who can take it
+ * A swap of a published shift: `anbieter_id` offers it, to everyone who can take it
  * (`an_nutzer_id` null) or to one colleague; `uebernehmer_id` takes it over, then owner or planner
  * approve or refuse it with a reason. The shift changes its person only on approval. An offer has no
  * reason of its own: it would invite health data (Art. 9 DSGVO). It expires when the shift begins,
@@ -41,7 +41,7 @@ export const schichttausche = sqliteTable(
 );
 
 /**
- * Whether a swap needs approval (S-504): without a row it does; the owner may let a takeover hold at
+ * Whether a swap needs approval: without a row it does; the owner may let a takeover hold at
  * once, as long as the rules find no Verstoß for whoever takes the shift. Its own table, so the
  * content hashes of the businesses already in the chain stay as they are.
  */

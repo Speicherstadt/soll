@@ -6,8 +6,8 @@ import { PERSONIO_FORMAT, personioAbzugText, personioLesen } from "./index.ts";
 import { ortszeitLesen, tagVon } from "./werte.ts";
 
 /*
- * Fuzzing of Personio's reader (BAULISTE.md S-704): no file makes it throw or take longer than 1 s
- * (docs/plan.md, "Zeitgrenze der Leser in den Tests"), and every error names a line of the file.
+ * Fuzzing of Personio's reader: no file makes it throw or take longer than 1 s, and every error
+ * names a line of the file.
  */
 
 const KOPF = JSON.stringify({

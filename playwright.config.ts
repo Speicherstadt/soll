@@ -14,7 +14,7 @@ const launchOptions = executablePath ? { executablePath } : {};
 const gracefulShutdown = { signal: "SIGTERM", timeout: 5000 } as const;
 
 /**
- * Three projects (BAULISTE.md S-101): `desktop` runs every test outside e2e/terminal/ (the kiosk
+ * Three projects: `desktop` runs every test outside e2e/terminal/ (the kiosk
  * view), `phone` the ones tagged @phone, `terminal` the ones tagged @terminal on a tablet in
  * landscape (1280 × 800); the tests in e2e/terminal/ carry @terminal.
  */
@@ -53,7 +53,7 @@ export default defineConfig({
   // before the dev server: both let Paraglide write apps/web/src/paraglide (the dev server one module
   // of texts per language, the build one per message; apps/web/vite.config.ts), and a build under a
   // running dev server reloads it and stamps every module anew
-  // (e2e/dev-server.spec.ts; docs/plan.md, "Entscheidungen").
+  // (e2e/dev-server.spec.ts).
   webServer: [
     {
       // the API on a fresh database in a temporary directory (scripts/e2e-server.ts)

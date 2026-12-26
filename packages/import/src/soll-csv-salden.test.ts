@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SOLL_SALDEN_VORLAGE } from "./quellen.ts";
 import { sollCsvLesen } from "./soll-csv.ts";
 
-/* The balances on a cut-off date in a Soll-CSV (BAULISTE.md S-708) */
+/* The balances on a cut-off date in a Soll-CSV */
 
 const KOPF = "Typ;Kennung;Person;Datum;Überstunden;Resturlaub";
 

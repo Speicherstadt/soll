@@ -7,15 +7,14 @@ import { tagInBerlin } from "../kalender/zeit.ts";
 import { buchungsMinuten } from "../projektzeit/buchung.ts";
 
 /**
- * Utilisation (S-604): the stamped working time of a month against its booked project time, in
+ * Utilisation: the stamped working time of a month against its booked project time, in
  * whole minutes. Per team always, per person only when the business switched it on (§ 87 Abs. 1
  * Nr. 6 BetrVG, docs/regeln.md R-30); which of the two is shown is the server's decision.
  */
 
 /**
  * The smallest group the team view shows numbers for: with two, either person (and the owner who
- * knows one of them) reads the other's numbers off the sum (docs/plan.md, "Mindestgröße der
- * Auslastung je Team")
+ * knows one of them) reads the other's numbers off the sum
  */
 export const MINDESTGROESSE = 3;
 
@@ -60,7 +59,7 @@ export const monatVorbei = (monat: Monat, heute: Tag): boolean => letzterTag(mon
 /**
  * The working time of the closed stretches of each working day, without counting an open one up to
  * now: the numbers change only when a stamp ends a stretch, and a Kommen joining a closed stretch
- * into an open shift keeps it (docs/plan.md, "Laufende Buchung und Schicht in der Auslastung")
+ * into an open shift keeps it
  */
 const geschlosseneMinuten = (
   stempelungen: readonly Stempelung[],
@@ -109,8 +108,7 @@ const mitAnteilen = (summe: Summe): Auslastung => ({
 
 /**
  * The minutes a booking adds to its month: a running one up to now while the month runs, none once
- * it has ended, so two calls about an ended month give the same numbers (docs/plan.md, "Laufende
- * Buchung und Schicht in der Auslastung")
+ * it has ended, so two calls about an ended month give the same numbers
  */
 const gezaehlteMinuten = (buchung: AuslastungBuchung, monatLaeuft: boolean, jetzt: number) =>
   buchung.ende === null && !monatLaeuft ? 0 : buchungsMinuten(buchung.beginn, buchung.ende, jetzt);

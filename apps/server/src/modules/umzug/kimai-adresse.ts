@@ -1,7 +1,7 @@
 import { isIP } from "node:net";
 
 /*
- * The address of a Kimai instance, which the owner types in (BAULISTE.md S-705): the server would
+ * The address of a Kimai instance, which the owner types in: the server would
  * call any address it is given, so it calls only public ones over https (protection against
  * server-side request forgery, OWASP SSRF Prevention Cheat Sheet). The ranges that are not public
  * follow the IANA special-purpose registries for IPv4 (RFC 6890 and its updates) and IPv6; an

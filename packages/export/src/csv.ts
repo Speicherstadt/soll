@@ -1,5 +1,5 @@
 /*
- * CSV as Excel in Germany opens it with a double click (docs/plan.md, "CSV der Exporte"): UTF-8 with
+ * CSV as Excel in Germany opens it with a double click: UTF-8 with
  * a byte order mark, semicolons, CRLF and quotes after RFC 4180. A text cell a spreadsheet would read
  * as a formula gets an apostrophe in front (OWASP, "CSV Injection").
  */

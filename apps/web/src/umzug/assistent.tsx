@@ -100,7 +100,7 @@ const Schritt = (props: { ablauf: Ablauf }) => {
 };
 
 /**
- * The move from another tool (S-701), steps as pills like the setup (DESIGN.md, "Umzug"): tool and
+ * The move from another tool, steps as pills like the setup (DESIGN.md, "Umzug"): tool and
  * export, file, mapping, preview with findings, dry run and takeover
  */
 export const Assistent = () => {

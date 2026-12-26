@@ -17,7 +17,7 @@ const ART: Record<Kartenart, () => string> = {
 };
 
 /**
- * The NFC cards of the terminal (S-802): who holds which kind of card since when, each revocable at
+ * The NFC cards of the terminal: who holds which kind of card since when, each revocable at
  * once, and a dialog to enter one; no UID or key comes back from the server
  */
 export const TerminalKarten = () => {

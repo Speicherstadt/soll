@@ -232,8 +232,8 @@ bleiben und gelten wieder, sobald es an ist.
 Am [Terminal](terminal.md) erkennt die PIN die Person allein. Deshalb gibt es jede PIN im Betrieb
 nur einmal, und Soll speichert daneben eine Kennung (HMAC-SHA-256 mit einem Schlüssel aus
 `SOLL_SECRET_KEY`), über die es die Person findet; eine gesperrte PIN gilt dort nicht. Falsche
-Versuche am Terminal sperren das Terminal, nicht die Person. Eine PIN mit 4 oder 5 Ziffern von vor
-S-801 wird weiter geprüft, neu setzen lässt sich nur eine mit 6 bis 8.
+Versuche am Terminal sperren das Terminal, nicht die Person. Eine ältere PIN mit 4 oder 5 Ziffern
+wird weiter geprüft, neu setzen lässt sich nur eine mit 6 bis 8.
 
 ## Module
 

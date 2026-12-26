@@ -26,7 +26,7 @@ import {
 } from "./lesen.ts";
 
 /*
- * What a person's absences add up to (S-401): the leave a request takes, the leave left in the year,
+ * What a person's absences add up to: the leave a request takes, the leave left in the year,
  * the days of Kind krank and where each sickness stands with its certificate (R-27).
  */
 
@@ -77,7 +77,7 @@ export type Urlaubsstand = {
 
 /**
  * The leave of one year: the leave of the year less what was approved and is not sickness with a
- * certificate. Carry-over and expiry come with the accounts in the app (S-402); null while the leave
+ * certificate. Carry-over and expiry come with the accounts in the app; null while the leave
  * or the Soll of a day is "nicht hinterlegt" (CLAUDE.md, "Never").
  */
 export const urlaubsstand = (

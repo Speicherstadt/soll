@@ -1,6 +1,6 @@
 name: Lasttest
 
-# The full load test (BAULISTE.md S-904; docs/plan.md, "Entscheidungen", "Lasttest"): 50 businesses
+# The full load test: 50 businesses
 # with 50 people each stamp at the same moment against the server on a fresh database. Not part of
 # ci.yml: it takes minutes and measures times on a shared runner, so it runs for pull requests that
 # change the server, weekly and by hand, and is no required check. The small version (5 x 10, without

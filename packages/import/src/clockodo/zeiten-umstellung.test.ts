@@ -4,7 +4,7 @@ import { abzugText } from "./abzug.ts";
 import { clockodoLesen } from "./index.ts";
 
 /*
- * Review S-703: a span is a day and two wall-clock minutes; an end at or before the begin lies on
+ * Review: a span is a day and two wall-clock minutes; an end at or before the begin lies on
  * the next day (apps/server/src/modules/umzug/plan-zeiten.ts, spanneVon). The reader refuses only
  * blocks of 24 h or more, but across the spring change a block of 23 h 30 min ends at a later wall
  * time than it began, so the span the planner rebuilds is 30 minutes: 23 hours of working time lost.

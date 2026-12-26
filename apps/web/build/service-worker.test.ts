@@ -77,7 +77,7 @@ const worker = (fenster: { url: string }[] = []) => {
 
 const nachricht = (daten: unknown) => ({ data: { json: () => daten } });
 
-describe("notifications of the service worker (S-307)", () => {
+describe("notifications of the service worker", () => {
   it("shows a reminder from a push message with its text, tag and page", async () => {
     const w = worker();
     await w.senden(

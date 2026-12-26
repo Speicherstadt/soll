@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import weber from "./fixtures/weber-kimai.json" with { type: "json" };
 import { kimaiAbzugText, kimaiLesen } from "./index.ts";
 
-// Review S-705: BAULISTE.md S-705 "Zeiten": a block from 24 hours and an instant in the hour that
+// Review: the requirement "Zeiten": a block from 24 hours and an instant in the hour that
 // comes twice in October are refused with their line; "Aus jeder übernommenen Zeitbuchung mit
 // Projekt wird eine Buchung" – a refused timesheet must not become a booking of project time.
 const zeit = (id: number, begin: string, end: string) => ({
@@ -29,7 +29,7 @@ const lesen = (timesheet: unknown[]) =>
     ),
   );
 
-describe("review S-705: a refused timesheet gives no booking", () => {
+describe("review: a refused timesheet gives no booking", () => {
   it("a timesheet of 30 hours", () => {
     const g = lesen([zeit(1, "2026-09-07T07:00:00+0200", "2026-09-08T13:00:00+0200")]);
     expect(g.fehler.map((f) => f.grund)).toEqual(["zeit_ungueltig"]);

@@ -5,7 +5,7 @@ import type { Ablage, Geraet } from "./ablage.ts";
 import { anfrageFuer, type Eintrag, folge, kontoSchluessel, wartende } from "./warteschlange.ts";
 
 /**
- * The offline queue at work (S-305): an entry is numbered and signed on the device and stored before
+ * The offline queue at work: an entry is numbered and signed on the device and stored before
  * anything goes out; the queue then sends what waits, in the order of the numbers, and stops at the
  * first entry that cannot go now. Every effect comes in as a dependency, so the tests run it with a
  * map for IndexedDB and a stand-in for the API.
@@ -113,7 +113,7 @@ const neuAnmelden = async (abh: Abhaengigkeiten, konto: string): Promise<boolean
 /**
  * How long after the tap the entry just stamped may still go live: later (older entries hung on a
  * slow network) the server's clock at receipt would be late, and the device's time with the time of
- * sending is the better one (docs/plan.md, "Offline-Stempeln")
+ * sending is the better one
  */
 export const LIVE_MS = 10_000;
 

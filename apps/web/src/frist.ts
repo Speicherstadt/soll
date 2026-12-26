@@ -2,7 +2,7 @@ import type { Antwort } from "./api.ts";
 
 /**
  * How long a call may take before it counts as no network: a server out of reach behind a working
- * Wi-Fi leaves `fetch` pending for minutes, and kiosk and queue must go on (S-803)
+ * Wi-Fi leaves `fetch` pending for minutes, and kiosk and queue must go on
  */
 export const FRIST_MS = 15_000;
 

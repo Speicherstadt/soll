@@ -2,7 +2,7 @@ import type { Tag } from "@soll/arbeitszeit";
 import type { TeamEintrag } from "./typen.ts";
 
 /*
- * The team calendar as a grid (S-402): a row per person away, a cell per day, each only „abwesend“,
+ * The team calendar as a grid: a row per person away, a cell per day, each only „abwesend“,
  * whole or half (Art. 9 DSGVO). No count per person (BetrVG § 87 Abs. 1 Nr. 6).
  */
 

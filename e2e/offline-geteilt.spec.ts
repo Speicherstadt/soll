@@ -15,7 +15,7 @@ const ohneNetz = (page: Page, pfad: string) =>
     (route) => route.abort("internetdisconnected"),
   );
 
-/** What waits in the device's queue, of every person (S-305) */
+/** What waits in the device's queue, of every person */
 const eintraegeAufDemGeraet = (page: Page) =>
   page.evaluate(
     () =>
@@ -36,7 +36,7 @@ const eintraegeAufDemGeraet = (page: Page) =>
   );
 
 /**
- * A shared browser (S-305, DSGVO): the day and the queue kept on the device belong to the person who
+ * A shared browser (DSGVO): the day and the queue kept on the device belong to the person who
  * stamped, not to the business, so the next person signed in here never sees them, offline included,
  * and never stamps into them
  */
@@ -78,7 +78,7 @@ test("the next person on a shared browser never sees the previous person's day o
 });
 
 /**
- * A tab left open on a shared browser (S-305): Sandra's Heute still shows in one tab while Max signs
+ * A tab left open on a shared browser: Sandra's Heute still shows in one tab while Max signs
  * in in another. Her waiting stamp must not go out under his session and come back refused for
  * good: the server knows her device only for her, so it keeps waiting until she is signed in again.
  */

@@ -41,7 +41,7 @@ const gliederPruefen = (glieder: readonly Glied[]): Befund[] =>
     return befunde;
   });
 
-/** A removed content is allowed (retention, S-901); a changed one is not */
+/** A removed content is allowed (retention); a changed one is not */
 const inhaltePruefen = (db: Db, betriebId: string, glieder: readonly Glied[]): Befund[] => {
   const nachSeq = new Map(glieder.map((glied) => [glied.seq, glied]));
   return db
@@ -143,7 +143,7 @@ export type PruefwertErgebnis = "gueltig" | "unlesbar" | "unbekannt" | "abweiche
 
 /**
  * Compares a Prüfwert a person holds with the database: the link with its number must still carry the
- * same hash, and the chain up to it must be intact (S-306 builds the page on this).
+ * same hash, and the chain up to it must be intact (the monthly closing builds the page on this).
  */
 export const pruefwertPruefen = (db: Db, betriebId: string, text: string): PruefwertErgebnis => {
   const wert = parsePruefwert(text);

@@ -5,7 +5,7 @@ import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
 /*
- * The move from Personio over its API v2 (S-704): the owner fetches from the stand-in of Personio
+ * The move from Personio over its API v2: the owner fetches from the stand-in of Personio
  * (apps/server/src/personio-ersatz-dienst.ts, built after Personio's descriptions), maps persons and
  * absence types, runs the dry run, takes over, and a second fetch creates nothing.
  */

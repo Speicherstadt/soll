@@ -15,7 +15,7 @@ export type LogSink = (line: string) => void;
 
 /**
  * The path, with a query only marked as `?…`: no part of it is logged, not even its keys, as a bare or
- * encoded token can stand where a key would (two review rounds of S-101 found such leaks)
+ * encoded token can stand where a key would (two review rounds of the log found such leaks)
  */
 /** A path segment with its valid percent escapes decoded, as Hono decodes the path for routing */
 const entschluesselt = (teil: string): string =>
@@ -33,7 +33,7 @@ const GEHEIM_DAHINTER: readonly string[] = ["einladung", "ics", "passwort"];
 export const redactUrl = (url: string): string => {
   const parsed = new URL(url, "http://soll.invalid");
   // the token of an invitation link is the only key to it (routes/einladungen.ts), and so are the
-  // tokens of a calendar feed (S-503) and of a password link (#208); Hono routes the decoded path,
+  // tokens of a calendar feed and of a password link (#208); Hono routes the decoded path,
   // so `/%65inladung/<token>` reaches the same route and must be redacted as well
   const teile = parsed.pathname.split("/");
   const pfad = teile

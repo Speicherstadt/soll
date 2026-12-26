@@ -60,7 +60,7 @@ describe("darf", () => {
     expect(mit("abwesenheiten:freigeben")).toEqual(["inhaber", "planer"]);
     expect(mit("abwesenheiten:gesundheit")).toEqual(["inhaber", "lohnbuero"]);
     expect(mit("abwesenheiten:einstellen")).toEqual(["inhaber"]);
-    // S-402: the accounts by hand and the notice on leave expiring are the employer's
+    // the accounts by hand and the notice on leave expiring are the employer's
     expect(mit("konten:pflegen")).toEqual(["inhaber"]);
   });
 
@@ -83,7 +83,7 @@ describe("darf", () => {
     for (const rolle of ["extern", "geraet"]) expect(darf(rolle, "plan:lesen"), rolle).toBe(false);
   });
 
-  it("lets owner and payroll set up the DATEV export and take its file (S-308)", () => {
+  it("lets owner and payroll set up the DATEV export and take its file", () => {
     for (const rolle of ["inhaber", "lohnbuero"])
       expect(darf(rolle, "lohn:datev"), rolle).toBe(true);
     for (const rolle of ["planer", "mitarbeiter", "betriebsrat", "extern", "geraet"])

@@ -2,7 +2,7 @@ import { zeitpunktLesen } from "../kimai/werte.ts";
 import type { Zeitpunkt } from "./abzug.ts";
 
 /*
- * What the three tools' answers share once read (BAULISTE.md S-706): any value of an answer may be
+ * What the three tools' answers share once read: any value of an answer may be
  * missing or of the wrong type, and none makes the turning into records throw. A value Soll cannot
  * read passes on as written (or empty), so the reader of the file refuses it with its line rather
  * than the record vanishing.

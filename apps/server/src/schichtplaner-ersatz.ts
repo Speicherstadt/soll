@@ -1,7 +1,7 @@
 import { type Context, Hono } from "hono";
 
 /*
- * What the stand-ins for the shift planners share (BAULISTE.md S-706; CLAUDE.md: a stand-in for
+ * What the stand-ins for the shift planners share (CLAUDE.md: a stand-in for
  * each import API built from its documentation): a failure the test sets for the next calls, and
  * records filtered by a day or an instant. Each tool's own stand-in (papershift-ersatz.ts,
  * planday-ersatz.ts, crewmeister-ersatz.ts) answers as its sources describe. Answers through

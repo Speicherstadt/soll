@@ -3,7 +3,7 @@ import type { Db } from "../../db/oeffnen.ts";
 import { auditGlieder, schichttausche } from "../../db/schema.ts";
 
 /*
- * Which links of the person's chain belong to a shift swap (S-504), whose other people the Auskunft
+ * Which links of the person's chain belong to a shift swap, whose other people the Auskunft
  * withholds (Art. 15 Abs. 4 DSGVO): every link on `schichttausche`, and the change of a shift's
  * person a swap writes. An approval writes the shift, then the swap, in one transaction
  * (dienstplan/tauschen.ts, `umschreiben`): the shift's link is followed by a change of a swap of that

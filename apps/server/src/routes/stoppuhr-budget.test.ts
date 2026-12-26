@@ -9,7 +9,7 @@ const budgetVon = async (person: Parameters<typeof buchen>[0], projektId: string
     (projekt) => projekt.projektId === projektId,
   )?.budget;
 
-describe("bookings feed the budget of their order (S-601, S-602)", () => {
+describe("bookings feed the budget of their order", () => {
   it("counts booked minutes and the amount at the rate in force, with the warning", async () => {
     // "Bad Elbhof": 2 400 minutes and 4 000 €, warning from 80 %
     const { server, weber, sandra, projekt, montage } = await werkstatt();
@@ -57,7 +57,7 @@ describe("bookings feed the budget of their order (S-601, S-602)", () => {
   });
 });
 
-describe("what a booking names is archived instead of removed (S-601, S-602)", () => {
+describe("what a booking names is archived instead of removed", () => {
   it("refuses to remove an order or an own activity a booking names", async () => {
     const { server, weber, sandra, projekt, montage } = await werkstatt();
     const frei = await json(

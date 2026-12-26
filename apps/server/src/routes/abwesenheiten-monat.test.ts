@@ -26,7 +26,7 @@ const monat = async (wer: Parameters<typeof liste>[0], m: string, nutzerId?: str
 const inhalt = async (wer: Parameters<typeof liste>[0], m: string) =>
   (await monat(wer, m)).inhalt as Inhalt;
 
-describe("Abwesenheiten in Soll und Ist des Monats (S-401)", () => {
+describe("Abwesenheiten in Soll und Ist des Monats", () => {
   it("credits approved leave to Ist and records it on its days and the time sheet", async () => {
     const w = await weberMitAbwesenheiten();
     await genehmigt(w, w.sandra, { von: "2026-10-07", bis: "2026-10-08", letzterHalb: true });
@@ -40,7 +40,7 @@ describe("Abwesenheiten in Soll und Ist des Monats (S-401)", () => {
     expect(oktober.tage.find((t) => t.tag === "2026-10-08")?.abwesenheiten).toEqual([
       { art: "urlaub", halb: true },
     ]);
-    // a day without an absence keeps the form of S-306
+    // a day without an absence keeps the form of the monthly closing
     expect(Object.keys(oktober.tage.find((t) => t.tag === "2026-10-06") ?? {}).sort()).toEqual([
       "modellMinuten",
       "stempel",
@@ -112,7 +112,7 @@ describe("Krank im Urlaub (§ 9 BUrlG, R-24)", () => {
   });
 });
 
-describe("Abgeschlossener Monat (S-306)", () => {
+describe("Abgeschlossener Monat", () => {
   const geschlossen = async () => {
     const w = await weberMitAbwesenheiten();
     const id = await genehmigt(w, w.sandra, { von: "2026-10-07", bis: "2026-10-07" });
@@ -153,7 +153,7 @@ describe("Abgeschlossener Monat (S-306)", () => {
     expect(ergebnis).toMatchObject({ ergebnis: "abweichung", grund: "tage", tage: ["2026-10-07"] });
   });
 
-  it("keeps the content of a month without absences as S-306 closed it", async () => {
+  it("keeps the content of a month without absences as it was closed", async () => {
     const w = await weberMitAbwesenheiten();
     await bestaetigen(w.sandra);
     await abschliessen(w.jonas, w.sandra.nutzerId);

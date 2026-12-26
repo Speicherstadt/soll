@@ -9,11 +9,12 @@ import {
 } from "drizzle-orm/sqlite-core";
 
 /*
- * The tables of the module Projektzeit (BAULISTE.md S-601; re-exported by ../schema.ts): customers, orders, activities and hourly
- * rates. Like every table of Soll they carry `betrieb_id` and are written only through the audit chain;
- * money in whole cents, durations in whole minutes (CLAUDE.md). What an order or a rate still names is
- * archived (`archiviert_am`) instead of removed. `extern_quelle` and `extern_id` name the row in
- * another source (Haben's contact for S-606, a tool of an import), both or neither, unique per business.
+ * The tables of the module Projektzeit (re-exported by ../schema.ts): customers, orders, activities
+ * and hourly rates. Like every table of Soll they carry `betrieb_id` and are written only through
+ * the audit chain; money in whole cents, durations in whole minutes (CLAUDE.md). What an order or a
+ * rate still names is archived (`archiviert_am`) instead of removed. `extern_quelle` and
+ * `extern_id` name the row in another source (Haben's contact for the transfer to Haben, a tool of
+ * an import), both or neither, unique per business.
  */
 
 /** A customer; the orders belong to one */
@@ -29,7 +30,7 @@ export const kunden = sqliteTable(
     externId: text("extern_id"),
     archiviertAm: integer("archiviert_am"),
     angelegtAm: integer("angelegt_am").notNull(),
-    // S-701: the import that created it
+    // the import that created it
     importId: text("import_id"),
   },
   (t) => [
@@ -60,7 +61,7 @@ export const projekte = sqliteTable(
     externId: text("extern_id"),
     archiviertAm: integer("archiviert_am"),
     angelegtAm: integer("angelegt_am").notNull(),
-    // S-701: the import that created it
+    // the import that created it
     importId: text("import_id"),
   },
   (t) => [
@@ -86,7 +87,7 @@ export const taetigkeiten = sqliteTable(
     externId: text("extern_id"),
     archiviertAm: integer("archiviert_am"),
     angelegtAm: integer("angelegt_am").notNull(),
-    // S-703: the import that created it (a service of Clockodo)
+    // the import that created it (a service of Clockodo)
     importId: text("import_id"),
   },
   (t) => [
@@ -122,7 +123,7 @@ export const stundensaetze = sqliteTable(
 );
 
 /**
- * A booking of project time (S-602): a person's span on an order (none for internal time) and an
+ * A booking of project time: a person's span on an order (none for internal time) and an
  * activity, begin and end on whole minutes in UTC milliseconds, `ende` null while the stopwatch runs
  * (one per person, the partial unique index). `tag` is the working day the booking falls in, fixed
  * when it is written, so its rate and its bill do not move with a later correction of the stamps.
@@ -144,7 +145,7 @@ export const projektzeiten = sqliteTable(
     abgerechnetAm: integer("abgerechnet_am"),
     centProStunde: integer("cent_pro_stunde"),
     angelegtAm: integer("angelegt_am").notNull(),
-    /** a booking taken over from a spreadsheet: the import, the tool and its id there (S-702) */
+    /** a booking taken over from a spreadsheet: the import, the tool and its id there */
     importId: text("import_id"),
     externQuelle: text("extern_quelle"),
     externId: text("extern_id"),

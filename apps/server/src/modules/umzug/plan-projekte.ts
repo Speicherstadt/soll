@@ -9,9 +9,9 @@ import type {
 } from "./plan-typen.ts";
 
 /*
- * Customers and orders of another tool (BAULISTE.md S-701): created anew with the tool and their id
- * (`extern_quelle`, `extern_id`, S-601), matched with one the business has, or left out. One created
- * by an earlier import is found by its id and stays as it is. Activities (S-703) go the same way.
+ * Customers and orders of another tool: created anew with the tool and their id
+ * (`extern_quelle`, `extern_id`), matched with one the business has, or left out. One created
+ * by an earlier import is found by its id and stays as it is. Activities go the same way.
  */
 
 export type Ergebnis<T> =
@@ -77,7 +77,7 @@ export const projektPlanen = (
   };
 };
 
-/** An activity of another tool (S-705): like a customer, created, matched or left out */
+/** An activity of another tool: like a customer, created, matched or left out */
 export const taetigkeitPlanen = (
   taetigkeit: ImportTaetigkeit,
   ziel: Ziel,

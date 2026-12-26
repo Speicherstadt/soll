@@ -7,7 +7,7 @@ import * as terminals from "../routes/terminals.ts";
 import type { Operation } from "./dokument.ts";
 import { STATUS, unter } from "./module.ts";
 
-/** The terminal (S-801, S-802): the owner's tablets, PINs, QR codes and NFC cards */
+/** The terminal: the owner's tablets, PINs, QR codes and NFC cards */
 export const TERMINAL: readonly Operation[] = unter("/api/v1/terminal", "Terminal", [
   STATUS,
   {
@@ -78,7 +78,7 @@ export const TERMINAL: readonly Operation[] = unter("/api/v1/terminal", "Termina
   },
 ]);
 
-/** The tablet's own API (S-801): with the device token from pairing, not a person's token */
+/** The tablet's own API: with the device token from pairing, not a person's token */
 export const KIOSK: readonly Operation[] = unter("/api/v1/kiosk", "Terminal", [
   {
     methode: "post",

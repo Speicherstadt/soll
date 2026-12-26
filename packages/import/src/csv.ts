@@ -74,7 +74,7 @@ export const csvZeilen = (text: string, trenner: string): CsvZeile[] => {
  * "" (which matches no character) when it has none: a file of one column keeps "Weber, Jonas" whole
  */
 export const trennzeichenVon = (text: string): string => {
-  // one pass over the first line, so a line of millions of separators costs one count (S-701)
+  // one pass over the first line, so a line of millions of separators costs one count
   const ende = text.indexOf("\n");
   const zahl: Record<string, number> = { ";": 0, "\t": 0, ",": 0 };
   for (let i = 0; i < (ende === -1 ? text.length : ende); i++) {
@@ -90,7 +90,7 @@ export const trennzeichenVon = (text: string): string => {
 /**
  * The most columns and characters a header may have: a Soll-CSV has twelve columns, an export a few
  * dozen. A longer first line is no header, refused before it is split, so a file of millions of
- * separators is read in time (BAULISTE.md S-701: no file hangs the reader).
+ * separators is read in time (no file hangs the reader).
  */
 export const MAX_SPALTEN = 200;
 const MAX_KOPFZEICHEN = 20_000;

@@ -6,10 +6,10 @@ import { Feld } from "./abruf.tsx";
 import type { Abruf } from "./typen.ts";
 
 /*
- * The way in over the API of a shift planner (S-706): Papershift's API token, Planday's app id and
+ * The way in over the API of a shift planner: Papershift's API token, Planday's app id and
  * token, or the e-mail and password of a Crewmeister account, and the period of one fetch, which may
  * reach into the coming plan. The secret lives in this form only while it is typed and is cleared
- * once the fetch is done; Soll keeps it nowhere (docs/plan.md, "API-Zugang eines Werkzeugs").
+ * once the fetch is done; Soll keeps it nowhere.
  */
 
 type Werkzeug = "papershift" | "planday" | "crewmeister";

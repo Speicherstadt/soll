@@ -26,7 +26,7 @@ export type KioskAnfrage = { Variables: { terminal: Terminal } };
 export const kopplungSchema = z.object({ code: z.string().min(1).max(40) }).strict();
 const hex = (zeichen: number) => z.string().regex(new RegExp(`^[0-9a-fA-F]{${zeichen}}$`));
 const pin = z.string().refine(istPin);
-/** A card's UID alone is no identification: it comes with a PIN, or the card sends SUN (S-802) */
+/** A card's UID alone is no identification: it comes with a PIN, or the card sends SUN */
 export const ausweisSchema = z.union([
   z.object({ pin }).strict(),
   z.object({ qr: z.string().min(1).max(200) }).strict(),
@@ -35,7 +35,7 @@ export const ausweisSchema = z.union([
   z.object({ beleg: z.string().min(1).max(400) }).strict(),
 ]);
 /**
- * A credential from the offline queue (S-803), once opened: the same as online, but no receipt,
+ * A credential from the offline queue, once opened: the same as online, but no receipt,
  * which holds only 20 seconds after a SUN message
  */
 const offlineAusweisSchema = z.union([
@@ -105,10 +105,10 @@ const personUndTag = (db: Db, betriebId: string, nutzerId: string, jetzt: number
 };
 
 /**
- * The tablet's side (S-801, S-802) under /api/v1/kiosk: trading a pairing code for a device token,
+ * The tablet's side under /api/v1/kiosk: trading a pairing code for a device token,
  * then, with the token, the terminal itself, recognising a person by PIN, QR code or NFC card and
  * stamping for them (`quelle` "terminal" with the terminal's id), and taking what the tablet kept
- * while it had no network (S-803, kiosk-offline.ts). Every refusal says why, so the
+ * while it had no network (kiosk-offline.ts). Every refusal says why, so the
  * kiosk can show it; a refused card says no more than a wrong PIN.
  */
 export const kioskRouten = (
@@ -159,7 +159,7 @@ export const kioskRouten = (
         name: terminal.name,
         betrieb: betriebLesen(db, terminal.betriebId)?.name ?? "",
         gesperrtBis: gesperrt ? terminal.gesperrtBis : null,
-        // the key the tablet encrypts each credential of its offline queue to (S-803)
+        // the key the tablet encrypts each credential of its offline queue to
         ausweisSchluessel: schluessel.ausweis.oeffentlich,
       });
     })

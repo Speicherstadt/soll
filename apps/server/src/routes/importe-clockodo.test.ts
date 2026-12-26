@@ -5,7 +5,7 @@ import { datei, IMP, uebernehmen as nehmen, weberZumUmzug } from "./importe-test
 import { PZ } from "./projektzeit-testhilfen.ts";
 
 /*
- * The import from Clockodo over its API (S-703), against a stand-in built after the public SDK
+ * The import from Clockodo over its API, against a stand-in built after the public SDK
  * `clockodo` (apps/server/src/clockodo-ersatz.ts): the fetch with its headers and pages, the file
  * it becomes, the takeover through the same steps as a file, and an access that stays nowhere.
  */
@@ -64,7 +64,7 @@ const uebernahmeKoerper = (u: Umzug, d: { name: string; inhalt: string }) => ({
   abgeschlossenBis: null,
 });
 
-describe("the fetch from Clockodo's API (S-703)", () => {
+describe("the fetch from Clockodo's API", () => {
   it("fetches every page with the headers of the SDK and answers with a file", async () => {
     const u = await mitClockodo();
     const antwort = await abrufen(u);

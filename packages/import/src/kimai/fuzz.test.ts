@@ -6,8 +6,7 @@ import { KIMAI_FORMAT, kimaiAbzugText, kimaiLesen } from "./index.ts";
 import { zeitpunktLesen } from "./werte.ts";
 
 /*
- * Fuzzing of Kimai's reader (BAULISTE.md S-705): no file makes it throw or take longer than 1 s
- * (docs/plan.md, "Zeitgrenze der Leser in den Tests"),
+ * Fuzzing of Kimai's reader: no file makes it throw or take longer than 1 s,
  * and every error names a line of the file.
  */
 

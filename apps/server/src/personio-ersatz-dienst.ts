@@ -1,7 +1,7 @@
 import { personioErsatz, WEBER_IN_PERSONIO } from "./personio-ersatz.ts";
 
 /**
- * The stand-in for Personio's API v2 (S-704, built after Personio's descriptions) as a server of its
+ * The stand-in for Personio's API v2 (built after Personio's descriptions) as a server of its
  * own, for Playwright (scripts/e2e-server.ts): the API server fetches from it instead of
  * api.personio.de (SOLL_PERSONIO_API). Never started outside the tests. Two records a page, so the
  * cursor is followed; every period is Jonas's, the owner and only member of the business Playwright

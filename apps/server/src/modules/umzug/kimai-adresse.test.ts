@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { adresseOeffentlich, erlaubteUrspruenge, instanzVon } from "./kimai-adresse.ts";
 
 /*
- * Which addresses the server may call for a Kimai the owner names (BAULISTE.md S-705); the ranges
+ * Which addresses the server may call for a Kimai the owner names; the ranges
  * after the IANA IPv4 and IPv6 special-purpose address registries (RFC 6890).
  */
 

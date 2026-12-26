@@ -27,7 +27,7 @@ import { istDabei, mitgliedschaftenIn } from "../mitglieder/index.ts";
 import { angabenAenderungen, angabenLesen } from "./angaben.ts";
 
 /*
- * The live state of one business for its Verfahrensdokumentation (S-902): what it switched on and
+ * The live state of one business for its Verfahrensdokumentation: what it switched on and
  * set up, counts instead of names, and the check of its chain at this moment. Every query filters by
  * the business (CLAUDE.md); nothing secret leaves here, not even a hash.
  */
@@ -152,7 +152,7 @@ const gueltigeZugaenge = (db: Db, betriebId: string, jetzt: number): number =>
     )
     .get()?.n ?? 0;
 
-/** How many imports the business took over and from which tools (S-701), sorted */
+/** How many imports the business took over and from which tools, sorted */
 const importeVon = (db: Db, betriebId: string): DokuStandDaten["importe"] => {
   const quellen = db
     .select({ quelle: importe.quelle })

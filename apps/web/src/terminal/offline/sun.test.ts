@@ -8,7 +8,7 @@ import {
 const SUN = { sun: { e: "8A38BAD78521637B55C86468ECA62085", c: "2BE17FD093495F7D" } };
 const PIN = { pin: "471100" };
 
-describe("a SUN message without an answer (review of S-803, round 3)", () => {
+describe("a SUN message without an answer (review, round 3)", () => {
   it("asks for a new tap after /erkennen went unanswered: the server may already have its counter", () => {
     expect(nachErkennenOhneAntwort(SUN, true)).toBe("nochmal");
   });

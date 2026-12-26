@@ -4,7 +4,7 @@ import { pruefwertText, standText } from "./markdown.ts";
 import type { Verfahrensdoku, VerfahrensdokuAbschnitt } from "./modell.ts";
 
 /*
- * The Verfahrensdokumentation as a PDF with pdf-lib (S-902): A4 portrait, the same content as the
+ * The Verfahrensdokumentation as a PDF with pdf-lib: A4 portrait, the same content as the
  * Markdown. The date of the version is the only time in it, so the same document gives the same file.
  */
 

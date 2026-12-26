@@ -70,7 +70,7 @@ describe("/api/v1/arbeitszeit/modelle", () => {
       ).toBe(400);
   });
 
-  it("keeps the surcharges a model pays in basis points; none set means none paid (S-308)", async () => {
+  it("keeps the surcharges a model pays in basis points; none set means none paid", async () => {
     const server = testServer();
     const mia = await server.inhaberMitBetrieb("Café Elbblick", "elbblick");
     const saetze = { nacht: 2500, sonntag: 5000, feiertag150: 15_000 };

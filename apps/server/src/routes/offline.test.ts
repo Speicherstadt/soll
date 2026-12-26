@@ -32,7 +32,7 @@ const zeilen = (server: ReturnType<typeof testServer>) =>
     )
     .all();
 
-describe("registering a device (S-305)", () => {
+describe("registering a device", () => {
   it("keeps the public key once: again with the same key changes nothing", async () => {
     const { server, tom, geraet } = await cafe();
     const nochmal = await tom.anfrage(`/api/v1/arbeitszeit/geraete/${geraet.geraetId}`, {
@@ -78,7 +78,7 @@ describe("registering a device (S-305)", () => {
   });
 });
 
-describe("an entry of the offline queue (S-305)", () => {
+describe("an entry of the offline queue", () => {
   it("stores the device's time and the receipt, marked offline, and Heute shows it", async () => {
     const { server, mia, tom, geraet, senden } = await cafe();
     const antwort = await senden(await geraet.offline(1, "kommen", um("07:58"), um("09:00")));
@@ -197,7 +197,7 @@ describe("an entry of the offline queue (S-305)", () => {
   });
 });
 
-describe("gaps in the numbers of a device (S-305)", () => {
+describe("gaps in the numbers of a device", () => {
   it("shows a missing number to the person and to the owner, and closes it when it arrives", async () => {
     const { mia, tom, geraet, senden } = await cafe();
     const eins = await geraet.offline(1, "kommen", um("07:58"), um("09:00"));
@@ -240,7 +240,7 @@ describe("gaps in the numbers of a device (S-305)", () => {
   });
 });
 
-describe("a live stamp signed by the device (S-305)", () => {
+describe("a live stamp signed by the device", () => {
   const live = async (
     geraet: Awaited<ReturnType<typeof testGeraet>>,
     nummer: number,
@@ -316,7 +316,7 @@ describe("a correction of an offline stamp", () => {
   });
 });
 
-describe("an offline stamp and a closed month (S-306)", () => {
+describe("an offline stamp and a closed month", () => {
   const TAG = 24 * 60 * 60 * 1000;
 
   it("is refused when its instant, corrected by the device's clock, lies in the closed month", async () => {

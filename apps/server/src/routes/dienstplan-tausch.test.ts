@@ -12,7 +12,7 @@ import {
 } from "./dienstplan-tausch-testhilfen.ts";
 import { type Browser, json, planen, schichtVon } from "./dienstplan-testhilfen.ts";
 
-/* Offering, taking over and approving a shift (S-504) */
+/* Offering, taking over and approving a shift */
 
 describe("a shift swap", () => {
   it("changes the person of the shift only on approval, with the swap in one transaction", async () => {
@@ -40,7 +40,7 @@ describe("a shift swap", () => {
     });
     expect(await personDer(c.lea, c.standortId, c.schichtId)).toMatchObject({
       nutzerId: c.yusuf.nutzerId,
-      // a new notice under § 12 TzBfG, as any change to a published shift (S-503)
+      // a new notice under § 12 TzBfG, as any change to a published shift
       veroeffentlichtAm: c.server.jetzt(),
     });
     expect(kettePruefen(c.server.db, c.mia.betriebId)).toEqual([]);

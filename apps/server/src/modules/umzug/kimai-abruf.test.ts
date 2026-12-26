@@ -3,7 +3,7 @@ import { ersatzHolen, kimaiErsatz, WEBER_IN_KIMAI } from "../../kimai-ersatz.ts"
 import { kimaiAbrufen } from "./kimai-abruf.ts";
 
 /*
- * The fetch from Kimai (BAULISTE.md S-705) against the stand-in built after Kimai's source
+ * The fetch from Kimai against the stand-in built after Kimai's source
  * (github.com/kimai/kimai 2.73.0, src/API): token, paging with X-Total-Pages, filters, failures.
  */
 

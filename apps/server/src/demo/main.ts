@@ -5,7 +5,7 @@ import { DEMO_PASSWORT } from "./betriebe.ts";
 import { demoAnlegen } from "./demo.ts";
 
 /**
- * `bun run demo [--ziel <verzeichnis>] [--heute <JJJJ-MM-TT>]` (BAULISTE.md S-909, docs/demo.md):
+ * `bun run demo [--ziel <verzeichnis>] [--heute <JJJJ-MM-TT>]` (docs/demo.md):
  * Weber Haustechnik and Café Elbblick with three months of data in a fresh data directory. Without
  * SOLL_SECRET_KEY it makes a key for this directory and prints it once; it writes it nowhere.
  */

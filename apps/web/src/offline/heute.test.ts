@@ -33,7 +33,7 @@ const ansicht = (umfeld: Stempel[], tag = "2026-11-20"): TagAnsicht => ({
   luecken: [],
 });
 
-describe("Heute with the waiting stamps (S-305)", () => {
+describe("Heute with the waiting stamps", () => {
   it("leaves the day as the server sent it while nothing waits", () => {
     const tag = ansicht([stempel("kommen", um("2026-11-20", "07:58"))]);
     expect(mitWartenden(tag, [], um("2026-11-20", "09:00"))).toBe(tag);

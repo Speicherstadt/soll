@@ -9,9 +9,9 @@ import { Fehler } from "../rahmen/karte.tsx";
 import { Leer, Seite } from "../rahmen/seite.tsx";
 
 /**
- * Dienstplan (S-501): the week of a site. Owner and planner plan the draft from templates, by drag
+ * Dienstplan: the week of a site. Owner and planner plan the draft from templates, by drag
  * and drop or the keyboard, and see where the need per role is not covered; everyone else sees what
- * is published (S-503). On a phone one day at a time.
+ * is published. On a phone one day at a time.
  */
 const Dienstplan = () => {
   const standorte = abfrage(ressourcen.standorte);

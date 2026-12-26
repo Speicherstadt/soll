@@ -40,7 +40,7 @@ export const abrechnenSchema = z
   .strict();
 
 /**
- * Bookings of project time below /api/v1/projektzeit/buchungen (S-602): one's own, and everyone's
+ * Bookings of project time below /api/v1/projektzeit/buchungen: one's own, and everyone's
  * for owner and planner, who also mark them billed
  */
 export const buchungRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>

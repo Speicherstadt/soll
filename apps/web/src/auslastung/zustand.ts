@@ -2,7 +2,7 @@ import type { Abgefragt } from "../abfragen/abfrage.ts";
 import { daten } from "../abfragen/abfrage.ts";
 import type { Auslastung, TeamAntwort } from "./typen.ts";
 
-/** What the team part of the page shows for an answer (S-604) */
+/** What the team part of the page shows for an answer */
 export type TeamZustand =
   | { art: "werte"; werte: Auslastung }
   | { art: "zu_klein"; mindestens: number }

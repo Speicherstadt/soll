@@ -3,7 +3,7 @@ import { plusTage, type Tag } from "../kalender/tag.ts";
 import { tage } from "./testhilfen.ts";
 import { type BenannterHinweis, type UrlaubskontoEingaben, urlaubskonto } from "./verfall.ts";
 
-/* Review S-708 round 4 (tdd-review): leave a later, late notice named is reported as expiring */
+/* Review round 4 (tdd-review): leave a later, late notice named is reported as expiring */
 
 const rng = (seed: number) => () => {
   seed = (seed * 1103515245 + 12345) % 2147483648;

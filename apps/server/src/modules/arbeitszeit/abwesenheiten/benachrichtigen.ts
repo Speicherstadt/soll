@@ -8,9 +8,9 @@ import type { AbwesenheitZeile } from "./lesen.ts";
 import type { GeplanteSchicht } from "./plan.ts";
 
 /*
- * Mails about absences (S-401) over the mail module of S-306, plain German text like the time sheet
- * (docs/plan.md, "Sprache des Stundenzettels"). Without mail or address nothing is sent; the app
- * shows the same in its lists. Planners read a sickness only as „abwesend“ (Art. 9 DSGVO).
+ * Mails about absences over the mail module of the monthly closing, plain German text like the time
+ * sheet. Without mail or address nothing is sent; the app shows the same in its lists. Planners
+ * read a sickness only as „abwesend“ (Art. 9 DSGVO).
  */
 
 const ART: Record<Abwesenheitsart, string> = {
@@ -103,7 +103,7 @@ const schichtZeilen = (offen: readonly GeplanteSchicht[]): string[] =>
 /**
  * A sickness, to the business: whoever may see sickness reads the kind and when the certificate is
  * due, with the reminder to fetch the eAU; whoever plans reads „abwesend“. Each reads the open
- * shifts, the drafts among them only whoever plans (S-503).
+ * shifts, the drafts among them only whoever plans.
  */
 export const krankheitMelden = async (
   db: Db,

@@ -12,7 +12,6 @@ import type { Vorschau } from "./typen.ts";
 
 /*
  * Step 3: what each column, person, kind, customer, order and activity of the file becomes in Soll
- * (S-701, S-703)
  */
 
 const NICHT = "";
@@ -35,7 +34,7 @@ export type Aendern = BuchungAendern & {
   kunde: (externalId: string, ziel: Ziel) => void;
   projekt: (externalId: string, ziel: Ziel) => void;
   taetigkeit: (externalId: string, ziel: Ziel) => void;
-  /** the site of a shift planner's shifts (S-706) */
+  /** the site of a shift planner's shifts */
   standort: (standortId: string | null) => void;
 };
 
@@ -142,7 +141,7 @@ const Projektzeit = (props: { vorschau: Vorschau; zuordnung: Zuordnung; aendern:
   );
 };
 
-/** Activities (Clockodo's services, S-703; Kimai's activities, S-705): created anew, matched or left out like customers */
+/** Activities (Clockodo's services; Kimai's activities): created anew, matched or left out like customers */
 const Taetigkeiten = (props: { vorschau: Vorschau; zuordnung: Zuordnung; aendern: Aendern }) => {
   const vorhanden = () =>
     props.vorschau.vorhandeneTaetigkeiten.map((t) => ({ id: t.taetigkeitId, name: t.name }));

@@ -12,7 +12,7 @@ const t = (key: string, werte: Record<string, string> = {}) =>
     de[key] ?? key,
   );
 
-/** A program with the token: no cookie is needed, the Bearer header decides (S-607) */
+/** A program with the token: no cookie is needed, the Bearer header decides */
 const mitToken = (page: Page, token: string) => ({
   betrieb: () =>
     page.request.get("/api/v1/betrieb", { headers: { authorization: `Bearer ${token}` } }),

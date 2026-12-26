@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { kartenKennung, terminalSchluesselAus, uidNormalisieren } from "./geheimnis.ts";
 
-describe("the keys and the UID of a card (S-802)", () => {
+describe("the keys and the UID of a card", () => {
   it("reads a UID as Web NFC gives it and as typed", () => {
     expect(uidNormalisieren("04:de:5f:1e:ac:c0:40")).toBe("04DE5F1EACC040");
     expect(uidNormalisieren(" 04 DE 5F 1E AC C0 40 ")).toBe("04DE5F1EACC040");

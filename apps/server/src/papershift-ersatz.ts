@@ -2,7 +2,7 @@ import type { Context } from "hono";
 import { type Datensaetze, ersatzApp, type Stoerung, tagVon } from "./schichtplaner-ersatz.ts";
 
 /*
- * A stand-in for Papershift's public API v1 (BAULISTE.md S-706), after Papershift's own
+ * A stand-in for Papershift's public API v1, after Papershift's own
  * github.com/Papershift/hosted_pages_template (`api_token` as a parameter, 401 for a wrong one),
  * github.com/toasternet-gmbh/ai-integration-hub (the 401 body `{"response": "API Key not
  * found!"}`), github.com/maluramichael/papershift-cli (`next_page`) and github.com/HelpCode-ai/

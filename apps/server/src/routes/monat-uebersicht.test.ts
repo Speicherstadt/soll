@@ -127,7 +127,7 @@ describe("everyone's month in one list (#213)", () => {
     expect(summe(inhaber)).toBe(summe(planer) + 1);
   });
 
-  it("counts no finding for a month whose content was removed (S-901)", async () => {
+  it("counts no finding for a month whose content was removed", async () => {
     const w = await weberMitAbwesenheiten();
     await genehmigt(w, w.sandra, { von: "2026-10-26", bis: "2026-11-06" });
     w.server.stelleUhr(um("2026-10-29T08:00:00+01:00"));

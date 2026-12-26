@@ -5,10 +5,10 @@ import type { Zeitbuchung } from "./bestand.ts";
 import { type Block, MINUTE, type Stueck, stueckeVon, zusammenfassen } from "./stuecke.ts";
 
 /*
- * Kimai's timesheets as spans of work and bookings of project time (BAULISTE.md S-705). The pieces
+ * Kimai's timesheets as spans of work and bookings of project time. The pieces
  * of a person that touch or overlap become one block, each block one span with Kommen and Gehen and
  * no break of its own; the gaps between blocks are the breaks as booked (as Clockodo's entries in
- * S-703). Each piece with a project and an activity is also a booking on them.
+ * the Clockodo import). Each piece with a project and an activity is also a booking on them.
  */
 
 const FELDER = { beginn: "begin", ende: "end" };
@@ -71,7 +71,8 @@ const blockAufnehmen = (
   kontext: { person: string; uhr: BerlinerUhr; bezuege: Bezuege },
 ): ImportBuchung[] => {
   const zeit = spanneAlsZeit(block, kontext.person, kontext.uhr, FELDER);
-  // only a span taken over is booked: a refused one gives no project time either (S-705 "Zeiten")
+  // only a span taken over is booked: a refused one gives no project time either (the Kimai import
+  // "Zeiten")
   if ("grund" in zeit) {
     ergebnis.fehler.push(zeit);
     return [];

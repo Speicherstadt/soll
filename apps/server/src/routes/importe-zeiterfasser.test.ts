@@ -10,7 +10,7 @@ import { IMP, JETZT } from "./importe-testhilfen.ts";
 import { anlegen, json, mitProjektzeit } from "./projektzeit-testhilfen.ts";
 
 /*
- * Server tests for Toggl Track and Clockify (BAULISTE.md S-707):
+ * Server tests for Toggl Track and Clockify:
  * - API fetch against stand-ins, preview, dry run, takeover in solo mode (arbeitszeit off, projektzeit on)
  * - Cross-way dedup: CSV export and API fetch recognise each other
  * - Error mapping (401/402/403/429), 89-day limit for Toggl, secrets never logged/returned
@@ -67,7 +67,7 @@ const zaehlen = (
       .get(betriebId, quelle) as { n: number }
   ).n;
 
-describe("Toggl Track and Clockify import (S-707)", () => {
+describe("Toggl Track and Clockify import", () => {
   it("fetches Toggl, strips secrets/descriptions, plans kunde_fehlt & internal bookings, and imports in solo mode", async () => {
     const s = await soloMitZeiterfassern();
     const ohneTaetigkeitId = (await anlegen(s.solo, "/taetigkeiten", { name: "Allgemein" }))

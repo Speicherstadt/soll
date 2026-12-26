@@ -41,8 +41,8 @@ const STATUS = {
 type Schritt = (kontext: Kontext, tauschId: string) => TauschErgebnis;
 
 /**
- * Answers a step of a swap: the swap as it is now, after telling whom the step concerns (S-503's
- * delivery, before the answer)
+ * Answers a step of a swap: the swap as it is now, after telling whom the step concerns (the
+ * published plan's delivery, before the answer)
  */
 const antworten = async (
   c: Context<Anfrage>,
@@ -57,7 +57,7 @@ const antworten = async (
 };
 
 /**
- * The shift swap below /api/v1/dienstplan/tausch (S-504): everyone who reads the plan offers own
+ * The shift swap below /api/v1/dienstplan/tausch: everyone who reads the plan offers own
  * published shifts and takes offers meant for them; owner and planner approve or refuse; the owner
  * sets whether a takeover needs approval
  */

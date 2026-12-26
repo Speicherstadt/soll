@@ -134,8 +134,8 @@ const SchichtFelder = (props: Felder) => {
 };
 
 /**
- * Adding or changing a shift (S-501): from a template or by hand, a person or open; changing the day
- * or person moves the shift as dragging would. It stays a draft until it is published (S-503).
+ * Adding or changing a shift: from a template or by hand, a person or open; changing the day
+ * or person moves the shift as dragging would. It stays a draft until it is published.
  */
 export const SchichtDialog = (
   props: Omit<Felder, "werte" | "setze"> & {

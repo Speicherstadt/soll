@@ -89,23 +89,23 @@ lit. b und c DSGVO).
 | `passwortVorgaenge` | wann ein neues Passwort gesetzt, ein Link dafür erzeugt oder ein Passkey angelegt oder entfernt wurde, auf welchem Weg und von wem, ohne Link und Hash; nur in der eigenen Auskunft |
 | `stempelungen` | jede Fassung jeder Stempelung mit Grund, wer und wann, am Terminal mit Name des Tablets; nichts wird überschrieben |
 | `gegeneintraege`, `monatsabschluesse` | Korrekturen; Bestätigungen und Abschlüsse mit dem Inhalt des Monats und dem Prüfwert |
-| `aussonderungen` | die Monate, deren Inhalt nach Ablauf der Aufbewahrungsfrist entfernt wurde (S-901): Monat, Frist, abgeschlossen und entfernt am, ohne Inhalt |
+| `aussonderungen` | die Monate, deren Inhalt nach Ablauf der Aufbewahrungsfrist entfernt wurde: Monat, Frist, abgeschlossen und entfernt am, ohne Inhalt |
 | `arbeitszeitmodelle`, `schichten`, `geraete` | zugeordnete Modelle mit Soll, Lohn, Urlaub im Jahr, automatischem Pausenabzug und Sätzen der Zuschläge; Schichten mit Standort, auch im Entwurf; Geräte mit öffentlichem Schlüssel |
-| `schichttausche` | jeder Tausch einer Schicht (S-504), den die Person angeboten, an sich gerichtet bekommen oder übernommen hat: ihre Rolle darin, Status, Zeitpunkte und der Grund einer Ablehnung, ohne die andere Person und ohne den, der entschied |
-| `ausweis` | wann und von wem der QR-Code für das Terminal ausgestellt wurde (S-801), ohne seinen Wert und Hash, sonst `null` |
-| `karten` | die NFC-Karten der Person (S-802) mit Art, wann und von wem eingetragen und wann entzogen, ohne UID, Schlüssel und Lesezähler |
-| `personalnummer` | die Personalnummer im Lohnprogramm für den DATEV-Export (S-308), sonst `null` |
-| `stundensaetze` | Stundensätze, die der Betrieb für die Person festgelegt hat (Projektzeit, S-601), nicht die Sätze für alle |
-| `projektzeiten` | die Buchungen der Stoppuhr und von Hand mit Auftrag, Tätigkeit, Beginn, Ende, Arbeitstag und Notiz, abgerechnete mit dem Satz der Abrechnung (S-602) |
+| `schichttausche` | jeder Tausch einer Schicht, den die Person angeboten, an sich gerichtet bekommen oder übernommen hat: ihre Rolle darin, Status, Zeitpunkte und der Grund einer Ablehnung, ohne die andere Person und ohne den, der entschied |
+| `ausweis` | wann und von wem der QR-Code für das Terminal ausgestellt wurde, ohne seinen Wert und Hash, sonst `null` |
+| `karten` | die NFC-Karten der Person mit Art, wann und von wem eingetragen und wann entzogen, ohne UID, Schlüssel und Lesezähler |
+| `personalnummer` | die Personalnummer im Lohnprogramm für den DATEV-Export, sonst `null` |
+| `stundensaetze` | Stundensätze, die der Betrieb für die Person festgelegt hat (Projektzeit), nicht die Sätze für alle |
+| `projektzeiten` | die Buchungen der Stoppuhr und von Hand mit Auftrag, Tätigkeit, Beginn, Ende, Arbeitstag und Notiz, abgerechnete mit dem Satz der Abrechnung |
 | `fruehereFassungen` | was Soll von geänderten und gelöschten Zeilen der Person noch aufbewahrt, etwa eine geänderte Notiz oder ein gelöschter Zeitraum: Tabelle, Inhalt, von wann bis wann er galt und ob die Zeile gelöscht wurde. Geheimnisse und andere Personen fehlen; was nach der Aufbewahrungsfrist entfernt wurde, ist auch hier weg. Nur in der eigenen Auskunft |
 | `auditKette` | die Glieder der Kette zu den eigenen Zeilen (wer, wann, Hash; bei einem Schichttausch steht für jeden, der nicht die Person selbst ist, „eine andere Person“, auch an dem Glied der Schicht, mit dem der Tausch ihre Person wechselte) und die Glieder, die die Person selbst geschrieben hat, nur mit Tabelle, Aktion und Zeitpunkt |
 
 Zeitpunkte stehen als ISO 8601 in UTC. Nicht enthalten sind Kennwort, Tokens, der Hash der PIN,
 der Einladung und eines Links zum Zurücksetzen (sie schützen das Konto) und Daten anderer Personen: Von den Gliedern, die die Person
 für andere geschrieben hat, nennt die Auskunft weder Zeile noch Inhalt (Art. 15 Abs. 4 DSGVO).
-Stundennachweise (S-605) stehen nicht darin: Die Buchungen der Person darin stehen unter
+Stundennachweise stehen nicht darin: Die Buchungen der Person darin stehen unter
 `projektzeiten`, Name und Unterschrift des Kunden sind Daten eines Dritten.
-Dazu kommen die Wünsche zu Erinnerungen, die gesendeten Erinnerungen und die Geräte für Push-Nachrichten (ohne Endpunkt und Schlüssel, S-307); Abwesenheiten kommen dazu, sobald es sie gibt (S-401). Ein Test hält
+Dazu kommen die Wünsche zu Erinnerungen, die gesendeten Erinnerungen und die Geräte für Push-Nachrichten (ohne Endpunkt und Schlüssel) und die Abwesenheiten. Ein Test hält
 fest, dass jede Tabelle der Datenbank in der eigenen Auskunft steht oder mit Grund ausgenommen ist,
 und für die Auskunft durch den Inhaber freigegeben oder mit Grund ausgelassen ist.
 

@@ -12,7 +12,7 @@ import {
 } from "./index.ts";
 
 /*
- * Fuzzing of Toggl Track and Clockify CSV and JSONL readers (BAULISTE.md S-707):
+ * Fuzzing of Toggl Track and Clockify CSV and JSONL readers:
  * no input throws or exceeds 1 s, and every error names a line and a reason.
  */
 

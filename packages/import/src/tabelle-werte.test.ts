@@ -2,7 +2,7 @@ import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import { dauerFrei, pauseFrei, tagFrei, uhrzeitFrei } from "./tabelle-werte.ts";
 
-describe("days as people in Germany write them and Excel saves them (S-702)", () => {
+describe("days as people in Germany write them and Excel saves them", () => {
   it.each([
     ["01.09.2026", "2026-09-01"],
     ["1.9.2026", "2026-09-01"],
@@ -38,7 +38,7 @@ describe("days as people in Germany write them and Excel saves them (S-702)", ()
   });
 });
 
-describe("times of day (S-702)", () => {
+describe("times of day", () => {
   it.each([
     ["7:00", 420],
     ["07:00", 420],
@@ -85,7 +85,7 @@ describe("times of day (S-702)", () => {
   });
 });
 
-describe("durations and breaks in whole minutes, without floats (S-702)", () => {
+describe("durations and breaks in whole minutes, without floats", () => {
   it.each([
     ["8", { ab: 480, auf: 480 }],
     ["7,5", { ab: 450, auf: 450 }],

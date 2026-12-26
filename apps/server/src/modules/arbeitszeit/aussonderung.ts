@@ -19,7 +19,7 @@ import { stempelungenIn } from "./stempelungen.ts";
 import { lohnmodelle } from "./zuordnungen.ts";
 
 /*
- * Removal after the retention period (S-901, docs/plan.md "Aufbewahrung je Monatsabschluss"): once
+ * Removal after the retention period: once
  * the period of a closed month has ended, its stamps, counter-entries, closing rows and the absences
  * lying wholly in removed months are deleted
  * with the stored contents of their links. The links stay, as they hold only the contents' hashes,
@@ -196,7 +196,7 @@ const monateVonBis = (von: Monat, bis: Monat): Monat[] => {
 
 /**
  * The absences of the person whose every month is removed once this one is: an absence is part of
- * the content of each month it touches (S-401), so one reaching into a month that is kept stays,
+ * the content of each month it touches, so one reaching into a month that is kept stays,
  * and one still open (a sickness without its end) stays too
  */
 const abwesenheitenIn = (db: Db, a: Abschluss) => {

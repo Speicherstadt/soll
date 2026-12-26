@@ -2,12 +2,13 @@ import type { ImportBuchung, Zuordnung } from "@soll/import";
 import type { NeueBuchung, PlanGrund, Stand } from "./plan-typen.ts";
 
 /*
- * Bookings of project time the old tool kept itself (Kimai's timesheets, BAULISTE.md S-705): each on
+ * Bookings of project time the old tool kept itself (Kimai's timesheets): each on
  * the project and the activity the import created or matched for the ids it names. A booking whose
  * project or activity the owner left out is left out too; one that overlaps a booking of the person
  * there already, or one taken in this run, is refused; one of a time the run does not take over
  * (named by the time's id, not by its span: two accounts of the tool may be one member) is left
- * out with it, as S-702 books only for a time taken over. Its id in Soll is the tool's own.
+ * out with it, as the spreadsheet import books only for a time taken over. Its id in Soll is the
+ * tool's own.
  */
 
 /** The ids in Soll of the projects and activities of the file, null when not taken over */

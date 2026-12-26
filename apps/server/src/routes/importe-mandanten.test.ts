@@ -27,7 +27,7 @@ const zweiBetriebe = async () => {
   return { ...w, ergebnis, mia, tom, kunden, projekte };
 };
 
-describe("imports per business (S-701)", () => {
+describe("imports per business", () => {
   it("lists and hands out only the business's own imports and files", async () => {
     const { mia, ergebnis } = await zweiBetriebe();
     expect(await json(await mia.anfrage(IMP))).toEqual({ importe: [] });

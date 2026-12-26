@@ -1,4 +1,4 @@
-// Checked by `tsc -b`, not run: an icon button without aria-label must not compile (BAULISTE.md S-301)
+// Checked by `tsc -b`, not run: an icon button without aria-label must not compile
 import { Button } from "./button.tsx";
 import { Menu } from "./menu.tsx";
 import { Popover } from "./popover.tsx";

@@ -4,7 +4,7 @@ import { ersatzHolen } from "../../kimai-ersatz.ts";
 import { personioErsatz, WEBER_IN_PERSONIO } from "../../personio-ersatz.ts";
 import { personioAbrufen } from "./personio-abruf.ts";
 
-// Review S-704: the same night shift through the fetch against the builder's stand-in.
+// Review: the same night shift through the fetch against the builder's stand-in.
 const ZUGANG = { clientId: "papi-id", clientSecret: "papi-secret" };
 const periode = (id: string, type: string, start: string, end: string) => ({
   id,
@@ -15,7 +15,7 @@ const periode = (id: string, type: string, start: string, end: string) => ({
   approval: { status: "CONFIRMED" },
 });
 
-describe("review S-704: fetch of a night shift on the last day", () => {
+describe("review: fetch of a night shift on the last day", () => {
   it("brings the break after midnight along and takes it out of the work", async () => {
     const daten = {
       ...WEBER_IN_PERSONIO,

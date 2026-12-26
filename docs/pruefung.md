@@ -7,7 +7,7 @@ description: >-
 # Prüfung nach §§ 3 bis 5 ArbZG
 
 Auf den [Arbeitstagen aus Stempelungen](arbeitstag.md) prüft Soll die Höchstarbeitszeit, den
-Ausgleichszeitraum, die Ruhepausen und die Ruhezeit. Geplante Schichten aus dem Dienstplan (S-502)
+Ausgleichszeitraum, die Ruhepausen und die Ruhezeit. Geplante Schichten aus dem Dienstplan
 haben dieselbe Form und laufen durch dieselbe Prüfung. Jeder Befund nennt seine Regel, die Norm auf
 Deutsch, die Schwere (Hinweis oder Verstoß), die betroffenen Tage und die Minuten, um die es geht.
 Grenzwerte und Testfälle stehen im [Regelwerk](regeln.md#r-02-hochstarbeitszeit-am-tag) unter R-02
@@ -96,7 +96,7 @@ genügt jeder der beiden Zeiträume; der Verstoß kommt erst, wenn beide abgelau
 ## Einstellungen und Vorgaben
 
 Was der Betrieb einstellt, kommt als Parameter in die Prüfung. Branche, Ausgleichszeitraum und
-sein Beginn stellt der Inhaber unter **Einstellungen → Prüfung** ein (S-502, siehe
+sein Beginn stellt der Inhaber unter **Einstellungen → Prüfung** ein (siehe
 [Dienstplan](dienstplan.md#einstellungen-zur-prufung)); der Ausgleich der Ruhezeit hat noch keine
 Einstellung. Alle prüfen mit derselben Branche, Monat und Dienstplan auch mit
 demselben Ausgleichszeitraum. Solange etwas nicht eingestellt ist, gilt eine Vorgabe:
@@ -123,7 +123,7 @@ die mit den Einstellungen des Betriebs kommen; bis dahin gelten die Grenzwerte d
 ## Für Entwickler
 
 In `packages/arbeitszeit` (`src/pruefung/`) nimmt jede Regel die Arbeitstage einer Person
-(`PruefTag[]`, die Form von `Arbeitstag` aus S-201 oder von geplanten Schichten) und gibt
+(`PruefTag[]`, die Form von `Arbeitstag` aus den Stempelungen oder von geplanten Schichten) und gibt
 `{ befunde, nichtHinterlegt }` zurück:
 
 | Funktion | Regel | Weitere Parameter |
@@ -136,5 +136,5 @@ In `packages/arbeitszeit` (`src/pruefung/`) nimmt jede Regel die Arbeitstage ein
 
 `jetzt` entscheidet, ob ein Zeitraum schon beendet ist und wie lange die Ruhezeit seit dem letzten
 „Gehen“ dauert. Eine Schicht kann Blöcke als Einsätze der Rufbereitschaft markieren
-(`einsaetze`, S-206): Deren Ende beginnt eine Ruhezeit, ihr Beginn beendet keine. Die Grenzwerte stehen je Regelversion in `ARBZG_GRENZEN`. Die Prüfungen für Nacht,
-Sonn- und Feiertage (S-203) und für den Dienstplan (S-502) bauen auf denselben Formen auf.
+(`einsaetze`): Deren Ende beginnt eine Ruhezeit, ihr Beginn beendet keine. Die Grenzwerte stehen je Regelversion in `ARBZG_GRENZEN`. Die Prüfungen für Nacht,
+Sonn- und Feiertage und für den Dienstplan bauen auf denselben Formen auf.

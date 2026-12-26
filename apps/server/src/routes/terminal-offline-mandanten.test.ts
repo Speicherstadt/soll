@@ -37,7 +37,7 @@ const zwei = async () => {
   };
 };
 
-describe("no business sees or changes another's offline queue (S-803)", { timeout: 20_000 }, () => {
+describe("no business sees or changes another's offline queue", { timeout: 20_000 }, () => {
   it("PUT /api/v1/kiosk/schluessel sets the key of the tablet's own terminal only", async () => {
     const { server, elbblick, geraetElbblick, geraetWeber } = await zwei();
     const zeilen = server.sqlite

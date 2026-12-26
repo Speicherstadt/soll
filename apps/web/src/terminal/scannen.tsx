@@ -4,7 +4,7 @@ import { m } from "../paraglide/messages.js";
 import { type DetectorKlasse, qrLesen } from "./qr.ts";
 
 /**
- * Reading a QR code with the front camera (S-801): the picture shows only on the screen, as a
+ * Reading a QR code with the front camera: the picture shows only on the screen, as a
  * mirror for holding the code; what leaves is the decoded text (qr.ts)
  */
 export const Scannen = (props: {

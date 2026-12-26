@@ -1,5 +1,5 @@
 /*
- * The file a fetch from Clockodo's API becomes (BAULISTE.md S-703): JSON Lines, a head line and one
+ * The file a fetch from Clockodo's API becomes: JSON Lines, a head line and one
  * record per line, so every record has a line a finding can name. It holds exactly the fields Soll
  * reads, as the API names them (snake_case; SDK src/lib/mappings.ts maps them to camelCase): no
  * notes, which may hold a diagnosis (Art. 9 DSGVO), no sick note, no e-mail, no rate or revenue.

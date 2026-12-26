@@ -35,7 +35,7 @@ export const standorteLesen = (db: Db, betriebId: string): Standort[] =>
 /** A holiday as the team calendar and the plan show it */
 export type Feiertagsname = { tag: Tag; name: string };
 
-/** The holidays at a place in a span (S-105), by name; none where the year is "nicht hinterlegt" */
+/** The holidays at a place in a span, by name; none where the year is "nicht hinterlegt" */
 export const feiertageAm = (ort: Ort, von: Tag, bis: Tag): Feiertagsname[] => {
   const ergebnis = feiertageZwischen(ort, von, bis);
   return ergebnis.ok ? ergebnis.feiertage.map(({ tag, name }) => ({ tag, name })) : [];

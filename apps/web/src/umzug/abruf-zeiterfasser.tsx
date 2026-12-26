@@ -6,7 +6,7 @@ import { Feld } from "./abruf.tsx";
 import type { Abruf } from "./typen.ts";
 
 /*
- * API fetch forms for Toggl Track and Clockify (S-707):
+ * API fetch forms for Toggl Track and Clockify:
  * Toggl takes an API token and reaches up to 89 days back (older times come from the CSV export).
  * Clockify takes an API key and the workspace's region (global, EU, USA, UK, AU).
  * Secrets live in the form only while typed and are cleared once the fetch is done.

@@ -3,11 +3,11 @@ import { mitHaben, uebergeben } from "./haben-testhilfen.ts";
 import { PZ } from "./projektzeit-testhilfen.ts";
 
 /**
- * docs/plan.md, "Keine Leistung doppelt": "die gesperrte Buchung schickt bei jeder Wiederholung
+ * No Leistung twice: "die gesperrte Buchung schickt bei jeder Wiederholung
  * denselben Inhalt". A booking billed for Haben whose first send failed must go on retry as it was
  * billed, not as the activity is set today.
  */
-describe("a retry sends the Leistung as it was billed (S-606)", () => {
+describe("a retry sends the Leistung as it was billed", () => {
   it("a non-billable booking stays nonBillable after its activity is switched to billable", async () => {
     const w = await mitHaben();
     w.haben.stoeren("netz");

@@ -24,7 +24,7 @@ import { hatRolle } from "../sitzung/rolle.ts";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { ZeitenWechsler } from "../zeiten/ansichtWechsler.tsx";
 
-/** A month that has ended and is not closed yet (a removed month was closed, S-901) */
+/** A month that has ended and is not closed yet (a removed month was closed) */
 const offen = (a: MonatAnsicht) => a.vorbei && a.abschluss === null && a.ausgesondert === null;
 
 /** Who gets the list of everyone's month: the roles that may correct others' times (rollen.ts) */
@@ -112,7 +112,7 @@ const Inhalt = (props: { ansicht: MonatAnsicht }) => {
 };
 
 /**
- * Monatsabschluss (S-306): the days of a month with Soll and Ist, confirmed by the person and closed
+ * Monatsabschluss: the days of a month with Soll and Ist, confirmed by the person and closed
  * by the owner, the time sheet as PDF and the Prüfwert (design/mockup/Monatsabschluss.dc.html)
  */
 const MonatSeite = () => {

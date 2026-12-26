@@ -16,7 +16,7 @@ export const qrDetector = (): DetectorKlasse | undefined =>
 const warten = (ms: number) => new Promise((fertig) => setTimeout(fertig, ms));
 
 /**
- * Reads one QR code from the front camera (S-801). Only the decoded text leaves this function:
+ * Reads one QR code from the front camera. Only the decoded text leaves this function:
  * no picture is kept, drawn or sent, and the camera stops as soon as a code is read or the reading
  * is cancelled (CLAUDE.md: no photos at clock-in). Null when cancelled.
  */

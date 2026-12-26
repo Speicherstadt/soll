@@ -95,7 +95,7 @@ const stellen = (schicht: PruefSchicht): Stelle[] => {
 /**
  * The pieces whose start ends the rest before them: the first piece of each shift that is not a
  * call-out, whatever its calendar day (two shifts of one day are two working days by the 9 hours of
- * S-201); after a call-out a new rest begins (R-12)
+ * `arbeitstag/`); after a call-out a new rest begins (R-12)
  */
 const ersteArbeit = (stellen: readonly Stelle[]): Set<Stelle> =>
   new Set(stellen.filter((stelle) => stelle.ersteDerSchicht && !stelle.einsatz));

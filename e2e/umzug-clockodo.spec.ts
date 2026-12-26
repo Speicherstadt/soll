@@ -5,7 +5,7 @@ import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
 /*
- * The move from Clockodo over its API (S-703), against the stand-in built after the public SDK
+ * The move from Clockodo over its API, against the stand-in built after the public SDK
  * (apps/server/src/clockodo-ersatz-dienst.ts, started by scripts/e2e-server.ts): Weber Haustechnik
  * in September 2026, Jonas (the owner) and Sandra, who is no member here.
  */

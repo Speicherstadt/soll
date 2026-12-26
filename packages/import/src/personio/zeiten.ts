@@ -5,12 +5,13 @@ import type { Anwesenheit } from "./bestand.ts";
 import { aufMinute, zeitpunktIn } from "./werte.ts";
 
 /*
- * Personio's attendance periods as spans of work (BAULISTE.md S-704). API v2 keeps a day as periods
+ * Personio's attendance periods as spans of work. API v2 keeps a day as periods
  * of the types WORK and BREAK (`/v2/attendance-periods`; n8n-nodes-personio-hr,
  * AttendancePeriodDescription.ts). Work is rounded outwards to the minute and a break inwards, the
  * breaks are taken out of the work, and the pieces of a person that touch or overlap become one
  * block with Kommen and Gehen; the gaps between blocks are the breaks as recorded (as Clockodo's
- * entries in S-703 and Kimai's timesheets in S-705). The time never shrinks by rounding (CLAUDE.md).
+ * entries in the Clockodo import and Kimai's timesheets in the Kimai import). The time never
+ * shrinks by rounding (CLAUDE.md).
  */
 
 const FELDER = { beginn: "start.date_time", ende: "end.date_time" };

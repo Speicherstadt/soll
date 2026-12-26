@@ -5,7 +5,7 @@ import { isIP, type LookupFunction } from "node:net";
 import { adresseOeffentlich } from "./kimai-adresse.ts";
 
 /*
- * One GET to an address the owner typed (BAULISTE.md S-705), guarded against server-side request
+ * One GET to an address the owner typed, guarded against server-side request
  * forgery: every address the name resolves to is checked when the connection is made, inside the
  * `lookup` of node:https, so a second answer of the DNS (rebinding) cannot slip past a check made
  * before; a redirect is an error and never followed (the token goes nowhere else); 30 s and 10 MiB
@@ -25,7 +25,7 @@ export type Abgerufen = { ok: true; wert: Antwort } | { ok: false; grund: Verbin
 
 /**
  * A GET: the URL, its headers, and whether the addresses it reaches must be public; with a body a
- * POST of it (Personio's token, S-704). When `abbruch` fires, the connection is closed and nothing
+ * POST of it (Personio's token). When `abbruch` fires, the connection is closed and nothing
  * is sent any more (a caller with a shorter limit than ZEITLIMIT_MS)
  */
 export type Holen = (

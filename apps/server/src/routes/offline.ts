@@ -18,7 +18,7 @@ const signatur = z.string().regex(/^[A-Za-z0-9_-]{86}$/);
 /** A running number of a device: from 1, and no further than an integer column holds safely */
 const nummer = z.number().int().min(1).max(2_147_483_647);
 
-/** The device, its number and its signature of a stamp (S-305) */
+/** The device, its number and its signature of a stamp */
 export const signiertSchema = z.object({ geraetId, nummer, signatur }).strict();
 
 export const anmeldeSchema = z

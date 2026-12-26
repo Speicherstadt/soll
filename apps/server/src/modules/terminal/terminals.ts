@@ -14,7 +14,7 @@ export const KOPPLUNG_GILT_MS = 10 * 60_000;
 export const terminalAkteur = (terminalId: string): string => `terminal:${terminalId}`;
 
 /**
- * A new terminal with a pairing code (S-801): the code is shown once and kept as SHA-256; it holds
+ * A new terminal with a pairing code: the code is shown once and kept as SHA-256; it holds
  * ten minutes and is used once
  */
 export const kopplungAnlegen = (
@@ -123,7 +123,7 @@ export const terminalWiderrufen = (
 };
 
 /**
- * The owner lifts a terminal's lock (review of S-801): anyone at the tablet can lock it until
+ * The owner lifts a terminal's lock (review): anyone at the tablet can lock it until
  * midnight with twenty wrong PINs. The counts of the day stay, so five more wrong tries lock it
  * until midnight again: lifting hands out no new day of guesses. Written to the audit chain.
  */

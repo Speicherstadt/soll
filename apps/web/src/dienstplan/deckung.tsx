@@ -32,7 +32,7 @@ const DeckungZeile = (props: { eintrag: Deckung }) => (
 );
 
 /**
- * The need of the week per role and how far the plan covers it (S-501), below the plan where the
+ * The need of the week per role and how far the plan covers it, below the plan where the
  * mockup lists its notes; the color is never the only sign (DESIGN.md, "Farben")
  */
 export const DeckungListe = (props: { deckung: readonly Deckung[] }) => {

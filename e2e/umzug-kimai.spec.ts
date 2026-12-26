@@ -5,7 +5,7 @@ import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
 /*
- * The move from Kimai over its REST API (S-705): the owner fetches from the stand-in of a Kimai
+ * The move from Kimai over its REST API: the owner fetches from the stand-in of a Kimai
  * instance (apps/server/src/kimai-ersatz-dienst.ts, built after Kimai's source), maps, runs the dry
  * run, takes over, and a second fetch creates nothing.
  */

@@ -115,8 +115,8 @@ const fehlerText = (status: number) => {
 };
 
 /**
- * Prüfseite (S-306): a person, also one who left, or an inspector types the Prüfwert of a time sheet
- * and learns whether the month is still as it was closed. Open without signing in (docs/plan.md).
+ * Prüfseite: a person, also one who left, or an inspector types the Prüfwert of a time sheet
+ * and learns whether the month is still as it was closed. Open without signing in.
  */
 const PruefSeite = () => {
   const id = createUniqueId();

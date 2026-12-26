@@ -1,5 +1,5 @@
 /**
- * The screens the documentation shows (BAULISTE.md S-908, docs/entwicklung.md "Screenshots"): who
+ * The screens the documentation shows (docs/entwicklung.md "Screenshots"): who
  * is signed in, which path, on which devices, and what must be on the page before the picture is
  * taken. Pure data; scripts/screenshots/aufnahme.ts takes the pictures. Each screen comes in light
  * and dark, named `<name>-<light|dark>-<device>.png` under docs/assets/screenshots/.
@@ -15,7 +15,7 @@ export const GERAETE = {
 } as const;
 export type Geraet = keyof typeof GERAETE;
 
-/** Pictures people look at, on sharp screens (docs/plan.md, "Screenshots") */
+/** Pictures people look at, on sharp screens */
 export const PIXELDICHTE = 2;
 
 export const ZIEL = "docs/assets/screenshots";

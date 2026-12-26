@@ -32,7 +32,7 @@ const lesbareSchluessel = (
     )
     .filter((r) => r.ok);
 
-describe("revoking an NTAG 424 DNA deletes its keys everywhere (S-802)", {
+describe("revoking an NTAG 424 DNA deletes its keys everywhere", {
   timeout: 20_000,
 }, () => {
   it("removes them from the stored contents of the audit chain too", async () => {

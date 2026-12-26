@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { dateiText, exportPfad, PFAD, weberMitOktober, ZUORDNUNG } from "./datev-testhilfen.ts";
 import { abschliessen, json, nachtrag, um } from "./monat-testhilfen.ts";
 
-/* Findings of the independent review of S-308 (PR #35) */
+/* Findings of the independent review (PR #35) */
 
 type Welt = Awaited<ReturnType<typeof weberMitOktober>>;
 
@@ -63,7 +63,7 @@ describe("a person who left before the month was closed", () => {
   });
 });
 
-/* Findings of the second round of the independent review of S-308 (PR #35) */
+/* Findings of the second round of the independent review (PR #35) */
 
 describe("a person who left another business", () => {
   it("gets no number here and is not listed, though their month there is closed", async () => {

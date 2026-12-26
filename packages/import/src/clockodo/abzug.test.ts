@@ -3,7 +3,7 @@ import { vorschlag } from "../zuordnung.ts";
 import { type Abzug, abzugText, clockodoLesen } from "./index.ts";
 
 /*
- * The file of a fetch from Clockodo's API (S-703). The records follow the models of the public SDK,
+ * The file of a fetch from Clockodo's API. The records follow the models of the public SDK,
  * in the snake_case the API sends (src/lib/mappings.ts maps them): User, Customer, Project, Service
  * (https://github.com/peerigon/clockodo/tree/main/src/models), Entry (entry.ts) and Absence
  * (absence.ts, with AbsenceType and AbsenceStatus).

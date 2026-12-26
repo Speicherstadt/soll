@@ -8,7 +8,7 @@ import { type Kontext, schreiben } from "../audit/index.ts";
 export { AUFRUFE_JE_MINUTE, type GrenzErgebnis, type RatenGrenze, ratenGrenze } from "./grenze.ts";
 
 /*
- * Personal access tokens for the REST API and the MCP server (S-607). A token belongs to one person
+ * Personal access tokens for the REST API and the MCP server. A token belongs to one person
  * in one business and carries no rights of its own: whoever calls with it has the rights of that
  * person's role at the time of the call (routes/kontext.ts).
  */

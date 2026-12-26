@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import { planen } from "./plan.ts";
 import { stand, um, ZUORDNUNG, zeit } from "./plan-testhilfen.ts";
 
-// Review S-705: BAULISTE.md S-705 "Aus jeder übernommenen Zeitbuchung mit Projekt wird eine Buchung
+// Review: the requirement "Aus jeder übernommenen Zeitbuchung mit Projekt wird eine Buchung
 // der Projektzeit" – a timesheet whose time is refused (here: closed month) is not taken over, so
-// it gives no booking either (as S-702: bookings only for a time taken over).
+// it gives no booking either (as the spreadsheet import: bookings only for a time taken over).
 const daten: ImportDaten = {
   ...leer(),
   kunden: [{ externalId: "k1", zeile: 2, name: "Elbhof", nummer: "" }],
@@ -27,7 +27,7 @@ const daten: ImportDaten = {
   ],
 };
 
-describe("review S-705: booking of a refused time", () => {
+describe("review: booking of a refused time", () => {
   it("gives no booking when the time is refused for a closed month", () => {
     const plan = planen(daten, ZUORDNUNG, null, stand({ geschlossen: () => new Set(["2026-09"]) }));
     expect(plan.abgelehnt.map((a) => [a.art, a.grund])).toContainEqual([

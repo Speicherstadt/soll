@@ -94,7 +94,7 @@ describe("R-03: Ausgleichszeitraum", () => {
     ]);
   });
 
-  it("Hinweis: the time planned ahead counts up to its last day (S-502)", () => {
+  it("Hinweis: the time planned ahead counts up to its last day", () => {
     const jetzt = um("2026-01-05T08:00+01:00");
     expect(pruefe(wochen(0, 2, 500), { jetzt }).befunde).toEqual([
       expect.objectContaining({ art: "ausgleich_offen", werktage: 12, ueber: 12 * 20 }),

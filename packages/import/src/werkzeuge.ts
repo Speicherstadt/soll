@@ -2,7 +2,7 @@ import { SOLL_CSV_FELDER } from "./soll-csv-saetze.ts";
 import { TABELLE_FELDER } from "./tabelle-zeile.ts";
 
 /*
- * The tools Soll imports from, without their readers (BAULISTE.md S-701, S-702): what the app
+ * The tools Soll imports from, without their readers: what the app
  * shows to choose one, so its bundle carries no reader, no ZIP and no hash. quellen.ts adds the
  * readers for the server.
  */
@@ -12,13 +12,13 @@ export type Werkzeug = {
   id: string;
   /** the tool's own name, the same in every language */
   name: string;
-  /** a file the owner exports; for some tools also an API with an access for one fetch (S-703) */
+  /** a file the owner exports; for some tools also an API with an access for one fetch */
   wege: readonly ("datei" | "api")[];
   /** the fields of the file, for the mapping of columns */
   felder: readonly string[];
   /** the endings of the files it reads, for the file picker */
   endungen: readonly string[];
-  /** the templates to download, by file name (served by the server, S-702) */
+  /** the templates to download, by file name (served by the server) */
   vorlagen: readonly string[];
 };
 
@@ -43,13 +43,13 @@ export const WERKZEUGE: readonly Werkzeug[] = [
     id: "clockodo",
     name: "Clockodo",
     wege: ["datei", "api"],
-    // the reader knows its columns: the CSV backup of entries or the file of a fetch (S-703)
+    // the reader knows its columns: the CSV backup of entries or the file of a fetch
     felder: [],
     endungen: [".csv", ".jsonl"],
     vorlagen: [],
   },
   {
-    // only the API: the fetch becomes a file of JSON Lines the reader takes like an upload (S-705)
+    // only the API: the fetch becomes a file of JSON Lines the reader takes like an upload
     id: "kimai",
     name: "Kimai",
     wege: ["api"],
@@ -58,7 +58,7 @@ export const WERKZEUGE: readonly Werkzeug[] = [
     vorlagen: [],
   },
   {
-    // the API v2 at a fixed address; a report exported as CSV or Excel goes through "tabelle" (S-704)
+    // the API v2 at a fixed address; a report exported as CSV or Excel goes through "tabelle"
     id: "personio",
     name: "Personio",
     wege: ["api"],
@@ -75,7 +75,7 @@ export const WERKZEUGE: readonly Werkzeug[] = [
     endungen: [".jsonl"],
     vorlagen: [],
   },
-  // the shift planners (S-706): only the API, each fetch a file of the same kind for one reader
+  // the shift planners: only the API, each fetch a file of the same kind for one reader
   ...(["papershift", "planday", "crewmeister"] as const).map((id) => ({
     id,
     name: { papershift: "Papershift", planday: "Planday", crewmeister: "Crewmeister" }[id],
@@ -84,7 +84,7 @@ export const WERKZEUGE: readonly Werkzeug[] = [
     endungen: [".jsonl"],
     vorlagen: [],
   })),
-  // solo time trackers (S-707): Detailed report CSV or the JSONL file of an API fetch
+  // solo time trackers: Detailed report CSV or the JSONL file of an API fetch
   ...(["toggl", "clockify"] as const).map((id) => ({
     id,
     name: { toggl: "Toggl Track", clockify: "Clockify" }[id],

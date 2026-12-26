@@ -11,7 +11,7 @@ import { schichtZeile } from "./tauschText.ts";
 type Senden = (auftrag: () => Promise<Antwort<unknown>>) => Promise<string>;
 
 /**
- * Offering an own shift (S-504): which one, and to everyone who can take it or to one colleague.
+ * Offering an own shift: which one, and to everyone who can take it or to one colleague.
  * It asks for no reason: whoever offers owes none, and a reason would invite health data.
  */
 export const AnbietenDialog = (props: {
@@ -83,7 +83,7 @@ export const AnbietenDialog = (props: {
   );
 };
 
-/** Refusing a swap (S-504): the reason is required, and both parties read it */
+/** Refusing a swap: the reason is required, and both parties read it */
 export const AblehnenDialog = (props: {
   tausch: TauschAnsicht;
   ablehnen: (tauschId: string, grund: string) => Promise<Antwort<unknown>>;

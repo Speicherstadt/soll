@@ -51,7 +51,7 @@ export const neuladenBeiNeuerVersion = (deps: {
 };
 
 /**
- * A kiosk nobody tends must heal itself (S-801): after an uncaught error it says so and reloads,
+ * A kiosk nobody tends must heal itself: after an uncaught error it says so and reloads,
  * and when the network comes back it reloads at once, so it runs on the current state and code.
  * Returns the cleanup.
  */

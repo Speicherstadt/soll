@@ -3,7 +3,7 @@ import type { Zuordnung } from "@soll/import";
 import type { Datei, Vorschau } from "./typen.ts";
 
 /*
- * The pure parts of the move page (S-701): the steps, the file in base64, the mapping Soll proposes
+ * The pure parts of the move page: the steps, the file in base64, the mapping Soll proposes
  * from a preview and the body of the dry run and the takeover
  */
 
@@ -37,7 +37,7 @@ export const zuordnungAus = (vorschau: Vorschau): Zuordnung => ({
       vorschau.buchung.taetigkeiten.map((t) => [t.wert, t.vorschlag]),
     ),
   },
-  // the shifts of a shift planner (S-706) to the business's site when it has only one
+  // the shifts of a shift planner to the business's site when it has only one
   standort: vorschau.standorte.length === 1 ? (vorschau.standorte[0]?.standortId ?? null) : null,
 });
 

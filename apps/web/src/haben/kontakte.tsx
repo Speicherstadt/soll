@@ -52,7 +52,7 @@ const Verbinden = (props: {
 };
 
 /**
- * The contacts in Haben ("Kunden lesen", S-606), each with the customer of the business it is
+ * The contacts in Haben ("Kunden lesen"), each with the customer of the business it is
  * linked to; only a linked customer's bookings can go to Haben
  */
 export const KontaktListe = (props: { kunden: Kunde[] }) => {

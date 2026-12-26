@@ -24,7 +24,7 @@ const fest = (monat: number, tag: number): Termin => ({ art: "fest", monat, tag 
 const ostern = (abstand: number): Termin => ({ art: "ostern", abstand });
 
 /**
- * The holidays of the 16 Länder as data (docs/plan.md, "Regeln als Daten"). Years before 1995, when
+ * The holidays of the 16 Länder as data. Years before 1995, when
  * Buß- und Bettag ended outside Saxony, are not covered (FRUEHESTES_JAHR).
  */
 export const FEIERTAGE: readonly FeiertagsRegel[] = [

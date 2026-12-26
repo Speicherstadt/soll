@@ -4,7 +4,7 @@ import { type KimaiFehler, KOPFWERT, statusFehler } from "./kimai-abruf.ts";
 import type { Holen } from "./kimai-holen.ts";
 
 /*
- * Fetch from Toggl Track's API v9 (BAULISTE.md S-707, engineering.toggl.com):
+ * Fetch from Toggl Track's API v9 (engineering.toggl.com):
  * GET /me, /me/clients, /me/projects, /me/tasks, /me/time_entries with Basic auth
  * `<token>:api_token`. Requests run sequentially; 403 means invalid token, 402 quota exceeded with
  * `X-Toggl-Quota-Resets-In`. Token is never stored, logged or returned.

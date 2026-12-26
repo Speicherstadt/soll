@@ -10,7 +10,7 @@ import {
   weberMitAbwesenheiten,
 } from "./abwesenheit-testhilfen.ts";
 
-/** The person's absences (S-401) in the Auskunft under Art. 15 DSGVO (S-309) */
+/** The person's absences in the Auskunft under Art. 15 DSGVO */
 describe("GET /api/v1/auskunft with absences", () => {
   it("holds every absence of the person with its state, and none of another person", async () => {
     const w = await weberMitAbwesenheiten();

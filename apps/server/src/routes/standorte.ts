@@ -35,7 +35,7 @@ export const standortRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number
     })
     .delete("/:standortId", recht("betrieb:einrichten"), (c) => {
       const kontext = { betriebId: c.get("betriebId"), akteur: c.get("nutzerId"), jetzt: jetzt() };
-      // a site with shifts or need of the plan stays, its plan would be lost from every view (S-501)
+      // a site with shifts or need of the plan stays, its plan would be lost from every view
       if (standortVerplant(db, kontext.betriebId, c.req.param("standortId")))
         return c.json({ fehler: "verplant" }, 409);
       if (!standortEntfernen(db, schreibDb, kontext, c.req.param("standortId")))

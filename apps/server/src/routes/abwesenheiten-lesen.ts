@@ -39,7 +39,7 @@ export const teamSchema = z.object({ von: tag, bis: tag, standortId: id.optional
 const TEAM_TAGE = 62;
 
 /**
- * A person's absences of a year with leave left, Kind krank and the certificates (S-401). The
+ * A person's absences of a year with leave left, Kind krank and the certificates. The
  * current year also lists what comes after it: leave for January is asked for in December, and the
  * person withdraws the request or reads why it was refused here (docs/abwesenheiten.md)
  */
@@ -80,7 +80,7 @@ const liste = (db: Db, c: Context<Anfrage>, nutzerId: string, imJahr: number, he
 /**
  * The approved absences of everyone from `von` to `bis` as the team calendar and the plan show them:
  * every one only as „abwesend“, to everyone; were leave named, „abwesend“ would mean sickness
- * (Art. 9 DSGVO, S-401)
+ * (Art. 9 DSGVO)
  */
 const teamkalender = (
   db: Db,
@@ -95,7 +95,7 @@ const teamkalender = (
   const mitglieder = new Map(mitgliederAm(db, betriebId, von).map((m) => [m.nutzerId, m]));
   // an open end reaches no further than today, in every window: shown to the end of a window from
   // today but gone from one from tomorrow, it would tell itself apart from long leave, and only a
-  // sickness has one (review S-401)
+  // sickness has one (review)
   const ende = (zeile: { bis: Tag | null }): Tag => {
     // days as text compare by their order, so no Math.min
     const bekannt = zeile.bis ?? heute;
@@ -117,7 +117,7 @@ const teamkalender = (
         ersterHalb: zeile.ersterHalb,
         letzterHalb: zeile.letzterHalb && zeile.bis !== null && zeile.bis <= bis,
         // whoever sees every kind cancels leave here; a planner only the leave they approved and so
-        // knew (docs/plan.md, "Wer krank sieht")
+        // knew
         ...(freigeben
           ? {
               stornierbar:
@@ -129,10 +129,10 @@ const teamkalender = (
 };
 
 /**
- * The site of the team calendar (S-402): one of the business, undefined for a site it does not
+ * The site of the team calendar: one of the business, undefined for a site it does not
  * have; without one asked for, the place the holidays of Soll come from (the first site, else the
  * Land of the business, `standortVon`), or null without either. Everyone works at every site in
- * Soll, so the calendar shows everyone's absences (docs/plan.md, "Teamkalender je Standort").
+ * Soll, so the calendar shows everyone's absences.
  */
 const standortFuer = (
   db: Db,

@@ -59,7 +59,7 @@ export const habenKontakte = async (
 };
 
 /**
- * Links a contact of Haben with a customer of the business ("Kunden lesen", S-606): with `kundeId`
+ * Links a contact of Haben with a customer of the business ("Kunden lesen"): with `kundeId`
  * the existing customer, without one a new customer with the contact's name and customer number.
  * The contact is read first, so only one Haben knows is linked (`kontakt_unbekannt`).
  */

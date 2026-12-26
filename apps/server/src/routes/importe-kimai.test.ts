@@ -5,7 +5,7 @@ import { IMP, weberZumUmzug } from "./importe-testhilfen.ts";
 import { anlegen, json, mitProjektzeit } from "./projektzeit-testhilfen.ts";
 
 /*
- * The import from Kimai through the API (BAULISTE.md S-705): the fetch against the stand-in built
+ * The import from Kimai through the API: the fetch against the stand-in built
  * after Kimai's source (github.com/kimai/kimai 2.73.0, src/API), then preview, dry run and takeover
  * of the file it became; a second fetch creates nothing; the token is in no answer, file or log.
  */
@@ -67,7 +67,7 @@ const zaehlen = (w: W, tabelle: string) =>
       .get(w.weber.betriebId) as { n: number }
   ).n;
 
-describe("the import from Kimai (S-705)", () => {
+describe("the import from Kimai", () => {
   it("fetches a file without the token, descriptions or rates, and previews it", async () => {
     const w = await weberMitKimai();
     const datei = await abrufen(w);
@@ -188,7 +188,7 @@ describe("the import from Kimai (S-705)", () => {
         422,
         "adresse_ungueltig",
       ],
-      // what node:http cannot send as a header value (review S-705): an error value, not a 500
+      // what node:http cannot send as a header value (review): an error value, not a 500
       [{ zugang: { instanz: INSTANZ, token: TOKEN, benutzer: "Łukasz" } }, 422, "zugang_ungueltig"],
       [
         { zugang: { instanz: INSTANZ, token: `kimai\n${TOKEN}`, benutzer: null } },

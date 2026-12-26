@@ -6,10 +6,10 @@ import { Feld } from "./abruf.tsx";
 import type { Abruf } from "./typen.ts";
 
 /*
- * The way in over Personio's API v2 (S-704): the client ID and secret of a custom integration and
- * the period of one fetch, like Kimai's form (abruf-kimai.tsx, S-705); Personio's address is fixed.
+ * The way in over Personio's API v2: the client ID and secret of a custom integration and
+ * the period of one fetch, like Kimai's form (abruf-kimai.tsx); Personio's address is fixed.
  * The secret lives in this form only while it is typed and is cleared once the fetch is done; Soll
- * keeps it nowhere (docs/plan.md, "API-Zugang eines Werkzeugs").
+ * keeps it nowhere.
  */
 
 export const PersonioAbrufFormular = (props: {

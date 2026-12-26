@@ -19,7 +19,7 @@ export const zugangSchema = z
   .strict();
 
 /**
- * The caller's own personal access tokens in the business, below /api/v1/zugaenge (S-607): only with
+ * The caller's own personal access tokens in the business, below /api/v1/zugaenge: only with
  * a session, so a token never makes another; the token itself is in the answer to its creation only
  */
 export const zugangRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =>

@@ -5,7 +5,7 @@ import type { Stempelart, Stempelung } from "./stempelungen.ts";
 /*
  * Eighth review of PR #11: the stamps were read in quadratic to cubic time (each stamp cut all
  * shifts again, each step copied every stretch), so 5000 stamps of one shift took seconds. The
- * function runs on the server for every person of every business (S-904) and, once the REST API
+ * function runs on the server for every person of every business and, once the REST API
  * exists, on whatever a client sends; it has to stay near linear.
  *
  * The numbers behind the bound (ninth review, 4 cores, the fastest of three runs, measured three

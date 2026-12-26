@@ -5,7 +5,7 @@ import { IMP, weberZumUmzug } from "./importe-testhilfen.ts";
 import { anlegen, json, mitProjektzeit } from "./projektzeit-testhilfen.ts";
 
 /*
- * A spreadsheet of times with free columns through the API (BAULISTE.md S-702): an Excel workbook
+ * A spreadsheet of times with free columns through the API: an Excel workbook
  * read on the server, the columns chosen by the owner, projects and activities as bookings, and a
  * second run with the lines moved and one added that creates only that one.
  */
@@ -92,7 +92,7 @@ const buchungenIn = (w: W) =>
     )
     .all(w.weber.betriebId) as Record<string, string>[];
 
-describe("a spreadsheet of times with free columns (S-702)", () => {
+describe("a spreadsheet of times with free columns", () => {
   it("previews an Excel workbook with the columns chosen and proposes order and activity", async () => {
     const w = await weberMitMontage();
     const antwort = await w.weber.anfrage(`${IMP}/vorschau`, {
@@ -207,7 +207,7 @@ describe("a spreadsheet of times with free columns (S-702)", () => {
   });
 });
 
-describe("the templates of a spreadsheet of times (S-702)", () => {
+describe("the templates of a spreadsheet of times", () => {
   it("hands the owner the CSV and the Excel template, the same bytes each time", async () => {
     const { weber, sandra } = await weberZumUmzug();
     const xlsx = await weber.anfrage(`${IMP}/vorlagen/soll-zeiten.xlsx`);

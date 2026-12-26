@@ -2,7 +2,7 @@ import { Input } from "@soll/ui";
 import { m } from "../paraglide/messages.js";
 import { basispunkteAus } from "./werte.ts";
 
-/** The rates the setup asks for; 0–4 Uhr, 25./26.12. and 1.5. follow night and holiday (S-207) */
+/** The rates the setup asks for; 0–4 Uhr, 25./26.12. and 1.5. follow night and holiday */
 const SAETZE = [
   { schluessel: "nacht", name: m.modell_zuschlag_nacht },
   { schluessel: "sonntag", name: m.modell_zuschlag_sonntag },

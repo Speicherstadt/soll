@@ -27,7 +27,7 @@ export type Wochenansicht = {
   feiertage: Feiertagsname[];
   /** the need per role and its coverage; only for whoever plans */
   deckung: Deckung[] | null;
-  /** the findings of the rules on the shifts shown (S-502); only for whoever plans */
+  /** the findings of the rules on the shifts shown; only for whoever plans */
   befunde: WochenBefund[] | null;
 };
 
@@ -49,11 +49,10 @@ const ohneAlte = (alle: Schicht[], tage: readonly Tag[]) =>
 
 /**
  * The week of a site for whoever plans: drafts included, every member who can be planned as a row
- * (names of colleagues are what a plan shows, docs/plan.md "Wer die Mitgliederliste sieht"), and the
- * coverage of the need. A night shift of the Sunday before reaches into Monday's need, and Sunday's
- * need over midnight reaches into the next Monday's shifts, so both days are read for the coverage,
- * not shown. The findings of the rules on the shifts shown (S-502). No sums per person (BetrVG § 87,
- * CLAUDE.md).
+ * (names of colleagues are what a plan shows), and the coverage of the need. A night shift of the
+ * Sunday before reaches into Monday's need, and Sunday's need over midnight reaches into the next
+ * Monday's shifts, so both days are read for the coverage, not shown. The findings of the rules on
+ * the shifts shown. No sums per person (BetrVG § 87, CLAUDE.md).
  */
 export const planerWoche = (
   db: Db,
@@ -94,7 +93,7 @@ export const planerWoche = (
 };
 
 /**
- * The week of a site for everyone else: published shifts only (S-503), the draft stays with owner
+ * The week of a site for everyone else: published shifts only, the draft stays with owner
  * and planner; the rows are the people of those shifts, no member list and no need
  */
 export const veroeffentlichteWoche = (

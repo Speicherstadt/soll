@@ -2,7 +2,7 @@ import type { LeseFehler } from "../modell.ts";
 import type { Ortszeit } from "./werte.ts";
 
 /*
- * The records of a Personio file as read, before they become the common model (BAULISTE.md S-704):
+ * The records of a Personio file as read, before they become the common model:
  * ids as text, date-times as local wall clocks, each with its line.
  */
 

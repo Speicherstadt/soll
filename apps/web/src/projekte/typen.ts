@@ -1,11 +1,11 @@
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 
-/* The rows of the module Projektzeit as /api/v1/projektzeit returns them (S-601) */
+/* The rows of the module Projektzeit as /api/v1/projektzeit returns them */
 
 export type Kunde = Daten<typeof ressourcen.kunden>["kunden"][number];
 
 /**
- * An order with what its bookings used, a line per budget set (S-602); its euros (`budgetCent`)
+ * An order with what its bookings used, a line per budget set; its euros (`budgetCent`)
  * only for whoever keeps the orders
  */
 export type Projekt = Daten<typeof ressourcen.projekte>["projekte"][number];

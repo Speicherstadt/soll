@@ -10,7 +10,7 @@ import { istInhaber } from "../sitzung/ziel.ts";
 import { zeitpunktText } from "../zeiten/text.ts";
 
 /**
- * The switch of the utilisation per person (S-604): the owner switches it, the server writes it
+ * The switch of the utilisation per person: the owner switches it, the server writes it
  * into the audit chain; the planner sees how it stands. Switched, the session is asked again, so
  * every page shows the notice at once.
  */

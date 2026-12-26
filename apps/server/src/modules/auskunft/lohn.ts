@@ -3,7 +3,7 @@ import type { Db } from "../../db/oeffnen.ts";
 import { datevPersonalnummern } from "../../db/schema.ts";
 
 /*
- * The person's personnel number in the payroll program (S-308), or null; the business's DATEV
+ * The person's personnel number in the payroll program, or null; the business's DATEV
  * settings (consultant and client number, wage types) are no data about the person.
  */
 export const lohnteil = (db: Db, betriebId: string, nutzerId: string) => ({

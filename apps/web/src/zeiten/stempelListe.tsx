@@ -86,9 +86,9 @@ const Titel = () => (
 
 /**
  * The stamps of a day, each with Ändern and Entfernen for whoever may correct it, and a mark when a
- * person entered or changed it by hand, when it came from a device's offline queue or another tool
- * (S-701), and when it still waits on this device (then there is nothing on the server to correct
- * yet; S-305). Folded behind its title and number with `eingeklappt`, where the stopwatch needs the
+ * person entered or changed it by hand, when it came from a device's offline queue or another tool,
+ * and when it still waits on this device (then there is nothing on the server to correct
+ * yet). Folded behind its title and number with `eingeklappt`, where the stopwatch needs the
  * room (#142)
  */
 export const StempelListe = (props: ListeProps & { eingeklappt?: boolean }) => (

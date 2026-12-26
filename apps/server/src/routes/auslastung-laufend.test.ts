@@ -14,7 +14,7 @@ import { starten } from "./stoppuhr-testhilfen.ts";
 const STUNDE = 3_600_000;
 
 describe("auslastung: a stopwatch still running in an ended month", () => {
-  it("does not change the team's numbers between two calls (review S-604)", async () => {
+  it("does not change the team's numbers between two calls (review)", async () => {
     const w = await novemberBeiWeber();
     w.server.stelleUhr(um("14:00"));
     const start = await starten(w.max, {
@@ -26,10 +26,10 @@ describe("auslastung: a stopwatch still running in an ended month", () => {
     const erst = (await json(await team(w.weber))).team;
     w.server.stelleUhr(DANACH + STUNDE);
     const dann = (await json(await team(w.weber))).team;
-    // docs/plan.md "Mindestgröße der Auslastung je Team": the difference between two calls would
+    // the smallest size of a team: the difference between two calls would
     // show what one person did; a booking of an ended month still counting up shows the same
     expect(dann).toEqual(erst);
-    // Sandra's 6 and Max's 4 billable hours, the running booking left out (docs/plan.md)
+    // Sandra's 6 and Max's 4 billable hours, the running booking left out
     expect(erst).toMatchObject({ abrechenbarMinuten: 600 });
   });
 });

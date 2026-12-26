@@ -77,7 +77,7 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
   passkey: "anmeldung",
   organization: "verantwortlicher",
   member: "mitgliedschaft (Spiegel in mitgliedschaften)",
-  invitation: "ausgenommen: Einladungen per Mail kennt Soll nicht, es lädt per Link ein (S-106)",
+  invitation: "ausgenommen: Einladungen per Mail kennt Soll nicht, es lädt per Link ein",
   verification:
     "ausgenommen: kurzlebige Codes zum Bestätigen und der Hash eines offenen Links zum Zurücksetzen (er schützt das Konto), kein Teil der Aufzeichnungen",
 };
@@ -91,7 +91,7 @@ const aus = (grund: string): Freigabe => ({ frei: false, grund });
 /**
  * The owner's copy of someone else's Auskunft (`auskunft:erteilen`) is an allowlist: it holds a
  * table only where the owner already sees its rows elsewhere in Soll; everything else, a new table
- * included, stays out (Art. 5 Abs. 1 lit. b and c DSGVO; docs/plan.md, "Auskunft"). auskunft.test.ts
+ * included, stays out (Art. 5 Abs. 1 lit. b and c DSGVO). auskunft.test.ts
  * fails for a table missing here, so a new table waits for that decision.
  */
 export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
@@ -166,7 +166,7 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
     "Anpassungen der Konten, die der Inhaber selbst einträgt (konten:pflegen)",
   ),
   urlaubshinweise: frei("Hinweise auf den Verfall, die der Inhaber selbst gibt (konten:pflegen)"),
-  verfahrensdoku_angaben: aus("keine Daten der Person (Angaben des Betriebs, S-902)"),
+  verfahrensdoku_angaben: aus("keine Daten der Person (Angaben des Betriebs)"),
   schichttausche: frei("Tausche von Schichten, die Inhaber und Planer sehen und entscheiden"),
   tauschregeln: aus("keine Daten der Person (Einstellung des Betriebs zum Tausch)"),
   sollquellen: aus("keine Daten der Person (Einstellung des Betriebs zur Sollquelle)"),
@@ -180,6 +180,6 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
   passkey: aus("Anmeldewege gehören zum Konto über alle Betriebe, nicht zum Betrieb"),
   organization: frei("der eigene Betrieb als Verantwortlicher"),
   member: frei("Rolle, wie die Mitgliederliste sie zeigt"),
-  invitation: aus("Einladungen per Mail kennt Soll nicht (S-106)"),
+  invitation: aus("Einladungen per Mail kennt Soll nicht"),
   verification: aus("kurzlebige Codes zum Bestätigen, kein Teil der Aufzeichnungen"),
 };

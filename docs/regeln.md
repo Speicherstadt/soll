@@ -9,7 +9,7 @@ description: >-
 
 Soll prüft Zeiten gegen diese Regeln. Beim Stempeln und im Monat sind es Höchstarbeitszeit, Pausen
 und Ruhezeit (R-01 bis R-05) und die Krankmeldung (R-24).
-Beim Einplanen (S-502) gelten R-02 bis R-09, R-14 bis R-22 und R-32 für die geplanten Schichten,
+Beim Einplanen gelten R-02 bis R-09, R-14 bis R-22 und R-32 für die geplanten Schichten,
 zusammen mit dem, was vor heute gestempelt ist; wie Soll eine geplante Schicht liest, steht im
 [Dienstplan](dienstplan.md#prufung-beim-einplanen). Jede
 Regel hat eine Kennung (`R-…`), ihre Norm, die Grenzwerte, die Ausnahmen und eine **Schwere**:
@@ -26,7 +26,7 @@ Namen. Die Tests in `packages/arbeitszeit` übernehmen sie wörtlich; `scripts/r
 dass jede Regel ihre drei Fälle mit Quelle hat und jede beobachtete Norm eine Regel.
 
 Die Regeln sind Daten mit Gültigkeit: Eine Reform des Arbeitszeitgesetzes wird eine neue
-Regelversion (S-104), keine Änderung der alten. Diese Fassung ist die **Regelversion 2026-1**, gültig
+Regelversion, keine Änderung der alten. Diese Fassung ist die **Regelversion 2026-1**, gültig
 ab dem 1. Januar 2026. Grundlage sind die Gesetzestexte auf gesetze-im-internet.de, Stand
 20. November 2026. Bei Widerspruch gilt das Gesetz, nicht diese Seite.
 
@@ -123,7 +123,7 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   geeignete Organisation zu sorgen“); EuGH, Urteil vom 14.05.2019, C-55/18 (CCOO).
 - **Regel**: Jeder Arbeitstag hat Beginn, Ende und Dauer. Ein Tag mit „Kommen“ ohne „Gehen“ ist
   unvollständig.
-- **Arbeitstag aus Stempelungen** (S-201): Soll liest die Stempelungen in zeitlicher Reihenfolge,
+- **Arbeitstag aus Stempelungen**: Soll liest die Stempelungen in zeitlicher Reihenfolge,
   gleich in welcher sie ankommen. „Kommen“ bis „Gehen“ und „Pause-Ende“ bis „Pause-Beginn“ sind
   Arbeit; dazwischen liegt eine gestempelte Pause oder eine Lücke zwischen zwei Paaren. Eine
   Unterbrechung unter 9 h gehört zur Schicht, auch über Mitternacht; die ganze Schicht zählt zum
@@ -141,7 +141,7 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   eine Nachtschicht. Dasselbe gilt für eine Pause ohne Ende. Spätestens 24 h nach Beginn ist es
   ein Befund, auch wenn Mitternacht später liegt (Tag der Zeitumstellung im Oktober): Danach kann
   keine Stempelung die Schicht mehr beenden.
-- **Ausnahmen**: keine. Soll stempelt nie selbst aus (AGENTS.md, „Nie“), es erinnert nur (S-307).
+- **Ausnahmen**: keine. Soll stempelt nie selbst aus (AGENTS.md, „Nie“), es erinnert nur.
 - **Schwere**: Hinweis an die Person und den Betrieb; zum Monatsabschluss sperrt ein unvollständiger
   Tag die Bestätigung, bis er nachgetragen ist.
 
@@ -182,7 +182,7 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   überschritten werden.“
 - **Grenzwerte**: bis 8:00 kein Befund; über 8:00 bis 10:00 Hinweis (Ausgleich nötig, R-03); über
   10:00 Verstoß. Sonn- und Feiertagsarbeit zählt mit (§ 11 Abs. 2 ArbZG). Gemessen wird die
-  Arbeitszeit aller Schichten, die am Arbeitstag beginnen, in echten Minuten (S-201).
+  Arbeitszeit aller Schichten, die am Arbeitstag beginnen, in echten Minuten.
 - **Ausnahmen**: Tarifvertrag oder Betriebsvereinbarung nach § 7 Abs. 1 Nr. 1 ArbZG (über 10 h bei
   Arbeitsbereitschaft oder Bereitschaftsdienst) als Einstellung des Betriebs mit Fundstelle; ohne
   diese Einstellung gilt der Grenzwert.
@@ -218,7 +218,7 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   gleich ob sich die beiden überschneiden (dann verstößt jede der beiden Wahlen): Verstoß, wenn
   beide beendet sind, sonst Hinweis.
 - **Laufender Zeitraum**: Der Hinweis kommt, sobald die Arbeitszeit seit Beginn des Zeitraums mehr
-  als 8 h je bisherigem Werktag beträgt, bei geplanten Schichten (S-502) bis zum letzten geplanten
+  als 8 h je bisherigem Werktag beträgt, bei geplanten Schichten bis zum letzten geplanten
   Tag. Er nennt die Minuten, die bis zum Ende des Zeitraums auszugleichen sind.
 - **Ausnahmen**: anderer Ausgleichszeitraum nach § 7 Abs. 1 Nr. 1 Buchst. b ArbZG (Einstellung).
 - **Schwere**: Hinweis, sobald der laufende Zeitraum ohne Ausgleich überschritten würde; Verstoß,
@@ -455,7 +455,7 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 - **Regel**: Soll zeichnet jede Arbeitszeit auf (R-01) und bewahrt jeden abgeschlossenen Monat mindestens
   zwei Jahre ab Ablauf des Kalenderjahres seines Abschlusses auf; bucht das Lohnbüro aus ihm
   (Stundenlohn, Minijob, Zuschläge oder kein Modell an einem Tag), als Buchungsbeleg 8 Jahre
-  (§ 147 Abs. 3 Satz 1 AO; [Löschkonzept](loeschkonzept.md)); die Aussonderung (S-901)
+  (§ 147 Abs. 3 Satz 1 AO; [Löschkonzept](loeschkonzept.md)); die Aussonderung
   wählt nur Monate, deren Frist abgelaufen ist, und nie einen offenen.
 - **Schwere**: Verstoß, wenn eine Aussonderung eine Aufzeichnung vor Ablauf entfernen würde; sie
   entfernt dann nichts.
@@ -622,7 +622,7 @@ Pflicht.
 ### R-14 Mindestlohn je Monat
 
 - **Norm**: § 1 Abs. 1 und 2 MiLoG; Höhe nach der jeweiligen Mindestlohnanpassungsverordnung
-  (Jahreswert, S-104).
+  (Jahreswert).
 - **Regel**: Lohn des Monats in Cent ÷ Arbeitszeit des Monats in Minuten ≥ Mindestlohn je Stunde ÷ 60.
   Gerechnet wird ohne Rundung mit ganzen Zahlen: `lohnCent × 60 ≥ mindestlohnCent × minuten`.
   Zuschläge für Sonn- und Feiertagsarbeit zählen mit (BAG, 24.05.2017, 5 AZR 431/16; 17.01.2018,
@@ -694,7 +694,7 @@ JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
   8:30 gelten nur an einem Werktag („an den übrigen Werktagen“), an einem Sonn- oder Feiertag
   bleibt es bei 8:00.
 - **Feiertage**: Die Arbeitszeit, die an einem Werktag wegen eines gesetzlichen Feiertags ausfällt,
-  zählt zur Woche (§ 4 Abs. 4 Satz 2 JArbSchG). Solange das Soll des Tages nicht bekannt ist (S-208),
+  zählt zur Woche (§ 4 Abs. 4 Satz 2 JArbSchG). Solange das Soll des Tages nicht bekannt ist,
   rechnet Soll 8:00 für jeden Feiertag von Montag bis Freitag ohne Arbeit, am Samstag nur mit einer
   Ausnahme nach § 16 Abs. 2, und nur so viele, dass mit den gearbeiteten Tagen höchstens fünf Tage
   der Woche Arbeitstage sind (§ 15).
@@ -800,7 +800,7 @@ JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
   Sonntage frei, ein Verstoß, sobald so viele gearbeitet sind, dass es nicht mehr geht. Feiertage
   am Standort nur mit einer Ausnahme nach § 17 Abs. 2, nie am 25.12., 1.1., Ostersonntag und 1.5.;
   am 24. und 31.12. keine Arbeit nach 14 Uhr. Die Freistellung für einen Feiertag an einem Werktag
-  (§ 18 Abs. 3) braucht den Dienstplan und kommt mit S-502.
+  (§ 18 Abs. 3) braucht den Dienstplan.
 - **Schwere**: Verstoß.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -901,7 +901,7 @@ Gilt, solange am Mitarbeiter ein Zeitraum für Mutterschutz eingetragen ist (Dat
   abgerufen werden kann; Arbeit außerhalb verpflichtet ebenfalls nicht.
 - **Regel**: Für Mitarbeiter mit Arbeit auf Abruf (Merkmal an der Person, das der Inhaber unter
   „Angaben zur Prüfung“ setzt) prüft der Dienstplan den Abstand zwischen Mitteilung und
-  Schichtbeginn. Mitgeteilt ist eine Schicht mit ihrer Veröffentlichung (S-503); ein Entwurf
+  Schichtbeginn. Mitgeteilt ist eine Schicht mit ihrer Veröffentlichung; ein Entwurf
   frühestens heute, so warnt der Plan schon beim Einplanen. Der Tag der Mitteilung zählt nicht mit
   (§ 187 Abs. 1 BGB): Mitteilung am Mo, frühester Schichttag Sa. Eine tägliche Dauer ist vereinbart,
   wenn das Arbeitszeitmodell für den Wochentag Minuten hat; sonst gelten mindestens 3 Stunden.
@@ -956,7 +956,7 @@ Soll prüft deshalb vorsichtig: Mitteilung am Montag reicht für eine Schicht ab
   nicht da), steht der Rest seines Jahres unter null, bis der Urlaub des Folgejahres feststeht.
   Ebenso zählt ein Jahr, das eine Korrektur unter null bringt (ein Vorgriff aus dem alten Tool),
   gegen den Urlaub der anderen Jahre, den ältesten zuerst.
-- **Schwere**: Hinweis zum Arbeitszeitmodell (berechnet, in der App noch nicht angezeigt); Hinweis auf Verfall (S-208) zum 31. März, für
+- **Schwere**: Hinweis zum Arbeitszeitmodell (berechnet, in der App noch nicht angezeigt); Hinweis auf Verfall zum 31. März, für
   übertragenen Teilurlaub nach § 7 Abs. 3 Satz 4 BUrlG zum 31. Dezember des Folgejahres.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -1071,7 +1071,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   Feiertag am Standort, kein freier Tag), ohne Modell Montag bis Freitag. Die Erinnerung an den
   Betrieb gilt ab dem Tag der Fälligkeit, bis „Bescheinigung liegt vor“ markiert ist; der Hinweis
   folgt am Tag danach. Für „Kind krank“ gilt § 5 EntgFG nicht.
-- **Umsetzung** (S-401): `bescheinigungPruefen()` in `packages/arbeitszeit/src/abwesenheit/`; der
+- **Umsetzung**: `bescheinigungPruefen()` in `packages/arbeitszeit/src/abwesenheit/`; der
   Hinweis steht an der Krankmeldung und in der Liste des Betriebs, nicht im Monatsabschluss: Er gilt
   einem Dokument, nicht der Arbeitszeit, und änderte sonst die Bestätigung des Monats.
 - **Schwere**: Hinweis.
@@ -1091,8 +1091,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 - **Norm**: § 45 Abs. 2 SGB V: je Kind 10 Arbeitstage, alleinerziehend 20, höchstens 25 bzw. 50;
   Abs. 2a für das Jahr 2026: je Kind 15, alleinerziehend 30, höchstens 35 bzw. 70; Kind unter 12
   Jahren oder behindert und auf Hilfe angewiesen, dann ohne Altersgrenze (Abs. 1 Satz 1).
-- **Regel**: Soll zählt die Tage „Kind krank“ je Kind und Jahr; die Höchstwerte sind Jahreswerte
-  (S-104). Fehlen sie für ein Jahr, „nicht hinterlegt“.
+- **Regel**: Soll zählt die Tage „Kind krank“ je Kind und Jahr; die Höchstwerte sind Jahreswerte. Fehlen sie für ein Jahr, „nicht hinterlegt“.
 - **Schwere**: Hinweis bei Erreichen des Anspruchs (der Betrieb muss nicht ablehnen, das Krankengeld
   endet).
 
@@ -1114,7 +1113,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   0 bis 4 Uhr des Folgetags noch als Sonn- oder Feiertag (Abs. 3). R 3b LStR, H 3b LStH.
 - **Regel**: Soll rechnet je Minute den höchsten anwendbaren Sonn- oder Feiertagssatz plus den
   Nachtsatz (die Sätze addieren sich, R 3b Abs. 3 LStR; ist ein Sonntag zugleich Feiertag, gilt nur der Feiertagssatz, R 3b Abs. 4 LStR). Der Teil des gezahlten Zuschlags über den
-  steuerfreien Sätzen ist steuerpflichtig und wird getrennt an DATEV gegeben (S-308). Beträge in
+  steuerfreien Sätzen ist steuerpflichtig und wird getrennt an DATEV gegeben. Beträge in
   Cent, gerundet wird auf ganze Cent zugunsten der Steuerfreiheit nur bis zur Grenze.
   Im Einzelnen: Die Sätze des Betriebs (in Basispunkten, 2500 = 25 %) gelten für dieselben Zeiten
   wie § 3b EStG. Zahlt der Betrieb nur einen Zuschlag, ist er bis zur Summe der Sätze steuerfrei
@@ -1126,8 +1125,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   steuerfreie ab, nie über die Grenze; lässt ein Abschnitt mit diesem Zuschlag unter seiner Grenze
   Raum, bleibt der aufgerundete Bruchteil eines Cents steuerfrei. 24.12. und 31.12. ab 14 Uhr sind keine Feiertage und tragen
   sich nicht in den Folgetag (Abs. 3 Nr. 2: „des auf den Sonntag oder Feiertag folgenden Tages“).
-- **Schwere**: kein Befund; eine Berechnung. Die Beispiele aus R 3b LStR und H 3b LStH sind die Tests
-  (S-207).
+- **Schwere**: kein Befund; eine Berechnung. Die Beispiele aus R 3b LStR und H 3b LStH sind die Tests.
 
 | Fall | Lage (Grundlohn 20 €, gezahlt 25 % Nacht) | Erwartet | Quelle |
 | --- | --- | --- | --- |
@@ -1172,7 +1170,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | Fall | Lage | Erwartet | Quelle |
 | --- | --- | --- | --- |
 | erlaubt | Auswertung je Team | erlaubt | § 87 Abs. 1 Nr. 6 BetrVG |
-| Grenze | Auswertung je Team mit nur zwei Personen im Monat | keine Zahlen, nur „zu wenige Personen“ (S-604) | § 87 Abs. 1 Nr. 6 BetrVG; Art. 5 Abs. 1 lit. c DSGVO |
+| Grenze | Auswertung je Team mit nur zwei Personen im Monat | keine Zahlen, nur „zu wenige Personen“ | § 87 Abs. 1 Nr. 6 BetrVG; Art. 5 Abs. 1 lit. c DSGVO |
 | Grenze | Auswertung je Person, eingeschaltet am 1.11., Abruf am 1.11. | erlaubt, Hinweis an die Beschäftigten | § 87 Abs. 1 Nr. 6 BetrVG |
 | Verstoß | Auswertung je Person ohne Einstellung | abgelehnt | § 87 Abs. 1 Nr. 6 BetrVG |
 | erlaubt | Betrieb ohne Modul Arbeitszeit, eine Person ruft ihre [eigenen gebuchten Stunden](projektzeit.md#ohne-arbeitszeit) ab | nur die eigenen Zahlen, kein Schalter; über andere nichts | niemand wird überwacht (§ 87 Abs. 1 Nr. 6 BetrVG) |
@@ -1183,7 +1181,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   Speicherbegrenzung), Art. 15 (Auskunft), Art. 17 (Löschen), Art. 88 (Beschäftigtenkontext).
 - **Regel**: „Krank“ und „Kind krank“ sehen nur die Person, der Inhaber und das Lohnbüro; alle
   anderen sehen „abwesend“. Keine Diagnose, keine hochgeladene Bescheinigung. Die Auskunft gibt alle
-  Daten einer Person als Export ([Prüfexport und Auskunft](pruefexport.md)). Nach Ablauf der Frist werden Inhalte entfernt (S-901).
+  Daten einer Person als Export ([Prüfexport und Auskunft](pruefexport.md)). Nach Ablauf der Frist werden Inhalte entfernt.
 - **Schwere**: Verstoß, wenn eine Ansicht oder Schnittstelle einer anderen Rolle „krank“ zeigen
   würde (der Server lehnt ab).
 
@@ -1199,7 +1197,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 
 - **Norm**: § 8 Abs. 1 Nr. 1 SGB IV: eine geringfügige Beschäftigung liegt vor, wenn das
   Arbeitsentgelt „regelmäßig die Geringfügigkeitsgrenze nicht übersteigt“; Höhe nach § 8 Abs. 1a
-  SGB IV (Mindestlohn × 130 ÷ 3, auf volle Euro aufgerundet; Jahreswert, S-104); § 8 Abs. 1b SGB IV:
+  SGB IV (Mindestlohn × 130 ÷ 3, auf volle Euro aufgerundet; Jahreswert); § 8 Abs. 1b SGB IV:
   ein „unvorhersehbares Überschreiten“ schadet nicht, wenn die Grenze „innerhalb des … Zeitjahres in
   nicht mehr als zwei Kalendermonaten um jeweils einen Betrag bis zur Höhe der
   Geringfügigkeitsgrenze überschritten wird“.
@@ -1289,7 +1287,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   wird nicht zurückgefordert); EuGH C-684/16 (Max-Planck) und BAG, 19.02.2019, 9 AZR 423/16
   (Verfall nur nach Hinweis); § 611a Abs. 1 BGB (das Überstundenkonto).
 - **Regel**: Wer von einem anderen Tool kommt, bringt je Person einen Stichtag mit, den Ersten eines
-  Monats, und die Salden an diesem Tag (S-708). Die Überstunden zum Stichtag sind der Startsaldo des
+  Monats, und die Salden an diesem Tag. Die Überstunden zum Stichtag sind der Startsaldo des
   Überstundenkontos (R-33); ein Monat davor zählt nicht, auch wenn er erst später abgeschlossen
   wird. Der Resturlaub zum Stichtag ist aller Urlaub, der an diesem Tag offen ist, der des laufenden
   Jahres eingeschlossen: Er ersetzt den Jahresurlaub des Stichtagsjahres, Urlaub vor dem Stichtag

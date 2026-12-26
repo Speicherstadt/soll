@@ -107,7 +107,7 @@ const TaetigkeitZeile = (props: {
   </Tr>
 );
 
-/** The four fixed internal activities and the business's own (S-601) */
+/** The four fixed internal activities and the business's own */
 export const Taetigkeiten = (props: { quelle: ProjektQuelle }) => {
   const [fehler, setFehler] = createSignal("");
   const aktionen = zeilenAktionen("taetigkeiten", setFehler);

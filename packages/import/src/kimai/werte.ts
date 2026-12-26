@@ -1,4 +1,4 @@
-/* The values of Kimai's data, read without a guess: what is not one of them is null (S-705) */
+/* The values of Kimai's data, read without a guess: what is not one of them is null */
 
 const MINUTE = 60_000;
 

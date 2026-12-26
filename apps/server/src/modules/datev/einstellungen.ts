@@ -7,7 +7,7 @@ import { type Kontext, type Schreiber, schreiben } from "../audit/index.ts";
 import { mitgliedschaftVon } from "../mitglieder/index.ts";
 
 /*
- * The mapping of a business for the DATEV payroll export (S-308): consultant and client number,
+ * The mapping of a business for the DATEV payroll export: consultant and client number,
  * the wage type of each item and the personnel number of each person. Without a row everything is
  * "nicht hinterlegt"; every write goes through the audit chain.
  */

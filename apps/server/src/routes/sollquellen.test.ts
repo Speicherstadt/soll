@@ -33,7 +33,7 @@ const betriebMitPlan = async () => {
   return { ...w, standortId, schichtAnlegen, veroeffentlichen, quelleSetzen };
 };
 
-describe("Soll aus dem Plan: roles, modules and tenants (S-505)", () => {
+describe("Soll aus dem Plan: roles, modules and tenants", () => {
   it("allows only the owner to change the source, rejects non-owners and invalid bodies", async () => {
     const { jonas, anna, sandra, lohn, quelleSetzen } = await betriebMitPlan();
     expect((await sandra.anfrage("/api/v1/arbeitszeit/sollquellen")).status).toBe(200);

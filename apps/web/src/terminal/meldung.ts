@@ -5,9 +5,9 @@ export type Meldung =
   | { art: "unbekannt"; rest: number }
   | { art: "gesperrt"; bis: number }
   | { art: "netz" }
-  /** a card's tap went unanswered: the next tap brings a new SUN message (S-803) */
+  /** a card's tap went unanswered: the next tap brings a new SUN message */
   | { art: "nochmal" }
-  /** a stamp after a SUN message went unanswered: whether it is on the server is unknown (S-803) */
+  /** a stamp after a SUN message went unanswered: whether it is on the server is unknown */
   | { art: "unklar" }
   | { art: "modul_aus" }
   | { art: "abgeschlossen" }

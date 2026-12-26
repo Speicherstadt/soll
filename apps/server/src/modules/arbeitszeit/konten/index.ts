@@ -1,6 +1,6 @@
 /**
- * The accounts of a person (S-402): leave and overtime, computed; changes by hand and notices; the
- * balances on a cut-off date, by hand or from an import (S-708)
+ * The accounts of a person: leave and overtime, computed; changes by hand and notices; the
+ * balances on a cut-off date, by hand or from an import
  */
 export { type AnpassungZeile, anpassungenVon, type HinweisZeile, hinweiseVon } from "./lesen.ts";
 export {

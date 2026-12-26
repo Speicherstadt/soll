@@ -27,7 +27,7 @@ const elbblick = async () => {
   return { server, inhaber, lea, tom, geraet, erkennen };
 };
 
-describe("a plain card recognises a person only with their PIN (S-802)", {
+describe("a plain card recognises a person only with their PIN", {
   timeout: 20_000,
 }, () => {
   it("recognises Lea by her card and her PIN", async () => {
@@ -125,7 +125,7 @@ describe("a tag read by a keyboard reader is a plain card (#171)", { timeout: 20
   });
 });
 
-describe("an NTAG 424 DNA recognises a person by its SUN message (S-802)", {
+describe("an NTAG 424 DNA recognises a person by its SUN message", {
   timeout: 20_000,
 }, () => {
   it("recognises Lea by a genuine message and gives a receipt to stamp with", async () => {
@@ -188,7 +188,7 @@ describe("an NTAG 424 DNA recognises a person by its SUN message (S-802)", {
   });
 });
 
-describe("the owner's cards (S-802)", { timeout: 20_000 }, () => {
+describe("the owner's cards", { timeout: 20_000 }, () => {
   it("lists the cards with name and kind, without UID or keys", async () => {
     const e = await elbblick();
     await uidKarte(e.inhaber, e.lea.nutzerId);

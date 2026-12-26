@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { elbblick, json, schichtVon } from "./dienstplan-testhilfen.ts";
 
 /*
- * The findings of the rules on the plan (S-502). The test clock stands on Monday 21 September 2026,
+ * The findings of the rules on the plan. The test clock stands on Monday 21 September 2026,
  * so the week of 23 November lies ahead.
  */
 
@@ -29,7 +29,7 @@ const befundeDer = async (
 
 const regeln = (befunde: Befund[] | null) => (befunde ?? []).map((b) => b.regel);
 
-describe("findings in the plan (S-502)", () => {
+describe("findings in the plan", () => {
   it("warns at a shift over 10 hours and still saves it", async () => {
     const { lea, tom, standortId } = await elbblick();
     const lang = await planen(lea, {

@@ -15,7 +15,7 @@ const t = (key: string, werte: Record<string, string> = {}) =>
   );
 
 /**
- * The owner's own spreadsheet (S-702): headers Soll does not know for person, begin and end, a
+ * The owner's own spreadsheet: headers Soll does not know for person, begin and end, a
  * building site as project and the work as activity; 2 September has 11:30 without a break
  */
 const zeile = (tag: string, beginn: number, ende: number, pause: number): Zelle[] => [

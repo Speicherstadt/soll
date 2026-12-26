@@ -101,7 +101,7 @@ const Knopf = (props: {
 export const Block = (props: {
   schicht: Schicht;
   vorlagen: readonly Vorlage[];
-  /** the findings of the rules on this shift (S-502), a Verstoß first */
+  /** the findings of the rules on this shift, a Verstoß first */
   befunde: readonly PlanBefund[];
   planer: boolean;
   /** the name of the handle: which shift of whom on which day */

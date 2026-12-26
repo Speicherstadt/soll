@@ -1,5 +1,5 @@
 /**
- * Property of the lock of a closed month (S-306): a change `aenderungGesperrt` lets through leaves
+ * Property of the lock of a closed month: a change `aenderungGesperrt` lets through leaves
  * the records of the closed month as the check page reads them, and a change it refuses would have
  * changed them. Seeded loop over realistic shifts around the boundary of October and November 2026.
  */
@@ -134,7 +134,7 @@ describe("aenderungGesperrt", () => {
   }, 60_000);
 });
 
-describe("aenderungGesperrt with months left out (S-901)", () => {
+describe("aenderungGesperrt with months left out", () => {
   const stempel: Stempel[] = [
     { art: "kommen", zeitpunkt: beginnInBerlin("2026-10-06") + 8 * STUNDE, stempelId: "k" },
     { art: "gehen", zeitpunkt: beginnInBerlin("2026-10-06") + 16 * STUNDE, stempelId: "g" },

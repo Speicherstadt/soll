@@ -1,6 +1,6 @@
 import { anlegen, json, PZ, weberMitAuftrag } from "./projektzeit-testhilfen.ts";
 
-/** Helpers for the tests of the stopwatch (S-602) */
+/** Helpers for the tests of the stopwatch */
 
 // 20.11.2026, a Friday in winter time (+01:00)
 export const um = (zeit: string, tag = "2026-11-20") => Date.parse(`${tag}T${zeit}+01:00`);

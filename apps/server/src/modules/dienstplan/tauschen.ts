@@ -23,9 +23,9 @@ import {
 } from "./tauschdaten.ts";
 
 /*
- * The steps of a shift swap (S-504), each one write through the audit chain: offer, take over,
+ * The steps of a shift swap, each one write through the audit chain: offer, take over,
  * approve or refuse, withdraw. The shift changes its person only on approval, in the same
- * transaction as the swap; approval is a new notice under § 12 TzBfG (`veroeffentlicht_am`, S-503).
+ * transaction as the swap; approval is a new notice under § 12 TzBfG (`veroeffentlicht_am`).
  */
 
 export type TauschFehler =
@@ -167,7 +167,7 @@ export const tauschUebernehmen = (
   if (!kannUebernehmen(db, betriebId, akteur, schicht.tag)) return fehler("nicht_fuer_dich");
   if (belegt(db, kontext, akteur, schicht)) return fehler("ueberschneidung");
   // a draft at the same time would make approval refuse: such a takeover waits for whoever plans,
-  // who sees the draft, and the taker learns nothing of it (review of S-504)
+  // who sees the draft, and the taker learns nothing of it (review)
   const sofort =
     ohneFreigabe(db, betriebId) &&
     !belegt(db, kontext, akteur, schicht, true) &&

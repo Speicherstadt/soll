@@ -34,8 +34,8 @@ const NichtsHier = () => (
 );
 
 /**
- * Evaluations and exports: the utilisation of project time (S-604), without Arbeitszeit one's own
- * booked time instead (#146), and the DATEV payroll export for owner and payroll (S-308);
+ * Evaluations and exports: the utilisation of project time, without Arbeitszeit one's own
+ * booked time instead (#146), and the DATEV payroll export for owner and payroll;
  * the server refuses each to whoever may not see it
  */
 const Auswertungen = () => {

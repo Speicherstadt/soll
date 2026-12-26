@@ -21,7 +21,7 @@ import { gegeneintraegeVon } from "./monat.ts";
 import { type MonatStatus, monatStatus } from "./monatsabschluss.ts";
 
 /*
- * A person's working days in a period for the Prüfexport (S-309): the days of a closed month as
+ * A person's working days in a period for the Prüfexport: the days of a closed month as
  * closed (what the Prüfwert covers), the others as they stand; with when each day was recorded
  * (§ 17 Abs. 1 MiLoG), the changes by hand and the counter-entries.
  */

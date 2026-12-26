@@ -72,7 +72,7 @@ export const kundeAendern = (
 };
 
 /**
- * Links a customer with its row in another source (Haben's contact, S-606), replacing a link it had;
+ * Links a customer with its row in another source (Haben's contact), replacing a link it had;
  * `doppelt` while another customer of the business has the same reference (the unique index)
  */
 export const kundeVerbinden = (

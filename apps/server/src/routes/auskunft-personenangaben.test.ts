@@ -8,7 +8,7 @@ const ANGABEN = {
   mutterschutz: [{ von: "2026-12-01", bis: null }],
 };
 
-/** What the rules need of a person (S-502) in the Auskunft under Art. 15 DSGVO (S-309) */
+/** What the rules need of a person in the Auskunft under Art. 15 DSGVO */
 describe("GET /api/v1/auskunft with the data of a person", () => {
   it("holds the person's data for the rules, in the own copy and in the owner's", async () => {
     const w = await weber();

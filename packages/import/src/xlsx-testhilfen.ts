@@ -1,6 +1,6 @@
 import { type Zippable, zipSync } from "fflate";
 
-/* Workbooks for the tests of the Excel reader (S-702), built part by part */
+/* Workbooks for the tests of the Excel reader, built part by part */
 
 const utf8 = (text: string) => new TextEncoder().encode(text);
 

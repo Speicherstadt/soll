@@ -8,7 +8,7 @@ export type Urlaub = Konten["urlaub"];
 
 export type Ueberstunden = Konten["ueberstunden"];
 
-/** Why the server shows no balance: a value is missing, or months were removed (S-901) */
+/** Why the server shows no balance: a value is missing, or months were removed */
 export type Luecke = Extract<Urlaub, { ok: false }>;
 
 export type Anpassung = Konten["anpassungen"][number];

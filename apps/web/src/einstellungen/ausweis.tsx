@@ -24,7 +24,7 @@ export const QrBild = (props: { wert: string; name: string }) => {
 };
 
 /**
- * A person's QR code right after it was issued (S-801): shown once, for printing; Soll keeps only
+ * A person's QR code right after it was issued: shown once, for printing; Soll keeps only
  * its hash. The card is the only thing on the printed page (styles.css, `data-druck`).
  */
 export const AusweisDialog = (props: { ausweis: Ausweis; onSchliessen: () => void }) => {

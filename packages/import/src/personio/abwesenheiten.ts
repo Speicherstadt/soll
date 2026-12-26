@@ -3,14 +3,14 @@ import type { Abwesenheit, Art } from "./bestand.ts";
 import { ganzerTag, tagVon } from "./werte.ts";
 
 /*
- * Personio's absence periods in the common model (BAULISTE.md S-704). Only an approved one happened
+ * Personio's absence periods in the common model. Only an approved one happened
  * (`approval.status` APPROVED, or none where the type needs no approval; pysonio
  * models/absence_periods.py); one still waiting for a decision nobody will make in Personio any more
  * is named with its line, a refused one never was. Half days stay half days: an absence from the
  * second half of its first day (`starts_from.type` SECOND_HALF) has a half first day, one until the
  * first half of its last day (`ends_at.type` FIRST_HALF) a half last day (n8n-nodes-personio-hr,
- * AbsencePeriodDescription.ts). Hours are no days (docs/plan.md, "Abwesenheiten aus einem Import").
- * Of a sickness only its type comes, never a comment (Art. 9 DSGVO).
+ * AbsencePeriodDescription.ts). Hours are no days. Of a sickness only its type comes, never a
+ * comment (Art. 9 DSGVO).
  */
 
 const GENEHMIGT = new Set([null, "APPROVED"]);

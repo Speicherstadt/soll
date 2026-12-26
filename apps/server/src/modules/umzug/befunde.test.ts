@@ -30,8 +30,8 @@ describe("findings of the rules on the times of a file", () => {
       ],
       JETZT,
     );
-    // the span from 2:00 begins under 9 h after 18:30 and so continues the shift of 1 September
-    // (S-201): 15:30 of work in one shift, without a break
+    // the span from 2:00 begins under 9 h after 18:30 and so continues the shift of 1 September:
+    // 15:30 of work in one shift, without a break
     expect(befunde).toEqual([
       {
         person: "Sandra Kühn",

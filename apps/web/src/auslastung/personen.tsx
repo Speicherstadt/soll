@@ -5,7 +5,7 @@ import { m } from "../paraglide/messages.js";
 import { prozentText } from "./balken.tsx";
 import type { PersonenAntwort } from "./typen.ts";
 
-/** The month per person, for owner and planner while the business has switched it on (S-604) */
+/** The month per person, for owner and planner while the business has switched it on */
 export const PersonenTabelle = (props: { personen: PersonenAntwort["personen"] }) => (
   <Table beschriftung={m.auslastung_personen()}>
     <Thead>

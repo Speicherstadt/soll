@@ -109,7 +109,7 @@ describe("SOLL_WEB_DIR", () => {
 });
 
 describe("SOLL_IMPORT_ALLOWED_ORIGINS", () => {
-  it("allows no origin unless set, then the origins of the list (S-705)", () => {
+  it("allows no origin unless set, then the origins of the list", () => {
     expect(parseEnv({ SOLL_SECRET_KEY: KEY }).importErlaubt).toEqual(new Set());
     expect(
       parseEnv({

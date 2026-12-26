@@ -2,7 +2,7 @@ import clockify from "./clockify-api.json" with { type: "json" };
 import toggl from "./toggl-api.json" with { type: "json" };
 
 /*
- * Lina Petersen Design in Toggl Track and Clockify (BAULISTE.md S-707): the answers of their APIs as
+ * Lina Petersen Design in Toggl Track and Clockify: the answers of their APIs as
  * their OpenAPI documents describe them, for the readers' tests and the stand-ins of the server.
  * Toggl after its API v9 document (engineering.toggl.com, `related.UserWithRelated`, `models.Client`,
  * `models.Project`, `models.Task`, `models.TimeEntry`: instants in UTC, `stop` null and a negative

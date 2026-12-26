@@ -24,7 +24,7 @@ const cafe = async () => {
   return { server, mia, tom };
 };
 
-describe("stamping on Heute (S-304)", () => {
+describe("stamping on Heute", () => {
   it("takes the server's clock for a live stamp and keeps the device's beside it", async () => {
     const { server, tom } = await cafe();
     const antwort = await tom.anfrage("/api/v1/arbeitszeit/stempelungen", {

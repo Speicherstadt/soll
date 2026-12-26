@@ -4,7 +4,7 @@ import { json, mitToken, tokenVon, weberMitSandra } from "./zugaenge-testhilfen.
 
 const TAG_MS = 24 * 60 * 60 * 1000;
 
-describe("personal access tokens (S-607)", () => {
+describe("personal access tokens", () => {
   it("are created in the settings, shown once, listed without the token, in the chain", async () => {
     const { server, sandra } = await weberMitSandra();
     const neu = await sandra.anfrage("/api/v1/zugaenge", {

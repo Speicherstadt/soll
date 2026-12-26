@@ -10,7 +10,7 @@ import type { Schicht } from "./schichten.ts";
 import { istOffen, sichtbarFuer, type Tausch, type TauschStatus } from "./tausch.ts";
 import { kannUebernehmen, kommendeTausche, ohneFreigabe, uebernehmende } from "./tauschdaten.ts";
 
-/* What a person reads of the shift swaps (S-504), and the business's setting on approval */
+/* What a person reads of the shift swaps, and the business's setting on approval */
 
 type Person = { nutzerId: string; name: string };
 
@@ -137,7 +137,7 @@ const ansicht = (
       : null,
 });
 
-/** The owner sets whether a takeover holds without approval (S-504), through the audit chain */
+/** The owner sets whether a takeover holds without approval, through the audit chain */
 export const tauschregelSetzen = (
   db: Db,
   schreibDb: SchreibDb,

@@ -6,7 +6,7 @@ import type { Stand } from "./plan-typen.ts";
 import { type Genommen, zeitenEinerPerson } from "./plan-zeiten.ts";
 
 /*
- * Review S-704, round 4. The month a new span is planned into (and checked against as closed,
+ * Review, round 4. The month a new span is planned into (and checked against as closed,
  * and touched for the old tool's closings) must be the month Soll's month content puts its shift
  * in after the import: `stempeltage` over ALL the person's stamps, the existing ones included
  * (packages/arbeitszeit/src/arbeitstag/arbeitstag.ts; CLAUDE.md: a working day is the day the shift
@@ -48,7 +48,7 @@ const vergleich = (vorhanden: Stempelung[], zeiten: ImportZeit[]) => {
 
 const t = (iso: string) => Date.parse(iso);
 
-describe("review S-704 r4: the import's month of a shift equals Soll's, existing stamps included", () => {
+describe("review r4: the import's month of a shift equals Soll's, existing stamps included", () => {
   it("an existing night 30.9. 22:00–1.10. 01:00 and a new span 1.10. 01:30–06:00", () => {
     const vorhanden: Stempelung[] = [
       { art: "kommen", zeitpunkt: t("2026-09-30T22:00:00+02:00") },

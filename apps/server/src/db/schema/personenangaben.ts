@@ -1,9 +1,9 @@
 import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-/* What the rules need of a person (S-502); re-exported by ../schema.ts */
+/* What the rules need of a person; re-exported by ../schema.ts */
 
 /**
- * What the rules need of a person and nothing more (S-502, docs/plan.md "Daten zur Person"): the
+ * What the rules need of a person and nothing more: the
  * birth date (JArbSchG), Wechselschicht (§ 2 Abs. 5 Nr. 1 ArbZG), Arbeit auf Abruf (§ 12 TzBfG) and
  * the spans of the Mutterschutz as a JSON array of `{ von, bis }` (bis null while it lasts), which
  * say neither pregnant nor breastfeeding (Art. 9 DSGVO). Only the owner reads and writes them.

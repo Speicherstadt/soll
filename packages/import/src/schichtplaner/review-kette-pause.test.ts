@@ -3,9 +3,9 @@ import { crewmeisterAbzug } from "./crewmeister.ts";
 import { schichtplanerAbzugText, schichtplanerLesen } from "./index.ts";
 
 /*
- * Review S-706: a Crewmeister chain whose last stamp is an OPEN START_BREAK is a shift still
+ * Review: a Crewmeister chain whose last stamp is an OPEN START_BREAK is a shift still
  * running (the person is on break; github.com/mztechnik/hacs-crewmeister, api/models.py,
- * derive_status: OPEN + START_BREAK = ON_BREAK). BAULISTE S-706 refuses a running time with its
+ * derive_status: OPEN + START_BREAK = ON_BREAK). The import refuses a running time with its
  * line (`laeuft_noch`); CLAUDE.md: never stamp out automatically. The piece before the break must
  * not come as a finished time with Gehen at the start of the break.
  */

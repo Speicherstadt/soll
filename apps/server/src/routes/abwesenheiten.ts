@@ -110,7 +110,7 @@ const meldeRouten = ({ db, schreibDb, jetzt, optionen }: Deps) => {
           ...sicht(zeile, true, heute),
           urlaubHalbtage: urlaubstageVon(grundlagen, zeile),
           urlaub: urlaubsstand(grundlagen, imJahr, jahr, heute),
-          // the person's own shifts in the span, as far as they are published (S-501, S-503)
+          // the person's own shifts in the span, as far as they are published
           eigeneSchichten: schichten(
             kontext.betriebId,
             nutzerId,
@@ -135,7 +135,7 @@ const meldeRouten = ({ db, schreibDb, jetzt, optionen }: Deps) => {
       const heute = tagInBerlin(kontext.jetzt);
       const frist = bescheinigungVon(db, zeile, heute);
       // the planned shifts from today are reported to whoever plans as open, not taken off the
-      // plan; with the end still open up to the day the certificate is due (docs/plan.md)
+      // plan; with the end still open up to the day the certificate is due
       // (a sickness begins today, so its certificate is never due before today)
       const bis = zeile.bis ?? frist?.faelligAm ?? heute;
       const geplant = schichten(kontext.betriebId, zeile.nutzerId, zeile.von, bis, true);
@@ -167,7 +167,7 @@ const schrittRouten = ({ db, schreibDb, jetzt, optionen }: Deps) => {
     await melden?.(ergebnis.zeile);
     const { zeile } = ergebnis;
     // the step just taken shows its kind: a planner decides only on what is no sickness, and knows
-    // its kind in that moment; afterwards the lists show it as „abwesend“ (docs/plan.md)
+    // its kind in that moment; afterwards the lists show it as „abwesend“
     const artZeigen =
       zeile.nutzerId === c.get("nutzerId") || rechteVon(c).gesundheit || !GESUNDHEIT.has(zeile.art);
     return c.json(sicht(zeile, artZeigen, tagInBerlin(jetzt())));
@@ -233,7 +233,7 @@ const schrittRouten = ({ db, schreibDb, jetzt, optionen }: Deps) => {
 };
 
 /**
- * Absences below /api/v1/arbeitszeit/abwesenheiten (S-401): a person asks for leave and reports
+ * Absences below /api/v1/arbeitszeit/abwesenheiten: a person asks for leave and reports
  * sickness for themselves; owner and planner decide on requests; whoever may see sickness marks its
  * certificate; every change goes through the audit chain, mails go out after it.
  */

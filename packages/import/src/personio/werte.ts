@@ -1,7 +1,7 @@
 import type { BerlinerUhr } from "../uhr.ts";
 
 /*
- * The values of Personio's API v2, read without a guess: what is not one of them is null (S-704).
+ * The values of Personio's API v2, read without a guess: what is not one of them is null.
  */
 
 const MINUTE = 60_000;

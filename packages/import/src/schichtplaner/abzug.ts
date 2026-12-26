@@ -1,9 +1,9 @@
 /*
- * The file a fetch from a shift planner becomes (BAULISTE.md S-706: Papershift, Planday,
+ * The file a fetch from a shift planner becomes (Papershift, Planday,
  * Crewmeister). Each tool's answers are first turned into the same flat records by a pure function
  * per tool (papershift.ts, planday.ts, crewmeister.ts); this file holds exactly those records as
  * JSON Lines, a head line naming the tool and the period, then one record per line, so a finding
- * names its line (as Clockodo's and Kimai's, S-703, S-705). No e-mail, no note, no wage: only what
+ * names its line (as Clockodo's and Kimai's). No e-mail, no note, no wage: only what
  * Soll reads. Sorted by kind and id, so the same data gives the same file and the same SHA-256.
  */
 

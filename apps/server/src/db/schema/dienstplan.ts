@@ -7,10 +7,10 @@ import {
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
-/* The tables of the shift plan (S-501); re-exported by ../schema.ts */
+/* The tables of the shift plan; re-exported by ../schema.ts */
 
 /**
- * A shift template of the plan (S-501): times on the Berlin clock as minutes after midnight, an end
+ * A shift template of the plan: times on the Berlin clock as minutes after midnight, an end
  * at or before the beginning on the next day, the break and the role in whole minutes and plain
  * text; for every site of the business, or for one (`standort_id`)
  */
@@ -31,10 +31,10 @@ export const schichtvorlagen = sqliteTable(
 );
 
 /**
- * A planned shift (S-501): the instants in UTC milliseconds and the Berlin day it begins on, which
+ * A planned shift: the instants in UTC milliseconds and the Berlin day it begins on, which
  * is its working day; `nutzer_id` null while nobody is planned ("offen"). It is a draft while
- * `veroeffentlicht_am` is null: only owner and planner see it until it is published (S-503). The
- * rules of S-502 read it as a `PruefTag`, a swap (S-504) changes its person.
+ * `veroeffentlicht_am` is null: only owner and planner see it until it is published. The
+ * rules of the plan checks read it as a `PruefTag`, a swap changes its person.
  */
 export const schichten = sqliteTable(
   "schichten",
@@ -52,7 +52,7 @@ export const schichten = sqliteTable(
     veroeffentlichtAm: integer("veroeffentlicht_am"),
     angelegtVon: text("angelegt_von").notNull(),
     angelegtAm: integer("angelegt_am").notNull(),
-    // S-706: the import it was taken over in, the tool and its id there, once per business
+    // the import it was taken over in, the tool and its id there, once per business
     importId: text("import_id"),
     externQuelle: text("extern_quelle"),
     externId: text("extern_id"),
@@ -66,7 +66,7 @@ export const schichten = sqliteTable(
 );
 
 /**
- * The need of a site (S-501): `anzahl` people of a role on a weekday (1 Monday to 7 Sunday) from
+ * The need of a site: `anzahl` people of a role on a weekday (1 Monday to 7 Sunday) from
  * one time to another on the Berlin clock, every week
  */
 export const bedarfe = sqliteTable(
@@ -86,8 +86,8 @@ export const bedarfe = sqliteTable(
 );
 
 /**
- * The calendar feed of a person in a business (S-503): one per person, its token kept only as its
- * SHA-256, like the API tokens (S-607). `sprache` is the app's language when it was issued, for the
+ * The calendar feed of a person in a business: one per person, its token kept only as its
+ * SHA-256, like the API tokens. `sprache` is the app's language when it was issued, for the
  * texts of the feed, which a calendar app fetches without one. Issued again, the hash changes and
  * the old link stops at once; revoked, the row goes.
  */
@@ -104,7 +104,7 @@ export const kalenderAbos = sqliteTable(
 );
 
 /**
- * Where the daily Soll of a business comes from from a day on (S-505): the working-time model, or
+ * Where the daily Soll of a business comes from from a day on: the working-time model, or
  * the published shift plan. Stored as a history so already closed months keep the source they were
  * closed with.
  */

@@ -3,8 +3,7 @@ import type { Lage, Tagesart } from "./lage.ts";
 
 /**
  * The surcharges a business pays, in basis points of its hourly wage (2500 = 25 %), set per business
- * or working-time model. They apply to the times of § 3b EStG (docs/plan.md, Entscheidungen,
- * "Zuschläge"). A rate not set is not paid; `nacht0bis4` defaults to `nacht` and `feiertag150` to
+ * or working-time model. They apply to the times of § 3b EStG. A rate not set is not paid; `nacht0bis4` defaults to `nacht` and `feiertag150` to
  * `feiertag`, since 25.12., 26.12. and 1.5. are legal holidays. 24.12. and 31.12. from 14 Uhr are no
  * holidays and are paid only when set.
  */

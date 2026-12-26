@@ -16,7 +16,7 @@ import { iso } from "./zeit.ts";
 
 /*
  * The person's records of working time and plan: every version of every stamp (nothing is ever
- * overwritten, S-304), counter-entries, the steps of closing a month with the content closed, the
+ * overwritten), counter-entries, the steps of closing a month with the content closed, the
  * models assigned, shifts and devices. `name` gives the name of who made an entry.
  */
 
@@ -72,7 +72,7 @@ const stempelVon = (db: Db, betriebId: string, nutzerId: string, name: Name) => 
       signiert: z.signatur !== null,
       offline: z.offline,
       terminal: z.terminalId === null ? null : terminal(z.terminalId),
-      // taken over from another tool (S-701): the import, the tool and the id there
+      // taken over from another tool: the import, the tool and the id there
       ...(z.externQuelle === null
         ? {}
         : { uebernommen: { importId: z.importId, quelle: z.externQuelle, kennung: z.externId } }),
@@ -179,7 +179,7 @@ const schichtenVon = (db: Db, betriebId: string, nutzerId: string) => {
       pauseMinuten: z.pauseMinuten,
       rolle: z.rolle,
       veroeffentlichtAm: z.veroeffentlichtAm === null ? null : iso(z.veroeffentlichtAm),
-      // taken over from a shift planner (S-706): the import, the tool and the id there
+      // taken over from a shift planner: the import, the tool and the id there
       ...(z.externQuelle === null
         ? {}
         : { uebernommen: { importId: z.importId, quelle: z.externQuelle, kennung: z.externId } }),
@@ -198,7 +198,7 @@ const geraeteVon = (db: Db, betriebId: string, nutzerId: string) =>
       angelegtAm: iso(z.angelegtAm),
     }));
 
-/** The closed months whose content was removed after the retention period (S-901), no content */
+/** The closed months whose content was removed after the retention period, no content */
 const aussonderungenVon = (db: Db, betriebId: string, nutzerId: string) =>
   db
     .select()

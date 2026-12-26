@@ -17,7 +17,8 @@ export type Stempelbefund = Befund<StempelbefundArt> & { zeitpunkt: number };
 
 /**
  * The working day: the Berlin calendar day a shift begins on, with every shift that begins on it
- * (docs/regeln.md, Grundbegriffe and R-01). S-202 and S-203 build on its shifts and parts.
+ * (docs/regeln.md, Grundbegriffe and R-01). `pruefung/` and `pruefung-nacht-sonntag/` build on its
+ * shifts and parts.
  */
 export type Arbeitstag = {
   tag: Tag;
@@ -41,7 +42,7 @@ export type ArbeitstageErgebnis =
 const ERSTER = beginnInBerlin("0000-01-01");
 const LETZTER = beginnInBerlin("9999-12-31");
 
-/** Whether an instant names a day (S-206 checks its spans with it too) */
+/** Whether an instant names a day (`pruefung-bereitschaft/` checks its spans with it too) */
 export const zeitpunktGueltig = (ms: number): boolean =>
   Number.isSafeInteger(ms) && ms >= ERSTER && ms < LETZTER;
 

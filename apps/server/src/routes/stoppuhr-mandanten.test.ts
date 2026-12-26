@@ -25,7 +25,7 @@ const unveraendert = async (w: Awaited<ReturnType<typeof zwei>>) => {
   ]);
 };
 
-describe("no business sees or changes another's bookings (S-602)", () => {
+describe("no business sees or changes another's bookings", () => {
   it("GET /stoppuhr shows one's own business only, also with a person of another", async () => {
     const w = await zwei();
     const tag = await stand(w.mia, "tag=2026-11-20");

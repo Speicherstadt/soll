@@ -3,7 +3,7 @@ import type { Tag } from "../kalender/tag.ts";
 
 /**
  * The industries of § 5 Abs. 2 ArbZG, which may shorten the rest to 10 hours, and "andere" for every
- * other business. The setting lives on the business (S-303); until it is known, "andere" applies:
+ * other business. The setting lives on the business; until it is known, "andere" applies:
  * no shortening, the strict limit.
  */
 export const BRANCHEN = [
@@ -42,7 +42,7 @@ export type ArbzgGrenzen = {
 };
 
 /**
- * The limits per rule version (docs/plan.md, Entscheidungen, "Regeln"): a reform of the ArbZG adds a
+ * The limits per rule version: a reform of the ArbZG adds a
  * version with its own limits and leaves this one for the days before it. Text of §§ 3 to 5 ArbZG on
  * gesetze-im-internet.de/arbzg/, as of 20.11.2026.
  */

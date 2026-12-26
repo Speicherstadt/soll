@@ -6,7 +6,7 @@ import { cafe, PFAD } from "./erinnerungen-testhilfen.ts";
 
 const json = async (antwort: Response) => (await antwort.json()) as Record<string, unknown>;
 
-describe("reminder settings (S-307)", () => {
+describe("reminder settings", () => {
   it("shows the defaults, the public VAPID key and whether mail can reach the person", async () => {
     const c = await cafe();
     expect(await json(await c.tom.anfrage(PFAD))).toEqual({

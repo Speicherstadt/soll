@@ -4,7 +4,7 @@ import { abwesenheiten } from "../../db/schema.ts";
 import { iso } from "./zeit.ts";
 
 /*
- * The person's absences (S-401): every request and sickness with its state, the reason of a refusal
+ * The person's absences: every request and sickness with its state, the reason of a refusal
  * or a cancellation, whether a certificate is there and the child's short id; who created and who
  * decided by name, as the stamps name who changed them. Soll keeps no diagnosis (Art. 9 DSGVO).
  */

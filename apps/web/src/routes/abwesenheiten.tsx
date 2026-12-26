@@ -15,7 +15,7 @@ import { Fehler } from "../rahmen/karte.tsx";
 import { Seite } from "../rahmen/seite.tsx";
 
 /**
- * Abwesenheiten (S-401, S-402): the accounts, a request, a sickness report, one's own absences, the
+ * Abwesenheiten: the accounts, a request, a sickness report, one's own absences, the
  * requests waiting for a decision and the team calendar (design/mockup/Abwesenheit.dc.html)
  */
 const Abwesenheiten = () => {

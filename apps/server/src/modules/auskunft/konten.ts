@@ -4,9 +4,9 @@ import { kontoAnpassungen, urlaubshinweise } from "../../db/schema.ts";
 import { iso } from "./zeit.ts";
 
 /*
- * The person's accounts (S-402): the changes by hand with their reason and the notices on leave
+ * The person's accounts: the changes by hand with their reason and the notices on leave
  * expiring with what they named; who entered them by name. The balances themselves are computed,
- * not stored (docs/plan.md, "Konten").
+ * not stored.
  */
 
 export const kontenteil = (

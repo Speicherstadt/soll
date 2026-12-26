@@ -24,7 +24,7 @@ const istPlaner = () =>
     .split(",")
     .some((rolle) => ["inhaber", "planer"].includes(rolle.trim()));
 
-/** The owner keeps the data of a person the rules need (S-502) */
+/** The owner keeps the data of a person the rules need */
 const istInhaberHier = () => {
   const betrieb = aktuellerBetrieb();
   return betrieb !== null && istInhaber(betrieb);
@@ -98,7 +98,7 @@ const schrittTag = (ansicht: PlanAnsicht, alt: string, delta: -1 | 1): string =>
 
 /**
  * The plan of the sites of a business: Day/Week/Month views, color-coded shifts, Print & TV
- * Fullscreen mode, templates for planners, dialogs, and shift swap (S-504).
+ * Fullscreen mode, templates for planners, dialogs, and shift swap.
  */
 export const Plan = (props: { standorte: Standort[]; tag?: string | undefined }) => {
   const [standortId, setStandortId] = createSignal(() => props.standorte[0]?.standortId ?? "");

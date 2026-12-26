@@ -13,9 +13,9 @@ import { standorteLesen } from "../standorte/index.ts";
 import { terminBeschreibung, terminTitel } from "./texte.ts";
 
 /*
- * The calendar feed of a person (S-503): their published shifts as iCalendar under a link with a
+ * The calendar feed of a person: their published shifts as iCalendar under a link with a
  * secret token, for a calendar app to subscribe to. The token is kept only as its SHA-256, like the
- * API tokens (S-607): whoever reads the database cannot rebuild the link. One feed per person and
+ * API tokens: whoever reads the database cannot rebuild the link. One feed per person and
  * business; issuing it again replaces the token, revoking removes it.
  */
 

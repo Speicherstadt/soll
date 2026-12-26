@@ -13,7 +13,7 @@ const OHNE_TEMPDATEIEN = "PRAGMA temp_store = MEMORY";
 
 export const oeffneSqlite = (pfad: string): Database => {
   const sqlite = new Database(pfad, { create: true, strict: true });
-  // WAL: readers do not wait for the writer (docs/plan.md, "Technologie")
+  // WAL: readers do not wait for the writer
   sqlite.run("PRAGMA journal_mode = WAL");
   sqlite.run("PRAGMA foreign_keys = ON");
   sqlite.run("PRAGMA busy_timeout = 5000");
@@ -30,7 +30,7 @@ declare const schreibMarke: unique symbol;
 /**
  * The one writable connection, handed only to `schreiben` in src/modules/audit: everything else
  * reads through `db`, a connection SQLite opens read-only, so a write past the audit chain fails at
- * run time, not only in the static test (BAULISTE.md S-102).
+ * run time, not only in the static test.
  */
 export type SchreibDb = { readonly verbindung: Db; readonly [schreibMarke]: true };
 
@@ -70,7 +70,7 @@ export const oeffneDatenbank = (pfad: string, jetzt: number): Datenbank => {
 
 /**
  * Opens an existing database read-only, without migrating, for a check from outside the server (the
- * load test, S-904): it reads while the server writes in WAL mode and can change nothing
+ * load test): it reads while the server writes in WAL mode and can change nothing
  */
 export const nurLesendOeffnen = (pfad: string): { db: Db; schliessen: () => void } => {
   const lesend = new Database(pfad, { readonly: true, strict: true });
@@ -84,7 +84,7 @@ export type Bestand = "soll" | "neuer" | "fremd" | "kaputt";
 
 /**
  * Looks at an existing file read-only: a database SQLite finds intact (`PRAGMA integrity_check`) with
- * the migrations' bookkeeping table is Soll's; one without it is another app's (S-905), one with a
+ * the migrations' bookkeeping table is Soll's; one without it is another app's, one with a
  * migration this version does not have comes from a newer one
  */
 export const bestandPruefen = (pfad: string): Bestand => {
@@ -129,8 +129,8 @@ export const datenbankKopieren = (quelle: string, ziel: string): void => {
 
 /**
  * No sync to disk after each write, for a database made from scratch in a fresh directory that a
- * crash leaves to be made again: the demo data (S-909, docs/plan.md "Demo-Daten"). Never for the
- * server, which keeps `synchronous = FULL` (docs/plan.md, "Dauerhaftigkeit beim Schreiben").
+ * crash leaves to be made again: the demo data. Never for the
+ * server, which keeps `synchronous = FULL`.
  */
 export const ohneSyncFuerNeueDaten = (datenbank: Datenbank): void => {
   datenbank.sqlite.run("PRAGMA synchronous = OFF");

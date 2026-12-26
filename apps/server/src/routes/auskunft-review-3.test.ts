@@ -4,8 +4,8 @@ import { testGeraet } from "./geraet-test-hilfen.ts";
 import { abgeschlossen, type Json, json } from "./monat-testhilfen.ts";
 
 /*
- * Third review of S-309: the owner's copy of someone else's Auskunft is an allowlist of what the
- * owner already sees elsewhere in Soll (docs/plan.md, "Auskunft"); a part of the person's own copy
+ * Third review: the owner's copy of someone else's Auskunft is an allowlist of what the
+ * owner already sees elsewhere in Soll; a part of the person's own copy
  * that is not on it stays out, so a new table does not reach the owner by default.
  */
 
@@ -25,7 +25,7 @@ const FREIGEGEBEN = [
   "aussonderungen",
   "arbeitszeitmodelle",
   "schichten",
-  // the swaps of the person's shifts, which the owner approves (S-504)
+  // the swaps of the person's shifts, which the owner approves
   "schichttausche",
   "stundensaetze",
   "projektzeiten",
@@ -39,7 +39,7 @@ const FREIGEGEBEN = [
   "auditKette",
 ];
 
-describe("Auskunft given by the owner for someone else (third review of S-309)", () => {
+describe("Auskunft given by the owner for someone else (third review)", () => {
   it("holds only the parts on the owner's allowlist; the person's own copy stays complete", async () => {
     const w = await abgeschlossen();
     const geraet = await testGeraet();
@@ -51,7 +51,7 @@ describe("Auskunft given by the owner for someone else (third review of S-309)",
         })
       ).status,
     ).toBe(201);
-    // PINs belong to the Terminal module (S-603)
+    // PINs belong to the Terminal module
     await w.jonas.anfrage("/api/v1/betrieb/module", { method: "PATCH", body: { terminal: true } });
     expect(
       (

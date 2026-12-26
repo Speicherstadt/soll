@@ -1,5 +1,5 @@
 /*
- * A small XML reader for the parts of an Excel workbook (BAULISTE.md S-702): it walks the text once
+ * A small XML reader for the parts of an Excel workbook: it walks the text once
  * and hands each start tag, end tag and run of text to a handler. It knows no DTD: a document with
  * `<!DOCTYPE` or `<!ENTITY` is refused, so no entity is ever expanded ("billion laughs") and nothing
  * outside the file is read (XXE). Only the five predefined entities and character references are

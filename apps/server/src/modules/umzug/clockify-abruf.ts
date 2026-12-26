@@ -4,7 +4,7 @@ import { type KimaiFehler, KOPFWERT, statusFehler } from "./kimai-abruf.ts";
 import type { Holen } from "./kimai-holen.ts";
 
 /*
- * Fetch from Clockify's API v1 (BAULISTE.md S-707, docs.clockify.me):
+ * Fetch from Clockify's API v1 (docs.clockify.me):
  * X-Api-Key header, GET /user, /workspaces/{ws}/clients, /projects, /projects/{id}/tasks,
  * /user/{userId}/time-entries with start/end/page/page-size and Last-Page header. Requests run
  * sequentially, only page as far as Last-Page indicates, and ask only for the tasks of projects whose

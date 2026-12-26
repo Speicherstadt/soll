@@ -5,7 +5,7 @@ import type { LeseFehler } from "../modell.ts";
 import { SCHICHTPLANER_FORMAT, SCHICHTPLANER_VERSION } from "./abzug.ts";
 
 /*
- * Reads the file of a fetch from a shift planner (abzug.ts, BAULISTE.md S-706) line by line. A line
+ * Reads the file of a fetch from a shift planner (abzug.ts) line by line. A line
  * that is no flat JSON object, names no known kind or holds a field of the wrong type is refused
  * with its line; nothing a file holds makes the reader throw (fuzzed).
  */

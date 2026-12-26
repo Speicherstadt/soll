@@ -4,7 +4,7 @@ import { clockifyErsatz } from "./clockify-ersatz.ts";
 import { togglErsatz } from "./toggl-ersatz.ts";
 
 /**
- * Stand-in server for Toggl Track and Clockify (BAULISTE.md S-707) for Playwright
+ * Stand-in server for Toggl Track and Clockify for Playwright
  * (scripts/e2e-server.ts, SOLL_TOGGL_API / SOLL_CLOCKIFY_API). Never started outside tests.
  */
 const PORT = 28216;

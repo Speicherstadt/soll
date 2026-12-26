@@ -22,8 +22,8 @@ import { abwesendIn } from "./monatspersonen.ts";
 import { lohnmodelle } from "./zuordnungen.ts";
 
 /*
- * What payroll reads of a month (S-308): only months the business closed, from the content they were
- * closed with (S-306), so a number cannot change after the export.
+ * What payroll reads of a month: only months the business closed, from the content they were
+ * closed with, so a number cannot change after the export.
  */
 
 /** The closed months of a business in a month, with the content each was closed with */
@@ -41,7 +41,7 @@ const abgeschlossene = (db: Db, betriebId: string, monat: Monat) =>
     .all()
     .map(({ nutzerId, inhalt }) => ({ nutzerId, inhalt: JSON.parse(inhalt) as Monatsinhalt }));
 
-/** Persons whose closed month was removed after its retention period (S-901): not open either */
+/** Persons whose closed month was removed after its retention period: not open either */
 const ausgesondert = (db: Db, betriebId: string, monat: Monat): string[] =>
   db
     .select({ nutzerId: aussonderungen.nutzerId })

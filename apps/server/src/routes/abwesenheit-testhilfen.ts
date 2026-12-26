@@ -1,4 +1,4 @@
-/** Weber Haustechnik with absences, for the tests of S-401 */
+/** Weber Haustechnik with absences, for the tests of the absences */
 import { expect } from "vitest";
 import { type Json, json, type Person, weber } from "./monat-testhilfen.ts";
 

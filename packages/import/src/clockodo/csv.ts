@@ -6,7 +6,7 @@ import { ausBestand } from "./gelesen.ts";
 import { kennungVon, kurzerText, sekundenLesen, zeitpunktLesen } from "./werte.ts";
 
 /*
- * Clockodo's CSV backup of entries (BAULISTE.md S-703): one line per entry in 27 columns, as the
+ * Clockodo's CSV backup of entries: one line per entry in 27 columns, as the
  * SDK reads it in `parseEntryFromCsv`
  * (https://github.com/peerigon/clockodo/blob/main/src/models/entry.csv.ts, the headers in
  * entry.csv.test.ts). The columns are found by their header, so their order does not matter.

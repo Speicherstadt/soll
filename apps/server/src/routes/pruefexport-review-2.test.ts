@@ -15,7 +15,7 @@ const aendern = (wer: Person, stempelId: string, art: string, zeit: string, grun
     body: { art, zeitpunkt: um(zeit), grund },
   });
 
-describe("Prüfexport: changes across midnight and months (second review of S-309)", () => {
+describe("Prüfexport: changes across midnight and months (second review)", () => {
   it("files a night shift's Gehen moved back before midnight and forth again under the day the shift began", async () => {
     const w = await weber();
     const zurueck = await aendern(

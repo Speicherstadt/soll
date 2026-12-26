@@ -6,7 +6,7 @@ import { PLAN_AENDERT, wocheVeroeffentlichen } from "./quelle.ts";
 type Woche = { ort: string; am: string };
 
 /**
- * Publishing the week shown (S-503): the drafts go out and the week loads again. What it reports
+ * Publishing the week shown: the drafts go out and the week loads again. What it reports
  * belongs to the week it was for, so it is gone once another week or site shows.
  */
 export const veroeffentlichung = (setFehler: (text: string) => void) => {

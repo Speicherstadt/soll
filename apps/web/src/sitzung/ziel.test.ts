@@ -70,7 +70,7 @@ describe("where the app leads", () => {
     ).toBeNull();
   });
 
-  it("everyone to the check page, signed in or not (S-306)", () => {
+  it("everyone to the check page, signed in or not", () => {
     expect(zielFuer({ art: "abgemeldet" }, "/pruefen")).toBeNull();
     expect(zielFuer({ art: "ohne_betrieb" }, "/pruefen")).toBeNull();
     expect(zielFuer({ art: "bereit", betrieb: betrieb() }, "/pruefen")).toBeNull();
@@ -79,7 +79,7 @@ describe("where the app leads", () => {
     ).toBeNull();
   });
 
-  it("nobody away from the terminal: it has no session (S-801)", () => {
+  it("nobody away from the terminal: it has no session", () => {
     expect(zielFuer({ art: "abgemeldet" }, "/terminal")).toBeNull();
     expect(zielFuer({ art: "ohne_betrieb" }, "/terminal")).toBeNull();
     expect(

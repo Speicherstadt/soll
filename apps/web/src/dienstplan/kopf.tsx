@@ -19,7 +19,7 @@ import { Feld } from "./felder.tsx";
 import { tagLang, zeitraumText } from "./text.ts";
 import type { Standort, Woche } from "./typen.ts";
 
-/** Whether the week shows a draft, which publishing makes visible to the people (S-503) */
+/** Whether the week shows a draft, which publishing makes visible to the people */
 export const hatEntwurf = (woche: Woche | null): boolean =>
   woche?.schichten.some((s) => s.veroeffentlichtAm === null) ?? false;
 
@@ -44,7 +44,7 @@ type PlanKopfProps = {
   standorte: readonly Standort[];
   standortId: string;
   planer: boolean;
-  /** the owner keeps the data of a person the rules need (S-502) */
+  /** the owner keeps the data of a person the rules need */
   inhaber: boolean;
   onAnsicht: (ansicht: PlanAnsicht) => void;
   onSchritt: (schritt: -1 | 1) => void;

@@ -29,7 +29,7 @@ export type PlanBetrieb = {
 };
 
 /**
- * What the rules need of the person, and nothing more (docs/plan.md, "Daten zur Person"): the birth
+ * What the rules need of the person, and nothing more: the birth
  * date for the JArbSchG, Wechselschicht for § 2 Abs. 5 Nr. 1 ArbZG, Arbeit auf Abruf for § 12 TzBfG
  * and the spans of the Mutterschutz, without saying whether pregnant or breastfeeding
  */
@@ -90,7 +90,7 @@ const betroffeneSchichten = (befund: Befund, tagVon: ReadonlyMap<string, Tag>): 
   return [...tagVon].filter(([, tag]) => tag >= von && tag <= bis).map(([schichtId]) => schichtId);
 };
 
-/** Every rule of Phase 2 that reads planned shifts, on one person's days (BAULISTE.md, S-502) */
+/** Every rule of Phase 2 that reads planned shifts, on one person's days */
 const alleRegeln = (
   pruefung: PlanPruefung,
   tage: readonly PruefTag[],
@@ -150,7 +150,7 @@ const alleRegeln = (
 };
 
 /**
- * The findings of one person's plan (S-502): the rules of Phase 2 that read shifts, on the days
+ * The findings of one person's plan: the rules of Phase 2 that read shifts, on the days
  * worked before today and the days planned from today on, as if the plan were worked up to the last
  * minute of its last day. Only findings that concern a planned shift are returned, each with the
  * shifts of the days it names; a finding about the past alone belongs to the record of times, not

@@ -4,7 +4,7 @@ import { gehen, kommen, pause, um, weiter } from "../arbeitstag/testhilfen.ts";
 import { aktuellerTag, type Tagesstand, tagesstand } from "./tagesstand.ts";
 
 /*
- * The running day on Heute (BAULISTE.md S-304): the state, the minutes so far and the next finding.
+ * The running day on Heute: the state, the minutes so far and the next finding.
  * Wall-clock times carry their offset; 20.11.2026 is in winter time (+01:00).
  */
 const am = (zeit: string) => um(`2026-11-20T${zeit}+01:00`);

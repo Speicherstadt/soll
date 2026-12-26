@@ -1,6 +1,6 @@
 /**
- * The move from other tools (S-701): preview, dry run and takeover of an import, the original file
- * in the content-addressed store, the list of imports; the fetch from Clockodo's API (S-703)
+ * The move from other tools: preview, dry run and takeover of an import, the original file
+ * in the content-addressed store, the list of imports; the fetch from Clockodo's API
  */
 
 export { type Dateispeicher, dateispeicher } from "@speicherstadt/gobd-kern/dateispeicher";

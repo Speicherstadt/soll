@@ -20,7 +20,7 @@ const kannTeilen = () =>
 
 /**
  * Hands the PDF to another app of the device (mail, messenger) for the customer: no public link, the
- * file goes from the device (docs/plan.md, "Stundennachweis an den Kunden")
+ * file goes from the device
  */
 const teilen = async (nachweis: NachweisKopf): Promise<boolean> => {
   try {

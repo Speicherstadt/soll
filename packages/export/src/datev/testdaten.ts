@@ -8,8 +8,9 @@ import {
 import type { LohnAufzeichnung, Lohnmodell } from "./lohnmonat.ts";
 
 /*
- * Test data of S-308: Weber Haustechnik and Café Elbblick in Hamburg (CLAUDE.md, "Test data"). A
- * shift is written with its UTC offset, so every case says which side of a DST change it is on.
+ * Test data of the DATEV export: Weber Haustechnik and Café Elbblick in Hamburg (CLAUDE.md, "Test
+ * data"). A shift is written with its UTC offset, so every case says which side of a DST change it
+ * is on.
  */
 
 export const HAMBURG = { land: "HH" } as const;

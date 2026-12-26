@@ -10,7 +10,7 @@ import {
 } from "./zeitraum.ts";
 
 /**
- * Three months of Café Elbblick (BAULISTE.md S-909): Lea plans each week on the Thursday before and
+ * Three months of Café Elbblick: Lea plans each week on the Thursday before and
  * publishes it, everyone stamps at the terminal by the counter with their PIN. Monday is the day
  * off. On purpose: an evening event leaves Tom 9.5 hours of rest before his early shift (§ 5 ArbZG,
  * R-05), and the late shift on the last Saturday of October runs over the change to winter time.

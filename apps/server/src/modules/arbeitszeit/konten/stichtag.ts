@@ -7,7 +7,7 @@ import type { Startsaldo } from "../monatsinhalt.ts";
 import { type AnpassungZeile, anpassungenVon } from "./lesen.ts";
 
 /*
- * The balances on a cut-off date (S-708, docs/regeln.md R-34): the start balance of the overtime
+ * The balances on a cut-off date (docs/regeln.md R-34): the start balance of the overtime
  * and the leave open on the first day of a month, by hand or from an import. A start lies in a month
  * not closed for the person and after none that is, so the content of its month carries it when
  * that month is closed and the person's Prüfwert covers it.

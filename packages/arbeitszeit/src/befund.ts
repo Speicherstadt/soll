@@ -4,7 +4,7 @@ import type { Tag } from "./kalender/tag.ts";
 export type Schwere = "hinweis" | "verstoss";
 
 /**
- * A finding of a rule (BAULISTE.md, Phase 2): its rule, its norm in German in every language, its
+ * A finding of a rule (Phase 2): its rule, its norm in German in every language, its
  * severity and the days it concerns. Each rule names its own kinds in `art`.
  */
 export type Befund<Art extends string = string> = {

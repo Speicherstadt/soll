@@ -15,7 +15,7 @@ export const ART: Record<Anpassungsart, () => string> = {
   urlaub_stichtag: () => m.konten_art_urlaub_stichtag(),
 };
 
-/** A start on a cut-off date counts from the first day of its month (S-708) */
+/** A start on a cut-off date counts from the first day of its month */
 const amStichtag = (a: Anpassung): boolean =>
   (a.art === "startsaldo" || a.art === "urlaub_stichtag") && a.monat !== null;
 
@@ -60,7 +60,7 @@ const TEXT: Record<VerfallBefund["art"], (werte: TopfWerte) => string> = {
 /**
  * The leave of each year and where it stands, from the server's findings (R-23): expired, the part
  * a notice lets expire next, the part no notice names with the notice still due (a warning) or
- * missing. A notice makes expire only what it named (review S-708), so one year may have two lines.
+ * missing. A notice makes expire only what it named (review), so one year may have two lines.
  */
 export const befundZeilen = (
   befunde: readonly VerfallBefund[],

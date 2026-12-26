@@ -11,10 +11,10 @@ import {
   schritt,
 } from "./dienstplan-tausch-testhilfen.ts";
 
-/* Who hears of a swap, and the calendars of both persons (S-504) */
+/* Who hears of a swap, and the calendars of both persons */
 
 describe("the messages of a swap", () => {
-  it("tell each step through S-503's delivery with the tag of the shift, never whoever acts", async () => {
+  it("tell each step through the delivery of the published plan with the tag of the shift, never whoever acts", async () => {
     const c = await elbblickZumTauschMitBoten();
     await c.abonnieren(c.tom, "tom");
     await c.abonnieren(c.yusuf, "yusuf", "en");

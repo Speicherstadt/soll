@@ -5,7 +5,7 @@ import { csvLesen } from "./csv.ts";
 import { datenAus } from "./eintraege.ts";
 
 /*
- * Toggl Track and Clockify (BAULISTE.md S-707): reads either a Detailed report CSV or the JSONL
+ * Toggl Track and Clockify: reads either a Detailed report CSV or the JSONL
  * file of an API fetch into the same flat entries and then into Soll's common model.
  */
 

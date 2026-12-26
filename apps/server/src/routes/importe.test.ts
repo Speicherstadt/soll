@@ -13,7 +13,7 @@ import {
 } from "./importe-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
-describe("an import from another tool (S-701)", () => {
+describe("an import from another tool", () => {
   it("previews the file: records, lines it cannot read, proposals and findings", async () => {
     const { weber, sandra } = await weberZumUmzug();
     const vorschau = await json(await vorschauVon(weber));

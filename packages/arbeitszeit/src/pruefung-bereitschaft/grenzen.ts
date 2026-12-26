@@ -21,7 +21,7 @@ export type BereitschaftGrenzen = {
 };
 
 /**
- * The limits per rule version (docs/plan.md, Entscheidungen, "Regeln"). Text of §§ 5, 7 ArbZG on
+ * The limits per rule version. Text of §§ 5, 7 ArbZG on
  * gesetze-im-internet.de/arbzg/, as of 20.11.2026.
  */
 export const BEREITSCHAFT_GRENZEN: Readonly<Record<string, BereitschaftGrenzen>> = {

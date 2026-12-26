@@ -79,7 +79,7 @@ export const HinweisDialog = (props: {
 
 /**
  * The changes the owner makes here; the leave brought in before Soll by year (`urlaub_start`) stays
- * readable and in the API, the app offers the leave on a cut-off date instead (S-708)
+ * readable and in the API, the app offers the leave on a cut-off date instead
  */
 const ARTEN: readonly Anpassungsart[] = [
   "startsaldo",
@@ -175,7 +175,7 @@ const AnpassungFelder = (props: { id: string; k: Konten }) => {
   );
 };
 
-/** A change of the accounts by hand, with a reason the person sees (docs/plan.md, "Konten") */
+/** A change of the accounts by hand, with a reason the person sees */
 export const AnpassungDialog = (props: {
   k: Konten;
   onSchliessen: () => void;

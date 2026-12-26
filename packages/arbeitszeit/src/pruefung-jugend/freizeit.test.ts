@@ -67,7 +67,8 @@ describe("R-18: tägliche Freizeit", () => {
   });
 
   it("am selben Tag: Mo 0:00 – 4:00, Mo 14:00 – 19:00 (10:00) – „Freizeit 10:00“", () => {
-    // two shifts 10 hours apart are two working days by the 9 hours of S-201, measured as in R-05
+    // two shifts 10 hours apart are two working days by the 9 hours of `arbeitstag/`, measured as
+    // in R-05
     const stempel = [
       ...schicht("2026-11-16T00:00+01:00", "2026-11-16T04:00+01:00"),
       ...schicht("2026-11-16T14:00+01:00", "2026-11-16T19:00+01:00"),

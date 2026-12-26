@@ -5,7 +5,7 @@ import { tage } from "./testhilfen.ts";
 import { type BenannterHinweis, type UrlaubskontoEingaben, urlaubskonto } from "./verfall.ts";
 
 /*
- * Review S-708 round 3 (tdd-review): property tests for R-23 expiry (ablauf.ts). Leave taken in
+ * Review round 3 (tdd-review): property tests for R-23 expiry (ablauf.ts). Leave taken in
  * advance against the next year is a separate finding on main and gets its own pull request.
  */
 
@@ -150,7 +150,7 @@ describe("review r3: invariants over random inputs", () => {
     expect(fehler.slice(0, 5)).toEqual([]);
   });
 
-  it("with notices as verfallHinweis gives them, named == every-notice-names-all (S-402)", () => {
+  it("with notices as verfallHinweis gives them, named == every-notice-names-all", () => {
     const fehler: string[] = [];
     for (let seed = 1; seed <= 1500; seed++) {
       const e = zufall(seed);

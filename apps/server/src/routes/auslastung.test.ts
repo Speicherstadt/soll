@@ -11,7 +11,7 @@ import {
   um,
 } from "./auslastung-testhilfen.ts";
 
-describe("the utilisation per team (S-604)", () => {
+describe("the utilisation per team", () => {
   it("sums stamped against booked time of the team for owner and planner", async () => {
     const { server, weber } = await novemberBeiWeber();
     const anna = await server.eingeladen(weber, "planer", "anna");
@@ -61,7 +61,7 @@ describe("the utilisation per team (S-604)", () => {
   });
 });
 
-describe("the utilisation per person (S-604, § 87 Abs. 1 Nr. 6 BetrVG)", () => {
+describe("the utilisation per person (§ 87 Abs. 1 Nr. 6 BetrVG)", () => {
   it("is off until the owner switches it on, and the server refuses its numbers until then", async () => {
     const { weber, sandra } = await novemberBeiWeber();
     for (const [person, pfad] of [

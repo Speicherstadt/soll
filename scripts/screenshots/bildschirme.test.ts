@@ -39,7 +39,7 @@ const verwiesen = (): Set<string> => {
   );
 };
 
-describe("the screens of the screenshots (S-908)", () => {
+describe("the screens of the screenshots", () => {
   it("has unique names in lowercase", () => {
     const namen = BILDSCHIRME.map((b) => b.name);
     expect(new Set(namen).size).toBe(namen.length);

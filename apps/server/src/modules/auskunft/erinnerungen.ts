@@ -4,7 +4,7 @@ import { erinnerungen, erinnerungseinstellungen, pushAbos } from "../../db/schem
 import { iso } from "./zeit.ts";
 
 /*
- * The person's reminders (S-307): which they want, which went out, and the devices that receive
+ * The person's reminders: which they want, which went out, and the devices that receive
  * them. A device's subscription (endpoint and keys) stays out: whoever holds it can write to the
  * device, so it is a secret (CLAUDE.md), and the person has it on the device already.
  */

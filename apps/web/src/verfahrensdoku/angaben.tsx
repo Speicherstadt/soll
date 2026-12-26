@@ -122,7 +122,7 @@ const EigeneAbschnitte = (props: {
 );
 
 /**
- * The statements only the business can make (S-902), saved at once through PUT; the document above
+ * The statements only the business can make, saved at once through PUT; the document above
  * loads again with them. The form keeps what is typed: each field takes its saved value once.
  */
 export const AngabenFormular = (props: { angaben: Angaben }) => {

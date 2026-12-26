@@ -1,6 +1,6 @@
 /**
  * Rules, holidays, target and actual time, accounts and surcharges: pure functions without a database
- * (docs/regeln.md, BAULISTE.md).
+ * (docs/regeln.md).
  */
 
 export * from "./abwesenheit/index.ts";

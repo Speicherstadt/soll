@@ -4,7 +4,7 @@ import { IMP, weberZumUmzug } from "./importe-testhilfen.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 
 /*
- * Review S-704, round 3. Soll cuts shifts by two rules (packages/arbeitszeit/src/arbeitstag/
+ * Review, round 3. Soll cuts shifts by two rules (packages/arbeitszeit/src/arbeitstag/
  * schichten.ts, `beginntSchicht`): a gap of 9 h or more, OR 24 h or more since the shift began
  * (LAENGSTE_SCHICHT, § 3 ArbZG: the Werktag counts from its beginning). The import's `schichtenVon`
  * uses only the first, so a chain of spans with short rests (8 h, a shortened rest, § 5 ArbZG) is
@@ -80,7 +80,7 @@ const aufbau = async () => {
 
 const SPAET = "a1b2c3d4-0000-4000-8000-000000000703";
 
-describe("review S-704 r3: the import cuts shifts as Soll does", () => {
+describe("review r3: the import cuts shifts as Soll does", () => {
   it("control: taken in two runs, Soll keeps the late shift of 1.10. out of closed September", async () => {
     const t = await aufbau();
     t.daten.attendancePeriods.push(...KETTE.slice(0, 2));

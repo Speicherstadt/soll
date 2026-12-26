@@ -6,7 +6,7 @@ import type { Lohnarten, Lohnmonat, Postenart } from "./posten.ts";
 import { windows1252 } from "./zeichensatz.ts";
 
 /*
- * The DATEV payroll export of a month (S-308): the closed months of a business with its mapping
+ * The DATEV payroll export of a month: the closed months of a business with its mapping
  * become one file for LODAS or for Lohn und Gehalt, or the list of what is "nicht hinterlegt".
  */
 
@@ -53,7 +53,7 @@ export type DatevExportEingabe = {
   einstellungen: DatevEinstellungen;
   /** the closed months of the persons, as `lohnmonat` takes them */
   monate: readonly LohnmonatEingabe[];
-  /** persons whose month is not closed: their numbers could still change (S-306) */
+  /** persons whose month is not closed: their numbers could still change */
   offen: readonly string[];
 };
 

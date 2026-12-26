@@ -1,7 +1,7 @@
 import { integer, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 /*
- * The tables of the link to Haben (BAULISTE.md S-606; re-exported by ../schema.ts): where a
+ * The tables of the link to Haben (re-exported by ../schema.ts): where a
  * business reaches its Haben and with which API token, and what Soll handed over to it. The token
  * is a secret: encrypted with SOLL_SECRET_KEY (CLAUDE.md, "Secrets"), never shown again.
  */

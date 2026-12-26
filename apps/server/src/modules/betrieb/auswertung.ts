@@ -3,7 +3,7 @@ import { type Kontext, schreiben } from "../audit/index.ts";
 import { type Betrieb, betriebLesen, modulAktiv } from "./index.ts";
 
 /**
- * Since when the business shows the utilisation per person (S-604), as every member reads it: only
+ * Since when the business shows the utilisation per person, as every member reads it: only
  * while the modules Projektzeit, where the utilisation lives, and Arbeitszeit, which it is counted
  * against, are on. Without Arbeitszeit everyone sees their own numbers only (#146).
  */

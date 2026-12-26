@@ -18,13 +18,13 @@ import { planSollFuerTage } from "./sollquellen.ts";
 import { modellabschnitte } from "./zuordnungen.ts";
 
 /*
- * What the Soll of a person's days needs from the database (S-208, S-306, S-401): the place of the
+ * What the Soll of a person's days needs from the database: the place of the
  * holidays, the employment and the models.
  */
 
 /**
  * The holidays of a person come from the business's first site, else from its Land; a site per
- * person follows with the shift plan (docs/plan.md, "Feiertage im Monatsabschluss")
+ * person follows with the shift plan
  */
 export const standortVon = (db: Db, betriebId: string): Standort | null => {
   const [erster] = standorteLesen(db, betriebId);

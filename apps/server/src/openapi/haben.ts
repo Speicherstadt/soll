@@ -2,7 +2,7 @@ import * as haben from "../routes/haben.ts";
 import type { Operation } from "./dokument.ts";
 import { unter } from "./module.ts";
 
-/** The link to Haben (S-606): access, contacts and the transfer of bookings as Leistungen */
+/** The link to Haben: access, contacts and the transfer of bookings as Leistungen */
 export const HABEN: readonly Operation[] = unter("/api/v1/projektzeit/haben", "Projektzeit", [
   {
     methode: "get",

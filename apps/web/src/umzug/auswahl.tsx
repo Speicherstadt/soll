@@ -2,7 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 
-/* The rows of the mapping: a value of the file and what it becomes in Soll (S-701) */
+/* The rows of the mapping: a value of the file and what it becomes in Soll */
 
 export type Option = { wert: string; name: string };
 

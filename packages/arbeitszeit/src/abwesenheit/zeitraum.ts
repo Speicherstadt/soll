@@ -2,7 +2,7 @@ import { plusTage, type Tag } from "../kalender/tag.ts";
 import type { Abwesenheit, Abwesenheitsart } from "../soll/typen.ts";
 
 /**
- * An absence as it is entered (S-401): a span of days, both included, whose first and last day may
+ * An absence as it is entered: a span of days, both included, whose first and last day may
  * be half; an open end (`bis` null) for a sickness whose end is not known yet. Sickness keeps only
  * whether a certificate is there, Kind krank a short id of the child (Art. 5, 9 DSGVO).
  */

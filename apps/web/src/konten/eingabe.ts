@@ -1,5 +1,5 @@
 /*
- * What the owner types into a change of an account (S-402): hours as `h:mm` and days with halves,
+ * What the owner types into a change of an account: hours as `h:mm` and days with halves,
  * read into whole minutes and half days without floats (CLAUDE.md, "Never")
  */
 

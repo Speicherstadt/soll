@@ -2,7 +2,7 @@ import { jahrVon, type Tag } from "../kalender/tag.ts";
 import type { GenommenerUrlaub, UrlaubskontoEingaben, Urlaubstopf } from "./verfall.ts";
 
 /*
- * Taking and expiring leave in the order of days (R-23, review S-708). A notice lets expire on its
+ * Taking and expiring leave in the order of days (R-23, review). A notice lets expire on its
  * day of expiry only the leave it named that is still open: what it named less what was taken from
  * that year after it (EuGH C-684/16 Max-Planck; BAG, 19.02.2019, 9 AZR 541/15: the notice must be
  * concrete). Leave it did not name, added later by a correction, stays until a notice names it.
@@ -25,7 +25,7 @@ type Benennung = { tag: Tag; ablauf: Tag; halbtage: number };
 
 /**
  * The notices that name a pot. With named amounts, those naming its year; without, every notice
- * from the year of the pot on names all of it (S-402).
+ * from the year of the pot on names all of it.
  */
 const benennungenVon = (e: UrlaubskontoEingaben, topf: Urlaubstopf): Benennung[] => {
   if (e.benannt === undefined)
@@ -59,7 +59,7 @@ export type Ablaufstand = {
   zuletzt: Tag | null;
   /**
    * every day still to come at whose end leave of the pot expires if nothing else changes, with
-   * the half days then: the same day-by-day expiry run on to the last such day (review S-708)
+   * the half days then: the same day-by-day expiry run on to the last such day (review)
    */
   drohend: { tag: Tag; halbtage: number }[];
 };
@@ -127,7 +127,7 @@ const vorausrechnen = (lauf: Lauf): { tag: Tag; halbtage: number }[] => {
 
 /**
  * Takes one day of leave off the pots in the order of years: the oldest first, as it expires first
- * and the person keeps the most (docs/plan.md, "Verfall von Urlaub"); beyond its own year's leave it
+ * and the person keeps the most; beyond its own year's leave it
  * counts against the following years, as leave granted in advance (R-23, § 7 Abs. 3 BUrlG: only
  * leave still open can expire). Leave beyond every year Soll knows stays in its own year, below
  * zero, until the entitlement of the next year is known.

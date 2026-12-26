@@ -3,7 +3,7 @@ import weber from "./fixtures/weber-kimai.json" with { type: "json" };
 import { kimaiAbzugText, kimaiLesen } from "./index.ts";
 
 /*
- * The reader of a fetch from Kimai (BAULISTE.md S-705). The fixture holds the answers of Kimai's
+ * The reader of a fetch from Kimai. The fixture holds the answers of Kimai's
  * API as its source defines them: github.com/kimai/kimai 2.73.0, tests/API/
  * APIControllerBaseTestCase.php (UserCollection, CustomerCollection, ProjectCollection,
  * ActivityCollection, TimesheetCollection) and config/packages/jms_serializer.yaml (instants as

@@ -3,7 +3,7 @@ import { auswerten, perzentil } from "./auswertung.ts";
 
 const ok = (dauerMs: number) => ({ dauerMs, status: 201 });
 
-describe("evaluating a load test (S-904)", () => {
+describe("evaluating a load test", () => {
   it("takes the nearest rank: p95 of 1..100 is 95, p50 of four values the second", () => {
     const hundert = Array.from({ length: 100 }, (_, i) => i + 1);
     expect(perzentil(hundert, 95)).toBe(95);

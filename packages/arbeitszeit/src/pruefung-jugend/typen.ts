@@ -4,7 +4,7 @@ import type { Tag } from "../kalender/tag.ts";
 import { type JugendBranche, type JugendGrenzen, jugendGrenzenAm } from "./grenzen.ts";
 
 /*
- * Shapes and helpers of the checks of the JArbSchG on top of the working days of S-202
+ * Shapes and helpers of the checks of the JArbSchG on top of the working days of `pruefung/`
  * (pruefung/typen.ts): the same `PruefTag`, the same `Pruefergebnis`.
  */
 export {
@@ -25,7 +25,7 @@ export {
 export type JugendOptionen = {
   /** § 2 Abs. 2 JArbSchG: the rules apply on every day before the 18th birthday */
   geburtsdatum: Tag;
-  /** the place of work: its Land and regions decide the holidays (S-105) */
+  /** the place of work: its Land and regions decide the holidays */
   standort: Standort;
   /** §§ 12, 14, 16, 17: default "andere" */
   branche?: JugendBranche;
@@ -44,7 +44,7 @@ export type JugendOptionen = {
   samstag?: readonly number[];
   sonntag?: readonly number[];
   /**
-   * § 4 Abs. 4 Satz 2: the working time lost on a holiday on a Werktag, the Soll of the day (S-208);
+   * § 4 Abs. 4 Satz 2: the working time lost on a holiday on a Werktag, the Soll of the day;
    * default 8 hours on as many holidays as the five-day week leaves room for (docs/regeln.md, R-15)
    */
   feiertagsausfall?: (tag: Tag) => number;

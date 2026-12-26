@@ -1,8 +1,8 @@
 import type { Angaben } from "./angaben.ts";
 
 /*
- * What the server reads from the live state of one business for its Verfahrensdokumentation
- * (S-902). Plain data, so the document is a pure function of it and the day: the same state gives
+ * What the server reads from the live state of one business for its Verfahrensdokumentation. Plain
+ * data, so the document is a pure function of it and the day: the same state gives
  * the same Markdown and the same PDF. It holds no names or e-mail addresses of members, no tokens
  * and no personnel numbers, only counts and what the business set up.
  */
@@ -26,7 +26,7 @@ export type DokuTerminal = {
   name: string;
   gekoppelt: boolean;
   widerrufen: boolean;
-  /** The tablet holds a key for its queue without network (S-803) */
+  /** The tablet holds a key for its queue without network */
   offline: boolean;
 };
 
@@ -36,7 +36,7 @@ export type DokuStandDaten = {
   module: Module;
   standorte: { name: string; land: string; regionen: string[] }[];
   rollen: DokuRolle[];
-  /** Personal access tokens that have not expired (S-607) */
+  /** Personal access tokens that have not expired */
   apiZugaenge: number;
   kette: {
     /** "Nr. 1234 · <SHA-256>", null while the chain has no link */
@@ -48,7 +48,7 @@ export type DokuStandDaten = {
   aufbewahrung: {
     /** Closed months of persons (one per person and month) */
     abgeschlossen: number;
-    /** Months removed after their period (S-901), by years of the period */
+    /** Months removed after their period, by years of the period */
     ausgesondert: { zweiJahre: number; achtJahre: number };
   };
   terminal: {
@@ -57,13 +57,13 @@ export type DokuStandDaten = {
     ausweise: number;
     pins: number;
   };
-  /** The DATEV mapping (S-308): set up at all, consultant and client number given, counts */
+  /** The DATEV mapping: set up at all, consultant and client number given, counts */
   datev: { eingerichtet: boolean; nummern: boolean; lohnarten: number; personalnummern: number };
-  /** The address of the business's Haben (S-606), never its token; null without one */
+  /** The address of the business's Haben, never its token; null without one */
   haben: { adresse: string } | null;
-  /** The shift swap (S-504): whether a takeover holds at once when the check finds nothing */
+  /** The shift swap: whether a takeover holds at once when the check finds nothing */
   tausch: { ohneFreigabe: boolean };
-  /** Imports from other tools taken over (S-701): how many and the ids of their tools */
+  /** Imports from other tools taken over: how many and the ids of their tools */
   importe: { anzahl: number; werkzeuge: string[] };
   angaben: Angaben;
   /** Each saved change of the statements: its link in the chain and when */

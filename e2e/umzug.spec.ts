@@ -12,7 +12,7 @@ const t = (key: string, werte: Record<string, string> = {}) =>
     de[key] ?? key,
   );
 
-/** The owner's old tool: two days of work, a week of leave, a customer with an order (S-701) */
+/** The owner's old tool: two days of work, a week of leave, a customer with an order */
 const DATEI = [
   "Typ;Kennung;Person;Datum;Beginn;Ende;Pause;Bis;Art;Kunde;Name;Nummer",
   "zeit;z-1;Jonas Weber;01.09.2026;7:00;15:30;30;;;;;",
@@ -69,7 +69,7 @@ const bisZurUebernahme = async (page: Page, pruefen = false) => {
   await weiter(page);
   // Soll proposes the owner for "Jonas Weber" and leave for "Urlaub"
   await expect(page.getByLabel("Jonas Weber")).toHaveValue(/.+/);
-  // the kind of absence "Urlaub", not the column "Resturlaub" of the balances (S-708)
+  // the kind of absence "Urlaub", not the column "Resturlaub" of the balances
   await expect(page.getByLabel(/^Urlaub/)).toHaveValue("urlaub");
   if (pruefen) await axe(page);
   if (pruefen) await monatsfeldAmHandy(page);

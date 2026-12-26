@@ -14,7 +14,7 @@ import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb, sitzungNeu } from "../sitzung/sitzung.ts";
 
 /**
- * The setup assistant (BAULISTE.md S-303): the business and four questions, then, for a business with
+ * The setup assistant: the business and four questions, then, for a business with
  * employees, sites, working-time models, people and invitations. Each step saves on "Weiter", so a
  * setup left halfway goes on where the server stands.
  */

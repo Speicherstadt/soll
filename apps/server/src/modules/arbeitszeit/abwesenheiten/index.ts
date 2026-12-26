@@ -1,4 +1,4 @@
-/** Absences (S-401): part of the module working time (docs/plan.md, "Module") */
+/** Absences: part of the module working time */
 export {
   antragMelden,
   entscheidungMelden,

@@ -5,7 +5,7 @@ import { kioskSchlange } from "./dienst.ts";
 
 const TERMINAL = "0b7c2f1e-1d4f-4c7e-9a43-2c1f0e9b7d10";
 
-describe("review of S-803: the queue while the server does not answer", () => {
+describe("review: the queue while the server does not answer", () => {
   it("takes a new stamp while a send hangs on a server that does not answer", async () => {
     const paar = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
       "deriveBits",

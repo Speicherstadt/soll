@@ -18,7 +18,7 @@ const qrAusstellen = async (
   );
 
 // Each PIN set is an Argon2id hash with Bun's default cost (as in anmeldung.test.ts)
-describe("recognising a person at the terminal (S-801)", { timeout: 20_000 }, () => {
+describe("recognising a person at the terminal", { timeout: 20_000 }, () => {
   it("finds the person by the PIN alone and shows their day", async () => {
     const server = neuerServer();
     const { inhaber, mitarbeiterin } = await betriebMitTerminal(server);
@@ -163,7 +163,7 @@ describe("the QR code of a person", { timeout: 20_000 }, () => {
     expect((await erkennen(erster)).status).toBe(401);
     expect((await erkennen(zweiter)).status).toBe(200);
     const personen = await json(await inhaber.anfrage("/api/v1/terminal/personen"));
-    // the owner stamps too (S-304), without PIN or QR code so far
+    // the owner stamps too, without PIN or QR code so far
     expect(personen.personen).toEqual([
       { nutzerId: inhaber.nutzerId, name: "Inhaber Café Elbblick", pin: false, ausweis: false },
       { nutzerId: mitarbeiterin.nutzerId, name: "lea", pin: true, ausweis: true },

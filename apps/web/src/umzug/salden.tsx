@@ -7,7 +7,7 @@ import { tagKurz } from "./texte.ts";
 import type { Liste, Saldo } from "./typen.ts";
 
 /**
- * The balances on a cut-off date in the file (S-708), for the owner to compare with the old tool
+ * The balances on a cut-off date in the file, for the owner to compare with the old tool
  * before the takeover: per person the day, the overtime and the leave left
  */
 export const SaldenVorschau = (props: { salden: Liste<Saldo> }) => (

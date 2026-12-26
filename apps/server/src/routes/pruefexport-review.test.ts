@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { weber } from "./monat-testhilfen.ts";
 
-describe("Prüfexport: changes to a night shift (review of S-309)", () => {
+describe("Prüfexport: changes to a night shift (review)", () => {
   it("shows the removal of a night shift's Gehen after midnight on the day the shift began", async () => {
     const w = await weber();
     const entfernt = await w.sandra.anfrage(

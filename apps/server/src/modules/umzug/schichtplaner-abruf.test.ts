@@ -11,7 +11,7 @@ import { plandayAbrufen } from "./planday-abruf.ts";
 import type { SchichtplanerDeps } from "./schichtplaner-abruf.ts";
 
 /*
- * The fetches from the shift planners against their stand-ins (BAULISTE.md S-706), which serve
+ * The fetches from the shift planners against their stand-ins, which serve
  * the fixtures of packages/import as each tool's sources describe its API; pages of two records,
  * so paging is exercised.
  */

@@ -3,7 +3,7 @@ import { kettePruefen } from "../modules/audit/index.ts";
 import { json } from "./projektzeit-testhilfen.ts";
 import { stand, starten, stoppen, um, werkstatt } from "./stoppuhr-testhilfen.ts";
 
-describe("the stopwatch (S-602)", () => {
+describe("the stopwatch", () => {
   it("starts on the minute, runs, and stops with whole minutes through the audit chain", async () => {
     const { server, weber, sandra, projekt, montage } = await werkstatt();
     server.stelleUhr(um("07:00") + 42_000);

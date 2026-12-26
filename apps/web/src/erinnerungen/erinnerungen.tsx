@@ -26,7 +26,7 @@ type Ansicht = Daten<typeof ressourcen.erinnerungen>;
 const ERINNERUNGEN_AENDERT = [alle(PFAD)];
 
 /**
- * Reminders in the settings (S-307): this device on or off, which reminders the person wants, and
+ * Reminders in the settings: this device on or off, which reminders the person wants, and
  * for the owner the times of the business. Only for who stamps in a business with working time:
  * the server answers everyone else with 403, and the section stays away.
  */

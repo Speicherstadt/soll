@@ -10,7 +10,7 @@ export type Ruhetag = { tag: Tag; sonntag: boolean; feiertag: Feiertag | null };
 
 /**
  * The Sunday or holiday on a day at a place, null on a Werktag (every other day, Saturday included);
- * "nicht hinterlegt" when the holidays of its year are not known (S-105)
+ * "nicht hinterlegt" when the holidays of its year are not known
  */
 export const ruhetagAm = (
   tag: Tag,

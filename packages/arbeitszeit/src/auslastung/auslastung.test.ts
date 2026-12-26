@@ -281,7 +281,7 @@ describe("monatVorbei", () => {
   });
 });
 
-describe("an ended month with a shift still open (review S-604, round 2)", () => {
+describe("an ended month with a shift still open (review, round 2)", () => {
   const offen = [s("kommen", um("22:00", "2026-11-30"))];
   const buchungen = [
     {

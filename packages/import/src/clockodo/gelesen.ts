@@ -4,7 +4,7 @@ import { abwesenheitenAus } from "./abwesenheiten.ts";
 import type { Bestand } from "./bestand.ts";
 import { zeitenAus } from "./zeiten.ts";
 
-/* What a reader found in Clockodo's data as the common model of every import (BAULISTE.md S-703) */
+/* What a reader found in Clockodo's data as the common model of every import */
 
 const stammdaten = (
   bestand: Bestand,

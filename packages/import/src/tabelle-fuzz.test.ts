@@ -8,7 +8,7 @@ import { blattXml, mappe } from "./xlsx-testhilfen.ts";
 import { inZeit } from "./zeit-testhilfen.ts";
 
 /*
- * Fuzzing the reader of spreadsheets (BAULISTE.md S-702): no input makes it throw or take a second,
+ * Fuzzing the reader of spreadsheets: no input makes it throw or take a second,
  * and every line it refuses is named with its number, and with its column wherever a field is at
  * fault. Inputs: any bytes, CSV lines of valid and broken fields, real and broken ZIPs, workbooks
  * with random sheets, and the template with bytes changed.
@@ -68,7 +68,7 @@ const FELD = fc.oneof(
 
 const ZEILE = fc.array(FELD, { maxLength: 9 }).map((felder) => felder.join(";"));
 
-describe("fuzzing the spreadsheet reader (S-702)", () => {
+describe("fuzzing the spreadsheet reader", () => {
   it("any bytes", () => {
     fc.assert(
       fc.property(fc.uint8Array({ maxLength: 2000 }), (bytes) => void geprueft(bytes)),
@@ -175,7 +175,7 @@ describe("fuzzing the spreadsheet reader (S-702)", () => {
 /** The largest file the server accepts (apps/server/src/modules/umzug/datei.ts) */
 const MAX_BYTES = 5 * 1024 * 1024;
 
-describe("the spreadsheet reader stays within 1 s for any file the server accepts (S-702)", () => {
+describe("the spreadsheet reader stays within 1 s for any file the server accepts", () => {
   const KOPF = "Person;Datum;Beginn;Ende;Pause\n";
   for (const [name, text] of [
     ["a header of 5 MiB of semicolons", ";".repeat(MAX_BYTES)],

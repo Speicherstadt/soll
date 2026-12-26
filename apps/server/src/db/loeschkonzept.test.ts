@@ -4,7 +4,7 @@ import { SQLiteTable } from "drizzle-orm/sqlite-core";
 import { describe, expect, it } from "vitest";
 
 /*
- * The Löschkonzept (docs/loeschkonzept.md, S-903) names every table of the database with its
+ * The Löschkonzept (docs/loeschkonzept.md) names every table of the database with its
  * deletion class, so a new table cannot be left without a rule (DIN 66398; Art. 5 Abs. 1 lit. e,
  * Art. 17 DSGVO), as auskunft.test.ts does for the Auskunft.
  */

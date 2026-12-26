@@ -14,9 +14,9 @@ import { type AbwesenheitZeile, AKTIV, abwesenheitenIn, abwesenheitLesen } from 
 import { abwesenheitGesperrt } from "./sperre.ts";
 
 /*
- * Requests, decisions and sickness reports (S-401), each a write through the audit chain. A change
+ * Requests, decisions and sickness reports, each a write through the audit chain. A change
  * that would alter a day of a closed month is refused (`abgeschlossen`), the correction is a
- * counter-entry (S-306).
+ * counter-entry.
  */
 
 export type AbwesenheitFehler =
@@ -58,9 +58,9 @@ const fehler = (grund: AbwesenheitFehler): AbwesenheitErgebnis => ({ ok: false, 
 /**
  * Whether a new span collides with a request or absence in force of the person (§ 9 BUrlG aside).
  * An open end reaches to today only: a sickness whose end is not known does not block a day off
- * planned for later, nor that a day off is planned while one is sick (docs/plan.md,
- * "Überschneidungen"); there it gives way to it (`tageDerAbwesenheiten`), also once its end is
- * known, so the end of a sickness passes over approved days off (`weichtGenehmigten`).
+ * planned for later, nor that a day off is planned while one is sick; there it gives way to it
+ * (`tageDerAbwesenheiten`), also once its end is known, so the end of a sickness passes over
+ * approved days off (`weichtGenehmigten`).
  */
 const ueberschneidet = (
   db: Db,
@@ -132,7 +132,7 @@ const einfuegen = (
 };
 
 /**
- * A request for leave, Sonderurlaub or taking off overtime (BAULISTE.md S-401): whole days, the
+ * A request for leave, Sonderurlaub or taking off overtime: whole days, the
  * first and the last one may be half; it counts once the business approves it
  */
 export const beantragen = (
@@ -216,7 +216,7 @@ const gesundheit = (zeile: AbwesenheitZeile) => GESUNDHEIT.has(zeile.art);
 /**
  * Whether the caller may take the step on the row, and from which state. Neither the order of the
  * checks nor the answer may tell a reader who does not see sickness the kind of an absence of
- * another person (docs/plan.md, "Wer krank sieht"): the right first, then the state, the kind last.
+ * another person: the right first, then the state, the kind last.
  */
 const erlaubt = (
   zeile: AbwesenheitZeile,
@@ -293,7 +293,7 @@ const krankheitFuer = (
 
 /**
  * „Bescheinigung liegt vor“: as an eAU the business fetched, or on paper in the office; never the
- * certificate itself (docs/plan.md, "Bescheinigungen"). null takes the mark back.
+ * certificate itself. null takes the mark back.
  */
 export const bescheinigungSetzen = (
   db: Db,

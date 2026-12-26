@@ -1,4 +1,4 @@
-// The workflow of the full load test fails when the load test fails (S-904)
+// The workflow of the full load test fails when the load test fails
 import { spawnSync } from "node:child_process";
 import { chmodSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";

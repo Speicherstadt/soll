@@ -5,7 +5,7 @@ import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
 /*
- * The move from a shift planner (S-706): the owner fetches from the stand-in of Crewmeister's API
+ * The move from a shift planner: the owner fetches from the stand-in of Crewmeister's API
  * (apps/server/src/schichtplaner-ersatz-dienst.ts, built after the sources named there), maps the
  * people and the site of the shifts, runs the dry run, takes over, finds the shifts as a draft in
  * the plan, and a second fetch creates nothing. Papershift and Planday share the way from the file

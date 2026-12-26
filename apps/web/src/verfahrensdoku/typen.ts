@@ -1,7 +1,7 @@
 import type { Daten, ressourcen } from "../abfragen/schluessel.ts";
 
 /*
- * The Verfahrensdokumentation as GET /api/v1/verfahrensdoku returns it (S-902): the document made
+ * The Verfahrensdokumentation as GET /api/v1/verfahrensdoku returns it: the document made
  * from the business's state and the statements only the business can make.
  */
 

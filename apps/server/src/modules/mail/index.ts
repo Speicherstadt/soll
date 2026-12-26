@@ -59,6 +59,6 @@ export const smtpMailer = (url: string, von: string): Mailer => {
   };
 };
 
-/** Whether an address can receive mail: one invited without e-mail has a placeholder (S-106) */
+/** Whether an address can receive mail: one invited without e-mail has a placeholder */
 export const zustellbar = (adresse: string | null | undefined): adresse is string =>
   typeof adresse === "string" && adresse.includes("@") && !adresse.endsWith(".invalid");

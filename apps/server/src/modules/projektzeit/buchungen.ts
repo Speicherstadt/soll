@@ -58,7 +58,7 @@ export const buchungAnlegen = (
 
 /**
  * A booking the caller may change: of the business, the caller's own or (for owner and planner)
- * anyone's, not yet billed and in no signed Stundennachweis (S-605). Someone else's reads as unknown.
+ * anyone's, not yet billed and in no signed Stundennachweis. Someone else's reads as unknown.
  */
 export const aenderbare = (
   db: Db,

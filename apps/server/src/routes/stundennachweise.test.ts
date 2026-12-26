@@ -13,7 +13,7 @@ import {
 
 type Zeile = Record<string, unknown>;
 
-describe("GET /stundennachweise/vorschau (S-605)", () => {
+describe("GET /stundennachweise/vorschau", () => {
   it("lists the finished bookings on the order in the span, everyone's for the owner", async () => {
     const w = await baustelle();
     const antwort = await vorschau(w.weber, tageFrage(w.projekt.projektId));
@@ -81,7 +81,7 @@ describe("GET /stundennachweise/vorschau (S-605)", () => {
   });
 });
 
-describe("POST /stundennachweise (S-605)", () => {
+describe("POST /stundennachweise", () => {
   it("signs the report: number, frozen content and its SHA-256, the time from the server", async () => {
     const w = await baustelle();
     const antwort = await unterschreiben(w.weber, tageFrage(w.projekt.projektId), {
@@ -218,7 +218,7 @@ describe("POST /stundennachweise (S-605)", () => {
   });
 });
 
-describe("GET /stundennachweise (S-605)", () => {
+describe("GET /stundennachweise", () => {
   it("lists all for the owner, an employee's own for the employee", async () => {
     const w = await baustelle();
     await unterschreiben(w.sandra, tageFrage(w.projekt.projektId));

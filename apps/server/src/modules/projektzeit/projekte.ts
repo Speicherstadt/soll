@@ -102,7 +102,7 @@ export const projektAendern = (
   );
 };
 
-/** Whether a booking names the order (S-602): then it is archived, not removed */
+/** Whether a booking names the order: then it is archived, not removed */
 const gebucht = (db: Db, betriebId: string, projektId: string): boolean =>
   db
     .select({ id: projektzeiten.buchungId })

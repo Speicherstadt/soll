@@ -11,7 +11,7 @@ import {
 } from "./dienstplan-testhilfen.ts";
 import { mitToken, tokenVon } from "./zugaenge-testhilfen.ts";
 
-/* The calendar feed of a person (S-503), after RFC 5545 */
+/* The calendar feed of a person, after RFC 5545 */
 
 const KALENDER = "/api/v1/dienstplan/kalender";
 

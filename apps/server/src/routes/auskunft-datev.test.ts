@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Json, json, weber } from "./monat-testhilfen.ts";
 
-/** The person's personnel number and model surcharges (S-308) in the Auskunft (S-309) */
+/** The person's personnel number and model surcharges in the Auskunft */
 describe("GET /api/v1/auskunft with the DATEV export", () => {
   it("holds the person's personnel number and the surcharges of their model, in both copies", async () => {
     const w = await weber();

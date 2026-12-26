@@ -4,7 +4,7 @@ import { betriebAnlegen, einladungAnnehmen, senden, zweiterBrowser } from "./bet
 import { ab, betriebMitPlan, t } from "./plan.ts";
 
 /*
- * Publishing the plan and the calendar feed (S-503): the owner publishes the week, Tom sees his
+ * Publishing the plan and the calendar feed: the owner publishes the week, Tom sees his
  * shift and subscribes to his shifts as a calendar (RFC 5545) under a secret link.
  */
 

@@ -6,7 +6,7 @@ import { nachTag, type Pruefergebnis, sortiert } from "../pruefung/typen.ts";
 
 /**
  * A shift of a person who works on call (Arbeit auf Abruf, § 12 TzBfG): when its time was told
- * (`mitteilung`, the day it was published, S-503) and the daily duration the contract agrees, null
+ * (`mitteilung`, the day it was published) and the daily duration the contract agrees, null
  * when it agrees none
  */
 export type AbrufSchicht = {

@@ -4,8 +4,8 @@ import type { DokuStandDaten } from "./typen.ts";
 /*
  * The texts on immutability, after packages/gobd-kern/src/verfahrensdoku/kern.ts in firsttris/haben
  * (AGPL-3.0, same author), rewritten for Soll: Haben seals rows with triggers in PostgreSQL, Soll
- * keeps its own hash chain in code and puts the Prüfwert in the hands of the employees
- * (docs/plan.md, "Unveränderbarkeit"). They promise only what the code of Soll keeps.
+ * keeps its own hash chain in code and puts the Prüfwert in the hands of the employees. They
+ * promise only what the code of Soll keeps.
  *
  * Basis: GoBD, BMF-Schreiben vom 28.11.2019, Rz. 58 f. and 107 to 112 (immutability, logging),
  * Rz. 60 (proof of the controls), Rz. 100 and 103 (access control).

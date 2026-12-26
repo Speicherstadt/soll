@@ -19,8 +19,8 @@ export type Tageswert = MonatAnsicht["tageswerte"][number];
 
 export type Gegeneintrag = Monatsinhalt["gegeneintraege"][number];
 
-/** A start balance of the month: overtime in minutes or leave in half days, with its reason (S-708) */
+/** A start balance of the month: overtime in minutes or leave in half days, with its reason */
 export type Startsaldo = NonNullable<Monatsinhalt["startsalden"]>[number];
 
-/** Closed, and its content removed after the retention period (S-901); it stays locked */
+/** Closed, and its content removed after the retention period; it stays locked */
 export type Ausgesondert = NonNullable<MonatAnsicht["ausgesondert"]>;

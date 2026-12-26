@@ -4,7 +4,7 @@ import { elbblickMitBoten, planen, schichtVon, veroeffentlichen } from "./dienst
 /*
  * The service worker shows each push with its tag, and a notification with the same tag replaces
  * the one before (apps/web/build/service-worker.ts): messages about different shifts or weeks must
- * not share one (review of S-503)
+ * not share one (review)
  */
 
 describe("messages about two changed shifts", () => {

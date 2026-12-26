@@ -4,7 +4,7 @@ import type { GemerkterTag } from "../offline/ablage.ts";
 import type { Stempel, TagAnsicht } from "./typen.ts";
 
 /**
- * For one's own running day on Heute (S-305): the stamps still waiting in the device's queue, and
+ * For one's own running day on Heute: the stamps still waiting in the device's queue, and
  * the day as last loaded, kept on the device, so Heute opens and counts on without a network
  */
 export type Offline = {

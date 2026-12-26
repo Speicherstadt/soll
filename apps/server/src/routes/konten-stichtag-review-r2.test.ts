@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { genehmigt, weberMitAbwesenheiten } from "./abwesenheit-testhilfen.ts";
 import { anpassen, hinweis, type Json, json, konten, um } from "./konten-testhilfen.ts";
 
-/* Review S-708 round 2: named leave partly taken after the notice, then leave added (EuGH C-684/16) */
-describe("review S-708 r2", () => {
+/* Review round 2: named leave partly taken after the notice, then leave added (EuGH C-684/16) */
+describe("review r2", () => {
   it("lets expire only named leave still open: named 10, 4 taken after it, +4 by correction", async () => {
     const w = await weberMitAbwesenheiten();
     const h = await json(await hinweis(w.jonas, w.sandra, "2026-11-20"));

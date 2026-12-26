@@ -1,13 +1,13 @@
 /*
- * The items of a month that go to payroll (S-308): hours in whole minutes and amounts in whole cents
+ * The items of a month that go to payroll: hours in whole minutes and amounts in whole cents
  * (CLAUDE.md, "Never"). Which wage type (Lohnart) of the payroll program each item books to is the
- * business's choice, made with its payroll office (docs/plan.md, "Lohnarten je Betrieb").
+ * business's choice, made with its payroll office.
  */
 
 /**
  * Items counted in hours: worked hours of an hourly wage and of an hourly mini-job, the hours a
  * holiday took from an hourly wage (§ 2 Abs. 1 EntgFG, Soll's `ausfallMinuten`), the hours credited
- * for an absence (docs/konten.md, S-401) and overtime paid out of the account (S-208).
+ * for an absence (docs/konten.md) and overtime paid out of the account.
  */
 export const STUNDEN_POSTEN = [
   "stunden",
@@ -21,9 +21,10 @@ export const STUNDEN_POSTEN = [
 ] as const;
 
 /**
- * Items counted in cents: the surcharges of S-207 per kind, the part free of tax under § 3b EStG
- * apart from the taxable rest, as the tax-free part is no wage for wage tax and social insurance
- * (§ 3b EStG, § 1 Abs. 1 Satz 1 Nr. 1 SvEV) and payroll books the two to different wage types
+ * Items counted in cents: the surcharges of `zuschlaege/` per kind, the part free of tax under § 3b
+ * EStG apart from the taxable rest, as the tax-free part is no wage for wage tax and social
+ * insurance (§ 3b EStG, § 1 Abs. 1 Satz 1 Nr. 1 SvEV) and payroll books the two to different wage
+ * types
  */
 export const BETRAG_POSTEN = [
   "nacht_steuerfrei",

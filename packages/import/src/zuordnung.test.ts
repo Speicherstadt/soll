@@ -97,7 +97,7 @@ describe("proposals for the mapping", () => {
   });
 });
 
-describe("projects and activities of the times of a spreadsheet (S-702)", () => {
+describe("projects and activities of the times of a spreadsheet", () => {
   const zeit = (projekt?: string, taetigkeit?: string) => ({
     externalId: `${projekt}/${taetigkeit}`,
     zeile: 2,

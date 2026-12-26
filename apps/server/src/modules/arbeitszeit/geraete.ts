@@ -13,9 +13,9 @@ import { type Kontext, schreiben } from "../audit/index.ts";
 import { ausgesonderteMonate } from "./abschluss.ts";
 
 /**
- * The devices that stamp offline (S-305): each has a non-extractable ECDSA P-256 key pair made by
+ * The devices that stamp offline: each has a non-extractable ECDSA P-256 key pair made by
  * WebCrypto on the device; the server keeps the public key and checks every entry of the device's
- * queue against it (docs/plan.md, "Offline-Stempeln").
+ * queue against it.
  */
 
 /** A public key of P-256 as JWK; x and y are 32 bytes in base64url */
@@ -34,7 +34,7 @@ const importieren = (schluessel: OeffentlicherSchluessel): Promise<CryptoKey | n
 
 /**
  * The canonical text of a public key, or null when it is no key of P-256: one text for one key,
- * whatever else the JWK carried; also for the tablets of the terminal (S-803)
+ * whatever else the JWK carried; also for the tablets of the terminal
  */
 export const schluesselPruefen = async (
   schluessel: OeffentlicherSchluessel,
@@ -135,7 +135,7 @@ export type GeraeteLuecke = { geraetId: string; von: number; bis: number };
 /**
  * The gaps in the numbers of every device of a person. The originals count, not the versions in
  * force: an entry removed with a reason later still arrived. Numbers missing around a month removed
- * after its retention period may have gone with it, so they are no gap (S-901). A month before the
+ * after its retention period may have gone with it, so they are no gap. A month before the
  * device was registered took none of its numbers, but for a stamp waiting offline over a month's end.
  */
 export const lueckenVon = (db: Db, betriebId: string, nutzerId: string): GeraeteLuecke[] => {

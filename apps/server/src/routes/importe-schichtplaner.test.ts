@@ -9,7 +9,7 @@ import { elbblick, json } from "./dienstplan-testhilfen.ts";
 import { IMP, JETZT } from "./importe-testhilfen.ts";
 
 /*
- * The imports from Papershift, Planday and Crewmeister through the API (BAULISTE.md S-706): the
+ * The imports from Papershift, Planday and Crewmeister through the API: the
  * fetch against the stand-ins built after each tool's sources, then preview, dry run and takeover
  * of the file it became; shifts into the plan as drafts, stamps, absences; a second fetch creates
  * nothing; a closed month takes nothing; the access is in no answer, file or log.
@@ -97,7 +97,7 @@ const zaehlen = (e: E, tabelle: string, quelle: string) =>
       .get(e.mia.betriebId, quelle) as { n: number }
   ).n;
 
-describe("the import from Crewmeister (S-706)", () => {
+describe("the import from Crewmeister", () => {
   it("fetches, previews and takes shifts, stamps and absences over; a second run creates nothing", async () => {
     const e = await elbblickMitSchichtplanern();
     const datei = await abrufen(e, "crewmeister", CREWMEISTER);
@@ -156,7 +156,8 @@ describe("the import from Crewmeister (S-706)", () => {
       .get(e.mia.betriebId) as { erster_halb: number };
     expect(halb.erster_halb).toBe(1);
     expect(zaehlen(e, "stempelungen", "crewmeister")).toBe(8);
-    // Tom's Auskunft names where his shift came from (Art. 15 DSGVO; the new columns of S-706)
+    // Tom's Auskunft names where his shift came from (Art. 15 DSGVO; the new columns of the shift
+    // planner imports)
     const auskunft = await json(await e.tom.anfrage("/api/v1/auskunft"));
     expect(JSON.stringify(auskunft)).toContain('"quelle":"crewmeister","kennung":"8001"');
     const zweiter = await json(
@@ -228,7 +229,7 @@ describe("the import from Crewmeister (S-706)", () => {
   });
 });
 
-describe("the imports from Planday and Papershift (S-706)", () => {
+describe("the imports from Planday and Papershift", () => {
   it("take times, shifts and absences over the same way; a closed month takes nothing", async () => {
     const e = await elbblickMitSchichtplanern();
     const planday = await abrufen(e, "planday", PLANDAY, "2026-10-31");

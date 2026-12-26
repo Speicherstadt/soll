@@ -4,7 +4,7 @@ import { berlinerUhr } from "../uhr.ts";
 import { type Eintrag, ZEITEINTRAG } from "./bestand.ts";
 
 /*
- * Clockodo's time entries as spans of work (BAULISTE.md S-703). Clockodo keeps one entry per task;
+ * Clockodo's time entries as spans of work. Clockodo keeps one entry per task;
  * the gap between two entries is a break as the person clocked it. So the entries of a person that
  * touch or overlap become one block, each block one span with Kommen and Gehen and no break of its
  * own, and the gaps stay where they were. Begins are rounded down to the minute and ends up, so the

@@ -11,7 +11,7 @@ import type { Regeln } from "./typen.ts";
 /** A whole number from a field, or null for anything else (never a fraction: CLAUDE.md) */
 const ganz = (wert: string): number | null => (/^\d+$/.test(wert.trim()) ? Number(wert) : null);
 
-/** The times of the business, for the owner (S-307); the server checks their limits */
+/** The times of the business, for the owner; the server checks their limits */
 export const RegelnFormular = (props: { regeln: Regeln }) => {
   // the form starts from the times as loaded and then belongs to the owner's typing: plain signals,
   // read once, because a field derived from the query would be reset (and a write to it held) each

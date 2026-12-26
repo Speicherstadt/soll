@@ -1,5 +1,5 @@
 /**
- * Removal after the retention period (S-901) and absences (S-401): an absence is part of the content
+ * Removal after the retention period and absences: an absence is part of the content
  * of the months it touches, so it goes with them; one reaching into a month that is kept stays.
  */
 import { describe, expect, it } from "vitest";
@@ -35,7 +35,7 @@ describe("removing the absences of a closed month after its retention period", (
 
     const { ausgesondert } = aussondern(server.db, server.schreibDb, NEUJAHR_2029);
 
-    // eight rows of S-306 (six stamps, confirmation, closing) and the two absences
+    // eight rows of the monthly closing (six stamps, confirmation, closing) and the two absences
     expect(ausgesondert.map(({ monat, zeilen }) => ({ monat, zeilen }))).toEqual([
       { monat: "2026-10", zeilen: 10 },
     ]);

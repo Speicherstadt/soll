@@ -1,6 +1,6 @@
 /**
- * How the demo talks to Soll: through the app's own HTTP routes, as a browser or the tablet would
- * (BAULISTE.md S-909), so every write goes through auth, Zod, the modules and the audit chain.
+ * How the demo talks to Soll: through the app's own HTTP routes, as a browser or the tablet would,
+ * so every write goes through auth, Zod, the modules and the audit chain.
  */
 export type Holen = (url: string, init: RequestInit) => Promise<Response>;
 
@@ -29,7 +29,7 @@ export const browser = (holen: Holen, url: string): Anfrage => {
   };
 };
 
-/** The paired tablet: its device token, no cookie (S-801) */
+/** The paired tablet: its device token, no cookie */
 export const tablet = (holen: Holen, url: string, token: string): Anfrage =>
   senden(holen, url, { authorization: `Bearer ${token}` });
 

@@ -8,7 +8,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("a kiosk call to a server that does not answer (review of S-803, round 4)", () => {
+describe("a kiosk call to a server that does not answer (review, round 4)", () => {
   it("counts as no network after FRIST_MS, so the kiosk goes on", async () => {
     vi.useFakeTimers();
     // Wi-Fi up, the server silent: fetch stays pending

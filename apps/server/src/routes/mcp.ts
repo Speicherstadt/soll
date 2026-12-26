@@ -79,7 +79,7 @@ const abgelehnteNachricht = (
 };
 
 /**
- * The MCP server at /mcp (S-607), Streamable HTTP without sessions, backed by @speicherstadt/mcp
+ * The MCP server at /mcp, Streamable HTTP without sessions, backed by @speicherstadt/mcp
  * (MCP 2026-07-28 and earlier revisions as JSON). Only with a personal access token; a browser
  * session is not accepted here, so no other site can make a signed-in browser call it. Its tools
  * call /api/v1 with the same token.

@@ -4,11 +4,11 @@ import { instanzVon } from "./kimai-adresse.ts";
 import type { Antwort, Holen } from "./kimai-holen.ts";
 
 /*
- * The fetch from Kimai's REST API (BAULISTE.md S-705), built after Kimai's source
+ * The fetch from Kimai's REST API, built after Kimai's source
  * (github.com/kimai/kimai 2.73.0): the endpoints and filters in src/API/*Controller.php, the paging
  * headers in src/API/ViewHandler.php, the access in src/API/Authentication/. The access goes with
- * this one fetch and is kept nowhere (docs/plan.md, "API-Zugang eines Werkzeugs"); requests go one
- * after the other, and a refusal is an answer, not a retry.
+ * this one fetch and is kept nowhere; requests go one after the other, and a refusal is an answer,
+ * not a retry.
  */
 
 export type KimaiDeps = {

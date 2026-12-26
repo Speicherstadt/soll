@@ -8,7 +8,7 @@ import { messagesOf } from "./locales.ts";
 import { thema } from "./thema.ts";
 
 /*
- * Toggl Track API fetch and Clockify CSV export in solo mode (BAULISTE.md S-707):
+ * Toggl Track API fetch and Clockify CSV export in solo mode:
  * fetches Toggl from the stand-in (apps/server/src/zeiterfasser-ersatz-dienst.ts), maps Lina
  * Petersen and "ohne Tätigkeit", runs dry run and takes over, then uploads Clockify CSV and shows
  * that the second run creates nothing new; axe green in light and dark.

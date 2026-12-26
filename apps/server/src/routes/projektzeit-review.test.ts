@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { json, PZ, weberMitAuftrag } from "./projektzeit-testhilfen.ts";
 
-// Review of PR #31 (S-601)
-describe("review of S-601", () => {
+// Review of PR #31
+describe("review", () => {
   it("refuses a rate for a device, which GET /saetze/personen does not offer", async () => {
     const { server, weber } = await weberMitAuftrag();
     const tablet = await server.eingeladen(weber, "geraet", "tablet");

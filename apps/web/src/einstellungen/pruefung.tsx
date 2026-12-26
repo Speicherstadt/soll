@@ -13,7 +13,7 @@ import { Fehler } from "../rahmen/karte.tsx";
 import { aktuellerBetrieb } from "../sitzung/sitzung.ts";
 import { istInhaber } from "../sitzung/ziel.ts";
 
-/** The settings the rules read (GET and PUT /api/v1/betrieb/pruefung, S-502) */
+/** The settings the rules read (GET and PUT /api/v1/betrieb/pruefung) */
 type Einstellungen = Daten<typeof ressourcen.pruefung>;
 
 const BRANCHEN_NAMEN: Record<Branche, () => string> = {
@@ -57,7 +57,7 @@ const Auswahl = (props: {
 );
 
 /**
- * The settings of the checks (docs/plan.md, "Einstellungen zur Prüfung"): the industry of § 5 Abs. 2
+ * The settings of the checks: the industry of § 5 Abs. 2
  * ArbZG, the exception for Sundays and holidays of § 10 Abs. 1 ArbZG and the Ausgleichszeitraum of
  * § 3 ArbZG. Without a setting the law's strict default holds; only the owner changes them.
  */

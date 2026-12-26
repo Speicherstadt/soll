@@ -9,7 +9,7 @@ const zwei = async () => {
   return { ...w, mia };
 };
 
-describe("no business sees or uses another's link to Haben (S-606)", () => {
+describe("no business sees or uses another's link to Haben", () => {
   it("GET /zugang shows one's own access only", async () => {
     const w = await zwei();
     expect(await json(await w.mia.anfrage(`${HB}/zugang`))).toEqual({ zugang: null });

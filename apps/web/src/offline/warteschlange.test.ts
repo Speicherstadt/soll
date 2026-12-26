@@ -22,7 +22,7 @@ const eintrag = (nummer: number, abgelehnt: string | null = null): Eintrag => ({
 const nein = (status: number, fehler = "ungueltig") =>
   folge({ ok: false, status, fehler, koerper: { fehler } });
 
-describe("the queue as data (S-305)", () => {
+describe("the queue as data", () => {
   it("names the queue of a person in a business", () => {
     expect(kontoSchluessel({ betriebId: "elbblick", nutzerId: "tom" })).toBe("elbblick/tom");
   });

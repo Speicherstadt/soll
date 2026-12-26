@@ -8,7 +8,7 @@ import type {
 import { idText, namenNachId, objekte, type Roh, text, zeitpunkt } from "./werte.ts";
 
 /*
- * Crewmeister's API v3 answers as the records of a shift planner (BAULISTE.md S-706). Sources, as
+ * Crewmeister's API v3 answers as the records of a shift planner. Sources, as
  * crewmeister.com is not reachable: github.com/mztechnik/hacs-crewmeister (api/models.py: stamps
  * with `stampType` START_WORK, START_BREAK, CLOCK_OUT, `stampStatus` OPEN, CLOSED, INVALID,
  * `chainStartStampId`, `timestamp`; absences with `from`, `to`, `fromDayPart`, `toDayPart`,
@@ -69,7 +69,7 @@ const arbeit = (stamps: readonly Roh[]): ArbeitSatz[] => {
   return [...ketten.values()].flatMap((kette) => {
     const folge = [...kette].sort((a, b) => wann(a) - wann(b));
     // a chain not clocked out still runs, on a break too (OPEN START_BREAK is ON_BREAK in
-    // hacs-crewmeister's derive_status): refused whole, never cut at the break (review S-706)
+    // hacs-crewmeister's derive_status): refused whole, never cut at the break (review)
     if (folge.at(-1)?.stampType !== "CLOCK_OUT") return laufend(folge);
     return folge.flatMap((s, i) => {
       if (s.stampType !== "START_WORK") return [];

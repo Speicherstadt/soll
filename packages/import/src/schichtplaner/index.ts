@@ -14,7 +14,7 @@ import { type BerlinerUhr, berlinerUhr } from "../uhr.ts";
 import { type Abwesenheit, type Arbeit, abzugLesen, type Bestand, type Schicht } from "./lesen.ts";
 
 /*
- * The shift planners Papershift, Planday and Crewmeister (BAULISTE.md S-706): the file a fetch
+ * The shift planners Papershift, Planday and Crewmeister: the file a fetch
  * became (abzug.ts), read into the common model by one reader for all three. Pieces of work become
  * spans as for Clockodo, Kimai and Personio (spanne.ts); planned shifts stay instants; absences are
  * whole or half days.

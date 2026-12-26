@@ -5,7 +5,7 @@ import type { Startsaldo } from "./typen.ts";
 import { saldoText } from "./zeilen.ts";
 
 /**
- * The start balances on the first day of the month (S-708): part of the month's content, so the
+ * The start balances on the first day of the month: part of the month's content, so the
  * person confirms them with the month and the Prüfwert covers them
  */
 export const Startsalden = (props: { monat: string; salden: Startsaldo[] | undefined }) => {

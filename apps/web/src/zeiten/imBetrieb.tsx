@@ -91,7 +91,9 @@ const ZuTun = (props: { heute: Heute }) => {
         eintraege={props.heute.offen}
       />
       <Tage
-        titel={m.betrieb_todo_befunde({ anzahl: props.heute.befunde.length })}
+        titel={m.betrieb_todo_befunde({
+          anzahl: props.heute.befunde.flatMap((tag) => tag.befunde).length,
+        })}
         eintraege={props.heute.befunde}
       />
       <Show when={props.heute.antraege > 0}>

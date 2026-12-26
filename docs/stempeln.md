@@ -82,6 +82,9 @@ eine nicht gestempelte Pause wird trotzdem als Befund gemeldet ([R-04](regeln.md
 
 Inhaber und Planer sehen unter **Heute**, unter Stempeluhr und Stoppuhr, den ganzen Betrieb:
 
+![„Heute“ der Inhaberrolle: „Zu tun“ und daneben „Heute im Betrieb“ mit dem Stand jeder Person](assets/screenshots/heute-betrieb-light-desktop.png#only-light)
+![„Heute“ der Inhaberrolle: „Zu tun“ und daneben „Heute im Betrieb“ mit dem Stand jeder Person](assets/screenshots/heute-betrieb-dark-desktop.png#only-dark)
+
 - **Heute im Betrieb** nennt jede Person, die stempelt, nach Namen: eingestempelt seit, in Pause seit,
   gegangen um, abwesend (ohne die Art, die eine Krankheit verraten könnte), geplant laut
   veröffentlichtem Dienstplan, aber noch nicht da, oder nicht eingestempelt. Ein Tipp auf den Namen

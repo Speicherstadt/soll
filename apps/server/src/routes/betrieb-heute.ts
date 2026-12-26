@@ -101,7 +101,14 @@ const befundTage = (
     );
   return [...new Set(jeTag.map(({ tag }) => tag))].sort().map((tag) => ({
     tag,
-    befunde: jeTag.filter((eintrag) => eintrag.tag === tag).map(({ befund }) => befund),
+    // a finding across the turn of the month comes from both months
+    befunde: [
+      ...new Map(
+        jeTag
+          .filter((eintrag) => eintrag.tag === tag)
+          .map(({ befund }) => [JSON.stringify(befund), befund]),
+      ).values(),
+    ],
   }));
 };
 

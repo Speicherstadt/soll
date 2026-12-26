@@ -1603,5 +1603,5 @@
   "betrieb_stand_gegangen": "Gegangen um {zeit}",
   "betrieb_stand_abwesend": "Abwesend",
   "betrieb_stand_erwartet": "Geplant ab {zeit}, noch nicht da",
-  "betrieb_todo_weitere": "{anzahl} weitere zeigen"
+  "betrieb_todo_weitere": "{anzahl} weitere"
 }

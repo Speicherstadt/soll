@@ -1603,5 +1603,5 @@
   "betrieb_stand_gegangen": "Wyjście o {zeit}",
   "betrieb_stand_abwesend": "Nieobecność",
   "betrieb_stand_erwartet": "Zaplanowano od {zeit}, jeszcze nie ma",
-  "betrieb_todo_weitere": "Pokaż jeszcze {anzahl}"
+  "betrieb_todo_weitere": "Jeszcze {anzahl}"
 }

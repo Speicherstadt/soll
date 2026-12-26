@@ -33,10 +33,10 @@ export const STANDARD_HEUTE = "2026-11-25";
 export type Wer = { anmeldung: string } | "terminal" | "niemand";
 
 /**
- * A step before the picture: wait for the text of a message key of messages/de.json, or type the
- * demo's Prüfwert into the Prüfseite and check it
+ * A step before the picture: wait for the text of a message key of messages/de.json, scroll it to
+ * the top, or type the demo's Prüfwert into the Prüfseite and check it
  */
-export type Schritt = { warten: string } | "pruefwert";
+export type Schritt = { warten: string } | { zeigen: string } | "pruefwert";
 
 export type Bildschirm = {
   name: string;
@@ -56,6 +56,15 @@ const BEIDE: readonly Geraet[] = ["desktop", "phone"];
 
 export const BILDSCHIRME: readonly Bildschirm[] = [
   { name: "heute", pfad: "/", wer: SANDRA, geraete: BEIDE, titel: "nav_heute" },
+  {
+    // today in the business (#138), below stamp button and stopwatch
+    name: "heute-betrieb",
+    pfad: "/",
+    wer: JONAS,
+    geraete: BEIDE,
+    titel: "nav_heute",
+    schritte: [{ zeigen: "betrieb_todo_titel" }],
+  },
   { name: "zeiten", pfad: "/zeiten", wer: ANNA, geraete: BEIDE, titel: "nav_zeiten" },
   {
     name: "monat",

@@ -1603,5 +1603,5 @@
   "betrieb_stand_gegangen": "Пішов(-ла) о {zeit}",
   "betrieb_stand_abwesend": "Відсутній(-я)",
   "betrieb_stand_erwartet": "Заплановано з {zeit}, ще немає",
-  "betrieb_todo_weitere": "Показати ще {anzahl}"
+  "betrieb_todo_weitere": "Ще {anzahl}"
 }

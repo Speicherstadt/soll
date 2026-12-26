@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { angelegt, antrag, krank, weberMitAbwesenheiten } from "./abwesenheit-testhilfen.ts";
+import {
+  angelegt,
+  antrag,
+  genehmigt,
+  krank,
+  weberMitAbwesenheiten,
+} from "./abwesenheit-testhilfen.ts";
 import { type Json, json, nachtrag, type Person, um } from "./monat-testhilfen.ts";
 
 const PFAD = "/api/v1/arbeitszeit/heute";
@@ -192,6 +198,59 @@ describe("today in the business (#138)", () => {
     expect(heute.unbestaetigt).toEqual({ monat: "2026-10", anzahl: 1 });
     // they are not there today
     expect((heute.personen as Json[]).map((p) => p.nutzerId)).not.toContain(w.max.nutzerId);
+  });
+
+  it("names a finding across the turn of the month once", async () => {
+    const w = await weberMitAbwesenheiten();
+    w.server.stelleUhr(um("2026-11-03T09:00:00+01:00"));
+    await stempel(w.max, "kommen", "2026-10-31T16:00:00+01:00");
+    await stempel(w.max, "gehen", "2026-10-31T23:00:00+01:00");
+    await stempel(w.max, "kommen", "2026-11-01T08:30:00+01:00");
+    await stempel(w.max, "gehen", "2026-11-01T12:00:00+01:00");
+    const zeilen = ((await lesen(w.jonas)).befunde as Json[]).flatMap((tag) =>
+      (tag.befunde as Json[]).map((b) => `${tag.tag} ${b.regel} ${b.norm}`),
+    );
+    expect(zeilen).toContain("2026-11-01 R-05 § 5 Abs. 1 ArbZG");
+    expect(zeilen).toEqual([...new Set(zeilen)]);
+  });
+
+  it("keeps a finding that comes from a sickness from the planner (Art. 9 DSGVO)", async () => {
+    const w = await weberMitAbwesenheiten();
+    await genehmigt(w, w.sandra, { von: "2026-11-16", bis: "2026-11-19" });
+    w.server.stelleUhr(um("2026-11-18T09:00:00+01:00"));
+    await angelegt(krank(w.sandra, { art: "krank", bis: "2026-11-19" }));
+    w.server.stelleUhr(um("2026-11-20T09:00:00+01:00"));
+    const regeln = async (wer: Person) =>
+      ((await lesen(wer)).befunde as Json[]).flatMap((tag) =>
+        (tag.befunde as Json[]).map((b) => b.regel),
+      );
+    expect(await regeln(w.jonas)).toContain("R-24");
+    expect(await regeln(w.anna)).not.toContain("R-24");
+  });
+
+  it("shows one on approved leave as absent, not as planned and missing", async () => {
+    const w = await weberMitAbwesenheiten();
+    await w.jonas.anfrage("/api/v1/betrieb/module", {
+      method: "PATCH",
+      body: { dienstplan: true },
+    });
+    const standorte = await json(await w.jonas.anfrage("/api/v1/standorte"));
+    const standortId = (standorte.standorte as Json[])[0]?.standortId;
+    const zeiten = { beginnMinute: 8 * 60, endeMinute: 16 * 60, pauseMinuten: 30 };
+    await w.jonas.anfrage("/api/v1/dienstplan/schichten", {
+      body: {
+        standortId,
+        nutzerId: w.max.nutzerId,
+        tag: "2026-11-20",
+        ...zeiten,
+        rolle: "Montage",
+      },
+    });
+    await w.jonas.anfrage("/api/v1/dienstplan/veroeffentlichen", {
+      body: { standortId, tag: "2026-11-20" },
+    });
+    await genehmigt(w, w.max, { von: "2026-11-20", bis: "2026-11-20" });
+    expect(await stand(w, w.max)).toMatchObject({ stand: "abwesend" });
   });
 
   it("answers owner and planner, nobody else, and only about their own business", async () => {

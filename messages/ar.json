@@ -1603,5 +1603,5 @@
   "betrieb_stand_gegangen": "انصرف الساعة {zeit}",
   "betrieb_stand_abwesend": "غائب",
   "betrieb_stand_erwartet": "مقرر من {zeit}، لم يصل بعد",
-  "betrieb_todo_weitere": "عرض {anzahl} أخرى"
+  "betrieb_todo_weitere": "{anzahl} أخرى"
 }

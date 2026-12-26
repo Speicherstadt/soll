@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type Zuordnung, zuordnungAus } from "./formular.ts";
-import { dateinameAus, listeAus } from "./herunterladen.ts";
-import { personenTageText } from "./texte.ts";
+import { dateinameAus, listeAus, personenTageText } from "./herunterladen.ts";
 
 const ANSICHT: Zuordnung = {
   postenarten: ["stunden", "minijob", "sonntag_steuerfrei"],
@@ -62,8 +61,10 @@ describe("personenTageText", () => {
       { von: "2026-10-08", bis: "2026-10-09" },
       { von: "2026-10-12", bis: "2026-10-12" },
     ];
-    expect(personenTageText([{ name: "Eva", zeitraeume }])).toMatch(
-      /^Eva \(.*8\.10\. – .*9\.10\.; .*12\.10\.\)$/,
-    );
+    const liste = [
+      { name: "Eva", zeitraeume },
+      { name: "Max", zeitraeume: zeitraeume.slice(1) },
+    ];
+    expect(personenTageText(liste, (tag) => tag.slice(8))).toBe("Eva (08 – 09; 12); Max (12)");
   });
 });

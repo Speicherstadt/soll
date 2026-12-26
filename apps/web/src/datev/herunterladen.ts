@@ -4,6 +4,20 @@ import { PFAD } from "./typen.ts";
 /** A person with the days a notice is about */
 export type PersonTage = { name: string; zeitraeume: { von: string; bis: string }[] };
 
+/** Persons with their days, each day as `tagText` writes it: "Eva Müller (8.10. – 9.10.; 12.10.)" */
+export const personenTageText = (
+  liste: readonly PersonTage[],
+  tagText: (tag: string) => string,
+): string =>
+  liste
+    .map(({ name, zeitraeume }) => {
+      const tage = zeitraeume.map(({ von, bis }) =>
+        von === bis ? tagText(von) : `${tagText(von)} – ${tagText(bis)}`,
+      );
+      return `${name} (${tage.join("; ")})`;
+    })
+    .join("; ");
+
 /** What the business has to settle with the payroll office besides the file (docs/datev.md) */
 export type Hinweise = {
   ohneModell: string[];

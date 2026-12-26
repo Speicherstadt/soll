@@ -3,10 +3,11 @@ import { Button } from "@soll/ui";
 import { createSignal, createUniqueId, For, Show } from "solid-js";
 import { feld } from "../einrichtung/stil.ts";
 import { Auswahl } from "../monat/auswahl.tsx";
+import { kurzerTag } from "../monat/text.ts";
 import { m } from "../paraglide/messages.js";
 import { Fehler } from "../rahmen/karte.tsx";
-import { type Hinweise, herunterladen } from "./herunterladen.ts";
-import { fehlendText, personenTageText } from "./texte.ts";
+import { type Hinweise, herunterladen, personenTageText } from "./herunterladen.ts";
+import { fehlendText } from "./texte.ts";
 import type { Fehlend, Ziel } from "./typen.ts";
 
 /** What is "nicht hinterlegt", one line each, as the server listed it */
@@ -29,10 +30,10 @@ const HinweisListe = (props: { hinweise: Hinweise }) => {
         ? [m.datev_ohne_auszahlung({ namen: ohneAuszahlung.join(", ") })]
         : [],
       ohneAbwesenheit.length > 0
-        ? [m.datev_ohne_abwesenheit({ liste: personenTageText(ohneAbwesenheit) })]
+        ? [m.datev_ohne_abwesenheit({ liste: personenTageText(ohneAbwesenheit, kurzerTag) })]
         : [],
       krankKorrigiert.length > 0
-        ? [m.datev_krank_korrigiert({ liste: personenTageText(krankKorrigiert) })]
+        ? [m.datev_krank_korrigiert({ liste: personenTageText(krankKorrigiert, kurzerTag) })]
         : [],
     ].flat();
   };

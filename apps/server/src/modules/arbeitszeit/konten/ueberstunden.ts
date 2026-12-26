@@ -28,8 +28,7 @@ const startVon = (anpassungen: readonly AnpassungZeile[]): Monat | undefined =>
 
 /**
  * The start balance stands for everything before its month: a month before it closed only later
- * counts not (review), else the account could never
- * be computed again
+ * counts not (review), else the account could never be computed again
  */
 const abStart = <T extends Monat | Abschluss>(liste: readonly T[], start: Monat | undefined): T[] =>
   liste.filter((e) => start === undefined || (typeof e === "string" ? e : e.monat) >= start);

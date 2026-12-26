@@ -9,8 +9,8 @@ import type { GeplanteSchicht } from "./plan.ts";
 
 /*
  * Mails about absences over the mail module of the monthly closing, plain German text like the time
- * sheet. Without mail or address nothing is sent; the app
- * shows the same in its lists. Planners read a sickness only as „abwesend“ (Art. 9 DSGVO).
+ * sheet. Without mail or address nothing is sent; the app shows the same in its lists. Planners
+ * read a sickness only as „abwesend“ (Art. 9 DSGVO).
  */
 
 const ART: Record<Abwesenheitsart, string> = {

@@ -32,7 +32,7 @@ describe("lock of the terminal, second review", { timeout: 60_000 }, () => {
     const server = neuerServer();
     const { inhaber, mitarbeiterin } = await betriebMitTerminal(server);
     const kontext = { betriebId: inhaber.betriebId, akteur: inhaber.nutzerId, jetzt: JETZT };
-    // a PIN as the accounts and invitations stored it: four digits, an Argon2id hash and no keyed
+    // a PIN as Soll stored it before the terminal: four digits, an Argon2id hash and no keyed
     // hash
     const pinHash = await Bun.password.hash("4712", { algorithm: "argon2id" });
     schreiben(server.schreibDb, kontext, (s) =>

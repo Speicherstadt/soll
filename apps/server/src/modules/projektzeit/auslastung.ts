@@ -25,8 +25,7 @@ const fensterVon = (monat: Monat) => ({
 
 /**
  * The bookings of a month by their working day, each billable when it names an order and an
- * activity the business bills; of one
- * person when `nutzerId` is given
+ * activity the business bills; of one person when `nutzerId` is given
  */
 const buchungenIm = (
   db: Db,

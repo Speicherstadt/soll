@@ -1,7 +1,7 @@
 /**
  * The templates of working-time models (design/mockup/Einrichtung.dc.html): the owner takes what fits
  * and changes only what differs. A mini-job has no fixed hours here: its hours come from the plan, and
- * its limit is a yearly value that comes with the yearly values ("nicht hinterlegt" until then).
+ * its limit is a yearly value ("nicht hinterlegt" until then).
  */
 export type Vorlage = {
   id: "vollzeit" | "teilzeit" | "minijob";

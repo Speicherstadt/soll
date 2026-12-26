@@ -198,7 +198,7 @@ describe("lohnmonat: surcharges (§ 3b EStG)", () => {
   });
 });
 
-describe("lohnmonat: absences and overtime paid out (inputs of the absences and `soll/`)", () => {
+describe("lohnmonat: absences and overtime paid out", () => {
   it("books credited absences and paid-out overtime as hours of their own", () => {
     const eingabe = sandra("2026-06", [], {
       abwesenheiten: [

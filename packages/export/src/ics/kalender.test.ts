@@ -5,8 +5,8 @@ import { type IcsTermin, icsKalender } from "./kalender.ts";
 
 /*
  * The feed of the published plan after RFC 5545. The golden file is compared byte for byte (CRLF
- * stays,
- * .gitattributes): a changed file is a changed feed, look at the difference before replacing it.
+ * stays, .gitattributes): a changed file is a changed feed, look at the difference before replacing
+ * it.
  */
 
 const zeiten = (tag: string, beginn: string, ende: string) => {

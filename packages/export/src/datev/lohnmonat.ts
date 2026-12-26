@@ -27,7 +27,7 @@ import {
 /*
  * A person's closed month as payroll takes it: pure, from the records the month was closed
  * with, so the numbers cannot change after the export. Hours are counted in whole minutes and
- * rounded only in the file (zahlen.ts); surcharges come from `zuschlaege()` of `zuschlaege/` in
+ * rounded only in the file (zahlen.ts); surcharges come from `zuschlaege()` in
  * whole cents.
  */
 

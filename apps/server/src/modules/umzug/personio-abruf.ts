@@ -10,8 +10,8 @@ import type { Holen, VerbindungsFehler } from "./kimai-holen.ts";
  * the lists with their filters after persons-service-api-v2 and the v2 clients
  * PK-Consulting/n8n-nodes-personio-hr and ninjaneers-team/pysonio (pages by `_meta.links.next.href`
  * with a cursor). The address is Personio's own, never one the owner types; the credentials and the
- * token go with this one fetch and are kept nowhere.
- * Requests go one after the other, and a refusal is an answer, not a retry.
+ * token go with this one fetch and are kept nowhere. Requests go one after the other, and a refusal
+ * is an answer, not a retry.
  */
 
 /** Where Personio's API is; the tests point the server at a stand-in (SOLL_PERSONIO_API) */

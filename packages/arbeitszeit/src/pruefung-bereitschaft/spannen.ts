@@ -7,8 +7,7 @@ export const MINUTE = 60_000;
 
 /**
  * Whole minutes in the employee's favour, as `arbeitstag/` counts stamps (CLAUDE.md: never round
- * working
- * time to their disadvantage): the start is cut down, the end up
+ * working time to their disadvantage): the start is cut down, the end up
  */
 export const aufMinuten = ({ beginn, ende }: Spanne): Spanne => ({
   beginn: Math.floor(beginn / MINUTE) * MINUTE,

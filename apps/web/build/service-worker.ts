@@ -6,9 +6,8 @@ import type { Plugin } from "vite";
 /**
  * The service worker caches the whole static build, so the app opens and clocks in without a network
  * (CLAUDE.md: "the static build is cached whole by the service worker"). The API is never cached;
- * the offline queue for clocking in comes with the offline queue. A push message of the server
- * becomes a
- * notification, and a tap on it opens the page it names, only of the app's own origin.
+ * the offline queue for clocking in is in `src/offline/`. A push message of the server
+ * becomes a notification, and a tap on it opens the page it names, only of the app's own origin.
  */
 export const serviceWorkerSource = (files: readonly string[], revision = ""): string => {
   const urls = ["/", ...files.map((file) => `/${file}`)].sort();

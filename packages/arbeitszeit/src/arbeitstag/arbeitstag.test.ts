@@ -3,10 +3,10 @@ import { arbeitstage } from "./arbeitstag.ts";
 import { arten, einTag, gehen, kommen, pause, tage, um, weiter } from "./testhilfen.ts";
 
 /*
- * `arbeitstag/` and docs/regeln.md R-01 (cases taken literally), R-04 (an interruption under
+ * docs/regeln.md R-01 (cases taken literally), R-04 (an interruption under
  * 15 minutes is working time) and the Grundbegriffe "Arbeitstag" and "Schicht".
  */
-describe("`arbeitstag/`: a night shift over the DST changes", () => {
+describe("a night shift over the DST changes", () => {
   it("22:00 to 6:00 over 25.10.2026 is 9 h: the clocks go back at 3:00 (CEST to CET)", () => {
     const tag = einTag([kommen("2026-10-24T22:00+02:00"), gehen("2026-10-25T06:00+01:00")]);
     expect(tag.arbeitsMinuten).toBe(540);

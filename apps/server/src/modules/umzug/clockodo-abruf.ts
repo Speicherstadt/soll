@@ -5,8 +5,8 @@ import { type Abzug, MAX_DATENSAETZE } from "@soll/import";
  * The fetch from Clockodo's REST API, built after the public SDK `clockodo`
  * (https://github.com/peerigon/clockodo, src/clockodo.ts for the endpoints, src/lib/api.ts for the
  * headers and the paging), docs.clockodo.com being out of reach. The access goes with this one
- * fetch and is kept nowhere; requests go one after
- * the other, never in parallel, and a refusal is an answer, not a retry (rate limits).
+ * fetch and is kept nowhere; requests go one after the other, never in parallel, and a refusal is
+ * an answer, not a retry (rate limits).
  */
 
 /** Where Clockodo's API is (SDK src/consts.ts, CLOCKODO_API_BASE_URL) */

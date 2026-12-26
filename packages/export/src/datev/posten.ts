@@ -22,9 +22,9 @@ export const STUNDEN_POSTEN = [
 
 /**
  * Items counted in cents: the surcharges of `zuschlaege/` per kind, the part free of tax under § 3b
- * EStG
- * apart from the taxable rest, as the tax-free part is no wage for wage tax and social insurance
- * (§ 3b EStG, § 1 Abs. 1 Satz 1 Nr. 1 SvEV) and payroll books the two to different wage types
+ * EStG apart from the taxable rest, as the tax-free part is no wage for wage tax and social
+ * insurance (§ 3b EStG, § 1 Abs. 1 Satz 1 Nr. 1 SvEV) and payroll books the two to different wage
+ * types
  */
 export const BETRAG_POSTEN = [
   "nacht_steuerfrei",

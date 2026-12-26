@@ -135,9 +135,8 @@ const standortVon = (db: Db, betriebId: string, standortId: string): Standort | 
 
 /**
  * The findings for whoever takes over a shift, before it is approved: the rules of the plan checks
- * on
- * that person's work and plan as if the shift were theirs, with the holidays of its site. Told is the
- * shift with its approval, so the check counts today. Only the
+ * on that person's work and plan as if the shift were theirs, with the holidays of its site. Told
+ * is the shift with its approval, so the check counts today. Only the
  * findings that concern the shift; only whoever approves sees them (Art. 9 DSGVO).
  */
 export const tauschBefunde = (

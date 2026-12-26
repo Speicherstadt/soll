@@ -33,8 +33,8 @@ und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
 
 > [!NOTE]
 > Das Image liegt auf Docker Hub (`tristanteu/soll`) und unter `ghcr.io/speicherstadt/soll`, die Änderungen je Version
-> stehen beim [neuesten Release](https://github.com/Speicherstadt/soll/releases/latest). Was bis Soll 1.0
-> noch offen ist, steht in der [Roadmap](https://soll.work/roadmap.html).
+> stehen beim [neuesten Release](https://github.com/Speicherstadt/soll/releases/latest). Was als
+> Nächstes kommt, steht in der [Roadmap](https://soll.work/roadmap.html).
 
 ## Warum Soll?
 

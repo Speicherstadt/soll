@@ -10,12 +10,11 @@ import {
 
 /*
  * The tables of the module Projektzeit (re-exported by ../schema.ts): customers, orders, activities
- * and hourly
- * rates. Like every table of Soll they carry `betrieb_id` and are written only through the audit chain;
- * money in whole cents, durations in whole minutes (CLAUDE.md). What an order or a rate still names is
- * archived (`archiviert_am`) instead of removed. `extern_quelle` and `extern_id` name the row in
- * another source (Haben's contact for the transfer to Haben, a tool of an import), both or neither,
- * unique per business.
+ * and hourly rates. Like every table of Soll they carry `betrieb_id` and are written only through
+ * the audit chain; money in whole cents, durations in whole minutes (CLAUDE.md). What an order or a
+ * rate still names is archived (`archiviert_am`) instead of removed. `extern_quelle` and
+ * `extern_id` name the row in another source (Haben's contact for the transfer to Haben, a tool of
+ * an import), both or neither, unique per business.
  */
 
 /** A customer; the orders belong to one */

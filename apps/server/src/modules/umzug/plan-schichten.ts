@@ -6,9 +6,8 @@ import type { Abgelehnt, Anzahl, NeueSchicht, PlanGrund, Stand } from "./plan-ty
  * The planned shifts of a shift planner as shifts of Soll's plan: only with the
  * module Dienstplan, at the site the owner chose for them, as drafts. A shift is the plan, not a
  * record of working time, so a closed month does not refuse it (the monthly closing locks records);
- * it may not
- * overlap another shift of the same person, and a shift an earlier import took over is there
- * already, or named when the old tool has changed it since.
+ * it may not overlap another shift of the same person, and a shift an earlier import took over is
+ * there already, or named when the old tool has changed it since.
  */
 
 type Spanne = { beginn: number; ende: number };

@@ -21,9 +21,8 @@ import {
 
 /*
  * The working days with Bereitschaft: shifts cut as `arbeitstag/` cuts stamped work, nothing
- * counted
- * twice, minutes in the employee's favour, and days of `arbeitstag/` unchanged when nothing is
- * added.
+ * counted twice, minutes in the employee's favour, and days of `arbeitstag/` unchanged when nothing
+ * is added.
  */
 const alsPruefTag = (tag: Arbeitstag) => ({
   tag: tag.tag,

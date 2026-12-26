@@ -42,7 +42,7 @@ export type ArbzgGrenzen = {
 };
 
 /**
- * The limits per rule version (Entscheidungen, "Regeln"): a reform of the ArbZG adds a
+ * The limits per rule version: a reform of the ArbZG adds a
  * version with its own limits and leaves this one for the days before it. Text of §§ 3 to 5 ArbZG on
  * gesetze-im-internet.de/arbzg/, as of 20.11.2026.
  */

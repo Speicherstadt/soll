@@ -1,11 +1,11 @@
 /*
  * The file a fetch from Kimai's REST API becomes: JSON Lines, a head line and one
  * record per line, so every record has a line a finding can name (as Clockodo's in the Clockodo
- * import). It holds
- * exactly the fields Soll reads, as Kimai's API names them (github.com/kimai/kimai 2.73.0,
- * src/Entity/*.php, serializer groups of the collections): no description of a timesheet, no rates,
- * no tags, no e-mail, no comment. Records are sorted by kind and id, so the same data in Kimai gives
- * the same file and the same SHA-256, and a second fetch is recognised as the file of the first.
+ * import). It holds exactly the fields Soll reads, as Kimai's API names them
+ * (github.com/kimai/kimai 2.73.0, src/Entity/*.php, serializer groups of the collections): no
+ * description of a timesheet, no rates, no tags, no e-mail, no comment. Records are sorted by kind
+ * and id, so the same data in Kimai gives the same file and the same SHA-256, and a second fetch is
+ * recognised as the file of the first.
  */
 
 export const KIMAI_FORMAT = "soll-kimai-api";

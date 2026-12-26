@@ -126,8 +126,7 @@ export const planSollImMonat = (
 /**
  * Whether changing or publishing a shift for `nutzerId` on `tag` would alter the Soll of a month
  * already closed for that person (GoBD / the monthly closing): only when the month is closed AND
- * that day's Soll
- * comes from the published plan.
+ * that day's Soll comes from the published plan.
  */
 export const schichtGesperrt = (
   db: Db,

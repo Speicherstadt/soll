@@ -59,8 +59,8 @@ const fehler = (grund: AbwesenheitFehler): AbwesenheitErgebnis => ({ ok: false, 
  * Whether a new span collides with a request or absence in force of the person (§ 9 BUrlG aside).
  * An open end reaches to today only: a sickness whose end is not known does not block a day off
  * planned for later, nor that a day off is planned while one is sick; there it gives way to it
- * (`tageDerAbwesenheiten`), also once its end is
- * known, so the end of a sickness passes over approved days off (`weichtGenehmigten`).
+ * (`tageDerAbwesenheiten`), also once its end is known, so the end of a sickness passes over
+ * approved days off (`weichtGenehmigten`).
  */
 const ueberschneidet = (
   db: Db,

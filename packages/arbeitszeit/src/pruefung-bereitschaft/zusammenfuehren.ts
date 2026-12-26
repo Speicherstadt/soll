@@ -15,9 +15,8 @@ import type { BereitschaftsSchicht, BereitschaftsTag, Spanne } from "./typen.ts"
 /*
  * Working days rebuilt from their stretches of work with Bereitschaft and call-outs added. The shifts
  * are cut as `arbeitstag/` cuts stamped ones (Grundbegriff „Schicht“: from 9 hours off a new shift,
- * never
- * 24 hours past its start; a break under 15 minutes is working time), so a call-out or a duty that
- * follows a shift within 9 hours belongs to its working day, as stamped work would. A call-out
+ * never 24 hours past its start; a break under 15 minutes is working time), so a call-out or a duty
+ * that follows a shift within 9 hours belongs to its working day, as stamped work would. A call-out
  * never joins two pieces of other work, though: after it a new rest begins (R-12), so the next shift
  * is a working day of its own unless it follows other work within 9 hours, or the call-out within
  * less than 15 minutes (then it is one stretch of work).
@@ -129,9 +128,8 @@ type Teil = Rohstueck & { einsatz: boolean };
 
 /**
  * Whether a stretch begins a new shift. A call-out follows the rule of `arbeitstag/`
- * (`beginntSchicht`);
- * other work after call-outs measures its 9 hours from the last other work, unless it goes on from
- * the call-out within 15 minutes.
+ * (`beginntSchicht`); other work after call-outs measures its 9 hours from the last other work,
+ * unless it goes on from the call-out within 15 minutes.
  */
 const neueSchicht = (
   erstes: Teil,

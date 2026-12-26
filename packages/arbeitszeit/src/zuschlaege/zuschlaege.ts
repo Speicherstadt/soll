@@ -177,9 +177,8 @@ export const zuschlaege = (
 
 /**
  * The surcharges of working days as the wage rules of `pruefung-lohn/` take them
- * (`Lohnmonat.zuschlaege`): per
- * kind one entry for the tax-free part and one for the taxable rest, empty ones left out. Pass the
- * days of one month.
+ * (`Lohnmonat.zuschlaege`): per kind one entry for the tax-free part and one for the taxable rest,
+ * empty ones left out. Pass the days of one month.
  */
 export const alsLohnzuschlaege = (tage: readonly Zuschlagstag[]): Zuschlag[] =>
   ARTEN.flatMap((art) => {

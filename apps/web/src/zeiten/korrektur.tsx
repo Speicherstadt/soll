@@ -60,8 +60,7 @@ const senden = ({ korrektur, art, zeitpunkt, grund }: Eingabe) => {
 
 /**
  * Adding, changing or removing a stamp, always with a reason the person sees. Times are typed on a
- * Berlin clock. Closes once the server took it
- * and the day shows the change.
+ * Berlin clock. Closes once the server took it and the day shows the change.
  */
 export const KorrekturDialog = (props: { korrektur: Korrektur; onSchliessen: () => void }) => {
   const [offen, setOffen] = createSignal(true);

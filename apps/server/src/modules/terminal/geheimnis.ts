@@ -5,7 +5,7 @@ import { type AusweisSchluessel, ausweisSchluesselAus } from "./offline-schluess
 /** A device token or a QR code: 32 random bytes, base64url; only its SHA-256 is stored */
 export const zufallsToken = (): string => randomBytes(32).toString("base64url");
 
-/** SHA-256 of a random token, as the tables keep it (like the invitations of the accounts and invitations) */
+/** SHA-256 of a random token, as the tables keep it (like the invitations) */
 export const tokenHash = (token: string): string => sha256(token);
 
 /**
@@ -74,8 +74,8 @@ export const kartenKennung = (schluessel: Uint8Array, betriebId: string, uid: st
 
 /**
  * The keyed hash by which the terminal finds a person from a PIN alone: HMAC-SHA-256 over business
- * and PIN. Without the key the stored value tells nothing,
- * not even whether two businesses share a PIN.
+ * and PIN. Without the key the stored value tells nothing, not even whether two businesses share a
+ * PIN.
  */
 export const pinKennung = (schluessel: Uint8Array, betriebId: string, pin: string): string =>
   createHmac("sha256", schluessel).update(`${betriebId}\n${pin}`).digest("hex");

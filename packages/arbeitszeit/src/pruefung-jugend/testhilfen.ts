@@ -7,8 +7,7 @@ export { gehen, kommen, pause, schicht, tage, um, weiter } from "../pruefung/tes
 /*
  * Helpers for the tests of the JArbSchG. Leon, apprentice at Weber Haustechnik (SHK, Hamburg), is 17
  * throughout 2026 (CLAUDE.md, test data); single cases go through the stamps of `arbeitstag/`,
- * weeks are
- * built as working days directly.
+ * weeks are built as working days directly.
  */
 export { HAMBURG, tagAb } from "../pruefung-nacht-sonntag/testhilfen.ts";
 

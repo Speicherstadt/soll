@@ -469,7 +469,7 @@ describe("a change that moves a stamp to another day (review of PR #14)", () => 
 });
 
 describe("a change to a night shift (review of PR #14)", () => {
-  // CLAUDE.md: a working day is the day the shift starts; the corrections: every change visible to
+  // CLAUDE.md: a working day is the day the shift starts; every change visible to
   // the person
   it("shows the removal of a Gehen after midnight on the working day of the shift", async () => {
     const { jonas, sandra } = await weber();

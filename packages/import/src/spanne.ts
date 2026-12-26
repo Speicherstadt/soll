@@ -3,8 +3,7 @@ import type { ImportZeit, LeseFehler } from "./modell.ts";
 import type { BerlinerUhr } from "./uhr.ts";
 
 /*
- * Spans of work from tools that keep instants (Clockodo the Clockodo import, Kimai the Kimai
- * import, Personio the Personio import): the
+ * Spans of work from tools that keep instants (Clockodo, Kimai, Personio): the
  * pieces of a person that touch or overlap become one block, each block one span with Kommen and
  * Gehen and no break of its own; the gaps between blocks are the breaks as they were taken.
  */

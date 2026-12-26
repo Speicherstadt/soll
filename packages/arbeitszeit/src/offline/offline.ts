@@ -47,8 +47,8 @@ export const nummernLuecken = (nummern: readonly number[]): Luecke[] => {
 /**
  * The instant of an entry sent late: the device's time, moved by how far its clock is off from the
  * server's when it sends (`empfangen − gesendetAm`), so a phone that runs wrong shifts no working
- * time. The device measures only the time between stamping
- * and sending; an entry stamped after it was sent is refused.
+ * time. The device measures only the time between stamping and sending; an entry stamped after it
+ * was sent is refused.
  */
 export const offlineZeitpunkt = (angaben: {
   geraetZeitpunkt: number;

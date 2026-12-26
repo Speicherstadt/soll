@@ -1,5 +1,5 @@
 /**
- * Absences and the shift plan (the absences with the shift plan): a request shows the person's own
+ * Absences and the shift plan: a request shows the person's own
  * planned shifts
  * in its span, a sickness reports the planned shifts from today as open to whoever plans
  */
@@ -40,7 +40,7 @@ const mitPlan = async (optionen: Parameters<typeof weberMitAbwesenheiten>[0] = {
     });
     expect(antwort.status).toBe(201);
     const { schichtId } = (await json(antwort)) as { schichtId: string };
-    // publishing comes with the published plan; until then the test publishes through the audit
+    // the test publishes through the audit
     // chain
     if (!entwurf)
       schreiben(

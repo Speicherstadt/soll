@@ -73,7 +73,7 @@ export type JugendGrenzen = {
 const STUNDE = 60;
 
 /**
- * The limits per rule version (Entscheidungen, "Regeln"): a reform adds a version and
+ * The limits per rule version: a reform adds a version and
  * leaves this one for the days before it. Text of the JArbSchG on gesetze-im-internet.de/jarbschg/,
  * as of 20.11.2026.
  */

@@ -1,4 +1,4 @@
-/** Parsers for the exports of other tools and for spreadsheets, pure functions (the import and later). */
+/** Parsers for the exports of other tools and for spreadsheets, pure functions. */
 export {
   ABWESENHEITSTYPEN,
   ABZUG_ARTEN,

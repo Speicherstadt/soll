@@ -9,8 +9,8 @@ import { ganzerTag, tagVon } from "./werte.ts";
  * is named with its line, a refused one never was. Half days stay half days: an absence from the
  * second half of its first day (`starts_from.type` SECOND_HALF) has a half first day, one until the
  * first half of its last day (`ends_at.type` FIRST_HALF) a half last day (n8n-nodes-personio-hr,
- * AbsencePeriodDescription.ts). Hours are no days.
- * Of a sickness only its type comes, never a comment (Art. 9 DSGVO).
+ * AbsencePeriodDescription.ts). Hours are no days. Of a sickness only its type comes, never a
+ * comment (Art. 9 DSGVO).
  */
 
 const GENEHMIGT = new Set([null, "APPROVED"]);

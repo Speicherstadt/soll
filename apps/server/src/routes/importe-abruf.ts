@@ -34,12 +34,10 @@ import type { Anfrage } from "./kontext.ts";
 import { koerper, ungueltig } from "./projektzeit-gemeinsam.ts";
 
 /*
- * The fetch of a tool's data over its API (the Clockodo import Clockodo, the Kimai import Kimai,
- * the Personio import Personio,
- * the shift planner imports Papershift, Planday, Crewmeister):
- * POST /api/v1/importe/abruf with the access and a period answers with the file the fetch became,
- * which the app then sends to preview, dry run and takeover like any file. The access is used for
- * this one request: it is not stored, not logged and in no answer.
+ * The fetch of a tool's data over its API (Clockodo, Kimai, Personio, Papershift,
+ * Planday, Crewmeister and others): POST /api/v1/importe/abruf with the access and a period answers
+ * with the file the fetch became, which the app then sends to preview, dry run and takeover like
+ * any file. The access is used for this one request: it is not stored, not logged and in no answer.
  */
 
 const zeitraum = { von: z.string().refine(istTag), bis: z.string().refine(istTag) };

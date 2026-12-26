@@ -211,8 +211,8 @@ const unterschrift = (s: Schreiber, nachweis: Stundennachweis, hash: string) => 
 
 /**
  * The signed Stundennachweis (Regiebericht) as a PDF with pdf-lib, A4, German like the time sheet;
- * fixed metadata, so the same content gives the same
- * file and the transfer to Haben can attach it to Haben again and again
+ * fixed metadata, so the same content gives the same file and the transfer to Haben can attach it
+ * to Haben again and again
  */
 export const stundennachweisPdf = async (
   nachweis: Stundennachweis,

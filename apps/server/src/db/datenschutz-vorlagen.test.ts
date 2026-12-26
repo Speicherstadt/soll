@@ -4,9 +4,8 @@ import { darf, RECHTE, ROLLEN } from "../auth/rollen.ts";
 
 /*
  * The templates of data protection (docs/betriebsvereinbarung.md, docs/loeschkonzept.md,
- * docs/infoblatt.md)
- * state what Soll has; these tests fail when the code grows a role or a right the pages do not name.
- * Found by the independent review.
+ * docs/infoblatt.md) state what Soll has; these tests fail when the code grows a role or a right
+ * the pages do not name. Found by the independent review.
  */
 
 const lies = (pfad: string) => readFileSync(new URL(pfad, import.meta.url), "utf8");

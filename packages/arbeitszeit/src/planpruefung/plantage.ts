@@ -84,9 +84,8 @@ const pruefSchicht = (gruppe: readonly PlanSchicht[]): PruefSchicht => {
 
 /**
  * Planned shifts of one person grouped into shifts as `arbeitstag/` groups stamps: a gap of 9 hours
- * or more
- * begins a new shift, as does a start 24 hours after the shift began; a split shift (10:00 to 14:00
- * and 17:00 to 22:00) is one shift of its first day with a Ruhepause between.
+ * or more begins a new shift, as does a start 24 hours after the shift began; a split shift (10:00
+ * to 14:00 and 17:00 to 22:00) is one shift of its first day with a Ruhepause between.
  */
 const gruppiert = (schichten: readonly PlanSchicht[]): PlanSchicht[][] => {
   const gruppen: { schichten: PlanSchicht[]; beginn: number; ende: number }[] = [];

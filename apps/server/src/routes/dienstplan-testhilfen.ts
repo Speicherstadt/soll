@@ -45,8 +45,7 @@ export type Browser = {
 
 /**
  * Café Elbblick with the push service and SMTP stood in (CLAUDE.md), for the messages of the
- * published plan: Mia
- * has an e-mail address, Tom and Lea were invited without one
+ * published plan: Mia has an e-mail address, Tom and Lea were invited without one
  */
 export const elbblickMitBoten = async () => {
   const smtp = await smtpTestServer();

@@ -234,8 +234,7 @@ export const monatBestaetigen = (
 
 /**
  * The business closes a person's month, which locks it: after a valid confirmation of the person,
- * else only with a reason. Two at once: the unique
- * index lets only the first through.
+ * else only with a reason. Two at once: the unique index lets only the first through.
  */
 export const monatAbschliessen = (
   db: Db,

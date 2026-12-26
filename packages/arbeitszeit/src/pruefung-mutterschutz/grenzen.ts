@@ -29,7 +29,7 @@ export type MutterschutzGrenzen = {
 };
 
 /**
- * The limits per rule version (Entscheidungen, "Regeln"). Text of the MuSchG on
+ * The limits per rule version. Text of the MuSchG on
  * gesetze-im-internet.de/muschg_2018/, as of 20.11.2026 (§ 3 Abs. 5 in force since 1.6.2025).
  */
 export const MUTTERSCHUTZ_GRENZEN: Readonly<Record<string, MutterschutzGrenzen>> = {

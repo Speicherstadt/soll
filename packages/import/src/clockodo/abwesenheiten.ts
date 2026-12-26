@@ -6,8 +6,8 @@ import { type Abwesenheit, BEANTRAGT, GENEHMIGT, typName } from "./bestand.ts";
  * Clockodo's absences in the common model. Only an approved one happened; a
  * reported one waits for a decision nobody will make in Clockodo any more, so the owner sees its
  * line; declined and cancelled ones never were. Soll takes whole days only: half a day or hours of
- * overtime reduction as a whole day would
- * cost the person more leave or overtime than Clockodo booked, so their line is named instead.
+ * overtime reduction as a whole day would cost the person more leave or overtime than Clockodo
+ * booked, so their line is named instead.
  */
 
 const alsAbwesenheit = (

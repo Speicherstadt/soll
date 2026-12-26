@@ -9,11 +9,10 @@ import { berlinerUhr } from "../uhr.ts";
  * One way for Toggl Track and Clockify: their CSV exports and the files of their
  * APIs become the same flat entries (person, client, project, task, begin, end), and this function
  * makes the records of the import of them. Ids do not depend on the way: customers by name,
- * projects by
- * customer and name, activities by name (both tools keep tasks per project, Soll's activities are
- * the business's), bookings by person, begin and end on the minute, so the history of an export
- * and a fetch of the last weeks recognise each other. Times become bookings of project time only,
- * no stamps.
+ * projects by customer and name, activities by name (both tools keep tasks per project, Soll's
+ * activities are the business's), bookings by person, begin and end on the minute, so the history
+ * of an export and a fetch of the last weeks recognise each other. Times become bookings of project
+ * time only, no stamps.
  */
 
 const MINUTE = 60_000;

@@ -16,9 +16,9 @@ import {
  * when Soll begins (`urlaub_start`, from that year on, counted as leave of the year before) and a
  * correction of a year (`urlaub_korrektur`), in half days; the leave open on a cut-off date
  * (`urlaub_stichtag`, the cut-off balances: for the month of that first day, in half days, the
- * leave of its year
- * included). Every one with its reason; rows are only appended, a wrong one is corrected by another.
- * A start taken over from another tool carries the import, the tool and its id there.
+ * leave of its year included). Every one with its reason; rows are only appended, a wrong one is
+ * corrected by another. A start taken over from another tool carries the import, the tool and its
+ * id there.
  */
 export const kontoAnpassungen = sqliteTable(
   "konto_anpassungen",

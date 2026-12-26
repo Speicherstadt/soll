@@ -42,8 +42,7 @@ type Schritt = (kontext: Kontext, tauschId: string) => TauschErgebnis;
 
 /**
  * Answers a step of a swap: the swap as it is now, after telling whom the step concerns (the
- * published plan's
- * delivery, before the answer)
+ * published plan's delivery, before the answer)
  */
 const antworten = async (
   c: Context<Anfrage>,

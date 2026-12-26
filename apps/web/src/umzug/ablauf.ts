@@ -14,8 +14,7 @@ import { koerperVon, letzterAbschliessbarer, spaltenwahl, zuordnungAus } from ".
 /*
  * The state of the move page and its calls: the file is sent with each call, the server
  * reads it again every time; a fetch over a tool's API becomes such a file; a change of the mapping
- * drops the dry run, so the takeover always
- * follows a dry run of the mapping it takes over with.
+ * drops the dry run, so the takeover always follows a dry run of the mapping it takes over with.
  */
 
 /** What a takeover changes: the list of imports and every resource it may have written into */

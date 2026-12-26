@@ -7,9 +7,8 @@ import type { Abruf } from "./typen.ts";
 
 /*
  * The way in over Kimai's API: the instance, the token and the period of one fetch, like
- * Clockodo's form (abruf.tsx).
- * The token lives in this form only while it is typed and is cleared once the fetch is done; Soll
- * keeps it nowhere.
+ * Clockodo's form (abruf.tsx). The token lives in this form only while it is typed and is cleared
+ * once the fetch is done; Soll keeps it nowhere.
  */
 
 export const KimaiAbrufFormular = (props: {

@@ -60,7 +60,7 @@ describe("shifts under 9 h apart across the start of a closed month", () => {
   });
 });
 
-describe("closing within 9 h after the month's last Gehen (Entscheidungen)", () => {
+describe("closing within 9 h after the month's last Gehen", () => {
   it("is refused with the time from which closing is possible, so a live Kommen is recorded", async () => {
     const w = await weber();
     // Jonas works 31 October 14:00 to 22:30

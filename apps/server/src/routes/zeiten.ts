@@ -58,8 +58,8 @@ type Person =
 
 /**
  * The person a call is about: oneself, or a member of the business who stamps, for whoever may;
- * external staff and devices do not stamp here. Whoever
- * may see all times also reads the past stamps and absences of someone who left or no longer stamps.
+ * external staff and devices do not stamp here. Whoever may see all times also reads the past
+ * stamps and absences of someone who left or no longer stamps.
  */
 export const person = (
   db: Db,

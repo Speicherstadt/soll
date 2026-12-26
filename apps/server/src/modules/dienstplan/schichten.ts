@@ -119,8 +119,8 @@ export const schichtAnlegen = (
  * Changes a shift: moving it to another day or person (drag and drop) keeps its times on the clock
  * (`verschoben` in packages/arbeitszeit), so a night shift stays 22:00 to 6:00 across a change of
  * clocks. What is not given stays. It ends the shift's open swaps. A change to a published shift is
- * published at once and is a new
- * notice (`veroeffentlicht_am`, § 12 TzBfG); a change that changes nothing writes nothing.
+ * published at once and is a new notice (`veroeffentlicht_am`, § 12 TzBfG); a change that changes
+ * nothing writes nothing.
  */
 export const schichtAendern = (
   db: Db,

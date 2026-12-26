@@ -34,7 +34,7 @@ const fenster = (tag: Tag, bedarf: Bedarf): Zeitspanne => ({
 
 /**
  * The fewest people whose shifts cover any moment of the window: a person planned twice at the same
- * time (a slip the plan checks points out) is still one person there
+ * time (a slip the plan checks point out) is still one person there
  */
 const wenigsteZugleich = (
   spannen: readonly (Zeitspanne & { nutzerId: string })[],

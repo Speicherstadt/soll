@@ -49,11 +49,10 @@ const ohneAlte = (alle: Schicht[], tage: readonly Tag[]) =>
 
 /**
  * The week of a site for whoever plans: drafts included, every member who can be planned as a row
- * (names of colleagues are what a plan shows), and the
- * coverage of the need. A night shift of the Sunday before reaches into Monday's need, and Sunday's
- * need over midnight reaches into the next Monday's shifts, so both days are read for the coverage,
- * not shown. The findings of the rules on the shifts shown. No sums per person (BetrVG § 87,
- * CLAUDE.md).
+ * (names of colleagues are what a plan shows), and the coverage of the need. A night shift of the
+ * Sunday before reaches into Monday's need, and Sunday's need over midnight reaches into the next
+ * Monday's shifts, so both days are read for the coverage, not shown. The findings of the rules on
+ * the shifts shown. No sums per person (BetrVG § 87, CLAUDE.md).
  */
 export const planerWoche = (
   db: Db,

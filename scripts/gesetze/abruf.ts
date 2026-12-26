@@ -14,7 +14,7 @@ export type Befund = {
   text: string;
 };
 
-/** What a check returns; a source that does not answer is a warning, not a finding */
+/** What a check returns; a source that does not answer is a warning; most of them are a finding */
 export type Ergebnis = { befunde: Befund[]; warnungen: string[] };
 
 export type Holen = (url: string, init?: RequestInit) => Promise<Response>;

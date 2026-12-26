@@ -82,7 +82,8 @@ Hand:
 
 - **Startsaldo**: der Stand zu Beginn eines Monats, wenn die Person mit Soll beginnt (höchstens
   einer; davor gibt es weder Abschlüsse noch Anpassungen),
-- **Auszahlung**: ausgezahlte Stunden, die abgezogen werden,
+- **Auszahlung**: ausgezahlte Stunden, die abgezogen werden; mit Minus nimmt sie eine Auszahlung
+  desselben Monats zurück,
 - **Korrektur**: mit Vorzeichen.
 
 Beispiel: Startsaldo 10:00 zum 1.10.2026, Oktober +2:00, November −1:30 und 5:00 ausgezahlt ergibt

@@ -10,10 +10,9 @@ import type { Befund } from "./abruf.ts";
 import { DOKU } from "./normen.ts";
 
 export const LABEL = "gesetzeswaechter";
-export const TITEL = "Gesetzeswächter: Normen oder Jahreswerte nachziehen";
+export const TITEL = "Gesetzeswächter: Normen und Jahreswerte prüfen";
 const LABEL_FARBE = "c5def5";
-const LABEL_BESCHREIBUNG =
-  "Eine Norm hat sich geändert oder ein Jahreswert fehlt (Workflow „Gesetzeswächter“)";
+const LABEL_BESCHREIBUNG = "Befunde des Gesetzeswächters: Gesetze und Werte prüfen";
 
 /** A call of the GitHub API; `pfad` without the host, e.g. `/repos/Speicherstadt/soll/issues` */
 export type GitHub = (
@@ -39,9 +38,15 @@ export const issueText = (befunde: readonly Befund[]): string =>
     `Der Gesetzeswächter hat ${befunde.length} Befund(e). Was zu tun ist: ${DOKU}`,
     ...befunde.map((b) => `## ${b.titel}\n\n${b.text}`),
     "---",
-    "Geöffnet vom Workflow „Gesetzeswächter“ (`.github/workflows/gesetze.yml`). Erledigt: schließen; besteht ein Befund beim nächsten Lauf noch, öffnet er ein neues Issue. Das Label „gesetzeswaechter“ bitte lassen, daran findet der Workflow sein Issue.",
+    "Geöffnet vom Workflow „Gesetzeswächter“ (`.github/workflows/gesetze.yml`). Schließen, wenn kein Befund mehr besteht, sonst öffnet der nächste Lauf ein neues Issue. Das Label „gesetzeswaechter“ bitte lassen, daran findet der Workflow sein Issue.",
     `<!-- gesetzeswaechter:${inhaltHash(befunde)} -->`,
   ].join("\n\n");
+
+/** The findings an issue lists that a run no longer has */
+const weggefallen = (text: string, befunde: readonly Befund[]): string[] =>
+  [...text.matchAll(/^## (.+)$/gm)]
+    .flatMap(([, titel]) => titel ?? [])
+    .filter((titel) => !befunde.some((b) => b.titel === titel));
 
 /** What happens, given the open issues with the label */
 export function plane(befunde: readonly Befund[], offen: readonly Issue[]): Aktion {
@@ -70,14 +75,27 @@ async function sicherstelleLabel(gh: GitHub, repo: string): Promise<void> {
   erwarte(await gh("POST", `/repos/${repo}/labels`, label), "Label anlegen");
 }
 
-async function ausfuehren(gh: GitHub, repo: string, aktion: Aktion, befunde: readonly Befund[]) {
+async function ausfuehren(
+  gh: GitHub,
+  repo: string,
+  aktion: Aktion,
+  befunde: readonly Befund[],
+  offen: readonly Issue[],
+) {
   if (aktion.art === "anlegen") {
     const issue = { title: TITEL, body: issueText(befunde), labels: [LABEL] };
     erwarte(await gh("POST", `/repos/${repo}/issues`, issue), "Issue anlegen");
   }
   if (aktion.art !== "aktualisieren") return;
   const liste = befunde.map((b) => `- ${b.titel}`).join("\n");
-  const kommentar = { body: `Die Befunde haben sich geändert, jetzt:\n\n${liste}` };
+  // a run that did not reach the norms must not make an open change of a law disappear
+  const bisher = offen.find((i) => i.number === aktion.nummer)?.body ?? "";
+  const weg = weggefallen(bisher, befunde).map((titel) => `- ${titel}`);
+  const rest =
+    weg.length > 0
+      ? `\n\nNicht mehr dabei, weil erledigt oder in diesem Lauf nicht prüfbar:\n\n${weg.join("\n")}`
+      : "";
+  const kommentar = { body: `Die Befunde haben sich geändert, jetzt:\n\n${liste}${rest}` };
   erwarte(
     await gh("POST", `/repos/${repo}/issues/${aktion.nummer}/comments`, kommentar),
     "Kommentar anlegen",
@@ -99,7 +117,7 @@ export async function issueAbgleichen(
     "Issues lesen",
   ) as Issue[];
   const aktion = plane(befunde, offen);
-  await ausfuehren(gh, repo, aktion, befunde);
+  await ausfuehren(gh, repo, aktion, befunde, offen);
   return aktion;
 }
 

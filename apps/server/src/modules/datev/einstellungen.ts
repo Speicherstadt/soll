@@ -2,7 +2,7 @@ import type { DatevEinstellungen, Lohnarten } from "@soll/export";
 import { eq } from "drizzle-orm";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
 import { datevEinstellungen, datevPersonalnummern } from "../../db/schema.ts";
-import { hatAbschluss } from "../arbeitszeit/index.ts";
+import { nochAbzurechnen } from "../arbeitszeit/index.ts";
 import { type Kontext, type Schreiber, schreiben } from "../audit/index.ts";
 import { mitgliedschaftVon } from "../mitglieder/index.ts";
 
@@ -79,7 +79,7 @@ const nummernSchreiben = (
 
 /**
  * Sets the mapping of the business. A personnel number goes only to a member of the business, or to
- * someone who left with a closed month still to pay, and only once: two people with one number
+ * someone who left with a closed month or overtime paid out, and only once: two people with one number
  * would be paid as one.
  */
 export const einstellungenSetzen = (
@@ -90,8 +90,9 @@ export const einstellungenSetzen = (
 ): SetzenErgebnis => {
   const { betriebId } = kontext;
   const vorher = einstellungenLesen(db, betriebId);
+  const gegangen = new Set(nochAbzurechnen(db, betriebId));
   for (const nutzerId of Object.keys(neu.personalnummern))
-    if (!mitgliedschaftVon(db, betriebId, nutzerId) && !hatAbschluss(db, betriebId, nutzerId))
+    if (!mitgliedschaftVon(db, betriebId, nutzerId) && !gegangen.has(nutzerId))
       return { ok: false, grund: "unbekannt" };
   const danach = nachher(vorher.personalnummern, neu.personalnummern);
   // payroll reads the number as a number: 7 and 07 are one person to it

@@ -1,10 +1,10 @@
-import { istMonat, tagInBerlin } from "@soll/arbeitszeit";
+import { istMonat, plusTage, type Tag, tagInBerlin } from "@soll/arbeitszeit";
 import { DATEV_FORMAT, type Fehlend, POSTENARTEN } from "@soll/export";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { istBeschaeftigt, rollenVon } from "../auth/rollen.ts";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
-import { mitAbschluss } from "../modules/arbeitszeit/index.ts";
+import { nochAbzurechnen } from "../modules/arbeitszeit/index.ts";
 import { datevDatei, einstellungenLesen, einstellungenSetzen } from "../modules/datev/index.ts";
 import { mitgliederAm, namenVon } from "../modules/mitglieder/index.ts";
 import { type Anfrage, recht } from "./kontext.ts";
@@ -39,7 +39,7 @@ export const exportSchema = z
 
 /**
  * Who may be on the payroll: the owner and who works for the business, no device or external, and
- * whoever left with a closed month, which payroll still needs their number for
+ * whoever left with a closed month or overtime paid out, which payroll still needs their number for
  */
 const personenVon = (
   db: Db,
@@ -49,7 +49,7 @@ const personenVon = (
 ) => {
   const mitglieder = mitgliederAm(db, betriebId, tagInBerlin(jetzt));
   const dabei = new Set(mitglieder.map((m) => m.nutzerId));
-  const gegangen = mitAbschluss(db, betriebId).filter((id) => !dabei.has(id));
+  const gegangen = nochAbzurechnen(db, betriebId).filter((id) => !dabei.has(id));
   const namen = namenVon(db, gegangen);
   return [
     ...mitglieder
@@ -79,14 +79,44 @@ const mitNamen = (db: Db, fehlend: readonly Fehlend[]) => {
   return fehlend.map((f) => ("nutzerId" in f ? { ...f, name: namen.get(f.nutzerId) ?? "" } : f));
 };
 
-/** Header of a file: who has records in the month but no model, as percent-encoded JSON */
-const OHNE_MODELL = "x-soll-ohne-modell";
-const ohneModellKopf = (db: Db, ids: readonly string[]): Record<string, string> => {
-  if (ids.length === 0) return {};
+/** Sorted days as periods without a gap */
+const zeitraeumeAus = (tage: readonly Tag[]): { von: Tag; bis: Tag }[] =>
+  tage
+    .filter((tag) => !tage.includes(plusTage(tag, -1)))
+    .map((von) => ({
+      von,
+      bis: tage.find((tag) => tag >= von && !tage.includes(plusTage(tag, 1))) ?? von,
+    }));
+
+/**
+ * Headers of a file, as percent-encoded JSON: the names of who has records in the month but no model
+ * of whose payout is not in it; the names with the days, as periods to keep the header short, whose
+ * absences are not in it and whose hours on a day of sickness were corrected
+ */
+const hinweisKoepfe = (db: Db, h: Omit<ReturnType<typeof datevDatei>, "ergebnis">) => {
+  const ids = [
+    ...h.ohneModell,
+    ...h.ohneAuszahlung,
+    ...h.ohneAbwesenheit,
+    ...h.krankKorrigiert,
+  ].map((a) => (typeof a === "string" ? a : a.nutzerId));
   const namen = namenVon(db, ids);
-  return {
-    [OHNE_MODELL]: encodeURIComponent(JSON.stringify(ids.map((id) => namen.get(id) ?? ""))),
-  };
+  const name = (id: string) => namen.get(id) ?? "";
+  const mitZeitraeumen = (p: { nutzerId: string; tage: Tag[] }) => ({
+    name: name(p.nutzerId),
+    zeitraeume: zeitraeumeAus(p.tage),
+  });
+  const koepfe: [string, unknown[]][] = [
+    ["x-soll-ohne-modell", h.ohneModell.map(name)],
+    ["x-soll-ohne-auszahlung", h.ohneAuszahlung.map(name)],
+    ["x-soll-ohne-abwesenheit", h.ohneAbwesenheit.map(mitZeitraeumen)],
+    ["x-soll-krank-korrigiert", h.krankKorrigiert.map(mitZeitraeumen)],
+  ];
+  return Object.fromEntries(
+    koepfe
+      .filter(([, liste]) => liste.length > 0)
+      .map(([kopf, liste]) => [kopf, encodeURIComponent(JSON.stringify(liste))]),
+  );
 };
 
 const kontextVon = (c: Context<Anfrage>, jetzt: () => number) => ({
@@ -116,7 +146,7 @@ export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       const { monat, ziel } = eingabe.data;
       const heute = tagInBerlin(jetzt());
-      const { ergebnis, ohneModell } = datevDatei(db, c.get("betriebId"), monat, ziel, heute);
+      const { ergebnis, ...hinweise } = datevDatei(db, c.get("betriebId"), monat, ziel, heute);
       if (!ergebnis.ok)
         return c.json({ fehler: "nicht_hinterlegt", fehlend: mitNamen(db, ergebnis.fehlend) }, 409);
       const { dateiname, bytes } = ergebnis.datei;
@@ -124,7 +154,7 @@ export const datevRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) =
         headers: {
           "content-type": "text/plain; charset=windows-1252",
           "content-disposition": `attachment; filename="${dateiname}"`,
-          ...ohneModellKopf(db, ohneModell),
+          ...hinweisKoepfe(db, hinweise),
         },
       });
     });

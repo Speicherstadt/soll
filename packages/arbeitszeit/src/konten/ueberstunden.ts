@@ -6,7 +6,7 @@ export type Abschluss = { monat: Monat; sollMinuten: number; istMinuten: number 
 /**
  * A change of the account by hand, the only thing stored (`konto_anpassungen`): the balance at the
  * start of a month when Soll begins (`startsaldo`, signed),
- * overtime paid out (`auszahlung`, taken off), or a correction (`korrektur`, signed)
+ * overtime paid out (`auszahlung`, taken off; a negative one takes a payout of the month back), or a correction (`korrektur`, signed)
  */
 export type KontoAnpassung = {
   monat: Monat;
@@ -37,11 +37,19 @@ export type KontoErgebnis =
   | { ok: true; wert: Ueberstundenkonto }
   | { ok: false; grund: "ungueltig" };
 
+const auszahlungenGueltig = (anpassungen: readonly KontoAnpassung[]): boolean => {
+  const auszahlungen = anpassungen.filter((a) => a.art === "auszahlung");
+  return auszahlungen.every(
+    ({ monat }) =>
+      auszahlungen.filter((a) => a.monat === monat).reduce((summe, a) => summe + a.minuten, 0) >= 0,
+  );
+};
+
 const ganz = (zahl: number): boolean => Number.isSafeInteger(zahl);
 
 /**
  * Whole minutes, real months, one closing per month, one start balance with nothing before it, and a
- * payout that takes minutes off (a positive number)
+ * month whose payouts are not below zero: one can take back what was paid out in it, not more
  */
 const gueltig = (abschluesse: readonly Abschluss[], anpassungen: readonly KontoAnpassung[]) => {
   const start = anpassungen.filter((anpassung) => anpassung.art === "startsaldo");
@@ -50,7 +58,7 @@ const gueltig = (abschluesse: readonly Abschluss[], anpassungen: readonly KontoA
     abschluesse.every((a) => istMonat(a.monat) && ganz(a.sollMinuten) && ganz(a.istMinuten)) &&
     new Set(abschluesse.map((a) => a.monat)).size === abschluesse.length &&
     anpassungen.every((a) => istMonat(a.monat) && ganz(a.minuten)) &&
-    anpassungen.every((a) => a.art !== "auszahlung" || a.minuten > 0) &&
+    auszahlungenGueltig(anpassungen) &&
     start.length <= 1 &&
     [...abschluesse, ...anpassungen].every((eintrag) => eintrag.monat >= ab)
   );

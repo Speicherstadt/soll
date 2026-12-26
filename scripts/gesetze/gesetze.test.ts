@@ -29,15 +29,16 @@ const lauf = (heute: string, normen: Norm[], antworten = {}) =>
   );
 
 describe("a run of the Gesetzeswächter", () => {
-  it("on the first run with no state finds nothing, so no issue is opened, and reports the hashes", async () => {
+  it("reports a norm without a hash as a finding, as no change of it would be seen, and its hash", async () => {
     const { ergebnis, stand } = await lauf("2026-11-21", [norm("arbzg-3", "3")], {
       [`${GII}/arbzg/__3.html`]: seite,
     });
-    expect(ergebnis).toEqual({ befunde: [], warnungen: [] });
+    expect(ergebnis.warnungen).toEqual([]);
+    expect(ergebnis.befunde.map((b) => b.titel)).toEqual(["Normen ohne Stand"]);
+    expect(ergebnis.befunde[0]?.text).toContain("§ 3 ArbZG");
     const text = bericht("2026-11-21", ergebnis, stand);
     expect(text).toContain("## Noch kein Stand");
     expect(text).toContain(`§ 3 ArbZG: \`${stand[0]?.sha256}\``);
-    expect(text).toContain("Keine Befunde");
   });
 
   it("brings changed norms and missing yearly values together", async () => {
@@ -59,11 +60,33 @@ describe("a run of the Gesetzeswächter", () => {
     expect(text).toContain("milov6");
   });
 
+  it("reports that it is blind when most norms do not answer, the same way every week", async () => {
+    const HASH = "0".repeat(64);
+    const vier = ["3", "4", "5", "6"].map((p) => norm(`arbzg-${p}`, p, HASH));
+    const ohne = (...stumm: string[]) =>
+      Object.fromEntries(
+        ["3", "4", "5", "6"].map((p) => [
+          `${GII}/arbzg/__${p}.html`,
+          stumm.includes(p) ? antwort(503) : seite,
+        ]),
+      );
+    const befund = async (...stumm: string[]) =>
+      (await lauf("2026-11-21", vier, ohne(...stumm))).ergebnis.befunde.find(
+        (b) => b.schluessel === "normen-nicht-erreicht",
+      );
+    expect(await befund("3", "4")).toBeUndefined();
+    expect(await befund("3", "4", "5")).toBeDefined();
+    expect(await befund("3", "4", "5", "6")).toEqual(await befund("3", "4", "5"));
+  });
+
   it("names in the report a norm that could not be fetched yet and has no state", async () => {
     const { ergebnis, stand } = await lauf("2026-11-21", [norm("arbzg-4", "4")], {
       [`${GII}/arbzg/__4.html`]: antwort(503),
     });
-    expect(ergebnis.befunde).toEqual([]);
+    expect(ergebnis.befunde.map((b) => b.titel)).toEqual([
+      "Die meisten Normen sind nicht erreichbar",
+      "Normen ohne Stand",
+    ]);
     const text = bericht("2026-11-21", ergebnis, stand);
     expect(text).toContain("§ 4 ArbZG: noch nicht erreicht");
     expect(text).toContain(

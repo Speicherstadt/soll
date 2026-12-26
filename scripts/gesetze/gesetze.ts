@@ -9,7 +9,8 @@
  *   bun run gesetze --schreiben         take the current hashes into normen.json
  *   bun run gesetze --issue             open or update the one issue (GITHUB_TOKEN, GITHUB_REPOSITORY)
  *
- * A source that does not answer is a warning; the run does not fail for it.
+ * A source that does not answer is a warning; the run does not fail for it. If most norms do not
+ * answer, or one has no hash yet, the watch is blind there, and that is a finding.
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import {
@@ -23,7 +24,7 @@ import { type Ergebnis, type Holen, mitWiederholung, zusammen } from "./abruf.ts
 import { githubApi, issueAbgleichen } from "./issue.ts";
 import { hoechsteMiLoV, type Jahreswerte, pruefeJahreswerte } from "./jahreswerte.ts";
 import { ladeNormen, NORMEN_DATEI, type Norm } from "./liste.ts";
-import { mitAktuellenHashes, type NormStand, pruefeNormen } from "./normen.ts";
+import { blind, mitAktuellenHashes, type NormStand, pruefeNormen } from "./normen.ts";
 import { normenDatei } from "./normendatei.ts";
 import { regelnJeNorm } from "./zitate.ts";
 
@@ -45,7 +46,8 @@ export async function pruefeAlles(
     pruefeNormen(s.normen, regelnJeNorm(s.regeln), holen),
     pruefeJahreswerte(s.heute, s.werte, s.bekannteMiLoV, holen),
   ]);
-  return { ergebnis: zusammen([normen.ergebnis, jahreswerte]), stand: normen.stand };
+  const luecken: Ergebnis = { befunde: blind(normen.stand), warnungen: [] };
+  return { ergebnis: zusammen([luecken, normen.ergebnis, jahreswerte]), stand: normen.stand };
 }
 
 const zaehle = (stand: readonly NormStand[]) => {

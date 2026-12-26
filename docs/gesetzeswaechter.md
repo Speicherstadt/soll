@@ -51,14 +51,21 @@ damit ein Hash in beiden Projekten derselbe ist.
 | `<Norm> ist nicht mehr abrufbar` | die Seite antwortet mit 404: aufgehoben, umnummeriert oder neue Adresse |
 | `<Wert> <Jahr> nicht hinterlegt` | Mindestlohn, Minijob-Grenze oder Kinderkrankentage fehlen für das laufende Jahr, ab dem 1. Oktober auch für das nächste |
 | `Neue Mindestlohnanpassungsverordnung` | gesetze-im-internet.de führt die nächste MiLoV (heute MiLoV6) |
+| `Die meisten Normen sind nicht erreichbar` | mehr als die Hälfte der Abrufe scheitert: Der Wächter sieht dann keine Änderung |
+| `Normen ohne Stand` | eine Norm hat keinen Hash in `normen.json`, etwa weil sie neu aufgenommen ist |
 
 Der 1. Oktober lässt Zeit: Die Mindestlohnkommission beschließt bis zum 30. Juni (§ 9 MiLoG), die
 Verordnung folgt im Herbst. Bis ein Wert eingetragen ist, zeigt Soll „nicht hinterlegt“ und rechnet
 nie mit dem Wert eines anderen Jahres.
 
-Keine Befunde sind eine Seite, die nicht antwortet oder keine Einzelnorm zeigt (eine Warnung im
-Lauf), und eine Norm ohne Hash: Sie hat **noch keinen Stand**. Das gilt für jede neu aufgenommene
-Norm und für die erste Liste, die ohne Zugang zu gesetze-im-internet.de entstand.
+Kein Befund ist eine einzelne Seite, die nicht antwortet oder keine Einzelnorm zeigt: Sie steht als
+Warnung im Lauf.
+
+> [!WARNING]
+> Seit Dezember 2026 antwortet gesetze-im-internet.de dem Workflow nicht mehr. Vermutlich lässt die
+> Seite die Rechner von GitHub nicht durch, wie bei [Haben](https://github.com/Speicherstadt/haben/issues/2329).
+> Bis der Wächter die Texte auf einem anderen Weg bekommt, prüfst du sie auf einem eigenen Rechner mit
+> `bun run gesetze`.
 
 ## Das Issue
 
@@ -78,12 +85,14 @@ Kommentar und den neuen Text. Ohne Befund entsteht kein Issue. Der Workflow brau
    ergänzen.
 3. **Neue MiLoV**: Mindestlohn und Minijob-Grenze eintragen und § 1 der neuen Verordnung in
    `normen.json` aufnehmen.
-4. Das Issue schließen. Besteht ein Befund beim nächsten Lauf noch, öffnet der Workflow ein neues.
+4. **Normen nicht erreichbar**: `bun run gesetze` auf einem eigenen Rechner ausführen und dessen Befunde
+   bearbeiten.
+5. **Normen ohne Stand**: den Text lesen, mit den Regeln vergleichen und den Hash übernehmen.
+6. Das Issue schließen. Besteht ein Befund beim nächsten Lauf noch, öffnet der Workflow ein neues.
 
 Hashes übernehmen: lokal mit `bun run gesetze --schreiben`, oder aus dem Artefakt
-`gesetze-stand` des letzten Laufs, das `normen.json` mit den Hashes dieses Laufs enthält. So
-bekommt auch die erste Liste ihren Stand: das Artefakt des ersten Laufs in einem Pull Request
-übernehmen.
+`gesetze-stand` des letzten Laufs, das `normen.json` mit den Hashes dieses Laufs enthält. Der
+erste Stand stammt aus dem Lauf vom 30. November 2026; der vom 23. November ergab dieselben Hashes.
 
 ## Lokal
 

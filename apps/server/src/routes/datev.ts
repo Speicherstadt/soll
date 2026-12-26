@@ -1,4 +1,4 @@
-import { istMonat, tagInBerlin } from "@soll/arbeitszeit";
+import { istMonat, plusTage, type Tag, tagInBerlin } from "@soll/arbeitszeit";
 import { DATEV_FORMAT, type Fehlend, POSTENARTEN } from "@soll/export";
 import { type Context, Hono } from "hono";
 import { z } from "zod";
@@ -79,21 +79,38 @@ const mitNamen = (db: Db, fehlend: readonly Fehlend[]) => {
   return fehlend.map((f) => ("nutzerId" in f ? { ...f, name: namen.get(f.nutzerId) ?? "" } : f));
 };
 
+/** Sorted days as periods without a gap */
+const zeitraeumeAus = (tage: readonly Tag[]): { von: Tag; bis: Tag }[] =>
+  tage
+    .filter((tag) => !tage.includes(plusTage(tag, -1)))
+    .map((von) => ({
+      von,
+      bis: tage.find((tag) => tag >= von && !tage.includes(plusTage(tag, 1))) ?? von,
+    }));
+
 /**
  * Headers of a file, as percent-encoded JSON: the names of who has records in the month but no model
- * and of whose payout is not in it, and the names with the days whose absences are not in it
+ * of whose payout is not in it; the names with the days, as periods to keep the header short, whose
+ * absences are not in it and whose hours on a day of sickness were corrected
  */
 const hinweisKoepfe = (db: Db, h: Omit<ReturnType<typeof datevDatei>, "ergebnis">) => {
-  const ids = [...h.ohneModell, ...h.ohneAuszahlung, ...h.ohneAbwesenheit.map((a) => a.nutzerId)];
+  const ids = [
+    ...h.ohneModell,
+    ...h.ohneAuszahlung,
+    ...h.ohneAbwesenheit,
+    ...h.krankKorrigiert,
+  ].map((a) => (typeof a === "string" ? a : a.nutzerId));
   const namen = namenVon(db, ids);
   const name = (id: string) => namen.get(id) ?? "";
+  const mitZeitraeumen = (p: { nutzerId: string; tage: Tag[] }) => ({
+    name: name(p.nutzerId),
+    zeitraeume: zeitraeumeAus(p.tage),
+  });
   const koepfe: [string, unknown[]][] = [
     ["x-soll-ohne-modell", h.ohneModell.map(name)],
     ["x-soll-ohne-auszahlung", h.ohneAuszahlung.map(name)],
-    [
-      "x-soll-ohne-abwesenheit",
-      h.ohneAbwesenheit.map(({ nutzerId, tage }) => ({ name: name(nutzerId), tage })),
-    ],
+    ["x-soll-ohne-abwesenheit", h.ohneAbwesenheit.map(mitZeitraeumen)],
+    ["x-soll-krank-korrigiert", h.krankKorrigiert.map(mitZeitraeumen)],
   ];
   return Object.fromEntries(
     koepfe

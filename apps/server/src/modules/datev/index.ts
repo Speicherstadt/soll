@@ -25,7 +25,7 @@ export const datevDatei = (
   heute: Tag,
 ): { ergebnis: DatevExportErgebnis } & Pick<
   Lohndaten,
-  "ohneModell" | "ohneAuszahlung" | "ohneAbwesenheit"
+  "ohneModell" | "ohneAuszahlung" | "ohneAbwesenheit" | "krankKorrigiert"
 > => {
   const { monate, offen, ...hinweise } = lohndaten(db, betriebId, monat, heute);
   const einstellungen = einstellungenLesen(db, betriebId);

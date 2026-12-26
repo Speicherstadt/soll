@@ -24,7 +24,7 @@ const summe = (tage: readonly Tagesgutschrift[]): number =>
 const alsStunden = (tage: readonly Tagesgutschrift[]): Lohnabwesenheit[] =>
   tage.flatMap(({ tag, gutschriften: liste }) => (liste ?? []).map((g) => ({ tag, ...g })));
 
-/** Each absent day of the content with its credit, as if employed on every day of the month */
+/** Each day of the content an absence takes hours of, with its credit, as if employed on every day of the month */
 const tagesgutschriften = (
   db: Db,
   betriebId: string,
@@ -48,8 +48,9 @@ const tagesgutschriften = (
     return soll.ok ? gutschriften(soll.wert.abwesenheiten, soll.wert.sollMinuten) : null;
   };
   return tage
-    .filter((tag) => (tag.abwesenheiten ?? []).length > 0)
-    .map((tag) => ({ tag: tag.tag, gutschriften: einTag(tag) }));
+    .filter((tag) => (tag.abwesenheiten ?? []).some(({ art }) => art !== "ueberstundenabbau"))
+    .map((tag) => ({ tag: tag.tag, gutschriften: einTag(tag) }))
+    .filter((tag) => tag.gutschriften?.length !== 0);
 };
 
 /**

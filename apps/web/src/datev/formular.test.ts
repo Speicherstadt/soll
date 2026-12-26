@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Zuordnung, zuordnungAus } from "./formular.ts";
 import { dateinameAus, listeAus } from "./herunterladen.ts";
+import { personenTageText } from "./texte.ts";
 
 const ANSICHT: Zuordnung = {
   postenarten: ["stunden", "minijob", "sonntag_steuerfrei"],
@@ -52,5 +53,17 @@ describe("listeAus", () => {
   it("reads the names the server encodes, and none without the header", () => {
     expect(listeAus(encodeURIComponent('["Müller, Eva"]'))).toEqual(["Müller, Eva"]);
     expect(listeAus(null)).toEqual([]);
+  });
+});
+
+describe("personenTageText", () => {
+  it("shows days in a row as one period", () => {
+    const zeitraeume = [
+      { von: "2026-10-08", bis: "2026-10-09" },
+      { von: "2026-10-12", bis: "2026-10-12" },
+    ];
+    expect(personenTageText([{ name: "Eva", zeitraeume }])).toMatch(
+      /^Eva \(.*8\.10\. – .*9\.10\.; .*12\.10\.\)$/,
+    );
   });
 });

@@ -46,6 +46,7 @@ export type LohnAufzeichnung = {
   stempel: readonly (readonly [Stempelart, number])[];
   modellMinuten: number | null;
   planMinuten?: number;
+  abwesenheiten?: readonly { art: Abwesenheitsart; halb?: boolean }[];
 };
 
 /** An absence credited with hours (docs/konten.md); taking off overtime is paid by the account */
@@ -177,20 +178,24 @@ const feiertagsstunden = (
  * The absences with the hours payroll counts. Sickness and Kind krank are entered for whole days: who
  * falls sick at noon has worked that morning, and only the time that was lost is paid as sickness
  * (§ 3 Abs. 1, § 4 Abs. 1 EntgFG) or not paid (§ 45 Abs. 3 SGB V). So they are the Soll of the day less
- * what was worked and other absences; the account credits them in full (docs/konten.md).
+ * what was worked, other absences and overtime taken off; the account credits them in full (docs/konten.md).
  */
 const ausgefallen = (eingabe: LohnmonatEingabe, tage: readonly Arbeitstag[]): Lohnabwesenheit[] => {
   const gearbeitetAm = new Map(tage.map((tag) => [tag.tag, bezahlteMinuten(eingabe, tag)]));
-  const sollAm = new Map(eingabe.tage.map((t) => [t.tag, t.planMinuten ?? t.modellMinuten]));
+  const tagAm = new Map(eingabe.tage.map((t) => [t.tag, t]));
   const alle = eingabe.abwesenheiten ?? [];
   return alle.map((abwesenheit) => {
     const { tag, art, minuten } = abwesenheit;
-    const soll = sollAm.get(tag);
+    const aufzeichnung = tagAm.get(tag);
+    const soll = aufzeichnung?.planMinuten ?? aufzeichnung?.modellMinuten;
     if ((art !== "krank" && art !== "kind_krank") || soll == null) return abwesenheit;
     const andere = alle
       .filter((a) => a !== abwesenheit && a.tag === tag)
       .reduce((summe, a) => summe + a.minuten, 0);
-    const rest = soll - (gearbeitetAm.get(tag) ?? 0) - andere;
+    const abbau = (aufzeichnung?.abwesenheiten ?? [])
+      .filter((a) => a.art === "ueberstundenabbau")
+      .reduce((summe, a) => summe + (a.halb === true ? Math.ceil(soll / 2) : soll), 0);
+    const rest = soll - (gearbeitetAm.get(tag) ?? 0) - andere - abbau;
     return { tag, art, minuten: Math.min(minuten, Math.max(0, rest)) };
   });
 };

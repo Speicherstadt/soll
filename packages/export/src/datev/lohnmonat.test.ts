@@ -231,5 +231,13 @@ describe("lohnmonat: absences and overtime paid out", () => {
     expect(eingabe("krank", 480)).toEqual([{ art: "krank", minuten: 240 }]);
     expect(eingabe("kind_krank", 480)).toEqual([{ art: "kind_krank", minuten: 240 }]);
     expect(eingabe("urlaub", 240)).toEqual([{ art: "urlaub", minuten: 240 }]);
+    // half the day off for overtime, the other half worked: nothing was lost to sickness
+    const mitAbbau = sandra("2026-06", [vormittag], {
+      modelle: [monatsModell(320_000)],
+      abwesenheiten: [{ tag: "2026-06-03", art: "krank", minuten: 480 }],
+    });
+    const abwesenheiten = [{ art: "krank" }, { art: "ueberstundenabbau", halb: true }] as const;
+    const tage = mitAbbau.tage.map((t) => (t.tag === "2026-06-03" ? { ...t, abwesenheiten } : t));
+    expect(posten({ ...mitAbbau, tage })).toEqual([]);
   });
 });

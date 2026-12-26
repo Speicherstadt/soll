@@ -70,6 +70,10 @@ Je Person und Monat ein Posten je Art, der vorkommt; Posten mit null fallen weg.
 - **Mittags krank geworden**: Eine Krankmeldung gilt für den ganzen Tag, und das Konto schreibt ihn ganz
   gut. In der Datei steht nur, was ausgefallen ist: 4 Stunden gearbeitet und 4 Stunden krank, nicht 8.
   Sonst wäre der Vormittag bei Stundenlohn doppelt bezahlt (§ 3 Abs. 1, § 4 Abs. 1 EntgFG).
+- **Kranktag später korrigiert**: Ein Gegeneintrag ändert die Stunden in der Datei seines Monats, aber nicht
+  die Krankstunden in der alten Datei. Bei Stundenlohn kann der Tag dann zu viel oder zu wenig bezahlt
+  sein. Soll nennt Person und Tage beim Herunterladen (Kopf `X-Soll-Krank-Korrigiert`); den Ausgleich
+  klärst du mit dem Lohnbüro.
 - **Unklare Stunden**: Der abgeschlossene Monat enthält die Summe der Gutschriften, nicht die Stunden
   jedes Tages. Soll rechnet sie nach; ergeben sie die Summe nicht mehr oder fehlt an dem Tag das Modell,
   stehen die Stunden nicht in der Datei, und Soll nennt Person und Tage beim Herunterladen (Kopf
@@ -86,7 +90,8 @@ Je Person und Monat ein Posten je Art, der vorkommt; Posten mit null fallen weg.
   trägst du die Auszahlung besser für den nächsten Monat ein. Eine Korrektur des Kontos ändert die
   Datei nicht.
 - **Auszahlung vertippt**: Trage dieselben Stunden mit Minus als Auszahlung für denselben Monat ein. Soll
-  nimmt höchstens zurück, was in dem Monat ausgezahlt ist.
+  nimmt höchstens zurück, was in dem Monat ausgezahlt ist. Hat das Lohnbüro die Datei schon, gib ihm die neue oder sag ihm
+  Bescheid.
 - **Zuschläge als Betrag**: Soll rechnet sie mit dem Grundlohn und den Sätzen des
   Arbeitszeitmodells auf den Cent, getrennt in den steuerfreien Teil und den steuerpflichtigen Rest.
   Das Lohnprogramm übernimmt die Beträge mit den Lohnarten des Betriebs, statt sie aus Stunden noch
@@ -140,7 +145,7 @@ Die API dazu (Rolle Inhaber oder Lohnbüro, Modul Arbeitszeit eingeschaltet):
 | --- | --- |
 | `GET /api/v1/arbeitszeit/datev` | Zuordnung, Posten und Personen mit Personalnummer |
 | `PUT /api/v1/arbeitszeit/datev` | Zuordnung setzen; eine Personalnummer `null` entfernt sie |
-| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend`; Kopf `X-Soll-Ohne-Modell` nennt, wer ohne Modell fehlt, `X-Soll-Ohne-Auszahlung`, wessen Auszahlung nicht in der Datei steht, `X-Soll-Ohne-Abwesenheit`, wessen Abwesenheiten an welchen Tagen (`name`, `tage`) |
+| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend`; Kopf `X-Soll-Ohne-Modell` nennt, wer ohne Modell fehlt, `X-Soll-Ohne-Auszahlung`, wessen Auszahlung nicht in der Datei steht, `X-Soll-Ohne-Abwesenheit`, wessen Abwesenheiten an welchen Tagen (`name`, `zeitraeume` mit `von` und `bis`), und ebenso `X-Soll-Krank-Korrigiert` korrigierte Kranktage |
 
 ## LODAS
 

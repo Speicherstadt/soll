@@ -55,7 +55,7 @@ const mitAnna = async (lohnArt: "monat" | "stunde" = "stunde", ab = "2026-10-01"
   const kopf = async (name: string, monat = "2026-10") => {
     const antwort = await lohn.anfrage(exportPfad(monat, "lodas"));
     expect(antwort.status).toBe(200);
-    return JSON.parse(decodeURIComponent(antwort.headers.get(`x-soll-ohne-${name}`) ?? "[]"));
+    return JSON.parse(decodeURIComponent(antwort.headers.get(`x-soll-${name}`) ?? "[]"));
   };
   return { ...w, schliessen, zeilen, kopf };
 };
@@ -130,16 +130,16 @@ describe("absences in the DATEV file", { timeout: 30_000 }, () => {
 
   it("names the days when the holidays changed since and the hours no longer add up", async () => {
     const w = await mitAnna();
-    // Thu 1.10. to Fri 2.10. leave, closed with a sum that no days give now
-    await genehmigt(w.jonas, w.anna, { von: "2026-10-01", bis: "2026-10-02" });
+    // Thu 1.10. to Sun 4.10. leave, the weekend without Soll, closed with a sum that no days give now
+    await genehmigt(w.jonas, w.anna, { von: "2026-10-01", bis: "2026-10-04" });
     await w.schliessen();
     w.server.sqlite.run(
       "UPDATE monatsabschluesse SET inhalt = json_set(inhalt, '$.summen.gutschriftMinuten', 481) WHERE nutzer_id = ? AND schritt = 'abgeschlossen'",
       [w.anna.nutzerId],
     );
     expect(await w.zeilen()).toEqual([]);
-    expect(await w.kopf("abwesenheit")).toEqual([
-      { name: "anna", tage: ["2026-10-01", "2026-10-02"] },
+    expect(await w.kopf("ohne-abwesenheit")).toEqual([
+      { name: "anna", zeitraeume: [{ von: "2026-10-01", bis: "2026-10-02" }] },
     ]);
   });
 
@@ -153,15 +153,36 @@ describe("absences in the DATEV file", { timeout: 30_000 }, () => {
     expect(await w.zeilen()).toEqual(["1000;1;4,00", "1030;1;4,00"]);
   });
 
+  it("names a day of sickness whose hours are corrected later, in the file of the correction", async () => {
+    const w = await mitAnna();
+    w.server.stelleUhr(um("2026-10-12T07:00:00+02:00"));
+    await angelegt(krank(w.anna, { art: "krank", bis: "2026-10-12" }));
+    w.server.stelleUhr(JETZT);
+    await w.schliessen();
+    for (const tag of ["2026-10-12", "2026-10-13"]) {
+      const body = { nutzerId: w.anna.nutzerId, tag, minuten: 240, grund: "Vormittag vergessen" };
+      const pfad = "/api/v1/arbeitszeit/monat/gegeneintrag";
+      expect((await w.jonas.anfrage(pfad, { body })).status).toBe(201);
+    }
+    w.server.stelleUhr(um("2026-12-10T09:00:00+01:00"));
+    for (const wer of [w.anna, w.sandra]) await zu(w, wer, "2026-11");
+    expect(await w.zeilen("2026-11")).toEqual(["1000;1;8,00"]);
+    expect(await w.kopf("krank-korrigiert", "2026-11")).toEqual([
+      { name: "anna", zeitraeume: [{ von: "2026-10-12", bis: "2026-10-12" }] },
+    ]);
+  });
+
   it("names the leave a later last day makes doubtful when the month was closed without sums", async () => {
     const w = await mitSpaetemModell();
     await genehmigt(w.jonas, w.anna, { von: "2026-10-08", bis: "2026-10-08" });
     await w.schliessen();
     expect(await w.zeilen()).toEqual(["1020;1;8,00"]);
-    expect(await w.kopf("abwesenheit")).toEqual([]);
+    expect(await w.kopf("ohne-abwesenheit")).toEqual([]);
     await w.server.ausscheiden(w.jonas, w.anna.nutzerId, "2026-10-07");
     expect(await w.zeilen()).toEqual([]);
-    expect(await w.kopf("abwesenheit")).toEqual([{ name: "anna", tage: ["2026-10-08"] }]);
+    expect(await w.kopf("ohne-abwesenheit")).toEqual([
+      { name: "anna", zeitraeume: [{ von: "2026-10-08", bis: "2026-10-08" }] },
+    ]);
   });
 
   it("still comes when the last day is taken back or moved after the closing", async () => {
@@ -199,8 +220,8 @@ describe("absences in the DATEV file", { timeout: 30_000 }, () => {
     await w.schliessen();
     await w.server.ausscheiden(w.jonas, w.anna.nutzerId, "2026-10-31");
     expect(await w.zeilen()).toEqual([]);
-    expect(await w.kopf("abwesenheit")).toEqual([
-      { name: "anna", tage: ["2026-10-01", "2026-10-02"] },
+    expect(await w.kopf("ohne-abwesenheit")).toEqual([
+      { name: "anna", zeitraeume: [{ von: "2026-10-01", bis: "2026-10-02" }] },
     ]);
   });
 
@@ -234,7 +255,7 @@ describe("overtime paid out in the DATEV file", { timeout: 30_000 }, () => {
     await w.schliessen();
     await auszahlen(w, "2026-10");
     expect(await w.zeilen()).toEqual([]);
-    expect(await w.kopf("auszahlung")).toEqual(["anna"]);
+    expect(await w.kopf("ohne-auszahlung")).toEqual(["anna"]);
   });
 
   it("is in the file of a month after the last day, which nobody closes", async () => {
@@ -279,7 +300,7 @@ describe("overtime paid out in the DATEV file", { timeout: 30_000 }, () => {
     w.server.stelleUhr(um("2026-12-10T09:00:00+01:00"));
     for (const wer of [w.anna, w.sandra]) await zu(w, wer, "2026-11");
     expect(await w.zeilen("2026-11")).toEqual([]);
-    expect(await w.kopf("auszahlung", "2026-11")).toEqual(["anna"]);
+    expect(await w.kopf("ohne-auszahlung", "2026-11")).toEqual(["anna"]);
   });
 
   it("can take back a payout typed wrong, but no more than was paid out in the month", async () => {

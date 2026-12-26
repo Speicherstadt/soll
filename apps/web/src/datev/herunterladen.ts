@@ -1,14 +1,15 @@
 import type { Fehlend, Ziel } from "./typen.ts";
 import { PFAD } from "./typen.ts";
 
-/** A person with the days whose absences are not in the file */
-export type OhneAbwesenheit = { name: string; tage: string[] };
+/** A person with the days a notice is about */
+export type PersonTage = { name: string; zeitraeume: { von: string; bis: string }[] };
 
-/** What a file does not hold: the names of whom it leaves out, and why they are named */
+/** What the business has to settle with the payroll office besides the file (docs/datev.md) */
 export type Hinweise = {
   ohneModell: string[];
   ohneAuszahlung: string[];
-  ohneAbwesenheit: OhneAbwesenheit[];
+  ohneAbwesenheit: PersonTage[];
+  krankKorrigiert: PersonTage[];
 };
 
 export type Ergebnis =
@@ -53,6 +54,7 @@ export const herunterladen = async (monat: string, ziel: Ziel): Promise<Ergebnis
     ok: true,
     ohneModell: listeAus(antwort.headers.get("x-soll-ohne-modell")),
     ohneAuszahlung: listeAus(antwort.headers.get("x-soll-ohne-auszahlung")),
-    ohneAbwesenheit: listeAus<OhneAbwesenheit>(antwort.headers.get("x-soll-ohne-abwesenheit")),
+    ohneAbwesenheit: listeAus<PersonTage>(antwort.headers.get("x-soll-ohne-abwesenheit")),
+    krankKorrigiert: listeAus<PersonTage>(antwort.headers.get("x-soll-krank-korrigiert")),
   };
 };

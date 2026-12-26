@@ -3,6 +3,8 @@ import {
   ersterTag,
   letzterTag,
   type Monat,
+  modellAm,
+  monatVon,
   plusMonate,
   type Tag,
 } from "@soll/arbeitszeit";
@@ -167,6 +169,8 @@ export type Lohndaten = {
   ohneAuszahlung: string[];
   /** whose absences on some days are not in the file, as their hours are not known */
   ohneAbwesenheit: { nutzerId: string; tage: Tag[] }[];
+  /** whose hours on a day of sickness were corrected later, so its hours in the older file may be off */
+  krankKorrigiert: { nutzerId: string; tage: Tag[] }[];
 };
 
 /** Whether the person had an hourly wage on some day up to the end of the month */
@@ -174,6 +178,23 @@ const warJeStunde = (db: Db, betriebId: string, nutzerId: string, monat: Monat):
   lohnmodelle(db, betriebId, nutzerId).some(
     ({ ab, lohnArt }) => lohnArt === "stunde" && ab <= letzterTag(monat),
   );
+
+/**
+ * The days of sickness the month's counter-entries correct for an hourly wage. Sickness pays only what
+ * was not worked, and that is in the file of the closed month: whether it was right depends on what was
+ * really worked, which only the business knows.
+ */
+const korrigierteKranktage = (db: Db, betriebId: string, inhalt: Monatsinhalt): Tag[] => {
+  const modelle = lohnmodelle(db, betriebId, inhalt.nutzerId);
+  const krankAm = (tag: Tag): boolean =>
+    abgeschlossene(db, betriebId, monatVon(tag))
+      .filter(({ nutzerId }) => nutzerId === inhalt.nutzerId)
+      .flatMap((m) => m.inhalt.tage.filter((t) => t.tag === tag))
+      .flatMap((t) => t.abwesenheiten ?? [])
+      .some(({ art }) => art === "krank" || art === "kind_krank");
+  const tage = [...new Set(inhalt.gegeneintraege.map(({ tag }) => tag))].sort();
+  return tage.filter((tag) => modellAm(modelle, tag)?.lohnArt === "stunde" && krankAm(tag));
+};
 
 /**
  * The overtime paid out in a month: `inDatei` per person, and whose is only named. With an hourly
@@ -255,5 +276,11 @@ export const lohndaten = (db: Db, betriebId: string, monat: Monat, heute: Tag): 
     ohneAbwesenheit: abgerechnet
       .filter(({ eingabe, unklar }) => unklar.length > 0 && !ohneModell.includes(eingabe.nutzerId))
       .map(({ eingabe, unklar }) => ({ nutzerId: eingabe.nutzerId, tage: unklar })),
+    krankKorrigiert: alle
+      .map(({ nutzerId, inhalt }) => ({
+        nutzerId,
+        tage: korrigierteKranktage(db, betriebId, inhalt),
+      }))
+      .filter(({ tage }) => tage.length > 0),
   };
 };

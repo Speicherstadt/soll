@@ -27,8 +27,8 @@ dass jede Regel ihre drei Fälle mit Quelle hat und jede beobachtete Norm eine R
 
 Die Regeln sind Daten mit Gültigkeit: Eine Reform des Arbeitszeitgesetzes wird eine neue
 Regelversion, keine Änderung der alten. Diese Fassung ist die **Regelversion 2026-1**, gültig
-ab dem 1. Januar 2026. Grundlage sind die Gesetzestexte auf gesetze-im-internet.de, Stand
-20. November 2026. Bei Widerspruch gilt das Gesetz, nicht diese Seite.
+ab dem 1. Januar 2026. Grundlage sind die Gesetzestexte auf gesetze-im-internet.de,
+Stand 20. November 2026. Bei Widerspruch gilt das Gesetz, nicht diese Seite.
 
 ## Grundbegriffe
 

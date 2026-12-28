@@ -27,17 +27,6 @@ describe("documentation links", () => {
     expect(broken).toEqual([]);
   });
 
-  it("resolves every .md entry in mkdocs.yml nav to an existing file in docs/", () => {
-    const mkdocs = readFileSync("mkdocs.yml", "utf8");
-    const navSection = mkdocs.split("\nnav:\n")[1] ?? "";
-    const broken: string[] = [];
-    for (const match of navSection.matchAll(/:\s*([a-z0-9-]+\.md)\b/g)) {
-      const target = join("docs", match[1] ?? "");
-      if (!existsSync(target)) broken.push(target);
-    }
-    expect(broken).toEqual([]);
-  });
-
   // tdd-review: README.md still links to #soll-und-die-alternativen after the section was removed
   // in #91
   it("resolves every internal #anchor link in README.md to a heading", () => {

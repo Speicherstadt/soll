@@ -1,11 +1,12 @@
 name: CI
 
-# Text only (Markdown, docs/, the license) changes no code: on main no run, docs.yml checks docs/.
+# Text only (Markdown, docs/, the license) and its website (website/) change no code: on main no run, docs.yml checks
+# docs/ and website/.
 # A pull request always runs, so a required check never stays "Pending".
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "docs/**", "LICENSE"]
+    paths-ignore: ["**.md", "docs/**", "website/**", "LICENSE"]
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_call: # a later release.yml runs the same checks before publishing

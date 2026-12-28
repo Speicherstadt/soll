@@ -120,6 +120,22 @@ committet geänderte Bilder unter `docs/assets/screenshots/` direkt auf den Bran
 keinen Commit). Der Push läuft über den Deploy Key (`BUMP_DEPLOY_KEY`), damit ein Ruleset auf
 `main` ihn durchlässt und die Doku danach automatisch neu gebaut wird.
 
+## Website der Doku
+
+`docs/` erscheint als [soll.work](https://soll.work/), gebaut mit [Astro Starlight](https://starlight.astro.build/) aus
+`website/` und dem Paket [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine/tree/main/packages/docs).
+`.github/workflows/docs.yml` prüft sie in Pull Requests und veröffentlicht sie von `main`, mit der Demo unter `/demo/`.
+`docs/solid-2.0/` gehört nicht dazu.
+
+```sh
+cd website
+bun install --frozen-lockfile
+bun run dev         # Vorschau beim Schreiben
+bun run build && bun run typecheck && bun run check:dist
+```
+
+Eine neue Seite in `docs/` braucht eine `description:` im Front Matter und ihren Eintrag in `website/src/nav.ts`.
+
 ## Komponenten
 
 `packages/ui` baut auf nativen Elementen: Button, Badge, Input, Dialog (`<dialog>`), Popover, Menü

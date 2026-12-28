@@ -23,9 +23,9 @@ auf Deutsch, Schwere (immer Verstoß) und die betroffenen Tage. Grenzwerte und T
 
 ## Jugendliche (R-15 bis R-20)
 
-Soll nimmt vom Mitarbeiter nur das **Geburtsdatum**. Die Regeln gelten an jedem Arbeitstag vor dem
-18. Geburtstag; am Geburtstag selbst ist die Person 18 (§ 187 Abs. 2 Satz 2 BGB). Wer am
-29. Februar geboren ist, wird in einem Jahr ohne diesen Tag am 1. März 18. Die Woche ist Montag bis
+Soll nimmt vom Mitarbeiter nur das **Geburtsdatum**. Die Regeln gelten an jedem Arbeitstag vor
+dem 18. Geburtstag; am Geburtstag selbst ist die Person 18 (§ 187 Abs. 2 Satz 2 BGB). Wer am 29. Februar
+geboren ist, wird in einem Jahr ohne diesen Tag am 1. März 18. Die Woche ist Montag bis
 Sonntag (§ 4 Abs. 4 JArbSchG).
 
 | Regel | Grenze | Befund |

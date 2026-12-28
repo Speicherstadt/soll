@@ -72,8 +72,8 @@ Schichten bleiben im Plan bei der Person; neu besetzt sie, wer plant.
 
 Dauert eine Krankheit länger als drei Kalendertage, braucht der Betrieb eine ärztliche
 Bescheinigung, spätestens am darauffolgenden Arbeitstag (§ 5 Abs. 1 Satz 2 EntgFG). Der Betrieb
-kann sie früher verlangen (Satz 3): unter **Einstellungen → Bescheinigung bei Krankheit** ab dem 1.,
-2. oder 3. Tag. Die Regel R-27 steht mit ihren Testfällen im [Regelwerk](regeln.md#r-27-bescheinigung-ab-dem-vierten-tag-eau).
+kann sie früher verlangen (Satz 3): unter **Einstellungen → Bescheinigung bei Krankheit** ab dem
+1., 2. oder 3. Tag. Die Regel R-27 steht mit ihren Testfällen im [Regelwerk](regeln.md#r-27-bescheinigung-ab-dem-vierten-tag-eau).
 
 | krank ab | Einstellung | Bescheinigung fällig |
 | --- | --- | --- |

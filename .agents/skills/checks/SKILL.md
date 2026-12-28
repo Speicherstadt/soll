@@ -36,11 +36,13 @@ Wird das abgelehnt, `firsttris/workflows` flach ins Scratchpad klonen und `bun <
 des Repositorys starten. Die Prüfung der Texte meldet deutsche Wörter auch in Kennungen, Schlüsseln und Strings im
 Code (`von`, `bis`); dort englische nehmen.
 
-Wenn sich `docs/` oder `mkdocs.yml` geändert haben (`pip install -r requirements-docs.txt`):
+Wenn sich `docs/` oder `website/` geändert haben, in `website/` (`docs/entwicklung.md`, „Website der Doku“):
 
 ```sh
-zensical build --strict
-test -z "$(grep -L '^description:' docs/*.md)"   # jede Seite hat eine description
+bun install --frozen-lockfile
+bun run build            # scheitert auch an einer fehlenden description
+bun run typecheck
+bun run check:dist       # Links, Anker, Markdown, das als Text stehen blieb
 ```
 
 Wenn sich `Containerfile` oder der Start des Servers geändert hat und Docker oder Podman da ist:

@@ -7,7 +7,7 @@ description: >-
 # Von Papershift, Planday oder Crewmeister umziehen
 
 Soll holt die Daten über die API der drei Schichtplaner. Hast du nur eine CSV oder Excel-Datei, nimm
-[Excel/CSV](umzug-excel.md#excelcsv-mit-freien-spalten). [Alle Wege und der gemeinsame Ablauf](umzug.md).
+[Excel/CSV](umzug-excel.md#excelcsv-mit-freien-spalten). Übernehmen kannst du nur als **Inhaber**. [Alle Wege und der gemeinsame Ablauf](umzug.md).
 
 ## Daten holen { #schichtplaner-holen }
 
@@ -37,7 +37,7 @@ Tage in die Zukunft (Dienstplan und genehmigter Urlaub). Gestempelte Zeiten nur 
 - **Abwesenheiten:** nur genehmigte; beantragte nennt der Probelauf, abgelehnte fehlen; nach Stunden: „nur ein Teil des
   Tages“. **Krankheit** nur als „krank“, ohne Notizen und Bescheinigung.
 - **Abgelehnt mit Zeile:** laufende Zeit, ab 24 Stunden, doppelte oder fehlende Uhrzeit.
-- **Wiederholbar:** zweiter Abruf legt nichts an; geänderte Schichten meldet der Probelauf, statt zu überschreiben.
+- **Wiederholbar:** Ein zweiter Abruf desselben Zeitraums legt nichts an; geänderte Schichten meldet der Probelauf, statt zu überschreiben.
 - **Fehler** wie bei [Kimai](umzug-kimai.md#wenn-es-nicht-klappt).
 
 ??? note "Annahmen"

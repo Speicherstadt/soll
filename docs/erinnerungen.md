@@ -14,7 +14,7 @@ Erinnerungen bekommt, wer stempelt (Modul Arbeitszeit).
 | --- | --- | --- |
 | **Ausstempeln vergessen?** | Schicht zu lange offen (Vorgabe 10 Stunden ab Kommen) | Heute |
 | **Pause fällig** | kurz vor der Pause (Vorgabe 15 Minuten): nach 6 Stunden am Stück, 30 Minuten ab 6, 45 ab 9 Stunden (§ 4 ArbZG) | Heute |
-| **Monat bestätigen** | ab 9 Uhr am eingestellten Tag (Vorgabe 1.), bis du bestätigt hast oder abgeschlossen ist | Monatsabschluss |
+| **Monat bestätigen** | ab 9 Uhr am eingestellten Tag (Vorgabe 1.), bis du den Vormonat mit Stempelungen gültig bestätigt hast oder er abgeschlossen ist | Monatsabschluss |
 
 **Soll stempelt nie selbst aus.** Eine Erinnerung ist nur ein Hinweis (BAG, 13.09.2022, 1 ABR 22/21).
 
@@ -27,7 +27,7 @@ Erinnerungen bekommt, wer stempelt (Modul Arbeitszeit).
 - **iPhone:** Zuerst Soll zum Home-Bildschirm hinzufügen.
 - **Jedes Gerät** einzeln. Meldest du dich ab, ist auch das Gerät abgemeldet (wichtig bei geteilten Geräten); nach dem
   Anmelden wieder einschalten.
-- **Per E-Mail:** Kommt keine Nachricht an, geht die Erinnerung an deine Adresse (nur wenn der Server Mail versendet,
+- **Per E-Mail, wenn kein Gerät sie bekommt** (abschaltbar): Kommt keine Nachricht an, geht die Erinnerung an deine Adresse (nur wenn der Server Mail versendet,
   [`SOLL_SMTP_URL`](installation.md#einstellungen), und du eine hast).
 - **Sprache:** die der App beim Einschalten (Deutsch, Englisch, Türkisch, Polnisch, Ukrainisch, Arabisch). Nach einem
   Wechsel Gerät aus- und einschalten. Paragrafen bleiben deutsch, die Mail ist deutsch.
@@ -43,7 +43,7 @@ Der Inhaber stellt unter **Einstellungen → Erinnerungen** ein:
 ## Gut zu wissen
 
 - **In der Regel nur einmal:** je Schicht, Pausenstufe und Monat. Eine nächste Pausenstufe kann noch kommen.
-- **Nicht zugestellt?** Soll versucht es später wieder. Ging nur die Antwort verloren, kann sie doppelt kommen.
+- **Nicht zugestellt?** Soll versucht es später wieder, solange sie fällig ist. Ging nur die Antwort verloren, kann sie doppelt kommen.
 - **Server genau beim Senden beendet:** Die Erinnerung wird nicht wiederholt.
 - **Noch kein Gerät und keine Mail?** Sie kommt, sobald du ein Gerät anmeldest und sie noch fällig ist.
 

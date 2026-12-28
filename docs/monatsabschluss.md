@@ -20,17 +20,19 @@ Direkt zu: [Abschließen](#ablauf) · [Alle auf einmal](#alle-personen-auf-einma
 
 ## Monat abschließen { #ablauf }
 
-Unter **Zeiten → Monatsabschluss** steht der Vormonat: Soll, Ist, Saldo und die auffälligen Tage.
+Unter **Zeiten → Monatsabschluss** steht der Vormonat: Soll, Ist, Saldo und darunter jeden Tag mit Arbeit, Feiertag,
+Abwesenheit, geplanter Schicht, Befund oder Änderung.
 
 1. **Du:** Tippe **Monat bestätigen**. Ändert sich danach etwas, gilt die Bestätigung nicht mehr, und du bestätigst neu.
-2. **Inhaber:** Tippe **Monat abschließen**. Hat die Person nicht bestätigt (etwa ausgeschieden), braucht es einen
+2. **Inhaber:** Er tippt **Monat abschließen**. Hat die Person nicht bestätigt (etwa ausgeschieden), braucht es einen
    Grund, der auf dem Stundenzettel steht.
 
 - **Erst wenn er vorbei ist** und keine Schicht offen ist. Ein vergessenes Gehen trägst du zuerst nach. Soll stempelt
   nie selbst aus. Ein Gehen ohne Kommen hält nicht auf, steht aber als Befund (R-01) da.
 - **9 Stunden warten:** nach der letzten Stempelung, weil die Schicht noch weiterlaufen kann. Die Seite nennt Datum und
   Uhrzeit („Abschließen geht ab …“).
-- **Später ankommende** Stempelungen ohne Netz aus dieser Zeit lehnt Soll ab; sie werden ein Gegeneintrag.
+- **Zu spät angekommen:** Stempelungen ohne Netz aus dieser Zeit, die erst nach dem Abschluss ankommen, lehnt Soll ab.
+  Man trägt sie als Gegeneintrag ein.
 - **Tabelle:** Feiertag (Soll 0, mit Namen), Gutschrift markiert, „Geändert“ bei Änderungen von Hand. Ein Klick auf den
   Tag zeigt wer was warum. Soll und Saldo folgen [R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto); übrige Tage stehen
   nur in der Summe, Gegeneinträge darunter.
@@ -49,23 +51,31 @@ Unter **Zeiten → Monatsabschluss** steht der Vormonat: Soll, Ist, Saldo und di
 - **Je Person:** bestätigt, abgeschlossen, offene Schichten, Verstöße und Hinweise, Saldo. Ein Klick öffnet den Monat.
 - **Wer steht da:** alle bis Monatsende im Betrieb, die stempeln, und wer gestempelt, Urlaub oder Krankheit hatte (auch
   [ausgeschieden](anmeldung.md#austritt)).
-- **Nur Unauffälliges wählbar:** bestätigt, ohne offene Schicht und Befund, mit Soll. Der Rest einzeln. Nichts ist
+- **Nur Unauffälliges wählbar:** gültig bestätigt, ohne offene Schicht und Befund, mit Soll. Der Rest einzeln. Nichts ist
   vorausgewählt: Ein Abschluss lässt sich **nicht zurücknehmen**.
 - **Abgelehnt?** Die anderen bleiben abgeschlossen, die Seite nennt Person und Grund. Auch ein neuer Befund führt zur
-  Ablehnung. **Anhalten** stoppt nach dem laufenden Monat.
-- **Kein gemeinsamer Grund**, keine Rangfolge (nach Namen sortiert, § 87 Abs. 1 Nr. 6 BetrVG), kein Krankheitshinweis
+  Ablehnung. **Anhalten** stoppt nach dem laufenden Monat. Auch wer die Seite verlässt, lässt die übrigen
+  Monate offen.
+- **Ohne Bestätigung** nur einzeln. Kein gemeinsamer Grund, keine Rangfolge (nach Namen sortiert, § 87 Abs. 1 Nr. 6 BetrVG), kein Krankheitshinweis
   für Unbefugte. Das Lohnbüro bekommt die Liste nicht.
 
 ## Danach ist der Monat gesperrt
 
 Niemand kann mehr stempeln, nachtragen, ändern oder entfernen, was den Monat der Person verändern würde. Das gilt auch
-für Arbeitszeitmodell, Sollquelle, [Abwesenheiten](abwesenheiten.md#abgeschlossener-monat) und Plan-Schichten.
+für:
+
+- **Arbeitszeitmodell** und [Abwesenheiten](abwesenheiten.md#abgeschlossener-monat).
+- **Sollquelle:** an jedem Tag in oder vor dem letzten abgeschlossenen Monat.
+- **Veröffentlichte Schichten:** in einem Monat, der mit [Soll aus dem Plan](dienstplan.md#soll-aus-dem-plan)
+  abgeschlossen wurde.
 
 ??? note "Welche Änderungen rund um den Monatswechsel gesperrt sind"
 
-    - Verschieben aus einem offenen Monat hinein.
-    - Am Ersten jede Änderung an einer Nachtschicht des letzten Tags. Erlaubt bleibt das Gehen am Ersten, das zur
-      Nachtschicht eines noch offenen letzten Tags davor gehört, und ein Kommen über 9 Stunden nach dem Gehen.
+    - Verschieben einer Stempelung aus einem offenen Monat hinein.
+        - Ausgenommen ist das Gehen am Ersten des Monats, das zur
+          Nachtschicht des noch offenen letzten Tags davor gehört: Es zählt zu diesem Tag und bleibt änderbar.
+    - Am Ersten des Folgemonats jede Änderung, die eine Nachtschicht des letzten Tags ändern würde. Ein Kommen, das mehr
+      als 9 Stunden nach dem Gehen eine neue Schicht beginnt, bleibt erlaubt.
     - Am letzten Tag des Vormonats, auch wenn er offen ist, alles, was eine Stempelung in eine Schicht dieses Tags zöge
       oder aus ihr löste (etwa eine Abendschicht weniger als 9 Stunden davor, oder das Kommen einer Nachtschicht
       entfernen, deren Gehen im Monat liegt).
@@ -92,7 +102,8 @@ Darauf: Tage mit Abwesenheiten, Soll, Ist, Saldo je Tag, Befunde mit Norm, Gegen
 - **Per Mail:** beim Abschluss, wenn [Mail eingerichtet](installation.md#einstellungen) ist und die Person eine Adresse
   hat. Dem Inhaber sagt die App, ob sie rausging.
 - **Neu berechnet:** Ein später geladener Zettel kann anders aussehen; der gespeicherte Inhalt und der Prüfwert bleiben.
-- **Nicht hinterlegt:** Soll und Ist, wenn an einem Tag Modell oder Plan fehlt, oder Standort und Bundesland. Abschließen
+- **Nicht hinterlegt:** Soll und Ist, wenn an einem Tag der Beschäftigung weder ein Arbeitszeitmodell noch Soll aus dem
+  Plan gilt oder der Betrieb weder Standort noch Bundesland hat. Abschließen
   geht trotzdem, denn Zeiten aufzuzeichnen ist Pflicht (§ 16 Abs. 2 ArbZG, § 17 MiLoG).
 
 ## Prüfwert und Prüfseite
@@ -100,7 +111,7 @@ Darauf: Tage mit Abwesenheiten, Soll, Ist, Saldo je Tag, Befunde mit Norm, Gegen
 Ein Prüfwert sieht so aus: `Nr. 1234 · 3f98…`. Jede Person hat für jeden Monat einen eigenen.
 
 1. Öffne die **Prüfseite** (`/pruefen`, Link auf dem Stundenzettel). Keine Anmeldung nötig, also auch für Ausgeschiedene
-   oder Zoll.
+   oder eine Prüferin von Zoll oder Arbeitsschutz.
 2. Gib den Prüfwert ein.
 
 ![Die Prüfseite am Handy: ein Prüfwert stimmt mit dem Stand des Betriebs überein](assets/screenshots/pruefen-light-phone.png#only-light)
@@ -109,8 +120,9 @@ Ein Prüfwert sieht so aus: `Nr. 1234 · 3f98…`. Jede Person hat für jeden Mo
 - **Übereinstimmend:** Der Monat ist wie beim Abschluss.
 - **Abweichung:** mit Grund (geänderte Tage, die [Audit-Kette](audit-kette.md) bis zum Prüfwert, oder der Abschluss
   selbst).
-- **Echt, Inhalt nach Ablauf der Frist entfernt:** Monat, Abschluss, Aussonderung und Frist, ohne Namen. Sonst, etwa
-  wenn zu früh entfernt, ist es eine Abweichung.
+- **Echt, Inhalt nach Ablauf der Frist entfernt:** Monat, Abschluss, Aussonderung und Frist, ohne Namen.
+    - Nur wenn die Aussonderung selbst in der Kette steht, nicht in der Zukunft datiert ist, zum Abschluss passt und nicht
+      vor Ablauf der Frist kam. Sonst ist es eine Abweichung.
 
 Monat, Name und geänderte Tage erscheinen nur bei einem Prüfwert, dessen Kettenglied noch stimmt.
 

@@ -7,7 +7,7 @@ description: >-
 
 # Projektzeit: Kunden, Aufträge und Stundensätze
 
-Unter **Projekte** legst du an, worauf dein Team Zeit bucht. Die Projektzeit ist ein eigenes Modul: Ist es aus, fehlt
+Unter **Projekte** legst du als Inhaber oder Planer an, worauf dein Team Zeit bucht. Die Projektzeit ist ein eigenes Modul: Ist es aus, fehlt
 der Bereich im Menü, deine Daten bleiben erhalten.
 
 Direkt zu: [Kunden und Aufträge](#kunden-und-auftrage) · [Tätigkeiten](#tatigkeiten) · [Stundensätze](#stundensatze) ·
@@ -18,21 +18,22 @@ Direkt zu: [Kunden und Aufträge](#kunden-und-auftrage) · [Tätigkeiten](#tatig
 
 ## Wer was darf { #wer-was-sieht }
 
-Aufträge und Stundensätze führen **Inhaber und Planer**. Alle anderen buchen nur. Das Terminal sieht nichts davon.
+Aufträge und Stundensätze führen **Inhaber und Planer**. Nur sie können anlegen und ändern, was diese Seite
+beschreibt. Das Terminal sieht nichts davon.
 
-| Was | Inhaber und Planer | Alle anderen |
+| Was | Inhaber, Planer | Andere |
 | --- | --- | --- |
 | Aufträge und Tätigkeiten | ansehen und ändern | ansehen |
 | Kunden | ansehen und ändern | nur über die [API](api.md) ansehen |
 | Budget in Euro, Stundensätze | ja | nein |
 | Buchungen | alle sehen und abrechnen | eigene |
 | [Auswertung](auswertung.md) | alle, mit Beträgen | eigene, ohne Geld |
-| [Auslastung](auswertung.md#auslastung) | Team; je Person, wenn eingeschaltet | eigene, wenn eingeschaltet |
+| [Auslastung](auswertung.md#auslastung) | Team; Person, wenn an | eigene, wenn an |
 | [Stundennachweise](auswertung.md#stundennachweis) | alle | eigene |
-| [Haben](haben.md) | Kunden verbinden und übergeben | nichts |
+| [Haben](haben.md) | verbinden, übergeben | nichts |
 
 - **Nur der Inhaber** trägt den Zugang zu Haben ein und schaltet die Auswertung je Person ein.
-- **Alle anderen** heißt Mitarbeiter, Lohnbüro, Betriebsrat und Externe.
+- **Andere** heißt Mitarbeiter, Lohnbüro, Betriebsrat und Externe.
 - **Ohne Modul Arbeitszeit** gibt es keine Auslastung. Jede Person, auch du als Inhaber, sieht dann nur die
   [eigenen gebuchten Stunden](auswertung.md#ohne-arbeitszeit).
 
@@ -55,11 +56,11 @@ noch löschen, und sie heißen in jeder Sprache passend.
 
 - **Abrechnen:** Die festen Tätigkeiten sind zuerst nicht abrechenbar. Rechnest du etwa die Fahrt zum Kunden ab,
   stellst du das an der Tätigkeit ein.
-- **Eigene Tätigkeiten** wie „Montage“ oder „Wartung“ legst du selbst an. Sie sind abrechenbar und stehen in den
+- **Eigene Tätigkeiten** wie „Montage“ oder „Wartung“ legen Inhaber und Planer an. Sie sind abrechenbar und stehen in den
   Listen vor den festen.
 - **Ohne Beschäftigte** eingerichtet? Dann sind alle vier festen zuerst ausgeblendet.
 
-Eine feste Tätigkeit, die du nicht brauchst, blendest du aus (Inhaber und Planer):
+Eine feste Tätigkeit, die du nicht brauchst, blendest du als Inhaber oder Planer aus:
 
 1. Öffne **Projekte → Tätigkeiten**.
 2. Blende die Tätigkeit aus. Später kannst du sie wieder einblenden.
@@ -115,7 +116,8 @@ Gib einem Auftrag ein Budget in Stunden, in Euro oder beidem.
 Was schon benutzt wird, kannst du nicht löschen, nur archivieren: einen Kunden mit Auftrag oder Satz, einen Auftrag
 oder eine Tätigkeit mit Satz oder Buchung.
 
-- **Archivierter Kunde:** bekommt keine neuen Aufträge. Seine Aufträge bekommen keine neuen Sätze.
+- **Archivierter Kunde:** bekommt keine neuen Aufträge. Auf seine Aufträge kannst du nicht mehr buchen, und sie bekommen
+  keine neuen Sätze.
 - **Archivierter Auftrag oder Tätigkeit:** keine neuen Sätze und Buchungen. Vorhandene Buchungen kannst du weiter
   ändern.
 - **Zurückholen** geht jederzeit. Ein Auftrag kommt aber erst zurück, wenn sein Kunde zurück ist.

@@ -37,7 +37,7 @@ Unter **Einstellungen → DATEV-Lohnexport** (Inhaber und Lohnbüro):
 
 ## Herunterladen
 
-1. Schließe den [Monat](monatsabschluss.md) aller Personen ab.
+1. Der Inhaber schließt den [Monat](monatsabschluss.md) aller Personen ab.
 2. Öffne **Auswertungen → DATEV-Lohnexport**, wähle Monat und Lohnprogramm.
 3. Klicke **Datei herunterladen** und lies die Hinweise, die Soll dabei nennt.
 
@@ -57,8 +57,12 @@ Fehlt etwas, nennt Soll alles auf einmal statt etwas anzunehmen:
 Beides ist Text in Windows-1252 mit Strichpunkt und Komma als Dezimalzeichen.
 
 - **LODAS:** unter Datenübernahme → ASCII-Daten importieren, mit Prüflauf.
-- **Lohn und Gehalt:** Das Lohnbüro legt die Satzbeschreibung einmal an (Trennzeichen Strichpunkt, Zeilenende,
-  Zahlenkomma, [elf Felder](entwicklung.md#interna)).
+- **Lohn und Gehalt:** Das Lohnbüro legt die Satzbeschreibung einmal an: Trennzeichen Strichpunkt, Satztrenner
+  Zeilenende, Zahlenkomma, die [elf Felder](#elf-felder).
+
+**Elf Felder**{ #elf-felder } je Zeile, ohne Kopf, in dieser Reihenfolge: Personalnummer, Kalendertag, Ausfallschlüssel,
+Lohnartennummer, Stundenanzahl, Tagesanzahl, Wert, abweichender Faktor, abweichende Lohnveränderung,
+Kostenstellennummer, Kostenträger.
 
 ## Was in der Datei steht
 
@@ -68,15 +72,17 @@ Je Person und Monat ein Posten je Art; Posten mit null fallen weg.
 | --- | --- | --- |
 | Stunden (Stundenlohn, Minijob „je Stunde“) | Stunden | gearbeitete Zeit plus Gegeneinträge |
 | Feiertagsstunden | Stunden | bei Stundenlohn das [ausgefallene Soll](#feiertagsstunden) |
-| Urlaub, Krank, Kind krank, Sonderurlaub | Stunden | Gutschrift, auch bei Monatslohn (Krank ohne die gearbeitete Zeit) |
+| Urlaub, Krank, Kind krank, Sonderurlaub | Stunden | Gutschrift, auch bei Monatslohn (Krank und Kind krank ohne die an dem Tag gearbeitete Zeit) |
 | Ausgezahlte Überstunden | Stunden | nur ohne Stundenlohn |
 | Nacht-, Sonntags-, Feiertagszuschlag, steuerfrei und -pflichtig | Euro | [§ 3b EStG](zuschlaege.md), Feiertag auch 24.12. und 31.12. ab 14 Uhr und 150 % |
 
 - **Kein Monatslohn:** Gehalt pflegt das Lohnbüro im Lohnprogramm. Bei Monatslohn stehen nur Zuschläge, Abwesenheiten
   und Überstunden darin.
 - **Zuschläge als Betrag:** Soll rechnet sie auf den Cent aus Grundlohn und den Sätzen im
-  [Arbeitszeitmodell](einrichtung.md) (Nacht 20 bis 6 Uhr, 0 bis 4 Uhr wie Nacht; 25./26.12. und 1.5. wie Feiertag). Ohne
-  Satz kein Zuschlag.
+  [Arbeitszeitmodell](einrichtung.md), in Prozent des Stundenlohns. Ohne Satz kein Zuschlag.
+- **Zeiten:** Nacht 20 bis 6 Uhr, 0 bis 4 Uhr ohne eigenen Satz wie Nacht; 25./26.12. und 1.5. wie Feiertag.
+- **Im Lohnprogramm:** Es übernimmt die Beträge mit den Lohnarten des Betriebs, statt sie aus Stunden noch einmal zu
+  rechnen.
 - **Zwei Stellen:** Die Summe eines Postens wird auf Hundertstel **auf**gerundet (487 Minuten → 8,12).
 
 **Feiertagsstunden**{ #feiertagsstunden }: die Zeit, die wegen eines Feiertags ausfällt (§ 2 Abs. 1 EntgFG). Keine nach
@@ -85,7 +91,7 @@ dem letzten Tag der Person und an Tagen mit [Soll aus dem Plan](dienstplan.md#so
 ## Nur abgeschlossene Monate
 
 Die Datei kommt aus dem Inhalt des Abschlusses. Ein Gegeneintrag zählt im Monat seiner Buchung. Ein zweiter Export ist
-gleich, solange keine Auszahlung nachgetragen wird; ändern sich letzter Tag, Standort oder Feiertage, können sich
+gleich, solange keine Auszahlung nachgetragen oder zurückgenommen wird; ändern sich letzter Tag, Standort oder Feiertage, können sich
 Feiertagsstunden und Abwesenheiten noch ändern.
 
 ## Besondere Fälle { #besondere-falle }
@@ -96,22 +102,25 @@ Feiertagsstunden und Abwesenheiten noch ändern.
     auf. Soll nennt sie beim Herunterladen.
 
     - **Monat offen:** Der Inhaber kann das Modell über die [API](api.md) rückwirkend nachtragen.
-    - **Abgeschlossen:** Kein Modell mehr; klärt den Lohn mit dem Lohnbüro.
+    - **Abgeschlossen:** Kein Modell mehr; kläre den Lohn mit dem Lohnbüro.
     - Schließt er den Monat von jemandem ab, der gestempelt hat, ohne Modell ist und noch im Betrieb, gibt es keine Datei.
-    - Wer früher ganz entfernt wurde und gestempelt hat oder abwesend war, wartet auf seinen Abschluss.
+    - Für wen, der früher ganz entfernt wurde und im Monat gestempelt hat oder abwesend war, wartet die Datei immer auf den
+      Abschluss des Monats.
 
 - **Mittags krank:** In der Datei steht nur das Ausgefallene: 4 Stunden gearbeitet, 4 krank (§ 3 Abs. 1, § 4 Abs. 1
   EntgFG).
-- **Kranktag später korrigiert:** Die alte Datei ändert sich nicht. Bei Stundenlohn klärt den Ausgleich mit dem
+- **Kranktag später korrigiert:** Die alte Datei ändert sich nicht. Bei Stundenlohn kläre den Ausgleich mit dem
   Lohnbüro; Soll nennt Person und Tage.
 - **Unklare Stunden:** Passen die Tagesstunden nicht zur Abschlusssumme oder fehlt das Modell, fehlen sie in der Datei.
-  Soll nennt Person und Tage.
-- **Auszahlung bei Stundenlohn** lässt Soll weg (die Stunden sind schon bezahlt, auch wenn die Person früher Stundenlohn
-  hatte). Startsaldo klärst du mit dem Lohnbüro.
-- **Auszahlung nachträglich:** gehört zum eingetragenen Monat. Ist die Datei schon beim Lohnbüro, trage sie besser im
-  nächsten Monat ein; eine Korrektur des Kontos ändert die Datei nicht.
+  Soll nennt Person und Tage. Kläre sie mit dem Lohnbüro.
+  Wurde der Monat ohne Summen abgeschlossen, gilt das auch für Tage nach dem letzten Tag der Person.
+- **Auszahlung bei Stundenlohn** lässt Soll weg und nennt die Personen beim Herunterladen. Die Stunden sind schon
+  bezahlt, auch wenn die Person früher Stundenlohn hatte.
+- **Stunden aus der Zeit vor Soll** (Überstunden zu Beginn) klärst du mit dem Lohnbüro.
+- **Auszahlung nachträglich:** gehört zum eingetragenen Monat. Ist die Datei schon beim Lohnbüro, trägt der Inhaber sie
+  besser für den nächsten Monat ein; eine Korrektur des Kontos ändert die Datei nicht.
 - **Auszahlung vertippt:** dieselben Stunden mit Minus für denselben Monat (höchstens was dort ausgezahlt wurde). Hat
-  das Lohnbüro die Datei schon, gib ihm Bescheid.
+  das Lohnbüro die Datei schon, gib ihm die neue oder sag ihm Bescheid.
 - **Überstundenabbau** ist kein Posten.
 - **Modellwechsel im Monat:** Jeder Tag zählt nach seinem Modell, auch für Zuschlagssätze.
 

@@ -6,7 +6,7 @@ description: >-
 
 # Salden zum Stichtag übernehmen
 
-Wechselst du mitten im Jahr, bringst du Überstunden und Resturlaub mit. [Alle Wege und der gemeinsame Ablauf](umzug.md).
+Wechselst du mitten im Jahr, bringst du Überstunden und Resturlaub mit. Übernehmen kannst du nur als **Inhaber**. [Alle Wege und der gemeinsame Ablauf](umzug.md).
 
 1. Lade im ersten Schritt die Vorlage `soll-salden.csv`.
 2. Trage je Person eine Zeile `saldo` ein: **Stichtag** (ein Monatserster), **Überstunden**, **Resturlaub**, wie das alte
@@ -30,13 +30,13 @@ Startsaldo.
 
 - die Person hat schon einen Startsaldo (auch zwei Zeilen für sie),
 - Stichtag in der Zukunft oder vor dem Eintritt (auch die mitgebrachten Zeiten zählen als Eintritt),
-- in oder nach einem abgeschlossenen Monat,
-- nach einem Hinweis auf Verfall.
+- Stichtag in oder nach einem abgeschlossenen Monat,
+- Resturlaub, sobald ein Hinweis auf Verfall gegeben wurde.
 
 ## Gut zu wissen
 
 - **Gespeichert** als Anpassung mit Grund „übernommen aus Soll-CSV (Import …)“, vor den alten Abschlüssen; der Prüfwert
   der Person deckt den Saldo.
-- **Zweiter Lauf:** „schon da“. Geänderte Werte meldet Soll, ohne zu überschreiben; korrigiere unter Konten mit Grund.
+- **Zweiter Lauf:** „schon da“. Geänderte Werte meldet Soll, ohne zu überschreiben; korrigiert wird unter Konten mit Grund.
 - **Clockodo, Kimai, Personio** liefern keine Salden: Die Zahl kommt über diese Vorlage. Kimai führt kein Konto,
   Clockodos Jahresberichte sind nicht eindeutig beschrieben, Personios API hat keinen Endpunkt.

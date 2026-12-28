@@ -46,9 +46,9 @@ Beträge sehen nur Inhaber und Planer.
 Unter den Summen zeigt ein Balken je Tag die Stunden, abrechenbar und intern übereinander. Bei mehr als 31 Tagen ist es
 ein Balken je Woche ab Montag. „Werte als Tabelle“ zeigt dieselben Zahlen als Text. Geld und Personen stehen nicht darin.
 
-Buchungen anderer erscheinen darin nur, wenn die [Auswertung je Person](#je-person) eingeschaltet ist: Bucht nur eine
-Person auf einen Auftrag, wäre es ihr Verlauf (§ 87 Abs. 1 Nr. 6 BetrVG). Sind alle Buchungen deine eigenen, siehst du
-das Diagramm immer.
+Enthält die Auswahl Buchungen anderer, erscheint das Diagramm nur, wenn die [Auswertung je Person](#je-person)
+eingeschaltet ist: Bucht nur eine Person auf einen Auftrag, wäre es ihr Verlauf (§ 87 Abs. 1 Nr. 6 BetrVG). Sind alle
+Buchungen deine eigenen, siehst du es immer.
 
 ### Wer was sieht
 
@@ -79,8 +79,8 @@ Der Stundennachweis (Regiebericht) ist die Liste, die dein Kunde auf dem Handy u
 - **Wessen Buchungen:** Mitarbeiter nur ihre eigenen, Inhaber und Planer die aller oder einer Person.
 - **Danach gesperrt:** Unterschriebene Buchungen kannst du nicht mehr ändern oder löschen, abrechnen schon. Eine Buchung
   steht in höchstens einem Nachweis.
-- **Zwischendurch geändert:** Hat sich vor der Unterschrift eine Buchung geändert, wird die Unterschrift abgelehnt.
-  Der Kunde sieht die neue Liste und unterschreibt noch einmal.
+- **Geändert:** Ändert sich nach der Vorschau eine Buchung, kommt eine dazu oder fällt eine
+  weg, lehnt Soll die Unterschrift ab. Der Kunde sieht die neue Liste und unterschreibt noch einmal.
 - **Unveränderlich:** Nachweise sind fortlaufend nummeriert. Das PDF trägt eine Prüfsumme, die auch in der
   [Audit-Kette](audit-kette.md) steht. Wer später daran ändert, fällt auf.
 - **Datenschutz:** Von der Unterschrift speichert Soll nur die Form, nicht Zeit, Druck oder Tempo der Striche.
@@ -98,7 +98,7 @@ Modul Arbeitszeit).
 | Anwesend | gestempelte Zeit ohne Pausen; eine Nachtschicht zählt am Tag ihres Beginns |
 | Abrechenbar | auf einem Auftrag mit abrechenbarer Tätigkeit |
 | Intern | alles andere Gebuchte |
-| Ohne Buchung | anwesend, aber nicht gebucht (nie unter null) |
+| Ohne Buchung | anwesend, aber nicht gebucht (je Person nie unter null) |
 | Anteil abrechenbar | abrechenbar von anwesend, in Prozent |
 
 - **Laufender Monat:** Laufende Buchungen und offene Schichten zählen bis jetzt.
@@ -121,9 +121,9 @@ eingeschaltet ist (das Lohnbüro auch für den [Lohnexport](datev.md)).
 
 Zahlen je Person können Leistung überwachen. Deshalb ist diese Auswertung **aus**.
 
-1. Hat dein Betrieb einen Betriebsrat, hole zuerst seine Zustimmung (§ 87 Abs. 1 Nr. 6 BetrVG,
+1. Hat der Betrieb einen Betriebsrat, holt der Inhaber zuerst dessen Zustimmung (§ 87 Abs. 1 Nr. 6 BetrVG,
    [Regel R-30](regeln.md)).
-2. Der Inhaber schaltet sie unter **Auswertungen** ein.
+2. Dann schaltet er sie unter **Auswertungen** ein.
 
 Solange sie an ist:
 
@@ -143,7 +143,7 @@ laufende Stoppuhr zählen wie bei der Auslastung.
 
 - **Nur du selbst:** Jede Person sieht nur sich, deshalb gibt es weder Mindestgröße noch Schalter. Die Zahlen von
   Externen siehst du hier nicht.
-- **Externe auswerten:** Ihre Buchungen stehen in der [Auswertung](#auswertung), ohne Filter je Person. Ihre Stunden
-  findest du im [Stundennachweis](#stundennachweis) (auf eine Person beschränkbar) und in der CSV.
-- **Arbeitszeit wieder an** (auch durch die erste beschäftigte Person): Die Auswertung je Person ist dann aus. Du
-  entscheidest neu.
+- **Externe auswerten:** Ihre Buchungen stehen in der [Auswertung](#auswertung), ohne Filter je Person. Inhaber und Planer finden
+  ihre Stunden im [Stundennachweis](#stundennachweis) (auf eine Person beschränkbar) und in der CSV.
+- **Arbeitszeit wieder an** (auch durch die erste beschäftigte Person): Die Auswertung je Person ist dann aus. Der
+  Inhaber entscheidet neu.

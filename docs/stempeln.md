@@ -26,7 +26,8 @@ Der große Knopf zeigt immer den nächsten Schritt. In der Pause und bei der Arb
 
 - **Zeit:** Es zählt die Uhr des Servers, auch wenn dein Handy falsch geht.
 - **Kurze Sperre:** Nach jedem Tipp sind die Knöpfe zwei Sekunden gesperrt, damit ein Doppeltipp keine Pause startet.
-  Auch wenn sich Karten darüber ändern. Die [Stoppuhr am Handy](stoppuhr.md#am-handy) wartet mit.
+  Sie sind auch kurz gesperrt, wenn darüber eine Karte
+  erscheint oder verschwindet, weil die Knöpfe dann verrutschen. Die [Stoppuhr am Handy](stoppuhr.md#am-handy) wartet mit.
 - **Nie von selbst:** Soll stempelt dich nie aus. Vergisst du **Gehen**, bleibst du eingestempelt. Ab Mitternacht (bei
   Nachtschicht 16 Stunden nach Beginn) steht „Gehen fehlt“, bis du die Zeit [nachträgst](#nachtragen-und-andern).
 - **Erinnerung:** Vorher erinnert Soll per [Nachricht oder Mail](erinnerungen.md) an das Gehen und an Pausen.
@@ -44,7 +45,7 @@ Der große Knopf zeigt immer den nächsten Schritt. In der Pause und bei der Arb
 
 | Hinweis | Beispiel |
 | --- | --- |
-| Pause fällig (nach 6 oder 9 Stunden, § 4 ArbZG) | „Pause fällig in 1:48 · Mindestens 30 Minuten, spätestens ab 13:58“ |
+| Pause fällig (nach 6 oder 9 Stunden oder 6 Stunden am Stück, § 4 ArbZG) | „Pause fällig in 1:48 · Mindestens 30 Minuten, spätestens ab 13:58“ |
 | 8 Stunden erreicht (§ 3 ArbZG) | „8 Stunden erreicht in 1:30 · Ab 16:30 nur mit Ausgleich an anderen Tagen“ |
 | 10 Stunden erreicht (§ 3 ArbZG) | „10 Stunden erreicht in 0:30 · Nach 18:30 ist Arbeit nicht erlaubt“ |
 | Ruhezeit nach dem Gehen (§ 5 Abs. 1 ArbZG) | „Ruhezeit bis Sa., 21. Nov., 03:30“ |
@@ -72,13 +73,16 @@ sobald Netz da ist.
   **„offline“**. Das gilt auch, wenn die Stempelung erst über zehn Sekunden nach dem Tippen rausgeht.
 - **Geteilter Browser:** Nach dem Abmelden sieht die nächste Person nichts. Deine wartenden Stempelungen gehen raus,
   sobald du dich dort wieder anmeldest.
-- **Nicht angenommen:** Lehnt der Server eine ab (etwa weil der Monat abgeschlossen ist), steht sie dort mit Grund.
-  Trage sie nach; im abgeschlossenen Monat hilft nur ein [Gegeneintrag](monatsabschluss.md#korrektur-als-gegeneintrag).
+- **Nicht angenommen:** Lehnt der Server eine ab (etwa weil der Monat abgeschlossen ist), steht sie dort mit Grund und
+  wird nicht noch einmal gesendet.
+
+  Trage sie nach; im abgeschlossenen Monat hilft nur ein [Gegeneintrag](monatsabschluss.md#korrektur-als-gegeneintrag),
+  den Inhaber oder Planer eintragen.
 - **Von diesem Gerät entfernen** löscht sie nach Rückfrage. Das kannst du **nicht zurücknehmen**.
 - **Nach deinem [letzten Tag](anmeldung.md#austritt)** nimmt der Server nichts mehr an. Der Betrieb trägt die Zeiten
   dann nach.
 
-Auch ohne Netz stempelt Soll nie von selbst aus.
+Auch ohne Netz stempelt Soll nie von selbst aus. Jede Stempelung ist [nummeriert und signiert](audit-kette.md#signatur).
 
 ### Fehlende Stempelungen { #lucke-in-der-nummer }
 
@@ -89,6 +93,8 @@ Ging eine Stempelung unterwegs verloren oder wurde auf dem Gerät gelöscht, zei
 - **Kommt sie doch an**, verschwindet die Lücke. Was nach der letzten angekommenen fehlt, zeigt sich erst mit der
   nächsten.
 - **Gelöschte alte Monate** ([Aufbewahrung](monatsabschluss.md#aufbewahrung-und-aussonderung)) lösen keinen Hinweis aus.
+  Auch eine vorher gezeigte Lücke direkt an einem entfernten Monat verschwindet dann.
+  Monate, die mehr als einen Monat vor der Anmeldung des Geräts liegen, zählen dabei nicht.
 - **Browserdaten gelöscht?** Dein Gerät zählt dann wieder ab 1.
 
 ## Zeit nachtragen oder ändern { #nachtragen-und-andern }
@@ -108,7 +114,7 @@ Unter dem Knopf stehen die Stempelungen des Tages. Am Handy sind sie mit Projekt
 
 ### Alles bleibt sichtbar { #jede-anderung-bleibt-sichtbar }
 
-Soll überschreibt nie. Die alte Stempelung bleibt erhalten. Unter **Änderungen** siehst du, wer was wann und warum
+Soll überschreibt nie. Die alte Stempelung bleibt erhalten, beide stehen in der [Audit-Kette](audit-kette.md). Unter **Änderungen** siehst du, wer was wann und warum
 geändert hat, zum Beispiel:
 
 > Jonas Weber hat Gehen 14:30 auf Gehen 13:30 geändert
@@ -139,8 +145,10 @@ Inhaber und Planer sehen unter **Heute** den ganzen Betrieb (mit Modul Arbeitsze
 
 - **Je Person:** eingestempelt, in Pause oder gegangen seit wann, abwesend (ohne Art), geplant aber noch nicht da, oder
   nicht eingestempelt. Ein Tipp auf den Namen öffnet **Zeiten**.
-- **Zu tun:** offene Stempelungen (dieser und voriger Monat), Befunde der letzten sieben Tage, offene Urlaubsanträge und
-  wer den Vormonat noch nicht bestätigt hat.
+- **Zu tun:** offene Stempelungen (dieser und voriger Monat), Befunde der letzten sieben Tage, offene Abwesenheitsanträge
+  und wie viele Personen den Vormonat noch nicht bestätigt haben.
+- **Nichts Neues:** Die Übersicht zeigt nur, was diese Rollen unter **Zeiten**, **Dienstplan** und **Abwesenheiten**
+  ohnehin sehen.
 - **Keine Überwachung:** kein Verlauf, keine Rangliste, keine Kennzahlen je Person. Für Betriebe mit Betriebsrat steht
   die Übersicht in der [Betriebsvereinbarung](betriebsvereinbarung.md).
 

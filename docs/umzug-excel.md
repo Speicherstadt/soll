@@ -6,7 +6,7 @@ description: >-
 
 # Aus Excel oder CSV zu Soll umziehen
 
-Alles, was als Tabelle vorliegt, kannst du übernehmen. [Alle Wege und der gemeinsame Ablauf](umzug.md).
+Alles, was als Tabelle vorliegt, kannst du übernehmen. Übernehmen kannst du nur als **Inhaber**. [Alle Wege und der gemeinsame Ablauf](umzug.md).
 
 Direkt zu: [Freie Spalten](#excelcsv-mit-freien-spalten) · [Soll-CSV](#soll-csv)
 
@@ -26,18 +26,20 @@ Excel (`.xlsx`, erstes Blatt) oder CSV: Zeile 1 ist die Kopfzeile, jede weitere 
 | Beginn | ja | `7:00`, `07:00`, `7:00:00`, `700`, `0700`, `7`, Excel-Uhrzeit |
 | Ende | ja, oder Dauer | wie Beginn; vor dem Beginn = nächster Tag |
 | Dauer | statt Ende | `8`, `7,5`, `7.5`, `7:30` |
-| Pause | nein | Minuten (`30`), `0:30`, `0,5` |
+| Pause | nein | Minuten (`30`), `0:30`, `0,5`; leer für keine |
 | Projekt, Tätigkeit | nein | Name (Projekt auch Nummer) |
 | Kennung | nein | eindeutige Nummer je Zeile |
 
 Fehlt eine nötige Spalte, nennt Soll sie.
 
-- **Ende und Dauer** müssen zusammenpassen (`8:01` auf 30 Sekunden, `7,5` auf 3 Minuten).
+- **Dauer ist die Arbeitszeit ohne Pause.** Ohne Ende rechnet Soll Ende = Beginn + Dauer + Pause.
+- **Ende und Dauer:** Stehen beide da, muss Ende − Beginn − Pause zur Dauer passen (`8:01` auf 30 Sekunden, `7,5` auf 3
+  Minuten).
 - **Ganze Minuten, zugunsten der Person:** Sekunden am Beginn fallen weg, am Ende zählen sie als Minute (kurz vor dem
   Beginn lehnt Soll ab). `7,33` Stunden ergeben 440 Minuten, Pause `0,33` 19 Minuten.
-- **Projekt und Tätigkeit** ordnest du einem vorhandenen Auftrag und einer Tätigkeit zu (ohne Tätigkeit: „ohne
+- **Projekt und Tätigkeit** ordnest du einem vorhandenen, nicht archivierten Auftrag und einer Tätigkeit zu (ohne Tätigkeit: „ohne
   Tätigkeit“ wählen). Daraus werden Buchungen der [Projektzeit](projektzeit.md), vor und nach der Pause.
-- **Keine Buchung**, wenn die Projektzeit aus ist oder schon eine Buchung da ist; die Zeit wird trotzdem übernommen. Ein
+- **Keine Buchung**, wenn die Projektzeit aus ist oder die Person in dieser Zeit schon eine Buchung hat; die Zeit wird trotzdem übernommen. Ein
   zweiter Lauf legt Buchungen nicht nach.
 - **Ohne Kennung** erkennt Soll dieselbe Zeit (Person, Tag, Beginn, Ende, Pause) auch in umsortierten Dateien wieder;
   eine doppelte Zeile nennt es. Eine geänderte Zeit ist neu und wird als Überschneidung abgelehnt.
@@ -59,8 +61,8 @@ du im ersten Schritt.
 | Person | Name oder Kennung |
 | Datum | Tag, erster Tag oder Stichtag (`2026-09-01` oder `01.09.2026`) |
 | Beginn, Ende | Uhrzeit `7:00` |
-| Pause | Minuten oder `0:30` |
-| Bis | letzter Tag der Abwesenheit |
+| Pause | Minuten oder `0:30`, leer für keine |
+| Bis | letzter Tag der Abwesenheit, leer für einen Tag |
 | Art | Art wie im alten Tool |
 | Kunde | Kennung des Kunden eines Auftrags |
 | Name, Nummer | Kunde oder Auftrag |

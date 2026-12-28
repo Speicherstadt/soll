@@ -7,7 +7,7 @@ description: >-
 # Von Personio zu Soll umziehen
 
 Soll holt Mitarbeiter, Abwesenheitsarten, Anwesenheiten und Abwesenheiten über die API v2 von
-[Personio](https://www.personio.de/). Die alte API v1 für Anwesenheiten schaltet Personio am 31.01.2027 ab. [Alle Wege und der gemeinsame Ablauf](umzug.md).
+[Personio](https://www.personio.de/). Die alte API v1 für Anwesenheiten schaltet Personio am 31.01.2027 ab. Übernehmen kannst du nur als **Inhaber**. [Alle Wege und der gemeinsame Ablauf](umzug.md).
 
 ## Daten holen { #personio-holen }
 
@@ -42,6 +42,6 @@ Client-ID, Secret und Token werden **nicht gespeichert**. Die Adresse ist fest (
 
 ## Gut zu wissen
 
-Ein zweiter Abruf legt nichts an, abgeschlossene Monate nehmen nichts an. Fehler nennt Soll mit Grund (Zugang,
+Ein zweiter Abruf desselben Zeitraums legt nichts an, abgeschlossene Monate nehmen nichts an. Fehler nennt Soll mit Grund (Zugang,
 Rechte der Integration, zu viele Anfragen, nicht erreichbar, mehr als 20.000 Datensätze) und wiederholt nicht von
 selbst.

@@ -6,7 +6,7 @@ description: >-
 
 # Umzug aus anderen Tools
 
-Du musst nichts abtippen. Der **Inhaber** öffnet **Einstellungen › Aus anderem Tool übernehmen** (`/umzug`). Jeder
+Du musst nichts abtippen. Als **Inhaber** öffnest du **Einstellungen › Aus anderem Tool übernehmen** (`/umzug`). Jeder
 Import läuft gleich ab.
 
 ## So läuft jeder Import
@@ -73,11 +73,11 @@ wieder laden.
 | Abwesenheit | **genehmigte** Abwesenheit |
 | Saldo | Startsaldo und Resturlaub ([Salden](umzug-salden.md)) |
 | Kunde, Auftrag, Tätigkeit | Projektzeit (Tätigkeit erst nicht abrechenbar) |
-| Projekt und Tätigkeit einer Zeit | Buchungen auf vorhandenen Auftrag und Tätigkeit |
+| Projekt und Tätigkeit einer Zeit (Excel und CSV) | Buchungen auf vorhandenen Auftrag und Tätigkeit |
 | Geplante Schicht | Entwurf im Dienstplan |
 
 - **Nacht:** Ein Ende vor dem Beginn liegt am nächsten Tag, der Arbeitstag ist der Tag des Beginns.
-- **Nicht übernehmen:** Personen und Arten ohne Gegenstück zählen als „ausgelassen“.
+- **Ausgelassen:** So zählen Personen auf „nicht übernehmen“ und Arten ohne Gegenstück.
 - **Externe** stempeln nicht: Nur Buchungen (bei Kimai, Toggl, Clockify) kommen mit, Arbeitszeiten und Abwesenheiten
   lehnt Soll mit Zeile ab.
 - **Module:** Zeiten und Abwesenheiten brauchen Arbeitszeit, Kunden und Aufträge die Projektzeit, sonst „Modul ist
@@ -108,7 +108,7 @@ Abstand macht sie zu einer Schicht ([Arbeitstag](arbeitstag.md)).
 - **In Soll abgeschlossen:** nimmt nichts an („Monat ist in Soll abgeschlossen“). Korrektur per
   [Gegeneintrag](monatsabschluss.md#korrektur-als-gegeneintrag). Eine Nachtschicht kommt ganz oder gar nicht.
 - **Im alten Tool abgeschlossen:** Trage in der Zuordnung den letzten Monat ein (höchstens den Vormonat). Soll schließt
-  für jede Person diese Monate ab, in die Übernommenes fällt, mit Grund „übernommen aus Soll-CSV (Import …)“ auf dem
+  für jede Person diese Monate ab, in die Übernommenes fällt (auch schon früher Übernommenes), mit Grund „übernommen aus Soll-CSV (Import …)“ auf dem
   Stundenzettel, ohne Bestätigung, mit Prüfwert.
 - **Ging ein Abschluss nicht** (etwa offene Schicht), sagt Soll es; ein zweiter Lauf versucht es erneut.
 

@@ -7,27 +7,28 @@ description: >-
 
 # Anmeldung, Rollen und Module
 
-Hier liest du, wer was darf, wie du Leute einlädst, was bei vergessenem Passwort hilft und was beim Austritt passiert.
+Hier liest du, wer was darf, wie man Leute einlädt, was bei vergessenem Passwort hilft und was beim Austritt passiert.
 
 Direkt zu: [Einladen](#einladung-ohne-e-mail) · [Rollen](#rollen) · [Passwort](#passwort-andern-und-zurucksetzen) ·
 [Passkeys](#passkeys) · [Austritt](#austritt) · [PIN](#pin) · [Module](#module)
 
 ## Leute einladen { #einladung-ohne-e-mail }
 
-1. Öffne **Einstellungen › Personen** (Inhaber; Planer nur für Mitarbeiter und Externe).
-2. Lege eine Einladung mit Name und Rolle an.
-3. Gib den Link weiter.
+1. Der Inhaber öffnet **Einstellungen › Personen** (Planer nur für Mitarbeiter und Externe).
+2. Er legt eine Einladung mit Name und Rolle an.
+3. Er gibt den Link weiter.
 4. Die Person öffnet ihn und wählt Benutzernamen und Passwort (mindestens 12 Zeichen). Eine E-Mail-Adresse braucht es
    nicht.
 
 Ein Link gilt **sieben Tage und nur einmal**; Soll speichert nur seinen Hash.
 
-Unter **Einstellungen › Personen** siehst du, wer dazugehört. Vergessene Benutzernamen sieht der Inhaber unter
+Unter **Einstellungen › Personen** steht, wer dazugehört. Vergessene Benutzernamen sieht der Inhaber unter
 **Bearbeiten**.
 
 ### Offene Einladungen
 
 Unter **Einstellungen › Personen** stehen noch nicht angenommene Einladungen, mit Name, Rolle, Ablauf und Absender.
+Den Link zeigt die Liste nicht noch einmal. Ist er verloren, hilft nur widerrufen und neu einladen.
 
 - **Widerrufen** macht den Link sofort ungültig. Planer widerrufen nur, was sie selbst aussprechen dürften.
 - **Gleichzeitig angenommen:** Es gilt genau eins von beiden.
@@ -42,7 +43,7 @@ Unter **Einstellungen › Personen** stehen noch nicht angenommene Einladungen, 
 | Inhaber | alles ([Liste](#rechte-des-inhabers)) |
 | Planer | einladen, Zeiten aller korrigieren, Urlaub freigeben, planen ([Grenzen](#rechte-der-planer)) |
 | Mitarbeiter | eigene Zeiten stempeln und mit Grund korrigieren, Urlaub, Krankmeldung, veröffentlichten Plan sehen |
-| Lohnbüro | Mitglieder, Arbeitszeitmodelle mit Löhnen, Zeiten aller, Krankheit, Bescheinigung markieren, Plan sehen |
+| Lohnbüro | Mitglieder, Arbeitszeitmodelle mit Löhnen, stempeln, Zeiten aller, Krankheit, Bescheinigung markieren, Plan sehen |
 | Betriebsrat | Mitglieder (§ 80 Abs. 2 BetrVG), stempeln, veröffentlichten Plan sehen |
 | Extern | eigene Daten; stempelt nicht (sieht alte eigene Zeiten), keine Erfassungspflicht |
 | Gerät | nur PINs am Terminal prüfen |
@@ -74,8 +75,8 @@ Außer dem Gerät kann jede Rolle [API-Zugänge](api.md) anlegen; sie dürfen, w
 
 ## Rolle ändern
 
-1. Öffne **Einstellungen › Personen** und **Bearbeiten**.
-2. Wähle die neue Rolle. Sie gilt sofort, auch in offenen Sitzungen und API-Zugängen.
+1. Der Inhaber öffnet **Einstellungen › Personen** und **Bearbeiten**.
+2. Er wählt die neue Rolle. Sie gilt sofort, auch in offenen Sitzungen und API-Zugängen.
 
 Planer dürfen nur Mitarbeiter und Externe tauschen. „Gerät“ lässt sich nicht vergeben. Ein Betrieb behält immer
 mindestens einen Inhaber ohne Austritt.
@@ -88,7 +89,7 @@ Betrieb wählt die App ihn selbst.
 - **Ein Betrieb** gehört dir, wenn du ihn anlegst (Inhaber). Eine Instanz trägt mehrere Betriebe; wer kein Mitglied ist,
   sieht nichts davon.
 - **Neue Konten ohne Einladung** kann der Betreiber mit `SOLL_REGISTRIERUNG=zu` abschalten
-  ([Einstellungen](installation.md#einstellungen)).
+  ([Einstellungen](installation.md#einstellungen)). Eingeladene bekommen weiter eins.
 - **Begrenzung:** Anmeldung und Registrierung sind je Internet-Adresse begrenzt
   (`SOLL_TRUSTED_PROXIES`, [Einstellungen](installation.md#einstellungen)).
 
@@ -108,12 +109,17 @@ warten.
 | Inhaber | **Einstellungen › Personen › Passwort zurücksetzen**, gibt ihn weiter | 24 Stunden |
 | Betreiber des Servers | [`soll password-link <name>`](installation.md#ausgesperrter-inhaber), etwa für den einzigen Inhaber | 1 Stunde |
 
-!!! warning "Den Link gibt nur die Person weiter, für die er ist"
+!!! warning "Der Link ist nur für die Person selbst"
 
     Wer ihn öffnet, bestimmt das Passwort.
 
 Danach enden **alle** Sitzungen, Passkeys und API-Zugänge. PIN, QR-Code, Karte und Kalender-Abo bleiben. Die Seite meldet
 dich nicht selbst an.
+
+!!! warning "Fremde Einladungen widerrufen"
+
+    Hat ein Eindringling im Konto eines Inhabers oder Planers Einladungen erzeugt, gelten sie weiter, sieben Tage lang.
+    Wer wieder im Konto ist, widerruft sie unter [Offene Einladungen](#offene-einladungen).
 
 ??? note "Was mit den Links sonst gilt"
 
@@ -121,8 +127,6 @@ dich nicht selbst an.
       ungültig, ein Mail-Link nur ältere Mail-Links. Bis zur Nutzung gilt das alte Passwort.
     - Gerade laufende Anmeldungen mit altem Passwort oder gelöschtem Passkey werden abgelehnt.
     - Wird das Konto eines Inhabers zurückgesetzt, enden auch die Links, die darin für andere erzeugt wurden.
-    - Einladungen, die ein Eindringling dort oder im Planer-Konto erzeugte, gelten weiter, bis sie nach sieben Tagen
-      ablaufen.
     - Link eines Inhabers endet, wenn die Person den Betrieb verlässt oder der Erzeuger kein Inhaber mehr ist.
 
 ### Was ein Inhaber nicht kann
@@ -149,7 +153,7 @@ Mit einem Passkey meldest du dich ohne Passwort an, mit Fingerabdruck, Gesicht o
 freiwillig, das Passwort gilt immer weiter. Am [Terminal](terminal.md) gibt es keine.
 
 1. Öffne **Einstellungen › Konto**.
-2. Gib dem Passkey einen Namen und dein Passwort ein.
+2. Tippe **Passkey anlegen**, gib einen Namen und dein Passwort ein und bestätige auf deinem Gerät.
 3. Auf der Anmeldeseite steht dann „Mit Passkey anmelden“.
 
 - **Umbenennen und entfernen:** nur eigene, auch der Inhaber entfernt keine fremden. Angemeldete bleiben angemeldet.
@@ -163,8 +167,10 @@ freiwillig, das Passwort gilt immer weiter. Am [Terminal](terminal.md) gibt es k
 ??? note "Sicherheit von Passkeys"
 
     - Soll speichert nur den öffentlichen Schlüssel, Name, Tag und Gerätebauart; die Prüfung macht dein Gerät.
-    - Zum Anlegen braucht es das Passwort (eine offene Sitzung reicht nicht). Fünf Versuche pro Minute, danach bleiben
-      fünf Minuten, nur dieselbe Sitzung kann abschließen.
+    - Zum Anlegen braucht es das Passwort, eine offene Sitzung reicht nicht. Fürs Passwort gelten dieselben fünf Versuche
+      je Minute wie beim Ändern.
+    - Stimmt es, hast du fünf Minuten zum Abschließen, in derselben Sitzung. Entfernen geht ohne Passwort, denn es öffnet
+      nichts.
     - Das Gerät prüft dich jedes Mal; ein Sicherheitsschlüssel ohne PIN genügt nicht.
     - Anlegen und Entfernen stehen in der Audit-Kette (ohne Name), Umbenennen nicht.
 
@@ -172,9 +178,10 @@ freiwillig, das Passwort gilt immer weiter. Am [Terminal](terminal.md) gibt es k
 
 Verlässt jemand den Betrieb:
 
-1. Öffne **Einstellungen › Personen › Bearbeiten**.
-2. Trage den **letzten Tag im Betrieb** ein (Zukunft, heute oder Vergangenheit). Soll der Zugang sofort enden, trage
-   gestern ein. Endet die letzte Schicht nach Mitternacht, ist es dieser Tag.
+1. Der Inhaber öffnet **Einstellungen › Personen › Bearbeiten**.
+2. Er trägt den **letzten Tag im Betrieb** ein (Zukunft, heute oder Vergangenheit). Für ein sofortiges Ende ist das
+   gestern.
+3. Endet die letzte Schicht erst nach Mitternacht, gehört der Tag hin, an dem sie endet, sonst fehlt das „Gehen“.
 
 Bis zum Ende des Tages läuft alles normal. **Danach gesperrt**{ #nach-dem-letzten-tag } sind für diesen Betrieb:
 
@@ -185,16 +192,18 @@ Bis zum Ende des Tages läuft alles normal. **Danach gesperrt**{ #nach-dem-letzt
 **Nichts wird gelöscht:** Stempelungen, Abwesenheiten, Stundenzettel, Abschlüsse und Audit-Kette bleiben
 ([Löschkonzept](loeschkonzept.md)).
 
-- **Letzter Monat:** Die Person bleibt in Übersicht und [DATEV-Export](datev.md), du schließt ihn ab. Zeiten korrigierst
-  du weiter; Soll läuft nicht weiter auf (R-33).
-- **Schichten** danach bleiben im Plan, bis du sie neu verteilst.
-- **Mails**, die du auslöst (Stundenzettel, Antragsentscheidung), bekommt sie noch.
-- **Ohne Netz:** Handy-Stempelungen, die erst danach senden, nimmt der Server nicht an (sie bleiben auf dem Gerät); trage
-  sie unter **Zeiten** nach. Ein Terminal ohne Netz liefert dagegen, was bis zum letzten Tag gestempelt wurde.
+- **Letzter Monat:** Die Person bleibt in Übersicht und [DATEV-Export](datev.md), auch nur mit Urlaub oder Krankheit.
+  Der Inhaber schließt ihn ab wie bei allen.
+- **Zeiten** lassen sich weiter mit Grund korrigieren. Nach dem letzten Tag entstehen keine Sollstunden mehr (R-33).
+- **Schichten** danach bleiben im Plan, bis wer plant sie neu verteilt.
+- **Mails**, die der Betrieb auslöst (Stundenzettel, Antragsentscheidung), bekommt sie noch.
+- **Ohne Netz:** Handy-Stempelungen, die erst danach senden, nimmt der Server nicht an (sie bleiben auf dem Gerät); der
+  Inhaber trägt sie unter **Zeiten** nach. Ein Terminal ohne Netz liefert dagegen, was bis zum letzten Tag gestempelt wurde. Späteres lehnt der Server ab, und das
+  Terminal zeigt es.
 - **Falsches Datum:** ändern oder zurücknehmen (Liste „Ausgeschieden“), dann gilt alles wie zuvor, die Person meldet sich
   neu an. Alles steht in der Audit-Kette.
-- **Wiedereintritt:** neu einladen, neuer Benutzername. Zurücknehmen ist nur für Irrtümer (sonst liefe Soll für die
-  Lücke auf).
+- **Wiedereintritt:** neu einladen, neuer Benutzername. Zurücknehmen ist nur für Irrtümer, sonst entstünden für die
+  Lücke Sollstunden.
 - **Letzter Inhaber:** kann nicht ausscheiden, erst die Rolle weitergeben. Andere Betriebe bleiben unberührt.
 
 ## PIN
@@ -203,7 +212,9 @@ Für das [Terminal](terminal.md) setzt der Inhaber je Person eine PIN aus 6 bis 
 ausgeschaltetem Modul bleiben gesetzte PINs gespeichert).
 
 - **Sperre:** Nach fünf falschen Versuchen in Folge gesperrt, bis der Inhaber eine neue setzt. Eine richtige dazwischen
-  setzt den Zähler zurück. Am Terminal sperrt ein Fehlversuch das Terminal, nicht die Person.
+  setzt den Zähler zurück. Eine gesperrte PIN gilt auch am Terminal nicht.
+- **Am Terminal:** Falsche PINs am Terminal zählen gegen das Terminal, nicht gegen die Person
+  ([Sperre](terminal.md#sperre)).
 - **Nur einmal** im Betrieb, denn am Terminal erkennt sie die Person allein.
 - **Gespeichert** als Hash (Argon2id), plus eine Kennung zum Finden (HMAC-SHA-256 mit `SOLL_SECRET_KEY`).
 - **Alte PINs** mit 4 oder 5 Ziffern werden weiter geprüft, neu gehen nur 6 bis 8.
@@ -222,7 +233,7 @@ Der Inhaber schaltet sie zuerst in der [Einrichtung](einrichtung.md), später un
 Modul ist auch im Server gesperrt; die Daten bleiben und sind beim Einschalten wieder da.
 
 - **Arbeitszeit** bleibt an, solange Beschäftigte da sind (BAG, 13.09.2022, 1 ABR 22/21). Kommt eine Person hinzu
-  (Einladung oder Rollenwechsel), schaltet Soll sie ein und erklärt warum
+  (angenommene Einladung oder Rollenwechsel), schaltet Soll sie ein und erklärt warum
   ([ohne Beschäftigte](einrichtung.md#betrieb-ohne-beschaftigte)).
 - **Immer offen:** Betrieb, Einrichtung, Standorte, Einladungen, Auskunft nach Art. 15 DSGVO und
   [Prüfseite](monatsabschluss.md).

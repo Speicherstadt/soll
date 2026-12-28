@@ -9,16 +9,16 @@ description: >-
 
 [Haben](https://haben.app/) ist die Buchhaltung, die aus deinen Stunden eine Rechnung macht. Unter **Projekte → Haben**
 übergeben Inhaber und Planer die abgerechnete Projektzeit. Sie erscheint in Haben unter **Zeiteinträge**. Die Übergabe
-gehört zum Modul [Projektzeit](projektzeit.md).
+gehört zum Modul [Projektzeit](projektzeit.md). 
 
 ## Verbindung einrichten { #einrichten-und-ubergeben }
 
 1. In Haben: Öffne **Einstellungen → KI-Assistenten und API** und lege ein Token an, mit den Rechten **Kontakte lesen**
    und **Leistungen anlegen**.
 2. In Soll (nur Inhaber): Trage die Adresse von Haben (etwa `https://haben.example.de`) und das Token ein.
-3. Verbinde jeden Kontakt aus Haben mit einem Kunden in Soll, oder übernimm ihn als neuen Kunden.
+3. Verbinde die Kontakte aus Haben mit Kunden in Soll, oder übernimm sie als neue Kunden.
 
-- **Token:** wird verschlüsselt gespeichert und nie wieder angezeigt. Bei einer neuen Adresse gibst du es neu ein, damit
+- **Token:** wird verschlüsselt gespeichert und nie wieder angezeigt. Bei einer neuen Adresse gibt der Inhaber es neu ein, damit
   es nie an einen fremden Server geht.
 - **Adresse:** Soll ruft nur öffentliche Adressen mit `https` auf. Läuft Haben im eigenen Netz oder mit `http`, gibt der
   Betreiber der Instanz die Adresse frei ([Installation](installation.md#abrufziele)).
@@ -45,8 +45,8 @@ Die Buchungen werden dabei **abgerechnet und gesperrt**, noch bevor Haben sie be
 Jede Buchung wird eine Leistung in Haben:
 
 - **Kunde, Tag und Minuten** der Buchung.
-- **Text:** Tätigkeit und Notiz, bei Bedarf mit „Stundennachweis Nr. …“. Kein Name der Person.
-- **Satz:** der beim Abrechnen geltende. Ohne Satz nimmt Haben den Satz des Kunden.
+- **Text:** Tätigkeit und Notiz. Steht die Buchung in einem unterschriebenen Nachweis, auch dessen Nummer. Kein Name der Person.
+- **Satz:** der, mit dem die Buchung abgerechnet wurde. Ohne Satz nimmt Haben den Satz des Kunden.
 - **Nicht abrechenbar:** Haben führt die Zeit, berechnet sie aber nie.
 - **Projekt:** Nummer und Name des Auftrags.
 
@@ -58,8 +58,8 @@ Jede Buchung wird eine Leistung in Haben:
 
 - **Nichts doppelt:** Du kannst gefahrlos wiederholen. Haben erkennt jede Buchung wieder, und was schon bestätigt ist,
   schickt Soll nicht noch einmal.
-- **Haben nicht erreichbar**, Token abgelaufen oder widerrufen, zu viele Aufrufe: Soll hört auf zu senden. Der Rest
-  geht beim nächsten Mal.
+- **Haben nicht erreichbar**, Token abgelaufen, widerrufen oder ohne die beiden Rechte, zu viele Aufrufe oder ein Fehler
+  in Haben selbst: Soll hört auf zu senden. Der Rest geht beim nächsten Mal.
 - **Eine Leistung abgelehnt** (etwa Kontakt archiviert): Die Meldung steht an der Buchung, die anderen gehen weiter.
 - **Stoppuhr vergessen:** Eine Buchung über 24 Stunden wird nicht übergeben. Korrigiere sie zuerst.
 - **Du verlierst währenddessen deine Rolle**, wirst abgemeldet oder das Modul wird ausgeschaltet: Soll vermerkt, was

@@ -2,7 +2,7 @@
 title: "Regelwerk: jede Prüfregel mit Norm"
 description: >-
   Jede Regel, die Soll prüft: Norm, Grenzwerte, Ausnahmen, Schwere und Testfälle mit Quelle, vom
-  Arbeitszeitgesetz bis zum Mindestlohn.
+  Arbeitszeitgesetz bis zu Mindestlohn, Urlaub und Zuschlägen.
 ---
 
 # Regelwerk
@@ -534,7 +534,8 @@ ohne sie gilt der Fall „Pause“.
   und § 7 Abs. 2 Nr. 1 ArbZG.
 - **Regel**: Rufbereitschaft selbst ist keine Arbeitszeit.
     - Ein Einsatz ist Arbeitszeit, mit Wegezeit, und beendet die Ruhezeit: Nach dem Einsatz beginnt eine neue Ruhezeit
-      von 11 h. Ist die Reaktionszeit am Dienst kürzer als 30 min (Einstellung am Rufdienst), wertet Soll die ganze
+      von 11 h.
+    - Ist die Reaktionszeit am Dienst kürzer als 30 min (Einstellung am Rufdienst), wertet Soll die ganze
       Rufbereitschaft als Arbeitszeit (Matzak: wenige Minuten; die 30 min sind eine vorsichtige Grenze von Soll und
       als solche gekennzeichnet).
     - Ohne eingestellte Reaktionszeit wertet Soll sie ebenso (vorsichtige Vorgabe: eine kurze ist nicht

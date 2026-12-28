@@ -7,7 +7,7 @@ description: >-
 # Von MOCO zu Soll umziehen
 
 Soll holt Personen (auch archivierte), Arbeitszeiten und Abwesenheiten über die API v1 von
-[MOCO](https://www.mocoapp.com/). [Alle Wege und der gemeinsame Ablauf](umzug.md).
+[MOCO](https://www.mocoapp.com/). Übernehmen kannst du nur als **Inhaber**. [Alle Wege und der gemeinsame Ablauf](umzug.md).
 
 ## Daten holen { #moco-holen }
 
@@ -19,7 +19,7 @@ Soll holt Personen (auch archivierte), Arbeitszeiten und Abwesenheiten über die
 - **Sicher:** Nur `https://<firma>.mocoapp.com/api/v1`. Der Schlüssel wird nicht gespeichert; die Datei enthält weder
   E-Mail, Adresse, Bankverbindung noch Kommentare.
 - **Dauer:** höchstens eine Anfrage je Sekunde; ein Jahr mit vielen Personen dauert einige Minuten (höchstens zehn).
-- **Arbeitszeiten anderer fehlen?** Nimm einen Account-API-Schlüssel, kein persönlicher aus dem Profil.
+- **Arbeitszeiten anderer fehlen?** Nimm einen Account-API-Schlüssel, keinen persönlichen aus dem Profil.
 
 ## Das kommt mit { #moco-mit }
 
@@ -46,4 +46,4 @@ Soll holt Personen (auch archivierte), Arbeitszeiten und Abwesenheiten über die
 ## Wenn es nicht klappt
 
 Soll nennt den Grund (Adresse, Schlüssel, Rechte, zu viele Anfragen: zwei Minuten warten, nicht erreichbar, unlesbar,
-mehr als 20.000 Datensätze). Ein zweiter Abruf legt nichts an, abgeschlossene Monate nehmen nichts an.
+mehr als 20.000 Datensätze). Ein zweiter Abruf desselben Zeitraums legt nichts an, abgeschlossene Monate nehmen nichts an.

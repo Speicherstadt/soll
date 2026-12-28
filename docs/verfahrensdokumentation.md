@@ -43,7 +43,7 @@ Systemdokumentation, Betriebsdokumentation) und Rz. 100 ff. (internes Kontrollsy
   Modul aus, steht nur das da.
 - **Zu den Zugängen**{ #zu-den-zugaengen }: Passwort oder Passkey; Rechte je Rolle in den eingeschalteten Modulen.
   Gezählt werden API-Zugänge, mit denen man sich jetzt anmelden könnte (Person ist Mitglied, angelegt seit ihrer
-  Mitgliedschaft, nicht abgelaufen). Namen und E-Mail-Adressen stehen nicht darin.
+  Mitgliedschaft, nicht abgelaufen). In diesem Abschnitt stehen keine Namen und keine E-Mail-Adressen.
 - **Zum Kontrollsystem**{ #zum-kontrollsystem }: Den Prüfwert haben die Beschäftigten. Mit Dienstplan steht darin die
   Freigabe eines Tauschs mit Prüfung für die übernehmende Person oder die Einstellung „Tausch ohne Freigabe“.
 

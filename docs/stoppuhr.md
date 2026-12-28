@@ -23,8 +23,8 @@ Direkt zu: [Starten und wechseln](#starten-und-wechseln) · [Am Handy](#am-handy
 - **Nur eine Stoppuhr:** Je Person läuft höchstens eine.
 - **Ein Tipp genügt:** Läuft nichts, setzt **Starten** deine letzte Buchung fort. Läuft die Uhr, führt **Wechseln**
   zurück zu dem, was davor lief.
-- **Zuletzt gebucht:** Oben in der Auftragsliste stehen deine letzten drei Aufträge, mit der zuletzt gebuchten
-  Tätigkeit.
+- **Zuletzt gebucht:** Oben in der Auftragsliste stehen deine letzten drei Aufträge. Wählst du einen,
+  ist die dort zuletzt gebuchte Tätigkeit vorgewählt.
 - **Notiz ändern:** Die Notiz steht unter der laufenden Uhr. Tippe hinein; Enter oder Verlassen des Felds speichert.
 - **Gleiche Auswahl:** Wählst du, was schon läuft, startet nichts Neues. Eine neue Notiz kommt an die laufende
   Buchung.
@@ -81,7 +81,7 @@ Mitternacht zum Tag, an dem die Schicht begann. Außerhalb einer Schicht zählt 
 
 ## Hinweis: mehr gebucht als gestempelt
 
-Hast du an einem Tag mehr auf Aufträge gebucht, als du gearbeitet hast (ohne Pausen), zeigt der Tag beide Summen und
+Hast du an einem Tag mehr Projektzeit gebucht, als du gearbeitet hast (ohne Pausen), zeigt der Tag beide Summen und
 den Unterschied. Dann stimmt eine Buchung oder eine Stempelung nicht. Soll ändert nichts und sperrt nichts.
 
 Ohne Arbeitszeit, oder wenn du nicht stempelst, gibt es den Hinweis nicht.
@@ -96,7 +96,7 @@ Ohne Arbeitszeit, oder wenn du nicht stempelst, gibt es den Hinweis nicht.
 
 ## Lücken füllen { #lucken-fullen }
 
-Gestempelte Zeit, die noch auf keinem Auftrag liegt, steht in der Liste als Zeile, etwa „10:15–11:00 · nicht gebucht“.
+Gestempelte Zeit, die noch nicht gebucht ist, steht in der Liste als Zeile, etwa „10:15–11:00 · nicht gebucht“.
 
 1. Tippe **Buchen**. Beginn und Ende sind schon eingetragen.
 2. Wähle Auftrag und Tätigkeit.
@@ -110,16 +110,19 @@ Gestempelte Zeit, die noch auf keinem Auftrag liegt, steht in der Liste als Zeil
 
 ## Nachtragen und ändern { #buchungen-andern-bis-abgerechnet }
 
-Deine eigenen Buchungen änderst, ergänzt und löschst du selbst. Inhaber und Planer können das für alle, bis eine Buchung
-als **abgerechnet** markiert ist.
+Deine eigenen Buchungen änderst, ergänzt und löschst du selbst, Inhaber und Planer die aller Personen.
+
+- **Abgerechnet:** Danach geht das nicht mehr.
+- **Unterschrieben:** Steht eine Buchung in einem unterschriebenen [Stundennachweis](auswertung.md#stundennachweis),
+  kannst du sie nicht mehr ändern oder löschen.
 
 1. Öffne **Buchung nachtragen** oder die Buchung.
-2. Trage den **Beginn** ein (Pflicht, auch ohne Arbeitszeit). Soll schlägt das Ende deiner letzten Buchung des Tages
-   vor.
+2. Trage den **Beginn** ein (Pflicht, auch ohne Arbeitszeit). Als Beginn schlägt Soll vor, wann deine letzte Buchung
+   des Tages endete.
 3. Trage das **Ende** ein oder eine **Dauer** in Stunden, etwa `2`, `2:30` oder `2,5`.
 
-- **Dauer:** mehr als 0 und höchstens 24 Stunden. Das Ende erscheint sofort, bei Bedarf „am nächsten Tag“. Angefangene
-  Minuten werden aufgerundet (`1,33` sind 80 Minuten).
+- **Dauer:** mehr als 0 und höchstens 24 Stunden. Das Ende erscheint sofort, bei Bedarf „am nächsten Tag“. Bruchteile
+  rundet Soll auf die nächstliegende Minute, ab einer halben aufwärts (`1,33` sind 80 Minuten).
 - **Grenzen:** Das Ende liegt nach dem Beginn, nicht in der Zukunft und höchstens 24 Stunden später.
 - **Zu lange Uhr:** Lief die Stoppuhr länger, kannst du Notiz, Auftrag und Tätigkeit trotzdem ändern. Die Zeit wird erst
   geprüft, wenn du sie änderst.
@@ -134,5 +137,5 @@ Inhaber und Planer markieren Buchungen als **abgerechnet**, von Hand oder mit de
 - **Satz bleibt:** Sie behält den Satz ihres Arbeitstags. Spätere Änderungen der Sätze ändern keine Rechnung. Ohne
   Auftrag oder ohne abrechenbare Tätigkeit gibt es keinen Satz.
 - **Alle oder keine:** Die ausgewählten Buchungen werden zusammen abgerechnet. Laufende nicht.
-- **Abgeschlossener Monat:** Er sperrt die Projektzeit nicht. Sie bleibt änderbar, bis sie abgerechnet ist. Gesperrt
-  werden nur die Stempelzeiten (§ 16 Abs. 2 ArbZG).
+- **Abgeschlossener Monat:** Er sperrt die Stempelzeiten (§ 16 Abs. 2 ArbZG), nicht die Projektzeit. Die bleibt
+  änderbar, bis sie abgerechnet ist oder in einem unterschriebenen Nachweis steht.

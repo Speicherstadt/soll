@@ -6,7 +6,7 @@ description: >-
 
 # Von Clockodo zu Soll umziehen
 
-Zwei Wege, beide mit denselben Kennungen: Was über den einen kam, erkennt der andere wieder. [Alle Wege und der gemeinsame Ablauf](umzug.md).
+Zwei Wege, beide mit denselben Kennungen: Was über den einen kam, erkennt der andere wieder. Übernehmen kannst du nur als **Inhaber**. [Alle Wege und der gemeinsame Ablauf](umzug.md).
 
 ## Daten holen { #clockodo-holen }
 
@@ -32,7 +32,7 @@ zu viele Anfragen, nicht erreichbar, unlesbar, mehr als 20.000 Datensätze). Sol
 | Aus Clockodo | In Soll |
 | --- | --- |
 | Mitarbeiter | Personen der Zuordnung (gleiche Namen mit Kennung) |
-| Zeiteinträge | Berührende Einträge werden ein Block; die Lücke bleibt Pause. Beginn abgerundet, Ende aufgerundet |
+| Zeiteinträge | Einträge, die sich berühren oder überschneiden, werden ein Block; die Lücke bleibt Pause. Beginn abgerundet, Ende aufgerundet |
 | Abwesenheiten | nur genehmigte, ganze Tage |
 | Kunden, Projekte, Leistungen | Kunden, Aufträge, Tätigkeiten |
 | Pauschalen | nicht gelesen |
@@ -40,12 +40,15 @@ zu viele Anfragen, nicht erreichbar, unlesbar, mehr als 20.000 Datensätze). Sol
 Die Arten heißen wie in Clockodos API („Regular holiday“, „Sick day“); Soll schlägt Urlaub, Sonderurlaub,
 Überstundenabbau, Krankheit und Kind krank vor.
 
-!!! warning "Abgelehnt mit Zeile: bitte in Soll nachtragen"
+!!! warning "Abgelehnt mit Zeile"
 
     - laufende Einträge und von Hand korrigierte Dauern (ohne Zeitpunkte),
     - Blöcke ab 24 Stunden, Uhrzeiten in der zweiten Stunde von 2 bis 3 Uhr im Oktober,
     - nicht genehmigte Abwesenheiten,
     - halbe Tage und Überstundenabbau nach Stunden (als ganzer Tag teurer für die Person).
+
+    Korrigierte Dauern trägst du in Soll mit Beginn und Ende nach, halbe Tage und Überstundenabbau nach Stunden als
+    Abwesenheit.
 
 Projekt und Leistung je Eintrag bucht Soll **nicht** als Projektzeit, nur die Arbeitszeit. Salden kommen nicht mit,
 nimm dafür [Salden zum Stichtag](umzug-salden.md).

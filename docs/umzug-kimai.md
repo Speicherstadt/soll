@@ -6,7 +6,7 @@ description: >-
 
 # Von Kimai zu Soll umziehen
 
-Soll holt die Daten selbst über die API von [Kimai](https://www.kimai.org/). [Alle Wege und der gemeinsame Ablauf](umzug.md).
+Soll holt die Daten selbst über die API von [Kimai](https://www.kimai.org/). Übernehmen kannst du nur als **Inhaber**. [Alle Wege und der gemeinsame Ablauf](umzug.md).
 
 ## Daten holen { #kimai-holen }
 
@@ -37,7 +37,7 @@ Soll holt die Daten selbst über die API von [Kimai](https://www.kimai.org/). [A
 - **Nicht übernommen:** Sätze, Beträge und Beschreibungen. Sätze legst du in der [Projektzeit](projektzeit.md#stundensatze)
   an.
 - **Salden** nicht: Kimais API führt kein Konto, nimm [Salden zum Stichtag](umzug-salden.md).
-- **Wiederholbar:** Ein zweiter Abruf legt nichts an.
+- **Wiederholbar:** Ein zweiter Abruf desselben Zeitraums legt nichts an.
 
 ## Wenn es nicht klappt
 

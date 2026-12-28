@@ -72,7 +72,7 @@ Außerdem: [Erinnerungen](https://soll.work/erinnerungen.html) per Web Push und 
 fälliger Pause, offenem Monat oder fehlender Bescheinigung;
 [Anmeldung](https://soll.work/anmeldung.html) mit Passkey oder Passwort, Einladungslinks, Rollen und Austritt;
 [Einrichtung](https://soll.work/einrichtung.html) in sechs Sprachen (`de`, `en`, `tr`, `pl`, `uk`, `ar` von rechts
-nach links); versionierte [REST-API](https://soll.work/api.html) mit OpenAPI und schreibgeschützter MCP-Server für
+nach links); versionierte [REST-API](https://soll.work/api.html) mit OpenAPI und MCP-Server für
 KI-Assistenten.
 
 ## Screenshots

@@ -74,7 +74,32 @@ zeigt eine Abweichung, wenn
 
 Ein Prüfwert stammt immer aus der Kette; eine Nummer, die sie nicht erreicht, heißt deshalb, dass Glieder fehlen.
 
+## Signierte Stempelungen { #signatur }
+
+Jedes Gerät nummeriert die Stempelungen einer Person fortlaufend und signiert jede mit einem eigenen Schlüssel, auch mit
+Netz. Der Browser erzeugt ihn so, dass er sich nicht auslesen oder kopieren lässt (ECDSA P-256).
+
+Der Server prüft bei jeder Stempelung Signatur, Gerät und Person:
+
+- **Geändert:** Eine geänderte Zeit, Art oder Nummer passt nicht zur Signatur und wird abgelehnt.
+- **Fremd:** Ein Gerät einer anderen Person oder eines anderen Betriebs gilt als unbekannt.
+- **Zeiten:** Der Server speichert daneben die Zeit des Geräts und wann die Stempelung bei ihm ankam.
+- **Doppelt:** Dieselbe Stempelung zweimal ergibt eine. Eine andere unter vergebener Nummer wird abgelehnt.
+- **Fehlt eine Nummer**, zeigt Soll eine [Lücke](stempeln.md#lucke-in-der-nummer).
+- **Nur eigene Anmeldung:** Die App meldet ein Gerät nur unter der Sitzung seiner Person an.
+- **Gerät unbekannt** (etwa nach dem Zurückspielen einer älteren Sicherung): Die App meldet es so neu an und sendet die
+  wartenden Stempelungen danach.
+
+Am [Terminal](terminal.md#ohne-netz) gilt für Stempelungen ohne Netz:
+
+- **Schlüssel des Tablets:** Das Tablet hat einen eigenen Schlüssel und signiert Nummer, Art, Zeit und Ausweis.
+- **Ausweis nur verschlüsselt:** PIN, QR-Wert und Karte kann auf dem Tablet niemand lesen oder in einen anderen Eintrag übernehmen.
+- **Beim Übertragen:** Der Server prüft die Signatur, erkennt die Person am Ausweis und markiert die Stempelung als
+  „offline“.
+- **Zeit:** Es zählt die Zeit des Tablets, um die Abweichung seiner Uhr beim Senden verschoben.
+
 ## Datenbank
+
 
 Soll speichert in SQLite im WAL-Modus, die Datei `soll.db` liegt im Datenverzeichnis
 (`SOLL_DATA_DIR`, Standard `data`). Die Migrationen sind im Programm enthalten und laufen beim Start.

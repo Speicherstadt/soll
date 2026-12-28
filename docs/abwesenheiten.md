@@ -16,13 +16,13 @@ Direkt zu: [Urlaub beantragen](#urlaub-beantragen) · [Krank melden](#krank-meld
 ![„Abwesenheiten“ am Desktop: Resturlaub, Überstunden und Anträge](assets/screenshots/abwesenheiten-light-desktop.png#only-light)
 ![„Abwesenheiten“ am Desktop: Resturlaub, Überstunden und Anträge](assets/screenshots/abwesenheiten-dark-desktop.png#only-dark)
 
-| Art | So entsteht sie | Zählt als gearbeitet |
+| Art | So entsteht sie | Gutschrift im Ist |
 | --- | --- | --- |
-| Urlaub | Antrag mit Freigabe | ja; ein Urlaubstag nur an Tagen mit Soll |
-| Sonderurlaub | Antrag mit Freigabe | ja |
-| Überstundenabbau | Antrag mit Freigabe | nein, das Überstundenkonto bezahlt den Tag |
-| Krank | Krankmeldung, gilt sofort | ja |
-| Kind krank | Krankmeldung, gilt sofort | ja (unbezahlt, aber entschuldigt) |
+| Urlaub | Antrag mit Freigabe | das Soll des Tags; Urlaubstag nur an Tagen mit Soll |
+| Sonderurlaub | Antrag mit Freigabe | das Soll des Tags |
+| Überstundenabbau | Antrag mit Freigabe | nichts, das Überstundenkonto bezahlt den Tag |
+| Krank | Krankmeldung, gilt sofort | das Soll des Tags |
+| Kind krank | Krankmeldung, gilt sofort | das Soll des Tags (unbezahlt, aber entschuldigt) |
 
 Wie gerechnet wird, steht unter [Soll, Ist und Konten](konten.md#abwesenheiten).
 
@@ -38,7 +38,8 @@ Wie gerechnet wird, steht unter [Soll, Ist und Konten](konten.md#abwesenheiten).
 | Stornieren | Inhaber (Planer nur selbst freigegebenen), mit Grund, nur genehmigter Urlaub | „storniert“, du bekommst eine Mail mit Grund |
 
 - **Überschneidung:** Für Tage mit Antrag oder Abwesenheit geht kein neuer Antrag. Ausnahme: Krankheit im Urlaub.
-- **Offene Krankheit:** Sie zählt bis heute und blockiert keinen späteren freien Tag. An diesem Tag zählt der freie Tag
+- **Offene Krankheit:** Sie zählt bis heute und blockiert keinen späteren freien Tag. Ein später liegender, genehmigter
+  freier Tag verhindert auch die Krankmeldung nicht. An diesem Tag zählt der freie Tag
   (bei halbem Tag die andere Hälfte als krank), auch wenn das Krankheitsende später eingetragen wird. Nur ein offener
   Antrag blockiert das Ende, bis du ihn zurückziehst.
 - **Dienstplan:** Der Antrag nennt deine veröffentlichten Schichten im Zeitraum. Entwürfe sehen nur Inhaber und Planer.
@@ -47,15 +48,16 @@ Wie gerechnet wird, steht unter [Soll, Ist und Konten](konten.md#abwesenheiten).
 ## Krank melden
 
 1. Tippe **Ab heute krank melden**, für dich oder für ein Kind.
-2. Trage den letzten Krankheitstag ein, sobald er feststeht. Offen lassen geht auch.
+2. Trage den letzten Krankheitstag ein, sobald er feststeht. Offen lassen geht auch; eintragen kann ihn auch der Betrieb.
 
 Soll fragt **keine Diagnose** ab und niemand lädt eine Bescheinigung hoch (Art. 9 DSGVO).
 
 - **Versehen?** Stornieren können Inhaber und Lohnbüro, mit Grund.
 - **Mails:** Inhaber und Lohnbüro erfahren Art und Fälligkeit der Bescheinigung, Planer nur „abwesend“.
 - **Schichten** bleiben im Plan bei dir. Wer plant, besetzt sie neu.
-- **Offene Schichten in den Mails:** bis zum letzten Krankheitstag, bei offenem Ende bis zur Fälligkeit der
-  Bescheinigung. Inhaber und Planer sehen auch Entwürfe („(Entwurf)“), das Lohnbüro nur veröffentlichte.
+- **Offene Schichten in den Mails** (mit Modul Dienstplan): ab heute bis zum letzten Krankheitstag, bei offenem Ende bis
+  zur Fälligkeit der Bescheinigung.
+- **Entwürfe:** Inhaber und Planer sehen sie in den Mails mit „(Entwurf)“, das Lohnbüro nur veröffentlichte Schichten.
 
 ### Bescheinigung ab dem vierten Tag
 
@@ -91,8 +93,8 @@ Bescheinigung bleiben sie Urlaub, und der Monat meldet „Bescheinigung fehlt“
 
 ## Kinderkrankentage
 
-Soll zählt „Kind krank“ je Kind und Jahr gegen den Anspruch auf Krankengeld (§ 45 Abs. 2 und 2a SGB V; 2026: 15 Tage je
-Kind). Ist er erreicht, steht ein Hinweis da: Ablehnen musst du nicht, aber das Krankengeld endet.
+Soll zählt die Arbeitstage mit „Kind krank“ je Kind und Jahr gegen den Anspruch auf Krankengeld (§ 45 Abs. 2 und 2a SGB V; 2026: 15 Tage je
+Kind). Ist er erreicht, steht ein Hinweis da: Der Betrieb muss nicht ablehnen, aber das Krankengeld endet.
 
 - **Vom Kind** speichert Soll nur eine Nummer.
 - **Alleinerziehende:** weiß Soll noch nicht; es zählt der Wert für zwei Eltern.
@@ -113,9 +115,9 @@ Oben auf der Seite stehen dein **Resturlaub** und deine **Überstunden**.
 **Resturlaub fehlt?** Darunter steht, was der Inhaber nachtragen muss: ein Arbeitszeitmodell, eines, das früh genug gilt,
 oder eines mit Arbeitstagen.
 
-- **Ab wann:** ab dem ersten Tag der Beschäftigung, bei älteren ab 1. Januar des ersten Kontojahrs (auch wenn der
-  Stichtag mitten im Jahr liegt).
-- **Rückwirkend:** Unter **Zeiten** gilt ein Modell ab heute. Rückwirkend geht es nur über die [API](api.md).
+- **Ab wann:** ab dem ersten Tag der Beschäftigung. Begann sie vor dem ersten Jahr des Kontos, ab dem 1. Januar dieses
+  Jahres (auch wenn der Stichtag mitten im Jahr liegt).
+- **Rückwirkend:** Ordnet der Inhaber unter **Zeiten** ein Modell zu, gilt es ab heute. Rückwirkend geht es nur über die [API](api.md).
 
 **Konten anderer:** Inhaber, Planer und Lohnbüro wählen die Person unter „Konten von“. Eine Liste aller gibt es nicht
 (§ 87 Abs. 1 Nr. 6 BetrVG). Planer sehen nur Resturlaub (oder warum er fehlt) und Überstundensaldo, denn die Tage je
@@ -127,7 +129,7 @@ Urlaub verfällt nur, wenn der Betrieb die Person rechtzeitig und konkret darauf
 C-684/16; BAG, 19.02.2019, 9 AZR 541/15 und 9 AZR 423/16). Soll verlangt den Hinweis bis 31. Dezember für Urlaub, der
 zum 31. März verfällt.
 
-1. Gib der Person den Hinweis (mit offenen Tagen und Verfallsdatum).
+1. Der Betrieb gibt der Person den Hinweis (mit offenen Tagen und Verfallsdatum).
 2. Der Inhaber hält unter **Hinweis auf Verfall festhalten** den Tag fest: heute oder, für Papier, früher. Nicht in der
    Zukunft, nicht vor dem Eintritt und nicht vor Beginn des Kontos.
 
@@ -145,18 +147,16 @@ September.
 ### Konten von Hand anpassen { #anpassungen-von-hand }
 
 Nur der Inhaber passt Konten an, immer mit Grund, den die Person sieht. Eine Anpassung wird nie geändert, sondern mit
-einer neuen korrigiert. Überstunden gelten für einen Monat ab Eintritt bis heute.
+einer neuen korrigiert. Eine Anpassung der Überstunden gilt einem Monat vom Eintritt
+bis zum laufenden.
 
 | Anpassung | Wofür |
 | --- | --- |
-| Überstunden zu Beginn | Saldo beim Start; einmal, vor dem ersten abgeschlossenen Monat. Frühere Monate zählen danach nicht. |
+| Überstunden zu Beginn | Saldo beim Start; einmal, vor dem ersten abgeschlossenen Monat. Ein früherer Monat, der erst danach abgeschlossen wird, zählt nicht. |
 | Überstunden ausgezahlt | abgezogen; vertippt? Gleiche Stunden mit Minus für denselben Monat. |
 | Überstunden korrigiert | Korrektur mit Plus oder Minus |
-| Resturlaub vor Soll | offener Urlaub zu Jahresbeginn; das Konto beginnt damit ([Grenzen](#resturlaub-vor-soll)) |
+| Resturlaub zum Stichtag | offener Urlaub am Ersten eines Monats ([Salden zum Stichtag](konten.md#salden-zum-stichtag)) |
 | Urlaub korrigiert | halbe Tage mit Vorzeichen, vom Jahr vor Kontobeginn bis nächstes Jahr |
-
-**Resturlaub vor Soll**{ #resturlaub-vor-soll } geht für Jahre vom Eintritt bis nächstes Jahr, nicht nach dem Jahr des
-ersten Verfallshinweises.
 
 ## Wer sieht „krank“ { #wer-sieht-krank }
 
@@ -170,8 +170,10 @@ ersten Verfallshinweises.
 | Teamkalender und Dienstplan | für alle, auch den Inhaber, nur „abwesend“ |
 
 **Nur „abwesend“**{ #nur-abwesend } heißt: ohne Art, Bescheinigung, Kind, Grund und Urlaubstage, ohne wer entschied.
-Planer sehen die Art nur bei einem offenen Antrag, den sie entscheiden. Das gilt auch im
-[Monatsabschluss](monatsabschluss.md) und auf dem Stundenzettel.
+Planer sehen die Art nur bei einem offenen Antrag, den sie entscheiden, und im Augenblick ihrer Entscheidung. Ein offenes Ende steht als heute.
+
+Wer „krank“ nicht sehen darf, liest im [Monatsabschluss](monatsabschluss.md) und auf dem Stundenzettel jede Abwesenheit
+als „abwesend“, und der Hinweis „Krank im Urlaub“ fehlt.
 
 ## Teamkalender
 

@@ -22,7 +22,7 @@ Selbst bauen geht aus dem Repository mit `docker build -f Containerfile -t soll 
 - eine Adresse mit HTTPS davor, etwa über Caddy, Traefik oder den Reverse Proxy deines NAS:
     - Passkeys und die Offline-App (Service Worker) funktionieren nur über HTTPS.
     - Passkeys außerdem nur mit einem Namen, nicht mit einer IP-Adresse; ändert sich der Name später, gelten sie nicht
-      mehr,
+      mehr
 - einen Schlüssel: 32 Zufallsbytes in Base64.
 
 ```sh

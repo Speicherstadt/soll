@@ -22,7 +22,7 @@ Import läuft gleich ab.
 
 !!! warning "Vorher die Personen einladen"
 
-    Der Import legt keine Personen an. Lade sie zuerst [ein](einrichtung.md#5-einladungen) und ordne sie im Import zu.
+    Der Import legt keine Personen an. [Lade sie zuerst ein](einrichtung.md#5-einladungen) und ordne sie im Import zu.
 
 Darunter stehen frühere Importe mit Werkzeug, Datei, Zeit, wer und wie viel neu war; die Originaldatei kannst du dort
 wieder laden.
@@ -55,12 +55,6 @@ wieder laden.
 
     Papershift, Planday, Crewmeister.
 
-</div>
-
-## Ohne eigenes Werkzeug
-
-<div class="grid cards" markdown>
-
 - :material-file-certificate-outline:{ .lg .middle } **[Excel und Soll-CSV](umzug-excel.md)**
 
     Jede Tabelle, mit Vorlagen.
@@ -68,10 +62,6 @@ wieder laden.
 - :material-scale-balance:{ .lg .middle } **[Salden zum Stichtag](umzug-salden.md)**
 
     Überstunden und Resturlaub mitbringen.
-
-- :material-account-group-outline:{ .lg .middle } **[Personen einladen](einrichtung.md#4-mitarbeiter)**
-
-    Der erste Schritt vor dem Import.
 
 </div>
 

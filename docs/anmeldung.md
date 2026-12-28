@@ -176,7 +176,7 @@ Verlässt jemand den Betrieb:
 2. Trage den **letzten Tag im Betrieb** ein (Zukunft, heute oder Vergangenheit). Soll der Zugang sofort enden, trage
    gestern ein. Endet die letzte Schicht nach Mitternacht, ist es dieser Tag.
 
-Bis zum Ende des Tages läuft alles normal. Danach ist für diesen Betrieb gesperrt:{ #nach-dem-letzten-tag }
+Bis zum Ende des Tages läuft alles normal. **Danach gesperrt**{ #nach-dem-letzten-tag } sind für diesen Betrieb:
 
 - Anmeldung (Passwort und Passkey) und offene Sitzungen,
 - Terminal (PIN, QR, Karte), API-Zugang und Kalender-Feed,

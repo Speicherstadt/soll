@@ -1,7 +1,7 @@
 ---
 title: "Salden beim Umstieg übernehmen"
 description: >-
-  Überstunden und Resturlaub zu einem Stichtag zu Soll mitbringen, mit Vorlage, Vorschau und Probelauf.
+  Überstunden und Resturlaub zu einem Stichtag zu Soll mitbringen, mit Vorlage, Vorschau und Probelauf, je Person.
 ---
 
 # Salden zum Stichtag übernehmen

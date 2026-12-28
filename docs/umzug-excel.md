@@ -1,7 +1,7 @@
 ---
 title: "Aus Excel oder CSV zu Soll umziehen"
 description: >-
-  Arbeitszeiten aus jeder Excel- oder CSV-Tabelle übernehmen, mit freien Spalten oder der Vorlage Soll-CSV.
+  Arbeitszeiten aus jeder Excel- oder CSV-Tabelle zu Soll übernehmen, mit freien Spalten oder der Vorlage Soll-CSV.
 ---
 
 # Aus Excel oder CSV zu Soll umziehen

@@ -154,7 +154,7 @@ Nein. API-Tokens und Zugänge für den [Umzug](https://soll.work/umzug.html) wer
 <details>
 <summary><b>Kann ich Soll mit Haben verbinden?</b></summary>
 
-Ja. Abgerechnete Projektzeiten lassen sich als Leistungspositionen an [Haben](https://github.com/Speicherstadt/haben) übergeben ([Projektzeit](https://soll.work/projektzeit.html)).
+Ja. Abgerechnete Projektzeiten lassen sich als Leistungspositionen an [Haben](https://github.com/Speicherstadt/haben) übergeben ([Übergabe an Haben](https://soll.work/haben.html)).
 </details>
 
 ## Dokumentation

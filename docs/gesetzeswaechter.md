@@ -1,8 +1,8 @@
 ---
-title: Gesetzeswächter
+title: "Gesetzeswächter"
 description: >-
-  Wie Soll die Normen beobachtet, auf die seine Regeln sich stützen, und meldet, wenn sich ein
-  Gesetzestext ändert oder ein Jahreswert für das nächste Jahr fehlt.
+  Wie Soll die Normen beobachtet, auf die seine Regeln sich stützen, und meldet, wenn sich ein Gesetzestext
+  ändert oder ein Jahreswert fehlt.
 ---
 
 # Gesetzeswächter

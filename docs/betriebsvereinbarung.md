@@ -1,8 +1,8 @@
 ---
-title: Vorlage Betriebsvereinbarung
+title: "Vorlage Betriebsvereinbarung Zeiterfassung"
 description: >-
-  Vorlage für eine Betriebsvereinbarung nach § 87 Abs. 1 Nr. 6 BetrVG über Soll: Zweck, Daten,
-  Rollen, jeder Schalter der Software, Auswertungen, Löschung, Rechte von Betriebsrat und Beschäftigten.
+  Vorlage nach § 87 Abs. 1 Nr. 6 BetrVG für Soll: Zweck, Daten, Rollen, jeder Schalter, Auswertungen, Löschung
+  und Rechte der Beschäftigten.
 ---
 
 # Vorlage Betriebsvereinbarung
@@ -15,11 +15,11 @@ description: >-
 
 Soll ist eine technische Einrichtung, die dazu bestimmt ist, Verhalten oder Leistung der
 Beschäftigten zu überwachen: Sie zeichnet Arbeitszeiten personenbezogen auf. Hat der Betrieb einen
-Betriebsrat, bestimmt er bei Einführung und Anwendung mit (§ 87 Abs. 1 Nr. 6 BetrVG). Die Pflicht zur
-Erfassung selbst steht nicht zur Wahl (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG, Beschluss vom 13.09.2022,
-1 ABR 22/21), wohl aber, wie erfasst wird. Eine Betriebsvereinbarung kann außerdem
-Rechtsgrundlage der Verarbeitung sein (Art. 88 Abs. 1 DSGVO, § 26 Abs. 4 BDSG) und muss dann die
-Anforderungen von Art. 88 Abs. 2 DSGVO erfüllen.
+Betriebsrat, bestimmt er bei Einführung und Anwendung mit (§ 87 Abs. 1 Nr. 6 BetrVG).
+
+Die Pflicht zur Erfassung selbst steht nicht zur Wahl (§ 3 Abs. 2 Nr. 1 ArbSchG, BAG, Beschluss vom 13.09.2022,
+1 ABR 22/21), wohl aber, wie erfasst wird. Eine Betriebsvereinbarung kann außerdem Rechtsgrundlage der Verarbeitung
+sein (Art. 88 Abs. 1 DSGVO, § 26 Abs. 4 BDSG) und muss dann die Anforderungen von Art. 88 Abs. 2 DSGVO erfüllen.
 
 Die Vorlage beginnt unter der Linie.
 
@@ -280,4 +280,4 @@ Was die Rechte bedeuten:
 - **Passend zu Soll**: Die Schalter in § 6 sind die, die Soll in dieser Version hat. Kommt mit einem
   Update ein neuer Schalter dazu, steht er in den Versionshinweisen und auf dieser Seite.
 - **Auswertung je Person**: Soll kann die Zustimmung des Betriebsrats nicht prüfen; der Schalter sagt
-  es beim Einschalten an ([Projektzeit](projektzeit.md#je-person), Regel R-30).
+  es beim Einschalten an ([Projektzeit](auswertung.md#je-person), Regel R-30).

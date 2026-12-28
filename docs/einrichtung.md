@@ -1,17 +1,18 @@
 ---
-title: Einrichtung
+title: "Soll einrichten"
 description: >-
-  So richtest du Soll für deinen Betrieb ein: Konto, Betrieb und Bundesland, vier Fragen zu den
-  Modulen, Standorte, Arbeitszeitmodelle aus Vorlagen, Mitarbeiter per CSV und Einladungslinks.
+  Konto, Betrieb und Bundesland, vier Fragen zu den Modulen, Standorte, Arbeitszeitmodelle und Mitarbeiter: so
+  richtest du Soll ein.
 ---
 
 # Einrichtung
 
 Wer Soll zum ersten Mal öffnet, legt ein Konto an und kommt in den Assistenten. Er fragt nur, was
 dein Betrieb braucht: Ein Freelancer ist nach einem Schritt fertig, ein Betrieb mit Beschäftigten
-nach fünf. Jeder Schritt speichert beim Klick auf „Weiter“; wer zwischendurch geht, macht beim
-nächsten Mal dort weiter. Bis die Einrichtung abgeschlossen ist, führt Soll den Inhaber immer
-wieder hierher.
+nach fünf.
+
+Jeder Schritt speichert beim Klick auf „Weiter“; wer zwischendurch geht, macht beim nächsten Mal dort weiter. Bis die
+Einrichtung abgeschlossen ist, führt Soll den Inhaber immer wieder hierher.
 
 ![„Einstellungen“ des Inhabers am Desktop](assets/screenshots/einstellungen-light-desktop.png#only-light)
 ![„Einstellungen“ des Inhabers am Desktop](assets/screenshots/einstellungen-dark-desktop.png#only-dark)
@@ -58,12 +59,14 @@ Drei Vorlagen, aus denen du übernimmst, was passt:
 | Teilzeit | 20 je Woche, Montag bis Freitag gleich verteilt | Stundenlohn |
 | Minijob | nach Plan | Stundenlohn |
 
-Die Wochenstunden gibst du als `40`, `38,5` oder `19:30` ein (Dezimalstunden nur, wenn sie ganze Minuten ergeben); Soll verteilt sie in ganzen Minuten auf die
-Tage, ein Rest geht an die ersten Tage. Den Lohn gibst du in Euro an (`3.200,00`, `13,90`); er kann
-leer bleiben und heißt dann „nicht hinterlegt“. Soll braucht ihn später für den Mindestlohn, die
-Minijob-Grenze und den steuerfreien Teil der Zuschläge. Die Minijob-Grenze selbst ist ein Jahreswert
-und kommt mit den Jahreswerten; der Assistent nennt keinen Betrag. Mindestens ein Modell ist
-nötig. Die Löhne der Modelle sehen nur der Inhaber und das Lohnbüro.
+Die Wochenstunden gibst du als `40`, `38,5` oder `19:30` ein (Dezimalstunden nur, wenn sie ganze Minuten ergeben);
+Soll verteilt sie in ganzen Minuten auf die Tage, ein Rest geht an die ersten Tage. Den Lohn gibst du in Euro an
+(`3.200,00`, `13,90`); er kann leer bleiben und heißt dann „nicht hinterlegt“.
+
+- **Wozu der Lohn:** Soll braucht ihn später für den Mindestlohn, die Minijob-Grenze und den steuerfreien Teil der
+  Zuschläge. Die Minijob-Grenze selbst ist ein Jahreswert und kommt mit den Jahreswerten; der Assistent nennt keinen
+  Betrag.
+- **Mindestens ein Modell** ist nötig. Die Löhne der Modelle sehen nur der Inhaber und das Lohnbüro.
 
 Unter **Urlaubstage im Jahr** steht der Urlaub nach Vertrag, in ganzen oder halben Tagen (`28`,
 `28,5`). Leer heißt gesetzlicher Mindesturlaub ([Konten](konten.md#urlaub)). Beim Minijob nach Plan
@@ -96,20 +99,26 @@ Yusuf Yılmaz;
   importiert.
 - Hat die Datei nur eine Spalte, bleibt ein Komma im Namen stehen (`Weber, Jonas`).
 - Höchstens 200 Personen auf einmal. Eine Zeile, die Soll nicht lesen kann, nennt es mit ihrer
-  Nummer und dem Grund; die übrigen übernimmt es. Schließt ein Anführungszeichen nicht, nennt Soll
-  die Zeile, in der es steht, und übernimmt nichts ab dort.
+  Nummer und dem Grund; die übrigen übernimmt es.
+- Schließt ein Anführungszeichen nicht, nennt Soll die Zeile, in der es steht, und übernimmt nichts ab dort.
 
 ## 5. Einladungen
 
-Für jede Person der Liste erstellt Soll einen [Einladungslink](anmeldung.md#einladung-ohne-e-mail),
-alle mit einem Klick (eine längere Liste als 200 Personen geht in Teilen an den Server; was schon geklappt hat, bleibt). Den Link gibst du weiter, etwa im Chat; eine E-Mail-Adresse braucht es nicht. Wer
-ihn öffnet, wählt Benutzernamen und Passwort und ist danach im Betrieb. Die Links siehst du nur in
-diesem Moment, denn Soll speichert nur ihren Hash; jeder gilt sieben Tage und einmal. Die Liste
-aus Schritt 4 und die Links hält nur diese Seite: Wer sie neu lädt oder schließt, solange Leute auf
-der Liste stehen oder Links zu sehen sind, wird vom Browser vorher gefragt. Stehen beim Abschließen
-noch Personen ohne Link auf der Liste, fragt Soll nach: Links erstellen oder ohne sie abschließen.
-Kommt die erste beschäftigte Person dazu, bleibt Arbeitszeit an. Wer später dazukommt, lädst du unter
-**Einstellungen › Personen** ein ([Anmeldung](anmeldung.md#einladung-ohne-e-mail)).
+Für jede Person der Liste erstellt Soll einen [Einladungslink](anmeldung.md#einladung-ohne-e-mail), alle mit einem
+Klick. Eine längere Liste als 200 Personen geht in Teilen an den Server; was schon geklappt hat, bleibt.
+
+1. **Weitergeben:** Den Link gibst du weiter, etwa im Chat; eine E-Mail-Adresse braucht es nicht.
+2. **Annehmen:** Wer ihn öffnet, wählt Benutzernamen und Passwort und ist danach im Betrieb.
+
+- **Nur jetzt sichtbar:** Die Links siehst du nur in diesem Moment, denn Soll speichert nur ihren Hash; jeder gilt
+  sieben Tage und einmal.
+- **Seite offen lassen:** Die Liste aus Schritt 4 und die Links hält nur diese Seite. Wer sie neu lädt oder schließt,
+  solange Leute auf der Liste stehen oder Links zu sehen sind, wird vom Browser vorher gefragt.
+- **Ohne Link:** Stehen beim Abschließen noch Personen ohne Link auf der Liste, fragt Soll nach: Links erstellen oder
+  ohne sie abschließen. Kommt die erste beschäftigte Person dazu, bleibt Arbeitszeit an.
+
+Wer später dazukommt, lädst du unter **Einstellungen › Personen** ein
+([Anmeldung](anmeldung.md#einladung-ohne-e-mail)).
 
 ## Danach
 
@@ -122,11 +131,14 @@ Die Navigation zeigt nur die Bereiche deiner Module:
 | SHK-Betrieb | Arbeitszeit, Projektzeit, Terminal | Heute, Zeiten, Abwesenheiten, Projekte, Auswertungen, Einstellungen | Heute, Zeiten, Abwesenheit, Projekte, Mehr |
 | alle Module | alle | alle sieben Bereiche | Heute, Zeiten, Plan, Abwesenheit, Mehr |
 
-Die Tabelle zeigt, was der Inhaber sieht. **Auswertungen** steht nur bei Personen, für die dort etwas
-liegt: die [Auslastung](projektzeit.md#auslastung) (Modul Projektzeit) bei Inhaber und Planer und, solange die
-Auswertung je Person eingeschaltet ist, bei allen; ohne Modul Arbeitszeit stattdessen bei allen die eigenen
-[gebuchten Stunden](projektzeit.md#ohne-arbeitszeit); der [DATEV-Lohnexport](datev.md) (Modul Arbeitszeit)
-bei Inhaber und Lohnbüro. Wer die Adresse trotzdem öffnet, liest, warum dort nichts steht.
+Die Tabelle zeigt, was der Inhaber sieht. **Auswertungen** steht nur bei Personen, für die dort etwas liegt:
+
+- die [Auslastung](auswertung.md#auslastung) (Modul Projektzeit) bei Inhaber und Planer und, solange die Auswertung
+  je Person eingeschaltet ist, bei allen;
+- ohne Modul Arbeitszeit stattdessen bei allen die eigenen [gebuchten Stunden](auswertung.md#ohne-arbeitszeit);
+- der [DATEV-Lohnexport](datev.md) (Modul Arbeitszeit) bei Inhaber und Lohnbüro.
+
+Wer die Adresse trotzdem öffnet, liest, warum dort nichts steht.
 
 Das Terminal hat keinen eigenen Bereich, es ist eine Ansicht auf dem Tablet. Die Tab-Leiste zeigt
 Heute, mit dem Modul Arbeitszeit die Zeiten, dazu die ersten beiden Bereiche deiner Module aus
@@ -142,21 +154,24 @@ solange der Betrieb Beschäftigte hat.
 Wer die erste Frage mit Nein beantwortet, arbeitet allein: Soll hat dann nur das Modul Projektzeit.
 Es gibt kein Stempeln, keine Prüfung nach dem Arbeitszeitgesetz, keine Abwesenheiten, keinen Dienstplan
 und keine Erinnerungen; als Inhaber bist du kein Arbeitnehmer, für dich gilt das Arbeitszeitgesetz nicht
-(§ 2 Abs. 2 ArbZG). Unter Heute buchst du deine Stunden mit der Stoppuhr und siehst darunter, was du in
-der laufenden Woche je Tag gebucht hast ([Projektzeit](projektzeit.md#solo-woche)). Die Adressen der
-anderen Bereiche führen zu Heute, der Server lehnt ihre Aufrufe ab.
+(§ 2 Abs. 2 ArbZG).
+
+Unter Heute buchst du deine Stunden mit der Stoppuhr und siehst darunter, was du in der laufenden Woche je Tag
+gebucht hast ([Projektzeit](stoppuhr.md#solo-woche)). Die Adressen der anderen Bereiche führen zu Heute, der Server
+lehnt ihre Aufrufe ab.
 
 Die vier [festen Tätigkeiten](projektzeit.md#tatigkeiten) sind ausgeblendet: Vor der ersten Buchung
 legst du unter **Projekte → Tätigkeiten** eine eigene an oder blendest eine ein. Solange Auftrag oder
 Tätigkeit fehlt, steht über der Stoppuhr für Inhaber und Planer ein Knopf zum nächsten Schritt: erst zum
 ersten Kunden, dann zum ersten Auftrag, dann zur Tätigkeit.
 
-Lädst du später die erste beschäftigte Person ein (Mitarbeiter, Planer, Lohnbüro oder
-Betriebsrat), schaltet Soll die Arbeitszeit ein, sobald sie die Einladung annimmt; ebenso, wenn eine
-externe Person eine dieser Rollen bekommt. Die Einladung allein ändert nichts, denn die Pflicht
-beginnt mit der Beschäftigung. Ab dann siehst du als Inhaber auf jeder Seite einen Hinweis mit dem
-Grund: Die Arbeitszeit von Beschäftigten muss erfasst werden (BAG, 13.09.2022, 1 ABR 22/21; § 3
-Abs. 2 Nr. 1 ArbSchG). Er bleibt, bis du ihn mit „Verstanden“ bestätigst; die Bestätigung steht in
-der Audit-Kette. Arbeitszeit lässt sich danach nicht mehr abschalten, solange Beschäftigte im
-Betrieb sind. Projektzeit bleibt, wie sie war. Eine externe Person, etwa die Steuerberaterin, zählt
-nicht als beschäftigt.
+Lädst du später die erste beschäftigte Person ein (Mitarbeiter, Planer, Lohnbüro oder Betriebsrat), schaltet Soll die
+Arbeitszeit ein, sobald sie die Einladung annimmt; ebenso, wenn eine externe Person eine dieser Rollen bekommt. Die
+Einladung allein ändert nichts, denn die Pflicht beginnt mit der Beschäftigung.
+
+- **Hinweis:** Ab dann siehst du als Inhaber auf jeder Seite einen Hinweis mit dem Grund: Die Arbeitszeit von
+  Beschäftigten muss erfasst werden (BAG, 13.09.2022, 1 ABR 22/21; § 3 Abs. 2 Nr. 1 ArbSchG). Er bleibt, bis du ihn
+  mit „Verstanden“ bestätigst; die Bestätigung steht in der Audit-Kette.
+- **Nicht mehr abschaltbar:** Arbeitszeit lässt sich danach nicht mehr abschalten, solange Beschäftigte im Betrieb
+  sind. Projektzeit bleibt, wie sie war.
+- **Externe:** Eine externe Person, etwa die Steuerberaterin, zählt nicht als beschäftigt.

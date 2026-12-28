@@ -1,17 +1,19 @@
 ---
+title: "Nacht-, Sonn- und Feiertagsarbeit prüfen"
 description: >-
-  Wie Soll Nachtarbeit, Sonn- und Feiertagsarbeit nach §§ 2, 6, 9 bis 11 ArbZG prüft –
-  Nachtarbeitnehmer, Ausgleich in einem Monat, Ausnahmen nach § 10, freie Sonntage und Ersatzruhetag.
+  Wie Soll nach §§ 2, 6 und 9 bis 11 ArbZG prüft: Nachtarbeitnehmer, Ausgleich, Ausnahmen nach § 10, freie
+  Sonntage und Ersatzruhetag.
 ---
 
 # Prüfung nach §§ 2, 6, 9 bis 11 ArbZG
 
 Auf denselben [Arbeitstagen](arbeitstag.md) wie die [Prüfung nach §§ 3 bis 5 ArbZG](pruefung.md)
 prüft Soll die Nachtarbeit, die Sonn- und Feiertagsruhe, die freien Sonntage und den Ersatzruhetag.
-Geplante Schichten haben dieselbe Form. Jeder Befund nennt Regel, Norm auf Deutsch, Schwere
-und die betroffenen Tage. Grenzwerte und Testfälle stehen im
-[Regelwerk](regeln.md#r-06-arbeitszeit-der-nachtarbeitnehmer) unter R-06 bis R-09. Ein Tag vor der
-ersten Regelversion (1.1.2026) wird nicht geprüft, sondern als „nicht hinterlegt“ genannt.
+Geplante Schichten haben dieselbe Form.
+
+Jeder Befund nennt Regel, Norm auf Deutsch, Schwere und die betroffenen Tage. Grenzwerte und Testfälle stehen im
+[Regelwerk](regeln.md#r-06-arbeitszeit-der-nachtarbeitnehmer) unter R-06 bis R-09. Ein Tag vor der ersten Regelversion
+(1.1.2026) wird nicht geprüft, sondern als „nicht hinterlegt“ genannt.
 
 !!! note "Nur im Dienstplan"
 
@@ -22,9 +24,10 @@ ersten Regelversion (1.1.2026) wird nicht geprüft, sondern als „nicht hinterl
 ## Nachtarbeit (R-06, §§ 2, 6 ArbZG)
 
 - **Nachtzeit** ist 23 bis 6 Uhr, in Bäckereien und Konditoreien 22 bis 5 Uhr (Einstellung am
-  Betrieb). Soll zählt die echten Minuten jeder Schicht in der Nachtzeit, kurze Unterbrechungen unter
-  15 Minuten mit, Ruhepausen nicht. Die Nacht vom 24. auf den 25.10.2026 hat zwischen 23 und 6 Uhr
-  acht Stunden, die vom 27. auf den 28.03.2027 sechs.
+  Betrieb).
+    - Soll zählt die echten Minuten jeder Schicht in der Nachtzeit, kurze Unterbrechungen unter 15 Minuten mit,
+      Ruhepausen nicht. Die Nacht vom 24. auf den 25.10.2026 hat zwischen 23 und 6 Uhr acht Stunden, die vom 27. auf
+      den 28.03.2027 sechs.
 - **Nachtarbeit** ist eine Schicht mit mehr als zwei Stunden in der Nachtzeit; ihr Arbeitstag (der
   Tag, an dem sie beginnt) ist ein Nachtarbeitstag.
 - **Nachtarbeitnehmer** ist, wer in Wechselschicht arbeitet (Merkmal am Mitarbeiter), oder ab dem
@@ -44,17 +47,20 @@ Für Nachtarbeitnehmer gilt § 6 Abs. 2 ArbZG:
 
 Die vier Wochen folgen ab dem **Beginn des Ausgleichszeitraums** am Betrieb lückenlos aufeinander
 (ohne Einstellung ab dem 1. Januar 2026), der Kalendermonat ist der Monat selbst. Hat der Betrieb
-nicht gewählt, meldet Soll nur, wenn ein Zeitraum jeder Art überschritten ist. Werktage, Urlaub und
-Krankheit zählen wie beim [Ausgleichszeitraum nach § 3](pruefung.md#ausgleichszeitraum-r-03-3-satz-2-arbzg).
-Wer nur nach Tagen Nachtarbeitnehmer ist, wird in einem Zeitraum ohne Nachtarbeit nach § 3 geprüft,
-nicht nach § 6 (§ 6 Abs. 2 Satz 3 ArbZG).
+nicht gewählt, meldet Soll nur, wenn ein Zeitraum jeder Art überschritten ist.
+
+Werktage, Urlaub und Krankheit zählen wie beim
+[Ausgleichszeitraum nach § 3](pruefung.md#ausgleichszeitraum-r-03-3-satz-2-arbzg). Wer nur nach Tagen
+Nachtarbeitnehmer ist, wird in einem Zeitraum ohne Nachtarbeit nach § 3 geprüft, nicht nach § 6 (§ 6 Abs. 2 Satz 3
+ArbZG).
 
 ## Sonn- und Feiertagsruhe (R-07, §§ 9, 10, 13 ArbZG)
 
 An Sonntagen und an den gesetzlichen Feiertagen am Standort ([Feiertage](feiertage.md)) ist von 0 bis
 24 Uhr keine Arbeit erlaubt. Eine Nachtschicht vom Samstag zählt mit dem Teil, der in den Sonntag
-fällt: Samstag 22 Uhr bis Sonntag 0:01 Uhr ist ein Verstoß für eine Minute. Der 24. und der 31.
-Dezember sind keine gesetzlichen Feiertage; eine Nachtschicht vom 24. in den 25. Dezember verstößt
+fällt: Samstag 22 Uhr bis Sonntag 0:01 Uhr ist ein Verstoß für eine Minute.
+
+Der 24. und der 31. Dezember sind keine gesetzlichen Feiertage; eine Nachtschicht vom 24. in den 25. Dezember verstößt
 mit dem Teil ab Mitternacht.
 
 | Einstellung am Betrieb | Wirkung |
@@ -74,10 +80,11 @@ Arbeit. Am 37. kommt ein Hinweis „kein weiterer Sonntag mehr“, an jedem weit
 
 Für jeden Sonntag mit Arbeit braucht es einen Werktag ohne Arbeit von 0 bis 24 Uhr in einem Zeitraum
 von zwei Wochen, der den Sonntag einschließt: bis zu 13 Tage davor oder danach. Für einen Feiertag an
-einem Werktag sind es acht Wochen, bis zu 55 Tage davor oder danach. Jeder freie Werktag zählt nur
-einmal; zuerst wählen die Tage, deren Zeitraum zuerst endet. Frei ist ein Tag, wenn er vorbei ist.
-Solange der Zeitraum läuft, ist ein fehlender Ersatzruhetag ein Hinweis mit dem letzten möglichen
-Tag, danach ein Verstoß.
+einem Werktag sind es acht Wochen, bis zu 55 Tage davor oder danach.
+
+Jeder freie Werktag zählt nur einmal; zuerst wählen die Tage, deren Zeitraum zuerst endet. Frei ist ein Tag, wenn er
+vorbei ist. Solange der Zeitraum läuft, ist ein fehlender Ersatzruhetag ein Hinweis mit dem letzten möglichen Tag,
+danach ein Verstoß.
 
 ## Einstellungen und Vorgaben
 

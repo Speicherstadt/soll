@@ -1,8 +1,8 @@
 ---
-title: "Mitwirken an Soll: Branches, Prüfungen, Review"
+title: "Mitwirken an Soll"
 description: >-
-  Wie ein Beitrag zu Soll entsteht: Aufgabe übernehmen, Branches, Titel und Commits, Arbeit mit KI-Agenten,
-  automatische Prüfungen, Issues, Beiträge annehmen und Review.
+  So entsteht ein Beitrag zu Soll: Aufgabe übernehmen, Branches und Commits, Arbeit mit KI-Agenten,
+  automatische Prüfungen und Review.
 ---
 
 # Mitwirken

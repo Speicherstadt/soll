@@ -1,9 +1,8 @@
 ---
-title: Stempeln
+title: "Stempeln: Kommen, Pause, Gehen"
 description: >-
-  Kommen, Pause und Gehen mit einem Tipp, auch ohne Netz, der laufende Tag mit Soll, Ist und dem
-  nächsten Befund, Nachtragen und Ändern mit Grund, und wie jede Änderung für die Person sichtbar
-  bleibt.
+  Kommen, Pause und Gehen mit einem Tipp, auch ohne Netz: der laufende Tag mit Soll und Ist, Nachtragen und
+  Ändern mit Grund.
 ---
 
 # Stempeln
@@ -34,15 +33,19 @@ das [Stempeln ohne Netz](#ohne-netz).
 
 Nach jeder Stempelung ruhen die Knöpfe zwei Sekunden. Der nächste Schritt steht an derselben Stelle, und ein
 versehentlicher Doppeltipp auf „Kommen“ würde sonst gleich eine Pause beginnen. Die Zeile der
-[Stoppuhr am Handy](projektzeit.md#am-handy) darunter ruht mit. Die Knöpfe ruhen auch, wenn über ihnen
-eine Karte erscheint oder verschwindet, etwa „noch nicht übertragen“: Dabei verrutschen sie unter dem Finger. Aus demselben Grund
-ruht am Terminal die Auswahl nach einer getippten PIN eine Sekunde, nach QR-Code oder Karte nicht.
+[Stoppuhr am Handy](stoppuhr.md#am-handy) darunter ruht mit.
+
+Die Knöpfe ruhen auch, wenn über ihnen eine Karte erscheint oder verschwindet, etwa „noch nicht übertragen“: Dabei
+verrutschen sie unter dem Finger. Aus demselben Grund ruht am Terminal die Auswahl nach einer getippten PIN eine
+Sekunde, nach QR-Code oder Karte nicht.
 
 Soll stempelt **nie selbst aus**. Wer das Gehen vergisst, bleibt eingestempelt; ab Mitternacht (bei
 einer Nachtschicht 16 Stunden nach Beginn) zeigt Heute den Hinweis „Gehen fehlt“ mit
-§ 3 Abs. 2 Nr. 1 ArbSchG, bis die Zeit nachgetragen ist. Vorher erinnert Soll per Benachrichtigung
-oder Mail an das Gehen und an eine fällige Pause, siehe [Erinnerungen](erinnerungen.md). Wie Soll aus den Stempelungen den Tag
-bildet, steht unter [Arbeitstag aus Stempelungen](arbeitstag.md).
+§ 3 Abs. 2 Nr. 1 ArbSchG, bis die Zeit nachgetragen ist.
+
+Vorher erinnert Soll per Benachrichtigung oder Mail an das Gehen und an eine fällige Pause, siehe
+[Erinnerungen](erinnerungen.md). Wie Soll aus den Stempelungen den Tag bildet, steht unter
+[Arbeitstag aus Stempelungen](arbeitstag.md).
 
 ## Der laufende Tag
 
@@ -52,10 +55,12 @@ bildet, steht unter [Arbeitstag aus Stempelungen](arbeitstag.md).
 - das **Ist** des Tages, groß, in Stunden und Minuten: die gearbeitete Zeit und die Gutschrift einer
   Abwesenheit („davon 4:00 gutgeschrieben“),
 - **Soll**, **Ist** und **Pause**. Das Soll folgt [R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto):
-  das Arbeitszeitmodell der Person für den Wochentag, an einem Feiertag 0 mit dessen Namen, oder – wenn
-  eingeschaltet – der [veröffentlichte Dienstplan](dienstplan.md#soll-aus-dem-plan). Fehlt das Modell
-  (und Soll aus dem Plan) oder hat der Betrieb weder Standort noch Bundesland, steht dort „nicht
-  hinterlegt“, nie ein geschätzter Wert.
+    - das Arbeitszeitmodell der Person für den Wochentag,
+    - an einem Feiertag 0 mit dessen Namen,
+    - oder, wenn eingeschaltet, der [veröffentlichte Dienstplan](dienstplan.md#soll-aus-dem-plan).
+
+    Fehlt das Modell (und Soll aus dem Plan) oder hat der Betrieb weder Standort noch Bundesland, steht dort „nicht
+    hinterlegt“, nie ein geschätzter Wert.
 - der **nächste Befund** mit seiner Norm:
 
 | Was als Nächstes kommt | Beispiel | Norm |
@@ -66,12 +71,13 @@ bildet, steht unter [Arbeitstag aus Stempelungen](arbeitstag.md).
 | nach dem Gehen: Ende der Ruhezeit | „Ruhezeit bis Sa., 21. Nov., 03:30“ | § 5 Abs. 1 ArbZG |
 
 Gezählt wird, als ginge die Person jetzt: die angefangene Minute zählt mit, nie zu ihrem Nachteil.
-Ist eine Grenze schon überschritten, steht der Befund selbst darunter — während der Tag noch läuft
-als ruhiger Hinweis („Bitte prüfen · § 4 Satz 1 ArbZG“), nach dem Gehen und in den Auswertungen als
-„Verstoß · § 4 Satz 1 ArbZG“. Die Prüfung ist dieselbe wie für den ganzen Tag
-([Prüfung nach §§ 3 bis 5 ArbZG](pruefung.md)): Höchstarbeitszeit, Ruhepausen und Ruhezeit. Den
-Ausgleichszeitraum über sechs Monate prüft Soll mit dem [Monatsabschluss](monatsabschluss.md), weil
-er alle Tage des Zeitraums und die Feiertage am Standort braucht.
+
+Ist eine Grenze schon überschritten, steht der Befund selbst darunter: während der Tag noch läuft als ruhiger Hinweis
+(„Bitte prüfen · § 4 Satz 1 ArbZG“), nach dem Gehen und in den Auswertungen als „Verstoß · § 4 Satz 1 ArbZG“.
+
+Die Prüfung ist dieselbe wie für den ganzen Tag ([Prüfung nach §§ 3 bis 5 ArbZG](pruefung.md)): Höchstarbeitszeit,
+Ruhepausen und Ruhezeit. Den Ausgleichszeitraum über sechs Monate prüft Soll mit dem
+[Monatsabschluss](monatsabschluss.md), weil er alle Tage des Zeitraums und die Feiertage am Standort braucht.
 
 Ist am Arbeitszeitmodell der optionale **automatische Pausenabzug** eingeschaltet, zieht Soll nach
 Schichtende fehlende gesetzliche Ruhepausen (§ 4 ArbZG) ab, ohne die Arbeitszeit unter die
@@ -85,10 +91,12 @@ Inhaber und Planer sehen unter **Heute**, unter Stempeluhr und Stoppuhr, den gan
 ![„Heute“ der Inhaberrolle: „Zu tun“ und daneben „Heute im Betrieb“ mit dem Stand jeder Person](assets/screenshots/heute-betrieb-light-desktop.png#only-light)
 ![„Heute“ der Inhaberrolle: „Zu tun“ und daneben „Heute im Betrieb“ mit dem Stand jeder Person](assets/screenshots/heute-betrieb-dark-desktop.png#only-dark)
 
-- **Heute im Betrieb** nennt jede Person, die stempelt, nach Namen: eingestempelt seit, in Pause seit,
-  gegangen um, abwesend (ohne die Art, die eine Krankheit verraten könnte), geplant laut
-  veröffentlichtem Dienstplan, aber noch nicht da, oder nicht eingestempelt. Ein Tipp auf den Namen
-  öffnet **Zeiten** der Person.
+- **Heute im Betrieb** nennt jede Person, die stempelt, nach Namen. Ein Tipp auf den Namen öffnet **Zeiten** der
+  Person. Je Person steht dort einer dieser Stände:
+    - eingestempelt seit, in Pause seit oder gegangen um,
+    - abwesend (ohne die Art, die eine Krankheit verraten könnte),
+    - geplant laut veröffentlichtem Dienstplan, aber noch nicht da,
+    - nicht eingestempelt.
 - **Zu tun** nennt offene Stempelungen aus diesem und dem vorigen Monat, Befunde der letzten sieben
   Tage, offene Anträge auf Abwesenheit und wie viele Personen den vorigen Monat noch nicht bestätigt
   haben. Jeder Eintrag führt zur Stelle.
@@ -106,25 +114,26 @@ dem Gerät und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
 - Heute öffnet auch ohne Netz, mit dem Tag, wie er zuletzt geladen war; der Knopf rechnet mit den
   wartenden Stempelungen weiter („Eingestempelt seit 07:58“).
 - Tag, Warteschlange und Schlüssel gehören der Person, die angemeldet ist. Teilen sich mehrere einen
-  Browser, sieht die nächste nach dem Abmelden nichts davon, auch ohne Netz; wartende Stempelungen
+  Browser, sieht die nächste nach dem Abmelden nichts davon, auch ohne Netz. Wartende Stempelungen
   bleiben auf dem Gerät und gehen hinaus, sobald sich ihre Person dort wieder anmeldet.
 - Eine Karte zeigt, wie viele Stempelungen **noch nicht übertragen** sind; in der Liste tragen sie
   die Marke „wartet“ und lassen sich erst ändern, wenn sie beim Server sind.
 - Sobald das Netz zurück ist, überträgt Soll sie von selbst, in der Reihenfolge, in der gestempelt
-  wurde: beim Öffnen von Heute, wenn der Browser wieder online ist, und alle 30 Sekunden. Was ein
-  Reverse Proxy antwortet, während Soll neu startet, zählt nicht als Antwort: Die Stempelung wartet.
-- Die Zeit eines Tipps nimmt das Gerät im Moment des Tippens, auch wenn gerade noch eine ältere
-  Stempelung über ein langsames Netz unterwegs ist. Kommt die neue Stempelung deshalb erst mehr als
-  zehn Sekunden nach dem Tippen an die Reihe, geht sie wie eine Stempelung ohne Netz hinaus, mit der
-  Zeit des Geräts, damit die späte Ankunft keine Arbeitszeit verschiebt.
-- Beim Server tragen sie die Marke **„offline“**. Es zählt die Zeit des Geräts, verschoben um so
-  viel, wie die Uhr des Geräts beim Senden von der des Servers abweicht; ein Handy, das zehn Minuten
-  vorgeht, verschiebt also keine Arbeitszeit. Der Server speichert daneben die Zeit des Geräts und
-  wann die Stempelung bei ihm ankam.
+  wurde: beim Öffnen von Heute, wenn der Browser wieder online ist, und alle 30 Sekunden.
+- Was ein Reverse Proxy antwortet, während Soll neu startet, zählt nicht als Antwort: Die Stempelung wartet.
+- Die Zeit eines Tipps nimmt das Gerät im Moment des Tippens, auch wenn noch eine ältere Stempelung über ein
+  langsames Netz unterwegs ist.
+- Kommt die neue Stempelung deshalb erst mehr als zehn Sekunden nach dem Tippen an die Reihe, geht sie wie eine
+  Stempelung ohne Netz hinaus, mit der Zeit des Geräts. So verschiebt die späte Ankunft keine Arbeitszeit.
+- Beim Server tragen sie die Marke **„offline“**. Es zählt die Zeit des Geräts, verschoben um die Abweichung
+  zwischen Geräte- und Serveruhr beim Senden.
+- Ein Handy, das zehn Minuten vorgeht, verschiebt also keine Arbeitszeit. Der Server speichert daneben die Zeit des
+  Geräts und wann die Stempelung bei ihm ankam.
 - Lehnt der Server eine Stempelung ab (etwa weil der Monat schon abgeschlossen ist), bleibt sie unter
-  **Nicht angenommen** mit Tag, Uhrzeit und Grund sichtbar; sie wird nicht noch einmal gesendet und
-  lässt sich mit Grund nachtragen. Ist der Monat abgeschlossen, hilft nur noch ein Gegeneintrag. **Von diesem Gerät entfernen** nimmt sie nach einer
-  Rückfrage aus der Liste; das lässt sich nicht zurücknehmen.
+  **Nicht angenommen** mit Tag, Uhrzeit und Grund sichtbar. Sie wird nicht noch einmal gesendet und
+  lässt sich mit Grund nachtragen; ist der Monat abgeschlossen, hilft nur noch ein Gegeneintrag.
+- **Von diesem Gerät entfernen** nimmt eine abgelehnte Stempelung nach einer Rückfrage aus der Liste; das lässt sich
+  nicht zurücknehmen.
 - Nach dem [letzten Tag im Betrieb](anmeldung.md#austritt) nimmt der Server nichts mehr an, auch keine
   älteren Stempelungen. Was noch wartet, bleibt auf dem Gerät; der Betrieb trägt die Zeiten mit Grund
   nach.
@@ -132,25 +141,25 @@ dem Gerät und geht von dort zum Server, sofort, wenn das Netz da ist, sonst sp�
 Soll stempelt auch ohne Netz **nie selbst aus**: In der Warteschlange steht nur, was die Person
 getippt hat.
 
-### Nummer und Signatur
+??? note "Nummer und Signatur: Wie prüft der Server eine Stempelung?"
 
-Jedes Gerät nummeriert die Stempelungen einer Person fortlaufend (1, 2, 3 …) und signiert jede mit
-einem eigenen Schlüssel. Den Schlüssel erzeugt der Browser beim ersten Stempeln so, dass er sich
-nicht auslesen oder kopieren lässt (WebCrypto, ECDSA P-256, nicht exportierbar); den öffentlichen
-Teil meldet das Gerät beim Server an. Der Server prüft bei jeder Stempelung Signatur, Gerät und
-Person:
+    Jedes Gerät nummeriert die Stempelungen einer Person fortlaufend (1, 2, 3 …) und signiert jede mit
+    einem eigenen Schlüssel. Den Schlüssel erzeugt der Browser beim ersten Stempeln so, dass er sich
+    nicht auslesen oder kopieren lässt (WebCrypto, ECDSA P-256, nicht exportierbar); den öffentlichen
+    Teil meldet das Gerät beim Server an. Der Server prüft bei jeder Stempelung Signatur, Gerät und
+    Person:
 
-- eine geänderte Zeit, Art oder Nummer passt nicht mehr zur Signatur und wird abgelehnt;
-- ein Gerät einer anderen Person oder eines anderen Betriebs gilt als unbekannt; sendet ein noch
-  offener Tab die wartenden Stempelungen der vorigen Person, während auf dem geteilten Browser
-  schon jemand anderes angemeldet ist, bleiben sie deshalb wartend und gehen hinaus, sobald sie sich
-  dort wieder anmeldet; ein Gerät meldet die App nur unter der Sitzung seiner eigenen Person an;
-- kennt der Server ein Gerät nicht mehr (etwa nach dem Zurückspielen einer älteren Sicherung), meldet
-  die App es unter der Sitzung seiner Person neu an und sendet die wartenden Stempelungen danach;
-- dieselbe Stempelung zweimal (etwa weil die Antwort unterwegs verloren ging) ergibt eine
-  Stempelung; eine andere Stempelung unter einer schon vergebenen Nummer lehnt der Server ab;
-- auch eine Stempelung mit Netz trägt Nummer und Signatur, damit die Nummern eines Geräts lückenlos
-  bleiben.
+    - eine geänderte Zeit, Art oder Nummer passt nicht mehr zur Signatur und wird abgelehnt;
+    - ein Gerät einer anderen Person oder eines anderen Betriebs gilt als unbekannt; ein Gerät meldet die App nur unter
+      der Sitzung seiner eigenen Person an;
+    - sendet ein noch offener Tab die wartenden Stempelungen der vorigen Person, während auf dem geteilten Browser schon
+      jemand anderes angemeldet ist, bleiben sie deshalb wartend und gehen hinaus, sobald sie sich dort wieder anmeldet;
+    - kennt der Server ein Gerät nicht mehr (etwa nach dem Zurückspielen einer älteren Sicherung), meldet
+      die App es unter der Sitzung seiner Person neu an und sendet die wartenden Stempelungen danach;
+    - dieselbe Stempelung zweimal (etwa weil die Antwort unterwegs verloren ging) ergibt eine
+      Stempelung; eine andere Stempelung unter einer schon vergebenen Nummer lehnt der Server ab;
+    - auch eine Stempelung mit Netz trägt Nummer und Signatur, damit die Nummern eines Geräts lückenlos
+      bleiben.
 
 ### Lücke in der Nummer
 
@@ -163,12 +172,16 @@ bei der Person, als Hinweis mit § 3 Abs. 2 Nr. 1 ArbSchG:
 
 Kommt die fehlende Stempelung später doch noch an, nimmt der Server sie an und die Lücke
 verschwindet. Was nach der letzten Nummer fehlt, die beim Server ankam, zeigt sich erst mit der
-nächsten Stempelung des Geräts. Fehlen Nummern dort, wo ein Monat nach seiner
+nächsten Stempelung des Geräts.
+
+Fehlen Nummern dort, wo ein Monat nach seiner
 [Aufbewahrungsfrist](monatsabschluss.md#aufbewahrung-und-aussonderung) entfernt wurde, ist das kein
 Hinweis: Sie können mit ihm gegangen sein. Auch eine Lücke, die Soll vorher gezeigt hat, verschwindet
 dann, wenn sie direkt an den entfernten Monat grenzt. Monate, die mehr als einen Monat vor der Anmeldung des
-Geräts liegen, zählen dabei nicht. Wer die Daten des Browsers löscht, löscht auch den Schlüssel; das
-Gerät bekommt dann einen neuen und zählt wieder ab 1.
+Geräts liegen, zählen dabei nicht.
+
+Wer die Daten des Browsers löscht, löscht auch den Schlüssel; das Gerät bekommt dann einen neuen und zählt wieder
+ab 1.
 
 ## Nachtragen und Ändern
 
@@ -182,12 +195,13 @@ einen **Grund**, ohne Grund speichert Soll nichts.
   ändern. Das **Lohnbüro** sieht die Zeiten aller, ändert sie aber nicht.
 - Ein Tag ohne Stempelung heißt unter **Zeiten** nicht „Geprüft, keine Befunde“, sondern „Nichts
   gestempelt“, heute und an künftigen Tagen „Noch nichts gestempelt“: Es gab nichts zu prüfen.
-- **Zeiten** zeigt einen **Tag** oder die **Woche**. Die Woche des gewählten Tages hat sieben Zeilen
-  von Montag bis Sonntag mit Beginn, Ende, Pause, Ist, Soll und Hinweisen (Feiertag, Abwesenheit,
-  Befund). Darunter stehen Soll, Ist und Saldo der Woche, gerechnet wie im Monat
-  ([R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto)). Fehlt einem Tag das Arbeitszeitmodell,
-  steht dort „nicht hinterlegt“. Ein Klick auf einen Tag der Woche oder des Monatsabschlusses
-  öffnet ihn, zurück im Browser führt wieder zur Woche oder zum Monat.
+- **Zeiten** zeigt einen **Tag** oder die **Woche**. Die Woche hat sieben Zeilen von Montag bis Sonntag mit Beginn,
+  Ende, Pause, Ist, Soll und Hinweisen (Feiertag, Abwesenheit, Befund).
+- Darunter stehen Soll, Ist und Saldo der Woche, gerechnet wie im Monat
+  ([R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto)). Fehlt einem Tag das Arbeitszeitmodell, steht dort „nicht
+  hinterlegt“.
+- Ein Klick auf einen Tag der Woche oder des Monatsabschlusses öffnet ihn, zurück im Browser führt wieder zur Woche
+  oder zum Monat.
 - Eine Stempelung kann nicht in der Zukunft liegen. Für die Stunde, die im Oktober zweimal kommt,
   nimmt Soll die erste (Sommerzeit); eine Uhrzeit, die es im März nicht gibt, lehnt es ab.
 - Geändert wird bis zum **Monatsabschluss**. Danach ist der Monat gesperrt, eine Korrektur geht nur
@@ -210,43 +224,3 @@ Stempelung trägt in der Liste die Marke „korrigiert“.
 
 Der Inhaber ordnet unter **Zeiten** jeder Person ein Arbeitszeitmodell zu; es gilt ab dem Tag der
 Zuordnung. Ein Modell, das einer Person zugeordnet ist, lässt sich nicht löschen.
-
-## Für Entwickler
-
-Die Endpunkte liegen unter `/api/v1/arbeitszeit` und sind gesperrt, solange das Modul Arbeitszeit
-aus ist:
-
-| Endpunkt | Was | Wer |
-| --- | --- | --- |
-| `GET /tag?datum=&nutzerId=` | ein Tag: Soll nach R-33, `feiertag` (Name, wenn ein Feiertag das Soll des Modells auf 0 setzt, sonst `null`), `gutschriftMinuten` einer Abwesenheit, Stand (`tagesstand`), Stempelungen, Änderungen, Lücken in den Nummern der Geräte der Person; ohne Datum der laufende Tag | selbst, auch wer nicht mehr stempelt (etwa jetzt Extern), solange Stempelungen da sind, nur lesend (Art. 15 DSGVO); andere: Inhaber, Planer, Lohnbüro, auch für wen nicht mehr stempelt oder ausgeschieden ist (§ 16 Abs. 2 ArbZG) |
-| `POST /stempelungen` | `{ art, geraetZeitpunkt?, geraet? }`, Zeitpunkt vom Server; `geraet` ist `{ geraetId, nummer, signatur }` und braucht `geraetZeitpunkt` | selbst |
-| `POST /stempelungen/offline` | `{ art, geraetZeitpunkt, gesendetAm, geraet }`, ein Eintrag der Warteschlange; 201 neu, 200 derselbe Eintrag noch einmal, 409 `doppelt`, 422 `signatur` oder `zukunft`, 404 `geraet_unbekannt` | selbst |
-| `PUT /geraete/:geraetId` | `{ schluessel }` (JWK, P-256), meldet den öffentlichen Schlüssel eines Geräts an; 201 neu, 200 derselbe, 409 `vergeben` | selbst |
-| `POST /stempelungen/nachtrag` | `{ nutzerId?, art, zeitpunkt, grund }` | selbst; andere: Inhaber, Planer |
-| `PATCH /stempelungen/:id` | `{ art, zeitpunkt, grund }`, hängt eine neue Zeile an | selbst; andere: Inhaber, Planer |
-| `POST /stempelungen/:id/entfernen` | `{ grund }`, hängt eine Entfernung an | selbst; andere: Inhaber, Planer |
-| `GET /personen` | wer stempelt, mit dem Modell von heute, dazu mit `frueher: true`, wer nicht mehr stempelt oder ausgeschieden ist, aber Zeiten oder Abwesenheiten hat | Inhaber, Planer, Lohnbüro |
-| `PUT /personen/:nutzerId/modell` | `{ modellId, gueltigAb? }` | Inhaber |
-
-Die Tabelle `stempelungen` hat `betrieb_id`, die Person, Art, Zeitpunkt (Server) und Zeitpunkt des
-Geräts, Quelle (`app`, `terminal` oder `api` für einen [Zugang zur API](api.md)), `ersetzt` (die Zeile, die diese ersetzt), `entfernt`, Grund, wer und wann. In Kraft
-ist eine Zeile, die keine andere ersetzt und die nichts entfernt. Vor jeder Änderung fragt der
-Server `aenderungGesperrt()`, ob sie einen abgeschlossenen Monat der Person ändern würde
-([Monatsabschluss](monatsabschluss.md)). Den laufenden Tag
-rechnet `tagesstand()` aus `packages/arbeitszeit`, auf dem Server und in der App mit derselben
-Funktion; die App zählt mit der Uhr des Servers weiter.
-
-Zum Stempeln ohne Netz trägt eine Zeile das Gerät (`geraet_id`), seine Nummer (`nummer`, eindeutig
-je Betrieb und Gerät), die Signatur und `offline`; `erstellt_am` ist der Empfang beim Server. Die
-Tabelle `geraete` hält je Betrieb und Gerät die Person und den öffentlichen Schlüssel, in der
-Audit-Kette. Signiert wird der Text aus `stempelNachricht()` in `packages/arbeitszeit`, ein
-JSON-Array `["soll/stempel/1", geraetId, nummer, art, geraetZeitpunkt]`; die Signatur ist ECDSA mit
-SHA-256 in der Form von WebCrypto (r und s, je 32 Bytes, base64url). `nummernLuecken()` und
-`offlineZeitpunkt()` liegen daneben. In der App liegen Schlüssel, Warteschlange und der zuletzt
-geladene Tag in IndexedDB (`soll-offline`); Web Locks sorgen dafür, dass zwei Tabs keine Nummer
-doppelt vergeben. Der Service Worker hält die ganze App offline, nie die API;
-er öffnet sie auch, wenn ein Proxy mit 404, 5xx oder einer leeren Seite antwortet oder drei Sekunden
-lang nichts kommt. Danach fragt die App erst nach der Sitzung und dann nach dem Tag; nach jeweils
-fünf Sekunden ohne Antwort nimmt sie, was das Gerät sich gemerkt hat. Kommt die Antwort doch noch,
-zeigt Heute sie. Ein Tipp liegt sofort in der Warteschlange, auch wenn ein älterer noch im Netz hängt;
-antwortet der Server nicht in drei Sekunden, zeigt Heute ihn als wartend.

@@ -1,8 +1,8 @@
 ---
-title: REST-API und MCP-Server
+title: "REST-API und MCP-Server"
 description: >-
-  Wie andere Programme und KI-Assistenten mit Soll sprechen – persönliche Zugänge mit den Rechten
-  der eigenen Rolle, die OpenAPI-Beschreibung und der MCP-Server.
+  So sprechen Programme und KI-Assistenten mit Soll: persönliche Zugänge mit deinen Rechten,
+  OpenAPI-Beschreibung und MCP-Server.
 ---
 
 # REST-API und MCP-Server
@@ -20,12 +20,11 @@ Zugänge.
 - **Einmal sichtbar**: Das Token (`soll_…`) steht nur in der Antwort auf das Anlegen. Soll speichert
   seinen SHA-256 und die ersten neun Zeichen, an denen man es in der Liste wiedererkennt; wer es
   verliert, legt einen neuen Zugang an.
-- **Die Rechte der eigenen Rolle, nie mehr**: Ein Token trägt keine Rechte. Bei jedem Aufruf gilt
-  die Rolle, die seine Person in diesem Moment im Betrieb hat. Wird aus der Mitarbeiterin eine
-  Planerin, darf ihr Token beim nächsten Aufruf, was eine Planerin darf; wer den Betrieb verlässt,
-  dessen Zugänge gelten nach dem letzten Tag nicht mehr und bei einem Wiedereintritt auch nicht
-  wieder; nur ein zurückgenommener [Austritt](anmeldung.md#austritt) stellt sie her. Es zählt der
-  Moment, in dem die Anfrage vollständig angekommen ist.
+- **Die Rechte der eigenen Rolle, nie mehr**: Ein Token trägt keine Rechte. Bei jedem Aufruf gilt die Rolle, die seine
+  Person in diesem Moment im Betrieb hat; es zählt der Moment, in dem die Anfrage vollständig angekommen ist.
+    - Wird aus der Mitarbeiterin eine Planerin, darf ihr Token beim nächsten Aufruf, was eine Planerin darf.
+    - Wer den Betrieb verlässt, dessen Zugänge gelten nach dem letzten Tag nicht mehr und bei einem Wiedereintritt auch
+      nicht wieder; nur ein zurückgenommener [Austritt](anmeldung.md#austritt) stellt sie her.
 - **Ein Betrieb**: Ein Token gehört zu dem Betrieb, in dem es angelegt wurde. Wer in zwei Betrieben
   arbeitet, legt in jedem einen eigenen Zugang an.
 - **Widerrufen**: Jeder Zugang lässt sich in der Liste widerrufen; danach antwortet die API mit 401.
@@ -35,10 +34,10 @@ Zugänge.
   [Audit-Kette](audit-kette.md), die Nutzung höchstens einmal am Tag. In der
   [Auskunft](pruefexport.md) stehen Name und Daten jedes eigenen Zugangs, nie das Token.
 - **Verwalten nur angemeldet**: Zugänge legt man mit der Sitzung in der App an und widerruft sie
-  dort; ein Token kann keinen weiteren Zugang anlegen (403 `nur_sitzung`). Dasselbe gilt für alles
-  andere, womit jemand hineinkommt: Einladungen, Rollen, Links zum Zurücksetzen des Passworts,
-  Terminals, PINs, QR-Codes und NFC-Karten, dazu für Geräte, die Erinnerungen bekommen, und den
-  Zugang zu Haben. Deren Listen darf ein Token weiter lesen, die der Zugänge selbst nicht.
+  dort; ein Token kann keinen weiteren Zugang anlegen (403 `nur_sitzung`).
+    - Dasselbe gilt für alles andere, womit jemand hineinkommt: Einladungen, Rollen, Links zum Zurücksetzen des
+      Passworts, Terminals, PINs, QR-Codes und NFC-Karten, Geräte für Erinnerungen und der Zugang zu Haben.
+    - Deren Listen darf ein Token weiter lesen, die der Zugänge selbst nicht.
 
 ## REST-API
 
@@ -75,10 +74,11 @@ liest die Routen aus der App und schlägt fehl, wenn eine ohne Beschreibung blei
 
 [openbuzz](https://github.com/CARMA-Media/openbuzz) bucht Projektzeit mit einem USB-Drehknopf,
 kompatibel mit timeBuzzer: drehen wählt den Auftrag, drücken startet oder wechselt die Stoppuhr, die
-LEDs zeigen den Stand in der Farbe des Auftrags. Das Programm läuft als eigenes Projekt in der
-Menüleiste von macOS und nutzt nur diese API mit einem persönlichen Zugang: die Stoppuhr unter
-`/api/v1/projektzeit/stoppuhr`, Aufträge und Tätigkeiten, und zum Kommen, Gehen und für die Pause
-die Stempelungen.
+LEDs zeigen den Stand in der Farbe des Auftrags.
+
+Das Programm läuft als eigenes Projekt in der Menüleiste von macOS und nutzt nur diese API mit einem persönlichen
+Zugang: die Stoppuhr unter `/api/v1/projektzeit/stoppuhr`, Aufträge und Tätigkeiten, und zum Kommen, Gehen und für die
+Pause die Stempelungen.
 
 ## MCP-Server
 
@@ -98,16 +98,20 @@ das Token als Kopfzeile `Authorization: Bearer soll_…`; eine Sitzung der App g
 | `dienstplan_woche` | eine Woche im Dienstplan | `GET /api/v1/dienstplan/woche` |
 
 Jedes Werkzeug ruft die REST-API mit demselben Token auf. Es darf also genau, was die Rolle darf,
-ein abgeschaltetes Modul antwortet mit `modul_aus`, und es erreicht keinen anderen Betrieb. Eine
-Ablehnung der API kommt als Fehler des Werkzeugs (`isError`) zurück, damit der Assistent sie lesen
-kann; unerwartete interne Fehler bleiben vor dem Assistenten verborgen (`Internal error`). Jede
-Anfrage an `/mcp` zählt einmal gegen die Grenze des Tokens; JSON-RPC-Stapel werden mit 400
-abgelehnt, Körper über 4 MiB mit 413.
+ein abgeschaltetes Modul antwortet mit `modul_aus`, und es erreicht keinen anderen Betrieb.
 
-Der Server prüft, was die Spezifikation verlangt: eine fremde `Origin` bekommt 403; in der Fassung
-2026-07-28 müssen `MCP-Protocol-Version`, `Mcp-Method` und `Mcp-Name` zum Inhalt passen (sonst 400
-mit `-32020`), eine unbekannte Fassung bekommt 400 (mit `-32022` im 2026-07-28-Pfad beziehungsweise
-`-32000` für ältere Fassungen) und nennt die unterstützten Fassungen. `GET` und `DELETE` beantwortet
-er mit 405: Er hat keinen eigenen Strom und keine Sitzungen.
+- **Fehler:** Eine Ablehnung der API kommt als Fehler des Werkzeugs (`isError`) zurück, damit der Assistent sie lesen
+  kann; unerwartete interne Fehler bleiben vor ihm verborgen (`Internal error`).
+- **Grenzen:** Jede Anfrage an `/mcp` zählt einmal gegen die Grenze des Tokens; JSON-RPC-Stapel werden mit 400
+  abgelehnt, Körper über 4 MiB mit 413.
+
+Der Server prüft, was die Spezifikation verlangt:
+
+- Eine fremde `Origin` bekommt 403.
+- In der Fassung 2026-07-28 müssen `MCP-Protocol-Version`, `Mcp-Method` und `Mcp-Name` zum Inhalt passen (sonst 400
+  mit `-32020`).
+- Eine unbekannte Fassung bekommt 400 (mit `-32022` im 2026-07-28-Pfad beziehungsweise `-32000` für ältere Fassungen)
+  und nennt die unterstützten Fassungen.
+- `GET` und `DELETE` beantwortet er mit 405: Er hat keinen eigenen Strom und keine Sitzungen.
 
 Projektzeit buchen geht über MCP noch nicht ([#255](https://github.com/Speicherstadt/soll/issues/255)).

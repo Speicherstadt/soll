@@ -220,6 +220,45 @@ describe("the run in the background", () => {
     expect(await w.vonHaben()).toMatchObject([{ name: "Hafenfest e. V." }]);
   });
 
+  it.each([
+    [
+      "the sync was switched off",
+      { pfad: `${HB}/abgleich`, method: "PUT", body: { aktiv: false } },
+    ],
+    ["the token was replaced", { pfad: `${HB}/zugang`, method: "PUT", body: { token: "hb_neu" } }],
+    [
+      "the module was switched off",
+      { pfad: "/api/v1/betrieb/module", method: "PATCH", body: { projektzeit: false } },
+    ],
+  ])("writes nothing when %s while Haben answered", async (_, { pfad, method, body }) => {
+    const halt = { weg: async () => {} };
+    const w = await bereit({
+      holen: (haben) =>
+        (async (...frage: Parameters<typeof fetch>) => {
+          const antwort = await haben.fetch(...frage);
+          await halt.weg();
+          return antwort;
+        }) as typeof fetch,
+    });
+    await w.schalten(true);
+    w.kontaktIn(HAFEN).name = "Neu";
+    halt.weg = async () => {
+      halt.weg = async () => {};
+      const voll = pfad.endsWith("/zugang") ? { adresse: w.haben.basis, ...body } : body;
+      expect((await w.weber.anfrage(pfad, { method, body: voll })).status).toBe(200);
+    };
+    await w.lauf();
+    const namen = w.server.sqlite.query("SELECT name FROM kunden ORDER BY name").all();
+    expect(namen).toEqual([{ name: "Elbhof" }, { name: "Hafenfest e. V." }]);
+  });
+
+  it("takes a contact named on two pages once", async () => {
+    const w = await bereit();
+    w.haben.kontakte.push({ ...w.kontaktIn(HAFEN) });
+    expect((await w.schalten(true)).status).toBe(200);
+    expect(await w.vonHaben()).toHaveLength(1);
+  });
+
   it("switches off when the address changes: another Haben has other ids", async () => {
     const w = await bereit();
     await w.schalten(true);

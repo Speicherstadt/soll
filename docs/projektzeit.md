@@ -304,32 +304,6 @@ eine andere Verbindung zwischen den Programmen gibt es nicht.
 | in Haben | Haben hat den Eintrag angelegt oder wiedererkannt |
 | abgerechnet ohne Haben | von Hand abgerechnet, bevor es Haben gab; geht nicht noch einmal in eine Rechnung |
 
-### Kunden abgleichen
-
-Der Inhaber schaltet unter **Projekte → Haben** „Kunden abgleichen“ ein (Vorgabe: aus). Dann führt
-Haben, und Soll folgt: sofort beim Einschalten, danach beim Start des Servers, alle sechs Stunden und
-auf **Jetzt abgleichen** (Inhaber und Planer). Nach Haben schreibt der Abgleich nie.
-
-| In Haben | In Soll |
-| --- | --- |
-| neuer Kunde | neuer Kunde, verbunden |
-| Name oder Kundennummer geändert | wird übernommen |
-| archiviert bzw. wieder aktiv | ebenso, auch wenn er in Soll von Hand anders steht; gelöscht wird nie |
-
-- Gibt es in Soll schon einen Kunden mit gleicher Kundennummer oder gleichem Namen, der nicht mit
-  Haben verbunden ist, legt Soll keinen zweiten an. Die Liste zeigt ihn beim Kontakt zum Verbinden.
-- Bei eingeschaltetem Abgleich sind Name und Kundennummer verbundener Kunden in Soll gesperrt
-  (`409 abgeglichen`). Löscht man einen verbundenen Kunden in Soll, legt ihn der nächste Lauf wieder an.
-- Kunden nur in Soll, etwa interne, bleiben unberührt. Ebenso ein verbundener Kunde, den Haben nicht
-  mehr als Kunden nennt.
-- Ist Haben nicht erreichbar, das Token ungültig oder die Liste nicht vollständig, ändert sich kein
-  Kunde. Die Seite nennt den Grund und den Zeitpunkt des letzten erfolgreichen Abgleichs.
-- Der Abgleich ruht, solange das Modul Projektzeit ausgeschaltet ist. Wer den Zugang entfernt oder die
-  Adresse ändert, schaltet ihn aus.
-- In der [Audit-Kette](audit-kette.md) stehen die Änderungen eines Laufs zusammen mit dem Eintrag des
-  Zugangs, der den Zeitpunkt des Abgleichs vermerkt, mit demselben Zeitstempel. Der automatische Lauf
-  handelt als `system`, der Knopf unter der Person, die ihn drückt.
-
 **Was übergeben wird.** Je Buchung eine Leistung (`POST /api/v1/leistungen`):
 
 | Feld bei Haben | aus Soll |
@@ -372,6 +346,32 @@ die der Monatsabschluss nicht sperrt.
 **Stundennachweis.** Die API von Haben nimmt zu Leistungen und Rechnungen keine Anlagen an (Belege
 sind dort Eingangsrechnungen). Deshalb nennt jede Leistung ihren Nachweis, und das PDF lädt man unter
 **Projekte → Nachweise** herunter und hängt es in Haben an die Rechnung.
+
+### Kunden abgleichen
+
+Der Inhaber schaltet unter **Projekte → Haben** „Kunden abgleichen“ ein (Vorgabe: aus). Dann führt
+Haben, und Soll folgt: sofort beim Einschalten, danach beim Start des Servers, alle sechs Stunden und
+auf **Jetzt abgleichen** (Inhaber und Planer). Nach Haben schreibt der Abgleich nie.
+
+| In Haben | In Soll |
+| --- | --- |
+| neuer Kunde | neuer Kunde, verbunden |
+| Name oder Kundennummer geändert | wird übernommen |
+| archiviert bzw. wieder aktiv | ebenso, auch wenn er in Soll von Hand anders steht; gelöscht wird nie |
+
+- Gibt es in Soll schon einen Kunden mit gleicher Kundennummer oder gleichem Namen, der nicht mit
+  Haben verbunden ist, legt Soll keinen zweiten an. Die Liste zeigt ihn beim Kontakt zum Verbinden.
+- Bei eingeschaltetem Abgleich sind Name und Kundennummer verbundener Kunden in Soll gesperrt
+  (`409 abgeglichen`). Löscht man einen verbundenen Kunden in Soll, legt ihn der nächste Lauf wieder an.
+- Kunden nur in Soll, etwa interne, bleiben unberührt. Ebenso ein verbundener Kunde, den Haben nicht
+  mehr als Kunden nennt.
+- Ist Haben nicht erreichbar, das Token ungültig oder die Liste nicht vollständig, ändert sich kein
+  Kunde. Die Seite nennt den Grund und den Zeitpunkt des letzten erfolgreichen Abgleichs.
+- Der Abgleich ruht, solange das Modul Projektzeit ausgeschaltet ist. Wer den Zugang entfernt oder die
+  Adresse ändert, schaltet ihn aus.
+- In der [Audit-Kette](audit-kette.md) stehen die Änderungen eines Laufs zusammen mit dem Eintrag des
+  Zugangs, der den Zeitpunkt des Abgleichs vermerkt, mit demselben Zeitstempel. Der automatische Lauf
+  handelt als `system`, der Knopf unter der Person, die ihn drückt.
 
 ## Archivieren statt Löschen
 

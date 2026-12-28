@@ -21,7 +21,7 @@ dabei erhalten. Gebucht wird mit der [Stoppuhr](#stoppuhr) unter **Heute**.
 
 | Rolle | Aufträge und Tätigkeiten | Kunden | Budget in Euro | Stundensätze | Buchungen | Auswertung | Auslastung | Stundennachweise | Haben |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Inhaber, Planer | lesen und ändern | lesen und ändern | ja | lesen und ändern | alle; abrechnen | alle mit Betrag; je Person filtern, wenn eingeschaltet | Team; je Person, wenn eingeschaltet (schalten: nur Inhaber) | alle | Kunden verbinden, übergeben; Zugang: nur Inhaber |
+| Inhaber, Planer | lesen und ändern | lesen und ändern | ja | lesen und ändern | alle; abrechnen | alle mit Betrag; je Person filtern, wenn eingeschaltet | Team; je Person, wenn eingeschaltet (schalten: nur Inhaber) | alle | Kunden verbinden und abgleichen, übergeben; Zugang und Abgleich ein- oder ausschalten: nur Inhaber |
 | Mitarbeiter, Lohnbüro, Betriebsrat, Externe | lesen | lesen (über die API) | nein | nein | eigene | eigene, ohne Geld | eigene, wenn eingeschaltet | eigene | nein |
 | Gerät (Terminal) | nein | nein | nein | nein | nein | nein | nein | nein | nein |
 

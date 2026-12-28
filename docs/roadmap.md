@@ -1,7 +1,8 @@
 ---
 title: "Roadmap: was als Nächstes kommt"
 description: >-
-  Wo die Planung von Soll steht, was bewusst nicht kommt und was außerhalb des Codes noch offen ist.
+  Wo die Planung von Soll steht, was bewusst nicht kommt und was außerhalb des Codes noch offen ist, bevor du
+  darauf baust.
 ---
 
 # Roadmap

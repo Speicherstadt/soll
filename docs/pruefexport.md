@@ -1,8 +1,8 @@
 ---
-title: Prüfexport und Auskunft
+title: "Prüfexport und Auskunft"
 description: >-
-  Wie Soll die Arbeitszeiten je Person und Zeitraum für Zoll und Arbeitsschutz als CSV und PDF
-  ausgibt und wie jede Person alle ihre Daten nach Art. 15 DSGVO als Datei bekommt.
+  Arbeitszeiten für Zoll und Arbeitsschutz als CSV und PDF ausgeben, und jede Person bekommt ihre Daten nach
+  Art. 15 DSGVO als Datei.
 ---
 
 # Prüfexport und Auskunft
@@ -45,16 +45,21 @@ einem Befund:
 | Beginn, Ende | Uhrzeit in Berlin; ein Ende an einem späteren Tag mit Datum; „offen“, solange eine Schicht kein Ende hat (Soll ergänzt nichts) |
 | Pausen (Minuten), Dauer (Minuten) | ganze Minuten aus den Stempelungen; anders als auf dem Stundenzettel ohne Gutschrift und ohne automatischen Pausenabzug |
 | Erfasst am | wann Soll die letzte Stempelung des Tages, so wie er jetzt steht, gespeichert hat: daran prüft die Behörde die sieben Tage des § 17 Abs. 1 MiLoG |
-| Änderungen | jede Änderung von Hand: nachgetragen, geändert oder entfernt, von wem, wann, vorher und nachher, mit Grund; liegt eine Stempelung an einem anderen Tag als dem Arbeitstag der Zeile (das Gehen einer Nachtschicht, eine Stempelung, die auf einen anderen Tag oder in einen anderen Monat verschoben wurde), steht ihr Datum vor der Uhrzeit |
+| Änderungen | jede Änderung von Hand (nachgetragen, geändert, entfernt): von wem, wann, vorher, nachher, mit Grund ([Datum in der Zeile](#datum-der-aenderung)) |
 | Gegeneinträge | Korrekturen nach dem Abschluss mit Minuten, Grund, wer und wann |
 | Befunde | mit Norm, z. B. „Verstoß: Ruhepause · § 4 ArbZG“ |
 | Monat abgeschlossen, Prüfwert | für einen abgeschlossenen Monat Zeitpunkt und Prüfwert, sonst leer |
 
+**Datum in der Zeile**{ #datum-der-aenderung }: Liegt eine Stempelung an einem anderen Tag als dem Arbeitstag der
+Zeile, steht ihr Datum vor der Uhrzeit. Das gilt für das Gehen einer Nachtschicht und für eine Stempelung, die auf
+einen anderen Tag oder in einen anderen Monat verschoben wurde.
+
 Ein abgeschlossener Monat erscheint so, wie er abgeschlossen wurde: genau das deckt sein Prüfwert.
 Mit dem Prüfwert prüft die Behörde auf der [Prüfseite](monatsabschluss.md), ob der Monat
-seitdem unverändert ist. Das PDF (A4 quer, jede Person auf eigener Seite) listet unter der Tabelle
-die Änderungen, die Gegeneinträge und alle Monate des Zeitraums mit ihrem Prüfwert oder „nicht
-abgeschlossen“, dazu die Adresse der Prüfseite.
+seitdem unverändert ist.
+
+Das PDF (A4 quer, jede Person auf eigener Seite) listet unter der Tabelle die Änderungen, die Gegeneinträge und alle
+Monate des Zeitraums mit ihrem Prüfwert oder „nicht abgeschlossen“, dazu die Adresse der Prüfseite.
 
 ### Format der CSV
 
@@ -68,46 +73,67 @@ abgeschlossen“, dazu die Adresse der Prüfseite.
 ## Auskunft nach Art. 15 DSGVO
 
 Jede Person lädt unter **Einstellungen → Meine Daten** eine JSON-Datei mit allem, was Soll in
-diesem Betrieb über sie speichert, unabhängig von Rolle und Modulen. Für eine Person, die den
-Betrieb verlassen hat und sich nicht mehr anmelden kann, erteilt der Inhaber die Auskunft (Recht
-`auskunft:erteilen`, Aufruf `GET /api/v1/auskunft?nutzerId=…`). Diese Auskunft enthält nur, was
-der Inhaber in Soll ohnehin sieht: Name und E-Mail des Kontos, Mitgliedschaft und Einladung,
-Stempelungen mit allen Fassungen und Gründen, Gegeneinträge, Abschlüsse mit Inhalt und Prüfwert,
-Modelle mit Lohn und Zuschlägen, Schichten, Stundensätze, Buchungen der Projektzeit,
-Abwesenheiten mit Art (Krankheit ohne Diagnose), Angaben für die Prüfung, Schichttausche, Personalnummer, QR-Code und NFC-Karten der Person (wann eingetragen) und die Glieder der Audit-Kette zu diesen Tabellen. Alles andere bleibt
-draußen, auch jeder Teil, der später dazukommt, bis jemand ihn freigibt: Anmeldewege und Sitzungen,
-Benutzername, PIN-Zustand, Geräte, Erinnerungen und frühere Fassungen. Der Inhaber sieht sie sonst nirgends, und sie
-verrieten dem Arbeitgeber, wo, wann und womit sich die Person anmeldet, welche Erinnerungen sie
-abgeschaltet hat und auf wie vielen Geräten und in welcher Sprache sie die App nutzt (Art. 5 Abs. 1
-lit. b und c DSGVO).
+diesem Betrieb über sie speichert, unabhängig von Rolle und Modulen.
+
+Für eine Person, die den Betrieb verlassen hat und sich nicht mehr anmelden kann, erteilt der Inhaber die Auskunft
+(Recht `auskunft:erteilen`, Aufruf `GET /api/v1/auskunft?nutzerId=…`). Sie enthält nur, was der Inhaber in Soll
+ohnehin sieht:
+
+- Name und E-Mail des Kontos, Mitgliedschaft und Einladung, Personalnummer;
+- Stempelungen mit allen Fassungen und Gründen, Gegeneinträge, Abschlüsse mit Inhalt und Prüfwert;
+- Modelle mit Lohn und Zuschlägen, Schichten, Schichttausche, Stundensätze, Buchungen der Projektzeit;
+- Abwesenheiten mit Art (Krankheit ohne Diagnose), Angaben für die Prüfung;
+- QR-Code und NFC-Karten der Person (wann eingetragen);
+- die Glieder der Audit-Kette zu diesen Tabellen.
+
+Alles andere bleibt draußen, auch jeder Teil, der später dazukommt, bis jemand ihn freigibt: Anmeldewege und
+Sitzungen, Benutzername, PIN-Zustand, Geräte, Erinnerungen und frühere Fassungen.
+
+Der Inhaber sieht sie sonst nirgends. Sie verrieten dem Arbeitgeber, wo, wann und womit sich die Person anmeldet,
+welche Erinnerungen sie abgeschaltet hat und auf wie vielen Geräten und in welcher Sprache sie die App nutzt
+(Art. 5 Abs. 1 lit. b und c DSGVO).
 
 | Teil | Inhalt |
 | --- | --- |
 | `hinweise` | Zwecke, Rechtsgrundlage, Empfänger, Speicherdauer, Rechte, Herkunft, keine automatisierte Entscheidung (Art. 15 Abs. 1 lit. a bis h) |
 | `konto`, `anmeldung`, `sitzungen` | Name, E-Mail, Benutzername und Bild; Anmeldewege und Passkeys; Sitzungen in diesem Betrieb und solche, in denen noch kein Betrieb gewählt ist, mit Adresse und Browser |
 | `mitgliedschaft`, `einladungen`, `pin` | Rolle und seit wann; die angenommene Einladung; ob eine PIN gesetzt und gesperrt ist |
-| `passwortVorgaenge` | wann ein neues Passwort gesetzt, ein Link dafür erzeugt oder ein Passkey angelegt oder entfernt wurde, auf welchem Weg und von wem, ohne Link und Hash; nur in der eigenen Auskunft |
+| `passwortVorgaenge` | wann, wie und von wem ein Passwort gesetzt, ein Link erzeugt oder ein Passkey angelegt oder entfernt wurde; ohne Link und Hash; nur eigene Auskunft |
 | `stempelungen` | jede Fassung jeder Stempelung mit Grund, wer und wann, am Terminal mit Name des Tablets; nichts wird überschrieben |
 | `gegeneintraege`, `monatsabschluesse` | Korrekturen; Bestätigungen und Abschlüsse mit dem Inhalt des Monats und dem Prüfwert |
 | `aussonderungen` | die Monate, deren Inhalt nach Ablauf der Aufbewahrungsfrist entfernt wurde: Monat, Frist, abgeschlossen und entfernt am, ohne Inhalt |
 | `arbeitszeitmodelle`, `schichten`, `geraete` | zugeordnete Modelle mit Soll, Lohn, Urlaub im Jahr, automatischem Pausenabzug und Sätzen der Zuschläge; Schichten mit Standort, auch im Entwurf; Geräte mit öffentlichem Schlüssel |
-| `schichttausche` | jeder Tausch einer Schicht, den die Person angeboten, an sich gerichtet bekommen oder übernommen hat: ihre Rolle darin, Status, Zeitpunkte und der Grund einer Ablehnung, ohne die andere Person und ohne den, der entschied |
+| `schichttausche` | jeder angebotene, an die Person gerichtete oder übernommene Tausch: Rolle, Status, Zeitpunkte, Ablehnungsgrund; ohne andere Person und Entscheider |
 | `ausweis` | wann und von wem der QR-Code für das Terminal ausgestellt wurde, ohne seinen Wert und Hash, sonst `null` |
 | `karten` | die NFC-Karten der Person mit Art, wann und von wem eingetragen und wann entzogen, ohne UID, Schlüssel und Lesezähler |
 | `personalnummer` | die Personalnummer im Lohnprogramm für den DATEV-Export, sonst `null` |
 | `stundensaetze` | Stundensätze, die der Betrieb für die Person festgelegt hat (Projektzeit), nicht die Sätze für alle |
 | `projektzeiten` | die Buchungen der Stoppuhr und von Hand mit Auftrag, Tätigkeit, Beginn, Ende, Arbeitstag und Notiz, abgerechnete mit dem Satz der Abrechnung |
-| `fruehereFassungen` | was Soll von geänderten und gelöschten Zeilen der Person noch aufbewahrt, etwa eine geänderte Notiz oder ein gelöschter Zeitraum: Tabelle, Inhalt, von wann bis wann er galt und ob die Zeile gelöscht wurde. Geheimnisse und andere Personen fehlen; was nach der Aufbewahrungsfrist entfernt wurde, ist auch hier weg. Nur in der eigenen Auskunft |
-| `auditKette` | die Glieder der Kette zu den eigenen Zeilen (wer, wann, Hash; bei einem Schichttausch steht für jeden, der nicht die Person selbst ist, „eine andere Person“, auch an dem Glied der Schicht, mit dem der Tausch ihre Person wechselte) und die Glieder, die die Person selbst geschrieben hat, nur mit Tabelle, Aktion und Zeitpunkt |
+| `fruehereFassungen` | noch aufbewahrte geänderte oder gelöschte Zeilen der Person; nur in der eigenen Auskunft ([Einzelheiten](#fruehere-fassungen)) |
+| `auditKette` | Glieder zu den eigenen Zeilen (wer, wann, Hash) und die, die die Person selbst schrieb ([Einzelheiten](#glieder-der-kette)) |
 
-Zeitpunkte stehen als ISO 8601 in UTC. Nicht enthalten sind Kennwort, Tokens, der Hash der PIN,
-der Einladung und eines Links zum Zurücksetzen (sie schützen das Konto) und Daten anderer Personen: Von den Gliedern, die die Person
-für andere geschrieben hat, nennt die Auskunft weder Zeile noch Inhalt (Art. 15 Abs. 4 DSGVO).
-Stundennachweise stehen nicht darin: Die Buchungen der Person darin stehen unter
-`projektzeiten`, Name und Unterschrift des Kunden sind Daten eines Dritten.
-Dazu kommen die Wünsche zu Erinnerungen, die gesendeten Erinnerungen und die Geräte für Push-Nachrichten (ohne Endpunkt und Schlüssel) und die Abwesenheiten. Ein Test hält
-fest, dass jede Tabelle der Datenbank in der eigenen Auskunft steht oder mit Grund ausgenommen ist,
-und für die Auskunft durch den Inhaber freigegeben oder mit Grund ausgelassen ist.
+**`fruehereFassungen`**{ #fruehere-fassungen } enthält, was Soll von geänderten und gelöschten Zeilen noch
+aufbewahrt, etwa eine geänderte Notiz oder ein gelöschter Zeitraum: Tabelle, Inhalt, von wann bis wann er galt und ob
+die Zeile gelöscht wurde. Geheimnisse und andere Personen fehlen; was nach der Aufbewahrungsfrist entfernt wurde, ist
+auch hier weg.
+
+**`auditKette`**{ #glieder-der-kette }: Bei einem Schichttausch steht für jeden, der nicht die Person selbst ist, „eine
+andere Person“, auch an dem Glied der Schicht, mit dem der Tausch ihre Person wechselte. Die selbst geschriebenen
+Glieder stehen nur mit Tabelle, Aktion und Zeitpunkt darin.
+
+Zeitpunkte stehen als ISO 8601 in UTC. Dazu kommen die Wünsche zu Erinnerungen, die gesendeten Erinnerungen, die
+Geräte für Push-Nachrichten (ohne Endpunkt und Schlüssel) und die Abwesenheiten.
+
+**Nicht enthalten:**
+
+- Kennwort, Tokens, der Hash der PIN, der Einladung und eines Links zum Zurücksetzen (sie schützen das Konto);
+- Daten anderer Personen: Von den Gliedern, die die Person für andere geschrieben hat, nennt die Auskunft weder Zeile
+  noch Inhalt (Art. 15 Abs. 4 DSGVO);
+- Stundennachweise: Die Buchungen der Person darin stehen unter `projektzeiten`, Name und Unterschrift des Kunden sind
+  Daten eines Dritten.
+
+Ein Test hält fest, dass jede Tabelle der Datenbank in der eigenen Auskunft steht oder mit Grund ausgenommen ist, und
+für die Auskunft durch den Inhaber freigegeben oder mit Grund ausgelassen ist.
 
 ## Schnittstelle
 

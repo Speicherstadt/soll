@@ -72,7 +72,7 @@ Außerdem: [Erinnerungen](https://soll.work/erinnerungen.html) per Web Push und 
 fälliger Pause, offenem Monat oder fehlender Bescheinigung;
 [Anmeldung](https://soll.work/anmeldung.html) mit Passkey oder Passwort, Einladungslinks, Rollen und Austritt;
 [Einrichtung](https://soll.work/einrichtung.html) in sechs Sprachen (`de`, `en`, `tr`, `pl`, `uk`, `ar` von rechts
-nach links); versionierte [REST-API](https://soll.work/api.html) mit OpenAPI und schreibgeschützter MCP-Server für
+nach links); versionierte [REST-API](https://soll.work/api.html) mit OpenAPI und MCP-Server für
 KI-Assistenten.
 
 ## Screenshots
@@ -154,7 +154,7 @@ Nein. API-Tokens und Zugänge für den [Umzug](https://soll.work/umzug.html) wer
 <details>
 <summary><b>Kann ich Soll mit Haben verbinden?</b></summary>
 
-Ja. Abgerechnete Projektzeiten lassen sich als Leistungspositionen an [Haben](https://github.com/Speicherstadt/haben) übergeben ([Projektzeit](https://soll.work/projektzeit.html)).
+Ja. Abgerechnete Projektzeiten lassen sich als Leistungspositionen an [Haben](https://github.com/Speicherstadt/haben) übergeben ([Übergabe an Haben](https://soll.work/haben.html)).
 </details>
 
 ## Dokumentation

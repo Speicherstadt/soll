@@ -1,17 +1,19 @@
 ---
+title: "Arbeitszeitgesetz prüfen: §§ 3 bis 5"
 description: >-
-  Wie Soll jeden Arbeitstag gegen §§ 3 bis 5 ArbZG prüft – Höchstarbeitszeit, Ausgleichszeitraum,
-  Ruhepausen und Ruhezeit, mit Branchenausnahme, Einstellungen und ihren Vorgaben.
+  Wie Soll jeden Arbeitstag auf Höchstarbeitszeit, Ausgleichszeitraum, Ruhepausen und Ruhezeit prüft, mit
+  Branchenausnahme und Vorgaben.
 ---
 
 # Prüfung nach §§ 3 bis 5 ArbZG
 
 Auf den [Arbeitstagen aus Stempelungen](arbeitstag.md) prüft Soll die Höchstarbeitszeit, den
 Ausgleichszeitraum, die Ruhepausen und die Ruhezeit. Geplante Schichten aus dem Dienstplan
-haben dieselbe Form und laufen durch dieselbe Prüfung. Jeder Befund nennt seine Regel, die Norm auf
-Deutsch, die Schwere (Hinweis oder Verstoß), die betroffenen Tage und die Minuten, um die es geht.
-Grenzwerte und Testfälle stehen im [Regelwerk](regeln.md#r-02-hochstarbeitszeit-am-tag) unter R-02
-bis R-05.
+haben dieselbe Form und laufen durch dieselbe Prüfung.
+
+Jeder Befund nennt seine Regel, die Norm auf Deutsch, die Schwere (Hinweis oder Verstoß), die betroffenen Tage und die
+Minuten, um die es geht. Grenzwerte und Testfälle stehen im
+[Regelwerk](regeln.md#r-02-hochstarbeitszeit-am-tag) unter R-02 bis R-05.
 
 ## Höchstarbeitszeit (R-02, § 3 ArbZG)
 
@@ -35,15 +37,16 @@ den Feiertagen am Standort; Arbeit an diesen Tagen zählt trotzdem mit. Urlaubs-
 nimmt Soll samt ihrer Zeit aus dem Zeitraum heraus.
 
 - Die Zeiträume folgen lückenlos aufeinander, ab dem **Beginn des Ausgleichszeitraums** am Betrieb:
-  sechs Kalendermonate ab dem Ersten des Monats, 24 Wochen ab dem Beginn selbst. Ohne Einstellung
-  ist der Beginn der 1. Januar 2026: Kalenderhalbjahre und 24 Wochen ab Neujahr 2026.
+  sechs Kalendermonate ab dem Ersten des Monats, 24 Wochen ab dem Beginn selbst.
+- Ohne Einstellung ist der Beginn der 1. Januar 2026: Kalenderhalbjahre und 24 Wochen ab Neujahr 2026.
 - Solange ein Zeitraum läuft, ist es ein **Hinweis**, sobald die Arbeitszeit seit seinem Beginn mehr
   als 8 Stunden je bisherigem Werktag beträgt. Der Hinweis nennt die Minuten, die bis zum Ende des
   Zeitraums auszugleichen sind.
 - Endet der Zeitraum über dem Durchschnitt, ist es ein **Verstoß** „Ausgleich nicht erreicht“.
 - Hat der Betrieb keinen Zeitraum gewählt, lässt das Gesetz jeden genügen. Soll meldet dann nur, wenn
   ein Zeitraum der einen und einer der anderen Art über dem Durchschnitt liegen, ob sie sich
-  überschneiden oder nicht: Dann verstößt jede Wahl. Einen Verstoß erst, wenn beide beendet sind.
+  überschneiden oder nicht: Dann verstößt jede Wahl.
+    - Einen Verstoß gibt es erst, wenn beide beendet sind.
 
 ## Ruhepausen (R-04, § 4 ArbZG)
 
@@ -59,8 +62,10 @@ gestempelt oder als Lücke zwischen „Gehen“ und dem nächsten „Kommen“; 
 Fehlt Pause, ist es ein Verstoß „Pause fehlt“ mit den fehlenden Minuten (§ 4 Satz 1 ArbZG). Dazu
 darf kein Block Arbeit zwischen zwei Ruhepausen länger als 6 Stunden sein, sonst ist es ein Verstoß
 „über 6 h ohne Pause“ (§ 4 Satz 3 ArbZG). Wer von 8:00 bis 14:01 ohne Pause arbeitet, bekommt beide
-Befunde. Zwei Schichten an einem Tag, etwa 5 bis 8 Uhr und 17 bis 21 Uhr, schulden keine Pause:
-Zwischen ihnen liegen mindestens 9 Stunden.
+Befunde.
+
+Zwei Schichten an einem Tag, etwa 5 bis 8 Uhr und 17 bis 21 Uhr, schulden keine Pause: Zwischen ihnen liegen
+mindestens 9 Stunden.
 
 Pausen und Ruhezeit misst Soll sekundengenau zwischen den Stempelungen und lässt angefangene Minuten
 weg: Eine Pause von 30:10 Minuten reicht für 30, auch wenn die Arbeitszeit davor und danach
@@ -73,6 +78,7 @@ Vom letzten „Gehen“ eines Arbeitstags bis zum ersten „Kommen“ des nächs
 11 Stunden liegen. Kürzer ist ein Verstoß „Ruhezeit“ mit der Dauer der Ruhezeit und den fehlenden
 Minuten (§ 5 Abs. 1 ArbZG). Das gilt auch für zwei Schichten am selben Tag: Wer von 0 bis 4 Uhr
 und von 14 bis 22 Uhr arbeitet, hat dazwischen nur 10 Stunden Ruhezeit.
+
 Ein Einsatz in der Rufbereitschaft unterbricht die Ruhezeit: Gemessen wird ab seinem Ende, und eine
 zu kurze Ruhezeit danach heißt „Ruhezeit durch Einsatz unterbrochen“ (R-12, siehe
 [Bereitschaftsdienst und Rufbereitschaft](bereitschaft.md)).
@@ -119,22 +125,3 @@ die mit den Einstellungen des Betriebs kommen; bis dahin gelten die Grenzwerte d
 - Die Grenzwerte gehören zur Regelversion des Tages ([Jahreswerte](jahreswerte.md)). Für einen Tag
   vor der ersten Regelversion (1. Januar 2026) prüft Soll nicht mit fremden Grenzwerten, sondern
   nennt den Tag als „nicht hinterlegt“.
-
-## Für Entwickler
-
-In `packages/arbeitszeit` (`src/pruefung/`) nimmt jede Regel die Arbeitstage einer Person
-(`PruefTag[]`, die Form von `Arbeitstag` aus den Stempelungen oder von geplanten Schichten) und gibt
-`{ befunde, nichtHinterlegt }` zurück:
-
-| Funktion | Regel | Weitere Parameter |
-| --- | --- | --- |
-| `hoechstarbeitszeit(tage)` | R-02 | – |
-| `ausgleichszeitraum(tage, { jetzt, feiertage, neutral, zeitraum?, beginn? })` | R-03 | Feiertage am Standort und neutrale Tage als Mengen von Tagen |
-| `ruhepausen(tage)` | R-04 | – |
-| `ruhezeit(tage, { jetzt, branche?, ausgleich? })` | R-05 | – |
-| `arbzgBefunde(tage, optionen)` | R-02 bis R-05 | alle oben |
-
-`jetzt` entscheidet, ob ein Zeitraum schon beendet ist und wie lange die Ruhezeit seit dem letzten
-„Gehen“ dauert. Eine Schicht kann Blöcke als Einsätze der Rufbereitschaft markieren
-(`einsaetze`): Deren Ende beginnt eine Ruhezeit, ihr Beginn beendet keine. Die Grenzwerte stehen je Regelversion in `ARBZG_GRENZEN`. Die Prüfungen für Nacht,
-Sonn- und Feiertage und für den Dienstplan bauen auf denselben Formen auf.

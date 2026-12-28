@@ -1,8 +1,8 @@
 ---
+title: "Zuschläge nach § 3b EStG berechnen"
 description: >-
-  Wie Soll Zuschläge für Nacht-, Sonn- und Feiertagsarbeit berechnet und in den steuerfreien Teil
-  nach § 3b EStG und den steuerpflichtigen Rest trennt – mit Grundlohn, 50-€-Grenze, R 3b LStR und
-  Zeitumstellung.
+  Wie Soll Nacht-, Sonn- und Feiertagszuschläge rechnet und in steuerfreien Teil und steuerpflichtigen Rest
+  trennt, mit 50-€-Grenze.
 ---
 
 # Zuschläge nach § 3b EStG
@@ -12,10 +12,10 @@ Zahlt der Betrieb Zuschläge für Nacht-, Sonn- oder Feiertagsarbeit, rechnet So
 was steuerpflichtig bleibt. Beide Teile gehen getrennt an die [Minijob-Grenze](mindestlohn.md) (der
 steuerfreie Teil ist kein Arbeitsentgelt, § 1 Abs. 1 Satz 1 Nr. 1 SvEV) und an den
 [DATEV-Lohnexport](datev.md).
-Regel, Grenzwerte und Testfälle stehen im [Regelwerk](regeln.md#r-29-steuerfreie-zuschlage) unter
-R-29. Grundlage ist der Text von § 3b EStG auf
-[gesetze-im-internet.de](https://www.gesetze-im-internet.de/estg/__3b.html), Stand 20.11.2026, dazu
-R 3b LStR und H 3b LStH (Lohnsteuer-Richtlinien 2023 mit den Hinweisen im amtlichen
+
+Regel, Grenzwerte und Testfälle stehen im [Regelwerk](regeln.md#r-29-steuerfreie-zuschlage) unter R-29. Grundlage ist
+der Text von § 3b EStG auf [gesetze-im-internet.de](https://www.gesetze-im-internet.de/estg/__3b.html), Stand
+20.11.2026, dazu R 3b LStR und H 3b LStH (Lohnsteuer-Richtlinien 2023 mit den Hinweisen im amtlichen
 Lohnsteuer-Handbuch des Bundesfinanzministeriums).
 
 ## Steuerfreie Sätze
@@ -51,10 +51,11 @@ Stundenlohn (§ 3b Abs. 2 Satz 1 EStG):
 | je Monat mit regelmäßiger Wochenarbeitszeit | Monatslohn ÷ (Wochenstunden × 4,35), R 3b Abs. 2 LStR |
 | je Monat ohne regelmäßige Arbeitszeit | Monatslohn ÷ die im Monat gearbeiteten Stunden |
 
-Beispiel aus H 3b LStH: 1.589,28 € im Monat bei 38 Stunden je Woche ergeben 9,61 € je Stunde. Für
-den steuerfreien Teil zählt der Stundenlohn höchstens mit 50 €; gezahlt wird der Zuschlag des
-Betriebs auf den vollen Stundenlohn. Bei 80 € je Stunde und 150 % am 1. Mai sind von 120,00 € je
-Stunde 75,00 € steuerfrei und 45,00 € steuerpflichtig.
+Beispiel aus H 3b LStH: 1.589,28 € im Monat bei 38 Stunden je Woche ergeben 9,61 € je Stunde.
+
+Für den steuerfreien Teil zählt der Stundenlohn höchstens mit 50 €; gezahlt wird der Zuschlag des Betriebs auf den
+vollen Stundenlohn. Bei 80 € je Stunde und 150 % am 1. Mai sind von 120,00 € je Stunde 75,00 € steuerfrei und
+45,00 € steuerpflichtig.
 
 ## Sätze des Betriebs
 

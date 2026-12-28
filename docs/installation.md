@@ -1,8 +1,8 @@
 ---
-title: Installation
+title: "Soll installieren und betreiben"
 description: >-
-  Soll selbst betreiben: mit Docker Compose, Podman Quadlet oder als einzelne Datei; Einstellungen,
-  Sicherung und Wiederherstellung, Update.
+  Soll mit Docker Compose, Podman Quadlet oder als einzelne Datei betreiben: Einstellungen, Sicherung,
+  Wiederherstellung und Update.
 ---
 
 # Installation
@@ -20,8 +20,9 @@ Selbst bauen geht aus dem Repository mit `docker build -f Containerfile -t soll 
 
 - einen Rechner mit Docker (mit Compose) oder Podman ab Version 4.4,
 - eine Adresse mit HTTPS davor, etwa über Caddy, Traefik oder den Reverse Proxy deines NAS:
-  Passkeys und die Offline-App (Service Worker) funktionieren nur über HTTPS, Passkeys außerdem nur
-  mit einem Namen, nicht mit einer IP-Adresse; ändert sich der Name später, gelten sie nicht mehr,
+    - Passkeys und die Offline-App (Service Worker) funktionieren nur über HTTPS.
+    - Passkeys außerdem nur mit einem Namen, nicht mit einer IP-Adresse; ändert sich der Name später, gelten sie nicht
+      mehr
 - einen Schlüssel: 32 Zufallsbytes in Base64.
 
 ```sh
@@ -91,14 +92,27 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:passwort@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für ein unverschlüsseltes lokales Relay); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender, etwa `Soll <soll@example.de>` |
 | `SOLL_BACKUP_KEEP` | – | tägliche [Sicherung](#taeglich) durch den Server; die Zahl (1 bis 9999) sagt, wie viele Stände bleiben. Ohne sie sichert der Server nicht selbst |
-| `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ursprünge, die ein [Umzug](umzug.md#kimai) und die [Verbindung zu Haben](projektzeit.md) abrufen dürfen, obwohl sie `http` sind oder im eigenen Netz liegen, etwa `https://kimai.intern` oder `http://haben:3000`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen |
-| `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze), deren `X-Forwarded-For` für die Client-IP gilt; leer wird der Header ignoriert. Die Vorlage nennt `127.0.0.1,172.16.0.0/12`, das passt zu Docker mit seinen üblichen Netzen; steht der Proxy anderswo oder nutzt du Podman, dessen Adresse. Liegt euer eigenes Netz in `172.16.0.0/12`, nur die genaue Adresse des Proxys: Sonst kann jemand dort seine Adresse fälschen. Fehlt sie, gelten die [Grenze für Anmeldungen](anmeldung.md) und die der [Prüfseite](monatsabschluss.md) für alle zusammen |
+| `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ausnahmen für [Umzug](umzug-kimai.md) und [Haben](haben.md): Ziele mit `http` oder im eigenen Netz ([Format](#abrufziele)) |
+| `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze), deren `X-Forwarded-For` für die Client-IP gilt ([richtig setzen](#trusted-proxies)) |
 | `SOLL_REGISTRIERUNG` | `offen` | `zu`: Neue Konten gibt es nur noch mit [Einladung](anmeldung.md#einladung-ohne-e-mail). Das erste Konto einer leeren Instanz geht immer. Empfohlen, wenn die Instanz einem Betrieb gehört |
 | `SOLL_PORT` | `8200` | Port im Container |
 | `SOLL_HOST` | `0.0.0.0` | Adresse im Container |
 | `SOLL_DATA_DIR` | `/data` | Datenverzeichnis mit `soll.db`, den Sicherungen unter `backups/` und den Originaldateien der Importe unter `dateien/` |
 | `SOLL_WEB_DIR` | `/app/web` | der Build der App; ohne liefert der Server nur die API aus |
 | `SOLL_VERSION` | Tag des Release | Version, die `/health` meldet |
+
+**`SOLL_TRUSTED_PROXIES`**{ #trusted-proxies } leer lassen heißt: Der Header `X-Forwarded-For` wird ignoriert.
+
+- **Vorlage:** Sie nennt `127.0.0.1,172.16.0.0/12`, das passt zu Docker mit seinen üblichen Netzen. Steht der Proxy
+  anderswo oder nutzt du Podman, trage dessen Adresse ein.
+- **Fälschbar:** Liegt euer eigenes Netz in `172.16.0.0/12`, nur die genaue Adresse des Proxys: Sonst kann jemand dort
+  seine Adresse fälschen.
+- **Fehlt sie:** Die [Grenze für Anmeldungen](anmeldung.md) und die der [Prüfseite](monatsabschluss.md) gelten für alle
+  zusammen.
+
+**`SOLL_IMPORT_ALLOWED_ORIGINS`**{ #abrufziele } nennt Ursprünge, die ein [Umzug](umzug-kimai.md) und die
+[Verbindung zu Haben](haben.md) abrufen dürfen, obwohl sie `http` sind oder im eigenen Netz liegen, etwa
+`https://kimai.intern` oder `http://haben:3000`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen.
 
 Das Image läuft als Benutzer ohne Root-Rechte (65532) und kommt mit schreibgeschütztem Dateisystem
 aus; nur `/data` wird beschrieben. Die mitgelieferten Dateien für Compose und Quadlet schalten das
@@ -132,15 +146,16 @@ SOLL_BACKUP_KEEP=14
 ```
 
 - **Wann:** einmal am Tag ab 3:15 Uhr deutscher Zeit, mit demselben Befehl und derselben Prüfung wie
-  oben, in einem eigenen Prozess; Soll antwortet währenddessen weiter. Fehlt nach einem Neustart der
-  Stand des Tages, holt Soll ihn gleich nach; ist er da, entsteht kein zweiter.
+  oben, in einem eigenen Prozess; Soll antwortet währenddessen weiter.
+- **Nach einem Neustart:** Fehlt der Stand des Tages, holt Soll ihn gleich nach; ist er da, entsteht kein zweiter.
 - **Wohin:** `/data/backups/soll-auto-<Zeitpunkt in UTC>.db`. Während des Schreibens endet der Name
   auf `.teil`, erst die geprüfte Datei bekommt den richtigen.
 - **Was gelöscht wird:** nach einer gelungenen Sicherung die ältesten Dateien mit genau diesem Namen,
-  bis die eingestellte Zahl übrig ist. Sicherungen von Hand (`soll-…` ohne `auto`, eigene Namen),
-  Unterordner und Verknüpfungen bleiben liegen. Einen Stand, der länger bleiben soll, benennst du um.
-  Solange in der Datenbank kein Betrieb fertig eingerichtet ist, löscht Soll nichts: Startet es nach
-  einem Verlust mit leerer Datenbank, bleiben die alten Stände.
+  bis die eingestellte Zahl übrig ist.
+    - Sicherungen von Hand (`soll-…` ohne `auto`, eigene Namen), Unterordner und Verknüpfungen bleiben liegen. Einen
+      Stand, der länger bleiben soll, benennst du um.
+    - Solange in der Datenbank kein Betrieb fertig eingerichtet ist, löscht Soll nichts: Startet es nach einem Verlust
+      mit leerer Datenbank, bleiben die alten Stände.
 - **Mehrere Instanzen:** Je Instanz ein eigener Ordner `backups/`. In einem gemeinsamen hält eine den
   Stand der anderen für ihren.
 - **Abschalten:** Ohne `SOLL_BACKUP_KEEP` löscht Soll auch nichts mehr. Die Dateien `soll-auto-…`,
@@ -153,10 +168,12 @@ SOLL_BACKUP_KEEP=14
     - `nicht_schreibbar`: Der Datenträger ist voll, oder Soll darf in den Ordner nicht schreiben.
     - `kaputt`: SQLite findet Schäden in der Datenbank oder in der Kopie.
 
-Bis v0.1.0 lag für Podman ein `soll-backup.timer` bei. Nach der Anleitung kopiert lief er nie, weil
-Quadlet Timer nicht liest: Trage `SOLL_BACKUP_KEEP` ein und lösche `soll-backup.*` aus
-`~/.config/containers/systemd/`. Wer schon einen cron-Eintrag für `soll backup` hat, behält ihn oder ersetzt ihn
-durch die Einstellung; seine alten Dateien räumt Soll nicht weg.
+??? note "Update von v0.1.0 mit Podman: `soll-backup.timer` entfernen"
+
+    Bis v0.1.0 lag für Podman ein `soll-backup.timer` bei. Nach der Anleitung kopiert lief er nie, weil
+    Quadlet Timer nicht liest: Trage `SOLL_BACKUP_KEEP` ein und lösche `soll-backup.*` aus
+    `~/.config/containers/systemd/`. Wer schon einen cron-Eintrag für `soll backup` hat, behält ihn oder ersetzt ihn
+    durch die Einstellung; seine alten Dateien räumt Soll nicht weg.
 
 **Auslagern bleibt deine Aufgabe:** Die Stände liegen im selben Volume wie die Datenbank und gehen
 mit dem Datenträger verloren. Das Backup des Rechners (restic, Borg, das NAS) nimmt sie von dort mit,
@@ -166,9 +183,10 @@ verschlüsselt sie, bringt sie auf ein anderes Gerät und räumt dort alte weg.
 
 Die Sicherung enthält die Arbeitszeiten mit allen Gliedern der [Audit-Kette](audit-kette.md). Die
 Originaldateien der [Importe](umzug.md) liegen daneben unter `/data/dateien/` und kommen mit dem
-Backup des Volumes mit; `soll backup` kopiert nur die Datenbank. Für
-Aufzeichnungen nach § 16 Abs. 2 ArbZG und § 17 MiLoG gelten zwei Jahre, für lohnrelevante Unterlagen
-sechs bis acht Jahre (§ 147 AO); so lange sollten auch Sicherungen erreichbar bleiben.
+Backup des Volumes mit; `soll backup` kopiert nur die Datenbank.
+
+Für Aufzeichnungen nach § 16 Abs. 2 ArbZG und § 17 MiLoG gelten zwei Jahre, für lohnrelevante Unterlagen sechs bis
+acht Jahre (§ 147 AO); so lange sollten auch Sicherungen erreichbar bleiben.
 
 ## Ausgesperrter Inhaber
 
@@ -199,6 +217,7 @@ die Datenbank ändern. Mehr unter
 `soll.db`, lehnt Soll ab: Erst wird der Server gestoppt und die alte Datenbank beiseitegelegt. Das
 Volume bleibt: Darin liegen auch die übrigen Sicherungen und unter `dateien/` die Originale der
 Importe, die in keiner Sicherung der Datenbank stecken.
+
 Danach prüft Soll die Audit-Kette jedes Betriebs und nennt das Ergebnis; findet die Prüfung etwas,
 ist die Datenbank trotzdem wiederhergestellt, der Befehl endet aber mit Code 1.
 
@@ -251,14 +270,3 @@ docker compose pull && docker compose up -d
 
 Mit Podman zieht `podman auto-update` das neue Image. Beim Start wendet Soll neue Migrationen an;
 ein Zurück auf eine ältere Version geht nur über die Sicherung von vorher.
-
-## Releases
-
-Ein Tag `vX.Y.Z` baut das Image für amd64 und arm64 (jede Architektur auf ihrem eigenen Runner) und
-veröffentlicht es als `:x.y.z`, `:x.y` und `:latest`, ein Tag `vX.Y.Z-rc.N` als `:next`; von Hand
-auf `main` gestartet entsteht `:edge`. Der Release-Workflow (`.github/workflows/release.yml`) nutzt
-den gemeinsamen Docker-Release aus
-[firsttris/workflows](https://github.com/firsttris/workflows#docker-release) und veröffentlicht nur,
-wenn das Secret `DOCKER_PAT` gesetzt ist. Jeder Pull Request baut das Image für amd64, startet es
-mit leerem Datenverzeichnis und prüft `/health`, Sicherung und Wiederherstellung
-(`scripts/image-test.sh`).

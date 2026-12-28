@@ -85,7 +85,7 @@ export const gruppieren = (buchungen: readonly AuswertungBuchung[]): KundeGruppe
 
 /**
  * Hours and amount per person, by name: shown only while the business has switched on the
- * evaluation per person (BetrVG § 87, docs/projektzeit.md "Je Person")
+ * evaluation per person (BetrVG § 87, docs/auswertung.md "Je Person")
  */
 export const jePerson = (buchungen: readonly AuswertungBuchung[]) =>
   nach(buchungen, (b) => b.person.nutzerId)

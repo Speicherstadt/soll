@@ -1,18 +1,19 @@
 ---
-title: Infoblatt für Beschäftigte
+title: "Infoblatt Zeiterfassung nach Art. 13 DSGVO"
 description: >-
-  Vorlage für die Information der Beschäftigten nach Art. 13 DSGVO: was Soll aufzeichnet und wozu,
-  Rechtsgrundlagen, Empfänger, Fristen, Rechte und was Soll nie tut, mit Platzhaltern für den Betrieb.
+  Vorlage für die Information der Beschäftigten: was Soll aufzeichnet und wozu, Rechtsgrundlagen, Empfänger,
+  Fristen und ihre Rechte.
 ---
 
 # Infoblatt für Beschäftigte
 
 !!! warning "Vorlage, juristisch zu prüfen"
     Diese Seite ist eine Vorlage für die Information nach Art. 13 DSGVO und keine Rechtsberatung.
-    Sie ist noch nicht juristisch geprüft. Der Betrieb füllt die Platzhalter in eckigen Klammern,
-    streicht, was er nicht nutzt (etwa das Terminal oder die Projektzeit), und gibt das Blatt jeder
-    Person, bevor sie zum ersten Mal stempelt. Welche Module an sind, zeigt Soll unter
-    **Einstellungen** ([Module](anmeldung.md#module)).
+    Sie ist noch nicht juristisch geprüft.
+
+    Der Betrieb füllt die Platzhalter in eckigen Klammern, streicht, was er nicht nutzt (etwa das Terminal oder die
+    Projektzeit), und gibt das Blatt jeder Person, bevor sie zum ersten Mal stempelt. Welche Module an sind, zeigt Soll
+    unter **Einstellungen** ([Module](anmeldung.md#module)).
 
 Die Vorlage beginnt unter der Linie.
 
@@ -63,8 +64,8 @@ Datenschutzbeauftragten benennen (§ 38 BDSG); Ihre Ansprechperson für den Date
 - Soll rundet Ihre Arbeitszeit nicht zu Ihrem Nachteil.
 - Soll zeigt **keine Auswertung je Person** (Auslastung, gebuchte Stunden im Vergleich), solange wir
   sie nicht einschalten. [Wir haben sie nicht eingeschaltet. / Wir haben sie am Datum eingeschaltet,
-  mit Zustimmung des Betriebsrats.] Ist sie an, steht das auf jeder Seite der App, und Sie sehen Ihre
-  eigenen Zahlen.
+  mit Zustimmung des Betriebsrats.]
+  Ist sie an, steht das auf jeder Seite der App, und Sie sehen Ihre eigenen Zahlen.
 - Soll trifft **keine Entscheidung** über Sie allein durch eine Maschine (Art. 22 DSGVO). Ein Befund
   zum Arbeitszeitgesetz ist ein Hinweis an Sie und an uns, keine Entscheidung.
 
@@ -98,19 +99,21 @@ Push-Dienst eines Browsers kann außerhalb stehen; er bekommt nur den verschlüs
 
 ### 6. Wie lange wir Ihre Daten aufbewahren
 
-- Ihre Arbeitszeit eines abgeschlossenen Monats: **2 Jahre**, wenn sich Ihr Lohn nicht nach ihr
-  richtet (§ 16 Abs. 2 ArbZG, § 17 Abs. 1 MiLoG); **8 Jahre**, wenn das Lohnbüro aus dem Monat bucht,
-  etwa bei Stundenlohn, Minijob oder Zuschlägen (§ 147 Abs. 3 AO, § 257 Abs. 4 HGB). Die Frist
-  beginnt mit Ende des Jahres, in dem der Monat abgeschlossen wurde. Danach löscht Soll den Monat
-  von selbst.
+- Ihre Arbeitszeit eines abgeschlossenen Monats:
+    - **2 Jahre**, wenn sich Ihr Lohn nicht nach ihr richtet (§ 16 Abs. 2 ArbZG, § 17 Abs. 1 MiLoG);
+    - **8 Jahre**, wenn das Lohnbüro aus dem Monat bucht, etwa bei Stundenlohn, Minijob oder Zuschlägen (§ 147 Abs. 3
+      AO, § 257 Abs. 4 HGB).
+
+    Die Frist beginnt mit Ende des Jahres, in dem der Monat abgeschlossen wurde. Danach löscht Soll den Monat von
+    selbst.
 - Abwesenheiten werden mit den Monaten gelöscht, die sie berühren.
 - [falls übernommen] Übernommene Zeiten gelten wie in Soll erfasste. Die Originaldatei aus dem
   bisherigen Programm bewahren wir auf, bis der letzte Monat gelöscht ist, aus dem sie Zeiten
   enthält; danach löscht Soll sie von selbst innerhalb von etwa einem Monat.
 - Zugänge zur API, Kalender-Abos und Benachrichtigungen löschen wir, wenn sie widerrufen werden.
-  Abgelaufene Anmeldungen, Zugänge zur API und nicht angenommene Einladungen löscht Soll von selbst,
+- Abgelaufene Anmeldungen, Zugänge zur API und nicht angenommene Einladungen löscht Soll von selbst,
   in der Regel innerhalb von sechs Stunden nach ihrem Ablauf.
-  Ihre PIN lässt sich nur ersetzen, eine entzogene Karte verliert ihre Schlüssel und bleibt als
+- Ihre PIN lässt sich nur ersetzen, eine entzogene Karte verliert ihre Schlüssel und bleibt als
   Eintrag; nach Ihrem Austritt gilt keins dieser Zugangsmittel mehr.
 - Alles weitere steht im Löschkonzept: [Link oder Ort des Löschkonzepts des Betriebs].
 
@@ -146,9 +149,9 @@ Stand: [Datum]
 - **Wie**: als Ausdruck oder als PDF; eine Unterschrift verlangt die DSGVO nicht, sie belegt aber,
   dass die Person das Blatt bekommen hat.
 - **Rechtsgrundlage § 26 BDSG**: Der EuGH hat am 30.03.2023 (C-34/21) eine Regel des hessischen
-  Landesrechts verworfen, die wie § 26 Abs. 1 Satz 1 BDSG gefasst war. Ob der Bund § 26 BDSG
-  seitdem geändert hat, ist vor der Ausgabe zu prüfen; die Verarbeitung stützt sich jedenfalls auf
-  Art. 6 Abs. 1 lit. b und c DSGVO.
+  Landesrechts verworfen, die wie § 26 Abs. 1 Satz 1 BDSG gefasst war.
+    - Ob der Bund § 26 BDSG seitdem geändert hat, ist vor der Ausgabe zu prüfen; die Verarbeitung stützt sich
+      jedenfalls auf Art. 6 Abs. 1 lit. b und c DSGVO.
 - **Passend zu Soll**: Was das Blatt über Soll sagt, folgt dem Code; was Soll speichert und löscht,
   steht im [Löschkonzept](loeschkonzept.md), was die Auskunft enthält, unter
   [Prüfexport und Auskunft](pruefexport.md#auskunft-nach-art-15-dsgvo). Mit einem Betriebsrat

@@ -52,7 +52,8 @@ const verschieben = async (von: Ablage, nach: Ablage, sha256: string) => {
 const papierkorbLeeren = async (db: Db, speicher: Ablage, papierkorb: Ablage, jetzt: number) => {
   const geloescht: string[] = [];
   for await (const eintrag of papierkorb.auflisten()) {
-    if (eintrag.art === "rest") continue;
+    // only plain files under their hash: Soll does not encrypt the store
+    if (eintrag.art !== "datei") continue;
     const { sha256 } = eintrag;
     await mitOriginaldateien(async () => {
       if (genannt(db, sha256)) {
@@ -84,6 +85,7 @@ export const originaldateienAufraeumen = async (
       if (alt) await speicher.restEntfernen(eintrag.name);
       continue;
     }
+    if (eintrag.art !== "datei") continue;
     const { sha256 } = eintrag;
     await mitOriginaldateien(async () => {
       if (genannt(db, sha256)) return;

@@ -61,6 +61,18 @@ describe("Haben's REST API as docs/api.md describes it", () => {
     ]);
   });
 
+  it("refuses a page with more entries than it asked for", async () => {
+    const data = Array.from({ length: 501 }, (_, i) => ({
+      id: `k-${i}`,
+      name: `Kunde ${i}`,
+      kundennummer: null,
+    }));
+    const fetch = (async () =>
+      Response.json({ data, total: data.length })) as unknown as typeof globalThis.fetch;
+    const antwort = await kontakteLesen({ ...anschluss(haben()), fetch });
+    expect(antwort).toMatchObject({ ok: false, fehler: "haben_fehler" });
+  });
+
   it("reads one contact, and an unknown one is refused", async () => {
     const h = haben();
     const eins = await kontaktLesen(anschluss(h), ELBHOF);

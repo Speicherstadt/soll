@@ -38,7 +38,14 @@ const kontaktSchema = z.object({
 });
 export type HabenKontakt = z.infer<typeof kontaktSchema>;
 
-const kontaktListe = z.object({ data: z.array(kontaktSchema), total: z.number().int() });
+/** Haben lists at most 500 per page; more than 20 pages (10,000 contacts) Soll does not read */
+const SEITE = 500;
+const SEITEN = 20;
+
+const kontaktListe = z.object({
+  data: z.array(kontaktSchema).max(SEITE),
+  total: z.number().int(),
+});
 
 /**
  * A Leistung for `POST /leistungen` (serviceEntryCreateSchema in Haben): customer, working day,
@@ -107,10 +114,6 @@ const aufrufen = async <T>(
     ? { ok: true, wert: gelesen.data, status: antwort.status }
     : { ok: false, fehler: "haben_fehler", meldung: "" };
 };
-
-/** Haben lists at most 500 per page; more than 20 pages (10,000 contacts) Soll does not read */
-const SEITE = 500;
-const SEITEN = 20;
 
 /**
  * The customers among the contacts (`role=kunde`), not archived unless `archivierte`, page by page

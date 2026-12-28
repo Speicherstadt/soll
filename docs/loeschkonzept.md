@@ -56,7 +56,7 @@ bis sie hier mit ihrer Löschklasse steht.
 | V | Planung und Hinweise zu einem Tag | wie der Monat, zu dem der Tag gehört (Klasse M) | Art. 5 Abs. 1 lit. e DSGVO | von Hand, solange der Monat offen ist; von selbst noch nicht (offener Punkt) |
 | L | Leistungsnachweise an Kunden | abgerechnet: 8 Jahre ab Ende des Kalenderjahres der Abrechnung als Beleg der Rechnung; nicht abgerechnet: bis sie gelöscht wird | § 147 Abs. 1 Nr. 4, Abs. 3 AO, § 257 Abs. 4 HGB | von Hand, solange nicht abgerechnet; von selbst noch nicht (offener Punkt) |
 | B | Daten des Betriebs | solange der Betrieb Soll nutzt | Vertrag mit dem Kunden, berechtigtes Interesse | von Hand in den Einstellungen; Kunden, Aufträge und Tätigkeiten werden archiviert und erst gelöscht, wenn nichts sie mehr nennt |
-| A | Protokoll der Audit-Kette | für die Lebensdauer der Instanz; gespeicherte Inhalte folgen der Klasse ihrer Zeile | GoBD Rz. 107 ff.; Art. 17 Abs. 3 lit. b DSGVO | Glieder und Köpfe bleiben, sie halten nur Hashes, Kennungen und Zeiten; Inhalte entfernen die Aussonderung, das Löschen abgelaufener Zugangsmittel und das Entziehen einer Karte |
+| A | Protokoll der Audit-Kette | für die Lebensdauer der Instanz; gespeicherte Inhalte folgen der Klasse ihrer Zeile | GoBD Rz. 107 ff.; Art. 17 Abs. 3 lit. b DSGVO | Glieder und Köpfe bleiben, sie halten nur Hashes, Kennungen und Zeiten; Inhalte entfernen die Aussonderung, das Löschen abgelaufener Zugangsmittel, das Entziehen einer Karte sowie das Trennen von Haben und ein neues Haben-Token |
 | I | Schlüssel der Instanz | solange die Instanz läuft | keine personenbezogenen Daten | bleibt |
 
 Warum die Glieder der Kette bleiben: Jede Person hält den Prüfwert ihres Monats; er ist ein Glied
@@ -69,8 +69,8 @@ Monats, der noch aufbewahrt wird. Ein Glied hält nur den Hash des Inhalts, nich
 Jede Tabelle der Datenbank mit Klasse, Inhalt und dem, was Soll heute mit ihr tut. „Löscht“ heißt:
 die Zeile verschwindet, ein Glied der Audit-Kette hält fest, dass sie gelöscht wurde. Die
 gespeicherten Inhalte ihrer früheren Glieder bleiben dabei in `audit_inhalte`, außer bei der
-Aussonderung, beim Löschen [abgelaufener Zugangsmittel](#abgelaufene-zugangsmittel) und beim Entziehen
-einer Karte (siehe [Offene Punkte](#offene-punkte)).
+Aussonderung, beim Löschen [abgelaufener Zugangsmittel](#abgelaufene-zugangsmittel), beim Entziehen
+einer Karte und beim Trennen von Haben (siehe [Offene Punkte](#offene-punkte)).
 
 | Tabelle | Klasse | Inhalt | Was Soll heute tut |
 | --- | --- | --- | --- |
@@ -81,7 +81,7 @@ einer Karte (siehe [Offene Punkte](#offene-punkte)).
 | `abwesenheiten` | M | Art, Zeitraum, Status, Grund, Bescheinigung ja oder nein, Kind als Nummer | sondert sie aus, wenn alle Monate entfernt sind, die sie berührt; eine offene Krankheit nie |
 | `aussonderungen` | A | welcher Monat welcher Person mit welcher Frist entfernt wurde, ohne Inhalt | bleibt als Nachweis der Löschung |
 | `audit_glieder` | A | Akteur, Zeit, Tabelle, Zeile, Aktion, Hash des Inhalts und des Vorgängers | bleibt |
-| `audit_inhalte` | A | der Inhalt jedes Glieds als JSON | entfernt bei der Aussonderung, mit abgelaufenen Einladungen und Zugängen zur API und beim Entziehen einer NFC-Karte; sonst bleibt er (offener Punkt) |
+| `audit_inhalte` | A | der Inhalt jedes Glieds als JSON | entfernt bei der Aussonderung, mit abgelaufenen Einladungen und Zugängen zur API, beim Entziehen einer NFC-Karte sowie beim Trennen von Haben und bei einem neuen Haben-Token; sonst bleibt er (offener Punkt) |
 | `audit_koepfe` | A | letztes Glied der Kette je Betrieb | bleibt |
 | `passwort_vorgaenge` | A | wer wann ein neues Passwort gesetzt oder einen Link dafür erzeugt hat und wie lange der gilt, und wer wann einen Passkey angelegt oder entfernt hat; weder Link noch Hash noch Passwort noch Name oder Schlüssel des Passkeys | bleibt als Nachweis |
 | `einladungen` | K | Name und Rolle, Hash des Links, gültig bis, wer angenommen hat | löscht beim Widerruf und nach dem Ablauf; eine angenommene bleibt (offener Punkt) |

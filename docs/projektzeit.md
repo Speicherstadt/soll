@@ -330,9 +330,6 @@ auf **Jetzt abgleichen** (Inhaber und Planer). Nach Haben schreibt der Abgleich 
   Zugangs, der den Zeitpunkt des Abgleichs vermerkt, mit demselben Zeitstempel. Der automatische Lauf
   handelt als `system`, der Knopf unter der Person, die ihn drückt.
 
-Lieferanten sortiert Soll selbst aus, anhand der Rolle, die Haben je Kontakt nennt; das Token mit
-`kontakte:lesen` reicht.
-
 **Was übergeben wird.** Je Buchung eine Leistung (`POST /api/v1/leistungen`):
 
 | Feld bei Haben | aus Soll |

@@ -92,7 +92,7 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 | `SOLL_SMTP_URL` | – | SMTP für Mail, etwa `smtps://soll:passwort@mail.example.de:465` (TLS) oder `smtp://…:587` (verbindliches STARTTLS; `?tls=no` nur für ein unverschlüsseltes lokales Relay); nur zusammen mit `SOLL_MAIL_VON` |
 | `SOLL_MAIL_VON` | – | Absender, etwa `Soll <soll@example.de>` |
 | `SOLL_BACKUP_KEEP` | – | tägliche [Sicherung](#taeglich) durch den Server; die Zahl (1 bis 9999) sagt, wie viele Stände bleiben. Ohne sie sichert der Server nicht selbst |
-| `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ausnahmen für [Umzug](umzug.md#kimai) und [Haben](haben.md): Ziele mit `http` oder im eigenen Netz ([Format](#abrufziele)) |
+| `SOLL_IMPORT_ALLOWED_ORIGINS` | – | Ausnahmen für [Umzug](umzug-kimai.md) und [Haben](haben.md): Ziele mit `http` oder im eigenen Netz ([Format](#abrufziele)) |
 | `SOLL_TRUSTED_PROXIES` | – | Reverse Proxys (IPs oder CIDR-Netze), deren `X-Forwarded-For` für die Client-IP gilt ([richtig setzen](#trusted-proxies)) |
 | `SOLL_REGISTRIERUNG` | `offen` | `zu`: Neue Konten gibt es nur noch mit [Einladung](anmeldung.md#einladung-ohne-e-mail). Das erste Konto einer leeren Instanz geht immer. Empfohlen, wenn die Instanz einem Betrieb gehört |
 | `SOLL_PORT` | `8200` | Port im Container |
@@ -110,7 +110,7 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
 - **Fehlt sie:** Die [Grenze für Anmeldungen](anmeldung.md) und die der [Prüfseite](monatsabschluss.md) gelten für alle
   zusammen.
 
-**`SOLL_IMPORT_ALLOWED_ORIGINS`**{ #abrufziele } nennt Ursprünge, die ein [Umzug](umzug.md#kimai) und die
+**`SOLL_IMPORT_ALLOWED_ORIGINS`**{ #abrufziele } nennt Ursprünge, die ein [Umzug](umzug-kimai.md) und die
 [Verbindung zu Haben](haben.md) abrufen dürfen, obwohl sie `http` sind oder im eigenen Netz liegen, etwa
 `https://kimai.intern` oder `http://haben:3000`; mehrere mit Komma. Sonst nur öffentliche `https`-Adressen.
 

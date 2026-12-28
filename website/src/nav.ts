@@ -15,7 +15,21 @@ export const nav: Nav = [
       ["einrichtung", "Einrichtung"],
       ["anmeldung", "Anmeldung, Rollen und Module"],
       ["terminal", "Terminal"],
-      ["umzug", "Umzug aus anderen Tools"],
+    ],
+  },
+  {
+    label: "Umzug aus anderen Tools",
+    collapsed: true,
+    items: [
+      ["umzug", "So läuft der Umzug"],
+      ["umzug-clockodo", "Clockodo"],
+      ["umzug-kimai", "Kimai"],
+      ["umzug-personio", "Personio"],
+      ["umzug-moco", "MOCO"],
+      ["umzug-toggl-clockify", "Toggl und Clockify"],
+      ["umzug-schichtplaner", "Schichtplaner"],
+      ["umzug-excel", "Excel und Soll-CSV"],
+      ["umzug-salden", "Salden zum Stichtag"],
     ],
   },
   {

@@ -7,179 +7,142 @@ description: >-
 
 # Auswertung, Stundennachweis und Auslastung
 
-Hier steht, was aus den [Buchungen](stoppuhr.md) wird: die Auswertung für den Betrieb, der unterschriebene Nachweis für
+Hier siehst du, was aus den [Buchungen](stoppuhr.md) wird: die Auswertung für dich, den unterschriebenen Nachweis für
 den Kunden und die Auslastung. Alles gehört zum Modul [Projektzeit](projektzeit.md).
+
+Direkt zu: [Auswertung](#auswertung) · [Exportieren](#exportieren) · [Stundennachweis](#stundennachweis) ·
+[Auslastung](#auslastung) · [Je Person](#je-person) · [Ohne Arbeitszeit](#ohne-arbeitszeit)
 
 ## Auswertung
 
-Unter **Projekte → Auswertung** steht, was in einem Zeitraum gebucht wurde: je Kunde und Auftrag die
-Stunden, aufgeklappt jede Buchung mit Tag, Zeit, Person, Tätigkeit, Notiz und Stand. Ein Klick auf
-den Namen eines Auftrags unter **Aufträge** öffnet die Auswertung für diesen Auftrag. Was sie zeigt,
-steht in der Adresse; ein Link oder ein Neuladen zeigt dieselbe Auswahl.
+1. Öffne **Projekte → Auswertung**. Ein Klick auf einen Auftrag unter **Aufträge** geht direkt dorthin.
+2. Wähle den **Zeitraum**, vorgegeben ist der laufende Monat (höchstens ein Jahr).
+3. Filtere bei Bedarf nach Kunde, Auftrag, Tätigkeit oder Stand.
+
+Du siehst die Stunden je Kunde und Auftrag und aufgeklappt jede Buchung mit Tag, Zeit, Person, Tätigkeit, Notiz und
+Stand. Die Adresse der Seite merkt sich deine Auswahl, du kannst sie als Link weitergeben.
 
 ![„Projekte → Auswertung“ am Desktop: Filter, Summen, je Kunde und Auftrag die Stunden](assets/screenshots/projekte-auswertung-light-desktop.png#only-light)
 ![„Projekte → Auswertung“ am Desktop: Filter, Summen, je Kunde und Auftrag die Stunden](assets/screenshots/projekte-auswertung-dark-desktop.png#only-dark)
 
-- **Zeitraum.** Vorgabe ist der laufende Monat, mit zurück und vor; Von und Bis lassen sich frei wählen, höchstens ein
-  Jahr wie beim [Stundennachweis](#stundennachweis). Es zählt der Arbeitstag der Buchung.
+- **Stand:** **offen**, **im Nachweis** (unterschrieben) oder **abgerechnet**.
+- **Zählt:** der Arbeitstag der Buchung. Eine laufende Buchung erst, wenn sie gestoppt ist.
+- **Ordnung:** Kunde, Auftrag, Buchung. Ohne Kunde oder Auftrag steht „Ohne Kunde“ oder „Ohne Auftrag“.
+- **Am Handy** sind die Filter zugeklappt. „Filter zurücksetzen“ lässt den Zeitraum stehen.
 
-    Eine laufende Buchung zählt erst, wenn sie gestoppt ist, wie beim Stundennachweis.
-- **Filter.** Kunde, Auftrag, Tätigkeit und Stand; „Filter zurücksetzen“ nimmt alle zurück und lässt den Zeitraum. Am
-  Handy sind die Filter zugeklappt, damit die Summen ohne Blättern zu sehen sind.
+### Geld { #geld }
 
-    Die Gliederung ist fest: Kunde, Auftrag, Buchung; Buchungen ohne Kunde stehen unter „Ohne Kunde“, ohne Auftrag
-    unter „Ohne Auftrag“.
-- **Stand.** Jede Buchung ist **offen**, **im Nachweis** (sie steht in einem unterschriebenen
-  Stundennachweis) oder **abgerechnet**.
-- **Geld.** Inhaber und Planer sehen je Buchung den Betrag, wie im [Budget](projektzeit.md#budgets): eine abgerechnete
-  Buchung mit dem Satz, mit dem sie abgerechnet wurde, die übrigen mit dem Satz, der an ihrem Arbeitstag gilt.
-    - Ohne passenden Satz steht „nicht hinterlegt“.
-    - Interne Zeit, also eine Buchung ohne Auftrag oder mit einer Tätigkeit, die der Betrieb nicht abrechnet, hat
-      keinen Betrag, solange sie nicht abgerechnet ist; ihr Stand kann trotzdem **offen** sein.
-    - Dazu kommen die Summe und die Summe **offen**: die Beträge aller Buchungen, die noch nicht abgerechnet sind,
-      auch was schon im Nachweis steht.
-    - Fehlt einer Buchung der Satz, steht „nicht hinterlegt“ auch an jeder Summe, der ihr Betrag fehlt.
-- **Verlauf.** Unter den Summen steht ein Balken je Tag mit den gebuchten Stunden der Auswahl, abrechenbar und intern
-  wie in der [Auslastung](#auslastung) gestapelt; ist der Zeitraum länger als 31 Tage, ein Balken je Woche ab Montag.
-    - Die Balken ergeben zusammen die Stundensumme, ein Tag ohne Buchung bleibt leer.
-    - „Werte als Tabelle“ zeigt dieselben Zahlen als Text.
-    - Geld und Personen stehen nicht im Diagramm.
-    - Über Buchungen anderer erscheint es nur, solange die [Auswertung je Person](#je-person) eingeschaltet ist: Bucht
-      nur eine Person auf einen Auftrag, wäre es ihr Verlauf (§ 87 Abs. 1 Nr. 6 BetrVG).
-    - Sind alle Buchungen der Auswahl die eigenen, wie im Solo-Betrieb, erscheint es immer.
-- **Wer was sieht.** Inhaber und Planer sehen die Buchungen aller Personen, mit Namen je Buchung wie im Nachweis.
-    - Nach einer Person filtern können sie nur, solange die [Auswertung je Person](#je-person) eingeschaltet ist (§ 87
-      Abs. 1 Nr. 6 BetrVG); sonst lehnt der Server ab (`403 auswertung_aus`).
-    - Nur dann steht unter den Summen auch eine Tabelle mit Stunden und Betrag je Person.
-    - Alle anderen sehen nur ihre eigenen Buchungen, ohne Geld.
+Beträge sehen nur Inhaber und Planer.
 
-**CSV** enthält genau die gefilterten Buchungen, eine Zeile je Buchung, ohne Summenzeile, im Format
-der anderen Exporte (Semikolon, UTF-8 mit BOM, CRLF): Datum, Beginn, Ende, Kunde, Kundennummer,
-Auftrag, Auftragsnummer, Tätigkeit, abrechenbar (ohne Auftrag immer „nein“), Person, Dauer in ganzen Minuten, Notiz und Stand,
-für Inhaber und Planer dazu Satz und Betrag in Euro mit Komma (`85,00`); ohne Betrag bleibt die Zelle
-leer.
+- **Satz:** wie beim [Budget](projektzeit.md#budgets). Abgerechnete Buchungen mit ihrem damaligen Satz, die übrigen mit
+  dem Satz ihres Arbeitstags.
+- **Kein Satz:** „nicht hinterlegt“, auch an jeder Summe, der ein Betrag fehlt.
+- **Interne Zeit** (ohne Auftrag oder nicht abrechenbar) hat keinen Betrag, solange sie nicht abgerechnet ist. Ihr
+  Stand kann trotzdem **offen** sein.
+- **Summen:** die Gesamtsumme und die Summe **offen**, also alles noch nicht Abgerechnete, auch was im Nachweis steht.
 
-Der **Stundenzettel** als PDF ist für einen Kunden: Er geht nur, wenn genau ein Kunde gewählt ist. Er nennt Betrieb,
-Kunde und Zeitraum, je Auftrag die Buchungen mit Tag, Person, Zeit, Dauer, Tätigkeit und Notiz und ihre Summe, am Ende
-die Summe aller.
+### Diagramm
 
-Anders als der Nachweis hat er keine Nummer, keine Unterschrift und keine Prüfsumme, und wie der Nachweis keine
-Beträge: Die Rechnung schreibt [Haben](haben.md). Er ist auf Deutsch; dieselbe Auswahl ergibt dieselbe Datei.
+Unter den Summen zeigt ein Balken je Tag die Stunden, abrechenbar und intern übereinander. Bei mehr als 31 Tagen ist es
+ein Balken je Woche ab Montag. „Werte als Tabelle“ zeigt dieselben Zahlen als Text. Geld und Personen stehen nicht darin.
+
+Buchungen anderer erscheinen darin nur, wenn die [Auswertung je Person](#je-person) eingeschaltet ist: Bucht nur eine
+Person auf einen Auftrag, wäre es ihr Verlauf (§ 87 Abs. 1 Nr. 6 BetrVG). Sind alle Buchungen deine eigenen, siehst du
+das Diagramm immer.
+
+### Wer was sieht
+
+- **Inhaber und Planer** sehen die Buchungen aller, mit Namen. Nach Personen filtern und eine Tabelle mit Stunden und
+  Betrag je Person sehen sie nur mit eingeschalteter [Auswertung je Person](#je-person).
+- **Alle anderen** sehen nur ihre eigenen Buchungen, ohne Geld.
+
+## Exportieren
+
+- **CSV:** genau die gefilterten Buchungen, eine Zeile je Buchung, ohne Summen. Inhaber und Planer bekommen Satz und
+  Betrag dazu. Ohne Betrag bleibt die Zelle leer. Format wie die anderen Exporte (für Excel geeignet).
+- **Stundenzettel (PDF):** für genau einen Kunden. Er nennt Betrieb, Kunde und Zeitraum, je Auftrag die Buchungen und
+  Summen. Er hat keine Nummer, Unterschrift oder Prüfsumme und keine Beträge (die Rechnung schreibt
+  [Haben](haben.md)). Er ist auf Deutsch.
 
 ## Stundennachweis
 
-Unter **Projekte → Nachweise** entsteht der Stundennachweis (Regiebericht): Der Monteur wählt den
-Auftrag und die Tage, zeigt dem Kunden auf dem Handy die Buchungen und lässt ihn unterschreiben.
+Der Stundennachweis (Regiebericht) ist die Liste, die dein Kunde auf dem Handy unterschreibt.
 
-- **Was drinsteht.** Die beendeten Buchungen auf dem Auftrag, deren Arbeitstag in der Spanne liegt (höchstens ein
-  Jahr) und die noch in keinem unterschriebenen Nachweis stehen: je Zeile Tag, Person, Beginn und Ende, Tätigkeit,
-  ganze Minuten und Notiz, dazu die Summe und eine freie **Bemerkung** für Material und Hinweise.
-    - Geld steht nicht darin: Stundensätze sehen nur Inhaber und Planer, und die Rechnung schreibt die Buchhaltung.
-    - Eine laufende Buchung zählt erst, wenn sie gestoppt ist.
-- **Wessen Buchungen.** Mitarbeiter machen Nachweise aus ihren eigenen Buchungen, Inhaber und Planer
-  aus denen aller Personen oder einer.
-- **Die Unterschrift.** Der Kunde trägt seinen Namen ein und zeichnet mit dem Finger, einem Stift oder der Maus in das
-  Feld.
-    - Soll speichert nur die Form, als Linienzug ganzer Zahlen auf einer Fläche von 600 × 200, gleich wie groß der
-      Bildschirm ist; Zeit, Druck und Tempo der Striche nicht.
-    - Die Zeit der Unterschrift nimmt der Server.
-- **Eingefroren.** Einen Nachweis gibt es nur unterschrieben.
-    - Er hält seinen Inhalt fest, wie der Kunde ihn gesehen hat (auch Namen von Personen und Tätigkeiten), und sperrt
-      seine Buchungen: Ändern und Löschen lehnt der Server ab (`409 unterschrieben`), abrechnen geht weiter.
-    - Eine Buchung steht in höchstens einem Nachweis, auch wenn zwei Handys zugleich unterschreiben lassen.
-    - Hat sich zwischen Vorschau und Unterschrift eine Buchung geändert, ist eine dazugekommen oder weggefallen, lehnt
-      der Server die Unterschrift ab (`409 abweichung`); der Kunde sieht die neue Liste und unterschreibt noch einmal.
-- **Nummer und Prüfsumme.** Nachweise sind je Betrieb fortlaufend nummeriert. Das PDF trägt die Unterschrift als
-  Zeichnung und den SHA-256 seines Inhalts; derselbe Inhalt ergibt dieselbe Datei.
+1. Öffne **Projekte → Nachweise** und wähle Auftrag und Tage (höchstens ein Jahr).
+2. Ergänze bei Bedarf eine **Bemerkung**, etwa für Material.
+3. Zeige dem Kunden die Liste. Er trägt seinen Namen ein und unterschreibt mit Finger, Stift oder Maus.
+4. Lade das PDF herunter oder teile es vom Handy (Mail, Messenger). Es gibt keinen öffentlichen Link.
 
-    Der Hash steht auch im Glied der [Audit-Kette](audit-kette.md), das den Nachweis schreibt: Ändert später jemand
-    den gespeicherten Nachweis, passt er nicht mehr zu dem PDF, das der Kunde hat.
-- **An den Kunden.** Das PDF lädt man herunter oder teilt es vom Handy aus (Mail, Messenger), ohne öffentlichen Link.
-
-    Die [Übergabe an Haben](haben.md) nennt die Nummer des Nachweises im Text jeder Leistung; das PDF hängt man in
-    Haben selbst an die Rechnung, weil die API von Haben keine Anlagen annimmt.
-
-Den Nachweis gibt es auf Deutsch wie den Stundenzettel; ein Buchstabe außerhalb der Standardschrift
-wird ohne Akzent oder als „?“ geschrieben.
+- **Was drinsteht:** die beendeten Buchungen, die noch in keinem unterschriebenen Nachweis stehen: Tag, Person, Zeit,
+  Tätigkeit, Minuten, Notiz und Summe. Kein Geld.
+- **Wessen Buchungen:** Mitarbeiter nur ihre eigenen, Inhaber und Planer die aller oder einer Person.
+- **Danach gesperrt:** Unterschriebene Buchungen kannst du nicht mehr ändern oder löschen, abrechnen schon. Eine Buchung
+  steht in höchstens einem Nachweis.
+- **Zwischendurch geändert:** Hat sich vor der Unterschrift eine Buchung geändert, wird die Unterschrift abgelehnt.
+  Der Kunde sieht die neue Liste und unterschreibt noch einmal.
+- **Unveränderlich:** Nachweise sind fortlaufend nummeriert. Das PDF trägt eine Prüfsumme, die auch in der
+  [Audit-Kette](audit-kette.md) steht. Wer später daran ändert, fällt auf.
+- **Datenschutz:** Von der Unterschrift speichert Soll nur die Form, nicht Zeit, Druck oder Tempo der Striche.
+- **Sprache:** Deutsch. Zeichen außerhalb der Standardschrift erscheinen ohne Akzent oder als „?“.
+- **Zur Rechnung:** [Haben](haben.md) nennt die Nummer im Text jeder Leistung. Das PDF hängst du in Haben selbst an die
+  Rechnung.
 
 ## Auslastung
 
-Unter **Auswertungen** zeigt Soll in einem Betrieb mit dem Modul Arbeitszeit, wie sich die gestempelte
-Arbeitszeit eines Monats auf die gebuchte Projektzeit verteilt:
+Unter **Auswertungen** siehst du, wie sich die gestempelte Arbeitszeit eines Monats auf Aufträge verteilt (nur mit
+Modul Arbeitszeit).
 
 | Wert | Was zählt |
 | --- | --- |
-| Anwesend | die gestempelte Arbeitszeit ohne Pausen (§ 2 Abs. 1 ArbZG), je Arbeitstag so gezählt wie unter **Heute**; eine Nachtschicht gehört zum Tag ihres Beginns |
-| Abrechenbar | Buchungen auf einem Auftrag mit einer Tätigkeit, die der Betrieb abrechnet |
-| Intern | alle anderen Buchungen: ohne Auftrag oder mit einer Tätigkeit, die der Betrieb nicht abrechnet |
-| Ohne Buchung | anwesend, aber nicht gebucht, je Person nie unter null |
-| Anteil abrechenbar | abrechenbar von anwesend, in ganzen Prozent (kaufmännisch gerundet) |
+| Anwesend | gestempelte Zeit ohne Pausen; eine Nachtschicht zählt am Tag ihres Beginns |
+| Abrechenbar | auf einem Auftrag mit abrechenbarer Tätigkeit |
+| Intern | alles andere Gebuchte |
+| Ohne Buchung | anwesend, aber nicht gebucht (nie unter null) |
+| Anteil abrechenbar | abrechenbar von anwesend, in Prozent |
 
-Eine Buchung zählt im Monat ihres Arbeitstags. Eine laufende Buchung und eine Schicht ohne Gehen zählen bis jetzt,
-solange ihr Monat läuft.
+- **Laufender Monat:** Laufende Buchungen und offene Schichten zählen bis jetzt.
+- **Alter Monat:** Buchungen erst, wenn sie gestoppt sind; offene Schichten nur bis zum letzten Gehen oder Pausenbeginn.
+  So ändern sich die Zahlen nicht mehr.
 
-In einem abgelaufenen Monat zählt eine Buchung erst, wenn sie gestoppt ist, und von einer offenen Schicht nur, was bis
-zum letzten Gehen oder Pausenbeginn gestempelt ist; so ändern sich seine Zahlen zwischen zwei Abrufen nicht. Alles in
-ganzen Minuten.
+### Für das Team { #je-team }
 
-### Je Team
-
-Inhaber und Planer sehen die Auslastung des **Teams**: aller Personen mit gestempelter oder
-gebuchter Zeit im Monat, auch wer den Betrieb inzwischen verlassen hat. Damit niemand einzeln
+Inhaber und Planer sehen die Summe des Teams, auch mit Personen, die inzwischen gegangen sind. Damit niemand einzeln
 erkennbar wird (§ 87 Abs. 1 Nr. 6 BetrVG, Art. 5 Abs. 1 lit. c DSGVO), gilt:
 
-- **Mindestens drei Personen.** Bei weniger nennt Soll keine Zahlen, nur dass die Gruppe zu klein
-  ist.
-- **Nur abgelaufene Monate.** In einem laufenden Monat zeigte der Unterschied zwischen zwei Abrufen,
-  was eine einzelne Person in der Zwischenzeit gestempelt oder gebucht hat.
-- **Keine Tage, keine Namen.** Das Team ist eine Summe über den ganzen Monat.
+- **Mindestens drei Personen.** Sonst zeigt Soll keine Zahlen.
+- **Nur abgelaufene Monate.** Im laufenden Monat verriete der Vergleich zweier Abrufe, was eine Person gerade tat.
+- **Keine Tage, keine Namen.**
 
-Andere Rollen sehen die Auslastung des Teams nicht. Der Menüpunkt **Auswertungen** steht bei ihnen
-erst, wenn die Auswertung je Person eingeschaltet ist, oder beim Lohnbüro wegen des
-[Lohnexports](datev.md).
+Andere Rollen sehen das Team nicht. Den Menüpunkt **Auswertungen** haben sie nur, wenn die Auswertung je Person
+eingeschaltet ist (das Lohnbüro auch für den [Lohnexport](datev.md)).
 
-### Je Person
+### Je Person { #je-person }
 
-Eine Auswertung je Person ist eine technische Einrichtung, die Leistung überwachen kann. Sie ist deshalb **aus**, bis
-der Inhaber sie unter **Auswertungen** einschaltet; hat der Betrieb einen Betriebsrat, erst mit seiner Zustimmung (§
-87 Abs. 1 Nr. 6 BetrVG, [Regel R-30](regeln.md)).
+Zahlen je Person können Leistung überwachen. Deshalb ist diese Auswertung **aus**.
 
-Soll schreibt jedes Ein- und Ausschalten mit Person und Zeitpunkt in die [Audit-Kette](audit-kette.md); schaltet der
-Inhaber sie erneut ein, bleibt der erste Zeitpunkt.
+1. Hat dein Betrieb einen Betriebsrat, hole zuerst seine Zustimmung (§ 87 Abs. 1 Nr. 6 BetrVG,
+   [Regel R-30](regeln.md)).
+2. Der Inhaber schaltet sie unter **Auswertungen** ein.
 
-Solange sie an ist,
+Solange sie an ist:
 
-- sehen Inhaber und Planer die Zahlen jeder Person, auch für den laufenden Monat;
-- sehen Inhaber und Planer in der [Auswertung](#auswertung) Filter und Summen je Person und den Verlauf
-  der Stunden über Buchungen anderer;
-- sieht jede Person unter **Auswertungen** ihre eigenen;
-- steht auf jeder Seite der App für alle: „Auswertung je Person ist eingeschaltet seit …“ mit der
-  Norm.
+- Inhaber und Planer sehen die Zahlen jeder Person, auch im laufenden Monat, und in der Auswertung Filter, Summen und
+  Verlauf je Person.
+- Jede Person sieht unter **Auswertungen** ihre eigenen.
+- Auf jeder Seite steht für alle: „Auswertung je Person ist eingeschaltet seit …“.
 
-Solange sie aus ist, lehnt der Server jede Zahl je Person ab (`403 auswertung_aus`), auch die
-eigenen.
+Ist sie aus, zeigt Soll niemandem Zahlen je Person, auch nicht die eigenen. Jedes Ein- und Ausschalten steht in der
+[Audit-Kette](audit-kette.md). Erneutes Einschalten lässt das erste Datum stehen.
 
-### Ohne Arbeitszeit
+## Ohne Arbeitszeit { #ohne-arbeitszeit }
 
-Ein Betrieb ohne Modul Arbeitszeit, etwa ein Freelancer, hat keine gestempelte Zeit, gegen die eine
-Auslastung rechnen könnte. Dort stehen unter **Auswertungen** die eigenen **gebuchten Stunden** eines
-Monats, zuerst des laufenden:
+Ohne Modul Arbeitszeit (etwa als Freelancer) gibt es keine gestempelte Zeit. Unter **Auswertungen** stehen dann deine
+**gebuchten Stunden** je Monat: gebucht, abrechenbar, intern und der Anteil abrechenbar von gebucht. Monat und
+laufende Stoppuhr zählen wie bei der Auslastung.
 
-| Wert | Was zählt |
-| --- | --- |
-| Gebucht | alle eigenen Buchungen des Monats |
-| Abrechenbar, Intern | wie in der Auslastung |
-| Anteil abrechenbar | abrechenbar von gebucht, in ganzen Prozent (kaufmännisch gerundet) |
-
-Der Monat einer Buchung und die laufende Stoppuhr zählen wie in der Auslastung. Mindestgröße, Schalter und Hinweis
-gibt es hier nicht, denn jede Person sieht nur sich selbst: Bucht auch eine externe Person, sieht der Inhaber hier
-weder ihre Zahlen noch eine Summe mit ihr.
-
-Ihre Buchungen stehen weiter in der [Auswertung](#auswertung) der Projekte, dort aber ohne Filter und Summen je
-Person. Die Stunden einer externen Person stehen im [Stundennachweis](#stundennachweis), der sich auf eine Person
-beschränken lässt, und in der CSV der Auswertung mit ihrem Namen in der Spalte Person.
-
-War die Auswertung je Person eingeschaltet, bevor der Betrieb die Arbeitszeit abschaltet, ruht sie. Geht
-die Arbeitszeit wieder an, auch weil die erste beschäftigte Person dazukommt, ist sie aus: Der Inhaber
-entscheidet neu (§ 87 Abs. 1 Nr. 6 BetrVG). Soll schreibt das mit dem Modul in die
-[Audit-Kette](audit-kette.md).
+- **Nur du selbst:** Jede Person sieht nur sich, deshalb gibt es weder Mindestgröße noch Schalter. Die Zahlen von
+  Externen siehst du hier nicht.
+- **Externe auswerten:** Ihre Buchungen stehen in der [Auswertung](#auswertung), ohne Filter je Person. Ihre Stunden
+  findest du im [Stundennachweis](#stundennachweis) (auf eine Person beschränkbar) und in der CSV.
+- **Arbeitszeit wieder an** (auch durch die erste beschäftigte Person): Die Auswertung je Person ist dann aus. Du
+  entscheidest neu.

@@ -7,315 +7,227 @@ description: >-
 
 # Anmeldung, Rollen und Module
 
-## Betriebe
+Hier liest du, wer was darf, wie du Leute einlädst, was bei vergessenem Passwort hilft und was beim Austritt passiert.
 
-Eine Instanz von Soll trägt mehrere Betriebe. Ein Betrieb ist eine Organisation in Better Auth; wer
-ihn anlegt, ist sein **Inhaber**. Jede Tabelle von Soll trägt die Kennung des Betriebs, und jeder
-Aufruf der API gilt dem Betrieb, der in der Sitzung gewählt ist. Wer kein Mitglied eines Betriebs
-ist, kann ihn nicht wählen und sieht keine seiner Daten.
+Direkt zu: [Einladen](#einladung-ohne-e-mail) · [Rollen](#rollen) · [Passwort](#passwort-andern-und-zurucksetzen) ·
+[Passkeys](#passkeys) · [Austritt](#austritt) · [PIN](#pin) · [Module](#module)
+
+## Leute einladen { #einladung-ohne-e-mail }
+
+1. Öffne **Einstellungen › Personen** (Inhaber; Planer nur für Mitarbeiter und Externe).
+2. Lege eine Einladung mit Name und Rolle an.
+3. Gib den Link weiter.
+4. Die Person öffnet ihn und wählt Benutzernamen und Passwort (mindestens 12 Zeichen). Eine E-Mail-Adresse braucht es
+   nicht.
+
+Ein Link gilt **sieben Tage und nur einmal**; Soll speichert nur seinen Hash.
+
+Unter **Einstellungen › Personen** siehst du, wer dazugehört. Vergessene Benutzernamen sieht der Inhaber unter
+**Bearbeiten**.
+
+### Offene Einladungen
+
+Unter **Einstellungen › Personen** stehen noch nicht angenommene Einladungen, mit Name, Rolle, Ablauf und Absender.
+
+- **Widerrufen** macht den Link sofort ungültig. Planer widerrufen nur, was sie selbst aussprechen dürften.
+- **Gleichzeitig angenommen:** Es gilt genau eins von beiden.
+- **Abgelaufene** verschwinden und werden [gelöscht](loeschkonzept.md#abgelaufene-zugangsmittel).
+- **Absender muss bleiben:** Die Einladung gilt nur, solange die Person, die sie ausgesprochen hat, noch im Betrieb ist
+  und die Rolle vergeben darf.
 
 ## Rollen
 
 | Rolle | Darf |
 | --- | --- |
 | Inhaber | alles ([Liste](#rechte-des-inhabers)) |
-| Planer | lesen, einladen, stempeln, Zeiten aller korrigieren, Urlaub freigeben, Dienstplan planen ([Grenzen](#rechte-der-planer)) |
-| Mitarbeiter | die eigenen Daten: stempeln, die eigenen Zeiten sehen und mit Grund korrigieren, Urlaub beantragen, sich krank melden, den veröffentlichten Dienstplan sehen |
-| Lohnbüro | lesen, die Mitgliederliste, die Arbeitszeitmodelle mit ihren Löhnen, stempeln, Zeiten aller sehen, Krankheit sehen und die Bescheinigung markieren, den veröffentlichten Dienstplan sehen |
-| Betriebsrat | lesen, die Mitgliederliste (§ 80 Abs. 2 BetrVG), stempeln, den veröffentlichten Dienstplan sehen |
-| Extern | die eigenen Daten, ohne Pflicht zur Arbeitszeiterfassung; stempelt nicht, sieht aber die eigenen Zeiten aus der Zeit davor |
+| Planer | einladen, Zeiten aller korrigieren, Urlaub freigeben, planen ([Grenzen](#rechte-der-planer)) |
+| Mitarbeiter | eigene Zeiten stempeln und mit Grund korrigieren, Urlaub, Krankmeldung, veröffentlichten Plan sehen |
+| Lohnbüro | Mitglieder, Arbeitszeitmodelle mit Löhnen, Zeiten aller, Krankheit, Bescheinigung markieren, Plan sehen |
+| Betriebsrat | Mitglieder (§ 80 Abs. 2 BetrVG), stempeln, veröffentlichten Plan sehen |
+| Extern | eigene Daten; stempelt nicht (sieht alte eigene Zeiten), keine Erfassungspflicht |
 | Gerät | nur PINs am Terminal prüfen |
 
-Jede Rolle außer dem Gerät legt [Zugänge zur API](api.md) an; ein Zugang darf genau, was die Rolle seiner Person gerade darf.
+Außer dem Gerät kann jede Rolle [API-Zugänge](api.md) anlegen; sie dürfen, was die Rolle gerade darf.
 
-### Was Inhaber dürfen { #rechte-des-inhabers }
+### Inhaber { #rechte-des-inhabers }
 
-- **Betrieb:** einrichten, Module schalten, einladen, [Rollen ändern](#rolle-andern), den [Austritt](#austritt)
-  eintragen.
-- **Zugänge:** [Links zum Zurücksetzen eines Passworts](#passwort-andern-und-zurucksetzen) erzeugen, PINs setzen,
-  Terminals koppeln, QR-Codes ausstellen und NFC-Karten eintragen.
-- **Zeiten:** Arbeitszeitmodelle zuordnen, Zeiten aller mit Grund korrigieren, Urlaub freigeben, Krankheit sehen, die
-  Frist der Bescheinigung einstellen.
-- **Planen und dokumentieren:** den Dienstplan planen, die [Verfahrensdokumentation](verfahrensdokumentation.md)
-  pflegen.
+- **Betrieb:** einrichten, Module schalten, einladen, [Rollen ändern](#rolle-andern), [Austritt](#austritt) eintragen.
+- **Zugänge:** [Passwort-Links](#passwort-andern-und-zurucksetzen), PINs, Terminals, QR-Codes, NFC-Karten.
+- **Zeiten:** Modelle zuordnen, Zeiten aller mit Grund korrigieren, Urlaub freigeben, Krankheit sehen, Frist der
+  Bescheinigung einstellen.
+- **Planen und dokumentieren:** Dienstplan und [Verfahrensdokumentation](verfahrensdokumentation.md).
 
-### Was Planer dürfen { #rechte-der-planer }
+### Planer { #rechte-der-planer }
 
-- **Lesen** und die Mitgliederliste sehen, Mitarbeiter und Externe einladen und zwischen diesen beiden Rollen wechseln.
-- **Zeiten:** stempeln, Zeiten aller sehen und mit Grund korrigieren.
-- **Urlaub:** freigeben und ablehnen, selbst freigegebenen Urlaub stornieren.
-- **Dienstplan** planen.
-- **Nur „abwesend“:** Abwesenheiten anderer außer offenen Anträgen sehen sie nicht näher.
+- Mitgliederliste sehen, Mitarbeiter und Externe einladen und zwischen beiden wechseln.
+- Stempeln, Zeiten aller sehen und mit Grund korrigieren.
+- Urlaub freigeben, ablehnen, selbst freigegebenen stornieren. Dienstplan planen.
+- Fremde Abwesenheiten sehen sie (außer offenen Anträgen) nur als „abwesend“.
 
-### Für alle Rollen
+### Gilt für alle
 
-Die Löhne in den Arbeitszeitmodellen sehen nur Inhaber und Lohnbüro, ebenso „krank“ bei anderen
-([Abwesenheiten](abwesenheiten.md#wer-sieht-krank)). Die Rechte prüft der Server bei jedem Aufruf, auch bei den
-Routen von Better Auth.
+- **Löhne** sehen nur Inhaber und Lohnbüro, ebenso „krank“ anderer ([Wer sieht krank](abwesenheiten.md#wer-sieht-krank)).
+- **Mitgliederliste** (Namen, E-Mails, Rollen) nur für Inhaber, Planer, Lohnbüro, Betriebsrat. Andere sehen nur ihre
+  eigene Rolle.
+- **Mehrere Rollen:** alles, was jede darf.
+- **Prüfung:** Der Server prüft die Rechte bei jedem Aufruf. Jede Änderung steht in der [Audit-Kette](audit-kette.md).
 
-- **Mitgliederliste:** Namen, E-Mail-Adressen und Rollen sehen nur Inhaber, Planer, Lohnbüro und Betriebsrat.
-  Mitarbeiter, Externe und Geräte sehen ihre eigene Rolle, aber keine anderen Mitglieder.
-- **Mehrere Rollen:** Die Person darf, was jede davon darf; andere als diese sieben Rollen nimmt der Server nicht an.
-- **Nachweis:** Jede Änderung einer Mitgliedschaft oder Rolle steht in der [Audit-Kette](audit-kette.md).
+## Rolle ändern
 
-## Konto und Anmeldung
+1. Öffne **Einstellungen › Personen** und **Bearbeiten**.
+2. Wähle die neue Rolle. Sie gilt sofort, auch in offenen Sitzungen und API-Zugängen.
 
-Wer einen Betrieb einrichtet, legt ein Konto mit E-Mail-Adresse und einem Passwort von mindestens
-12 Zeichen an und wird Inhaber des Betriebs, den er in der [Einrichtung](einrichtung.md) anlegt.
-Neue Konten ohne Einladung lassen sich mit `SOLL_REGISTRIERUNG=zu` abschalten
-([Einstellungen](installation.md#einstellungen)); eingeladene Personen bekommen weiter eins.
+Planer dürfen nur Mitarbeiter und Externe tauschen. „Gerät“ lässt sich nicht vergeben. Ein Betrieb behält immer
+mindestens einen Inhaber ohne Austritt.
 
-Angemeldet wird mit E-Mail-Adresse oder Benutzernamen und Passwort oder mit einem [Passkey](#passkeys). Gehört ein
-Konto zu einem Betrieb, wählt die App ihn bei der Anmeldung; ohne Betrieb führt sie in die Einrichtung.
+## Anmelden und Konto { #konto-und-anmeldung }
 
-- **Begrenzung:** Aufrufe unter `/api/auth/*` (Anmeldung, Registrierung) begrenzt der Server je Client-IP
-  (`SOLL_TRUSTED_PROXIES`, siehe [Einstellungen](installation.md#einstellungen)).
-- **Gesperrte Better-Auth-Routen:** die direkten zum Ändern von Benutzerdaten (`/update-user`, `/change-email`) und
-  des Passworts (`/change-password`, `/verify-password`).
-- **Ebenso gesperrt** sind die für Einladungen, Rollen, das Entfernen oder Verlassen eines Betriebs und das Verwalten
-  von Passkeys. Dafür gibt es nur die Wege unten.
+Du meldest dich mit E-Mail-Adresse oder Benutzername und Passwort an, oder mit einem [Passkey](#passkeys). Bei nur einem
+Betrieb wählt die App ihn selbst.
+
+- **Ein Betrieb** gehört dir, wenn du ihn anlegst (Inhaber). Eine Instanz trägt mehrere Betriebe; wer kein Mitglied ist,
+  sieht nichts davon.
+- **Neue Konten ohne Einladung** kann der Betreiber mit `SOLL_REGISTRIERUNG=zu` abschalten
+  ([Einstellungen](installation.md#einstellungen)).
+- **Begrenzung:** Anmeldung und Registrierung sind je Internet-Adresse begrenzt.
 
 ## Passwort ändern und zurücksetzen
 
-**Ändern**: Unter **Einstellungen › Konto** setzt jede Person mit ihrem bisherigen Passwort ein neues.
-Alle anderen Sitzungen enden, die eigene bleibt; offene Links zum Zurücksetzen gelten nicht mehr.
-Zugänge zur API und Passkeys bleiben. Nach fünf Versuchen in einer Minute muss man warten;
-Versuche beim Anlegen eines Passkeys zählen mit.
+### Passwort ändern
 
-**Zurücksetzen** geht nur über einen einmaligen Link, mit dem ein neues Passwort gesetzt wird. Er ist nur
-für die Person bestimmt: Wer ihn öffnet, bestimmt das Passwort. Erzeugen und Einlösen stehen in der
-[Audit-Kette](audit-kette.md). Einen Link gibt es auf drei Wegen:
+Unter **Einstellungen › Konto** mit dem bisherigen Passwort ein neues setzen. Alle anderen Sitzungen enden, offene
+Zurücksetz-Links gelten nicht mehr. API-Zugänge und Passkeys bleiben. Nach fünf Versuchen in einer Minute musst du
+warten.
 
-| Wer erzeugt den Link | Wie | Gültig |
+### Passwort vergessen
+
+| Wer | Wie | Link gilt |
 | --- | --- | --- |
-| ein Inhaber | **Einstellungen › Personen**, „Passwort zurücksetzen“; er sieht den Link einmal und gibt ihn weiter, auch an Personen ohne E-Mail-Adresse | 24 Stunden |
-| die Person selbst | „Passwort vergessen?“ auf der Anmeldeseite, wenn der Server Mail versendet (`SOLL_SMTP_URL`) und das Konto eine E-Mail-Adresse hat | 1 Stunde |
-| wer den Server betreibt | [`soll password-link <name>`](installation.md#ausgesperrter-inhaber), etwa für den einzigen Inhaber | 1 Stunde |
+| du selbst | „Passwort vergessen?“ (wenn der Server Mail versendet und du eine Adresse hast) | 1 Stunde |
+| Inhaber | **Einstellungen › Personen › Passwort zurücksetzen**, gibt ihn weiter | 24 Stunden |
+| Betreiber des Servers | [`soll password-link <name>`](installation.md#ausgesperrter-inhaber), etwa für den einzigen Inhaber | 1 Stunde |
 
-Jeder Link gilt einmal, gespeichert ist nur sein Hash (SHA-256). Ein neuer Link vom Inhaber oder
-Betreiber macht alle älteren ungültig, ein Link per Mail nur ältere aus Mails: Sonst könnte jeder, der
-die Adresse kennt, einen übergebenen Link beenden. Bis der Link benutzt wird, gilt das alte Passwort.
+!!! warning "Den Link gibt nur die Person weiter, für die er ist"
 
-Nach dem Zurücksetzen enden **alle** Sitzungen, Passkeys und [Zugänge zur API](api.md) der Person. Wer
-zurücksetzt, hat das Passwort vergessen oder fürchtet, dass jemand anderes im Konto ist; dann soll
-nichts von vorher das Konto noch öffnen.
+    Wer ihn öffnet, bestimmt das Passwort.
 
-PIN, QR-Code, Karte und Kalender-Abo bleiben, sie öffnen das Konto nicht. Die Seite meldet nicht selbst an, damit ein
-Inhaber, der den Link auf seinem Gerät öffnet, nicht unbemerkt als die andere Person weiterarbeitet.
+Danach enden **alle** Sitzungen, Passkeys und API-Zugänge. PIN, QR-Code, Karte und Kalender-Abo bleiben. Die Seite meldet
+dich nicht selbst an.
 
-Auch was beim Ändern oder Zurücksetzen gerade läuft, überlebt es nicht: Eine Anmeldung mit dem alten
-Passwort oder einem gelöschten Passkey lehnt der Server ab, ebenso einen Passkey oder Zugang zur API,
-den eine beendete Sitzung noch anlegen will.
+??? note "Was mit den Links sonst gilt"
 
-Links zum Zurücksetzen, die im Konto eines Inhabers für andere erzeugt wurden, enden mit, sobald dieses
-Konto zurückgesetzt wird. Einladungen, die ein Eindringling dort oder im Konto eines Planers erzeugt
-hat, gelten dagegen weiter, bis sie nach sieben Tagen ablaufen.
+    - Jeder Link gilt einmal (nur sein Hash wird gespeichert). Ein neuer Link von Inhaber oder Betreiber macht alle älteren
+      ungültig, ein Mail-Link nur ältere Mail-Links. Bis zur Nutzung gilt das alte Passwort.
+    - Gerade laufende Anmeldungen mit altem Passwort oder gelöschtem Passkey werden abgelehnt.
+    - Wird das Konto eines Inhabers zurückgesetzt, enden auch die Links, die darin für andere erzeugt wurden.
+    - Einladungen, die ein Eindringling dort oder im Planer-Konto erzeugte, gelten weiter, bis sie nach sieben Tagen
+      ablaufen.
+    - Link eines Inhabers endet, wenn die Person den Betrieb verlässt oder der Erzeuger kein Inhaber mehr ist.
 
 ### Was ein Inhaber nicht kann
 
-- **Konten, die auch zu einem anderen Betrieb gehören**, setzt er nicht zurück: Das Passwort öffnet auch
-  den anderen Betrieb.
-    - Das gilt auch, wenn die Person dort ausgeschieden ist: Nimmt jener Betrieb den Austritt zurück, öffnet das
-      Konto ihn wieder.
-    - Der Server prüft das beim Erzeugen und noch einmal beim Einlösen. Es bleiben der Weg per Mail und der Betreiber
-      des Servers.
-- **Das eigene Konto** setzt er nicht zurück, sonst käme jemand an einer offenen Sitzung ohne das
-  bisherige Passwort zu einem neuen. Dafür gibt es das Ändern.
-- Ein Zugang zur API kann keinen Link erzeugen und kein Passwort ändern.
+- **Konten, die auch zu einem anderen Betrieb gehören** (auch nach dem Ausscheiden dort), setzt er nicht zurück. Es
+  bleiben der Mail-Weg und der Betreiber.
+- **Das eigene Konto** setzt er nicht zurück, dafür gibt es das Ändern.
+- Ein API-Zugang erzeugt keinen Link und ändert kein Passwort.
 
-Für einen **anderen Inhaber** darf er einen Link erzeugen: Beide haben dieselben Rechte und können
-einander schon die Rolle nehmen, und für einen zweiten Inhaber ohne E-Mail-Adresse ist es der einzige Weg in
-der App.
+Für einen **anderen Inhaber** darf er einen Link erzeugen. Das bleibt nicht unbemerkt: Das alte Passwort gilt dann
+nicht mehr, und der Vorgang steht mit seinem Namen in der Audit-Kette.
 
-Unbemerkt bleibt es nicht: Das alte Passwort gilt dann nicht mehr, und der Vorgang steht in der Audit-Kette mit dem
-Namen dessen, der den Link erzeugt hat.
+??? note "Was nach außen sichtbar ist"
 
-Der Link eines Inhabers gilt nicht mehr, sobald die Person den Betrieb verlassen hat oder wer ihn erzeugt hat, kein Inhaber mehr ist.
-
-### Was nach außen sichtbar ist
-
-„Passwort vergessen“ antwortet immer gleich und bevor der Server nach dem Konto sucht; weder Text noch
-Dauer verraten, ob es eins gibt. An Adressen ohne Postfach (`.invalid`, Personen ohne E-Mail) geht nie
-Mail. Je Client-IP sind 20 Aufrufe in der Minute möglich, je Postfach drei Mails in der Stunde; darüber
-bleibt die Antwort gleich, nur die Mail bleibt aus.
-
-In der [Audit-Kette](audit-kette.md) steht jeder Link von Inhaber oder Betreiber, wenn er erzeugt und
-wenn er eingelöst wird, und jedes neue Passwort, in jedem Betrieb des Kontos; nie der Link, sein Hash
-oder ein Passwort. Im Log steht der Link nicht.
-
-Eine Anfrage per Mail steht erst darin, wenn der Link benutzt wurde, sonst könnten Fremde die Kette füllen. Akteur
-beim Einlösen ist `anmeldung`, nicht die Person: Bewiesen ist nur, dass jemand den Link hatte.
+    - „Passwort vergessen“ antwortet immer gleich, niemand erfährt, ob es ein Konto gibt. An Adressen ohne Postfach
+      (`.invalid`) geht nie Mail. Je Internet-Adresse 20 Aufrufe pro Minute, je Postfach drei Mails pro Stunde.
+    - In der [Audit-Kette](audit-kette.md) jedes Betriebs steht jeder Link von Inhaber oder Betreiber (erzeugt und
+      eingelöst) und jedes neue Passwort, nie Link, Hash oder Passwort. Der Link steht auch nicht im Log.
+    - Eine Mail-Anfrage steht erst darin, wenn der Link benutzt wurde. Akteur beim Einlösen ist „anmeldung“.
 
 ## Passkeys
 
-Mit einem Passkey meldet sich eine Person ohne Benutzername und Passwort an: mit Fingerabdruck, Gesicht
-oder PIN ihres Handys, Rechners oder Sicherheitsschlüssels. Passkeys sind freiwillig, das Passwort gilt immer weiter.
-Am [Terminal](terminal.md) gibt es keine.
+Mit einem Passkey meldest du dich ohne Passwort an, mit Fingerabdruck, Gesicht oder PIN deines Geräts. Er ist
+freiwillig, das Passwort gilt immer weiter. Am [Terminal](terminal.md) gibt es keine.
 
-Die Prüfung macht nur ihr Gerät; Soll bekommt davon nichts und speichert nur den öffentlichen Schlüssel, den Namen des
-Passkeys, den Tag und die Bauart des Geräts.
+1. Öffne **Einstellungen › Konto**.
+2. Gib dem Passkey einen Namen und dein Passwort ein.
+3. Auf der Anmeldeseite steht dann „Mit Passkey anmelden“.
 
-- **Anlegen**: unter **Einstellungen › Konto** mit einem Namen und dem eigenen Passwort. Auf der
-  Anmeldeseite steht dann „Mit Passkey anmelden“.
-- **Umbenennen und entfernen**: an derselben Stelle, nur die eigenen; auch ein Inhaber sieht und entfernt
-  keine fremden. Wo die Person schon angemeldet ist, bleibt sie es.
-- **Gerät verloren?** Dann ändert sie auch ihr Passwort, das beendet alle anderen Sitzungen.
-- **Passwort vergessen**: Ein neuer Passkey geht ohne Passwort nicht, und das
-  [Zurücksetzen](#passwort-andern-und-zurucksetzen) entfernt alle Passkeys der Person.
-- **Nach dem Austritt**: Ein Passkey öffnet dann so wenig wie das Passwort, mit demselben Hinweis; gehört
-  das Konto noch zu einem anderen Betrieb, meldet er dort weiter an. Er bleibt gespeichert und gilt
-  wieder, wenn der Inhaber den [Austritt](#austritt) zurücknimmt.
+- **Umbenennen und entfernen:** nur eigene, auch der Inhaber entfernt keine fremden. Angemeldete bleiben angemeldet.
+- **Gerät verloren?** Ändere auch dein Passwort, das beendet alle anderen Sitzungen.
+- **Passwort vergessen:** Das [Zurücksetzen](#passwort-andern-und-zurucksetzen) entfernt alle Passkeys.
+- **Nach dem Austritt** öffnet er diesen Betrieb nicht (andere Betriebe weiterhin); er gilt wieder, wenn der Austritt
+  zurückgenommen wird.
+- **Voraussetzung:** aktueller Browser, HTTPS und ein Name statt IP-Adresse. Ändert sich die Adresse (`SOLL_URL`),
+  meldest du dich mit Passwort an und legst neue an.
 
-Zum Anlegen verlangt der Server das Passwort, eine offene Sitzung reicht nicht: Sonst könnte jemand an
-einem unbeaufsichtigten Gerät still einen bleibenden Zugang schaffen. Für das Passwort gelten dieselben
-fünf Versuche in der Minute wie beim Ändern. Danach bleiben fünf Minuten, und nur dieselbe Sitzung kann
-abschließen.
+??? note "Sicherheit von Passkeys"
 
-Das Gerät muss die Person jedes Mal prüfen; ein Sicherheitsschlüssel ohne PIN genügt nicht, weil der Passkey allein
-das Konto öffnet. Entfernen geht ohne Passwort, denn es öffnet nichts.
+    - Soll speichert nur den öffentlichen Schlüssel, Name, Tag und Gerätebauart; die Prüfung macht dein Gerät.
+    - Zum Anlegen braucht es das Passwort (eine offene Sitzung reicht nicht). Fünf Versuche pro Minute, danach bleiben
+      fünf Minuten, nur dieselbe Sitzung kann abschließen.
+    - Das Gerät prüft dich jedes Mal; ein Sicherheitsschlüssel ohne PIN genügt nicht.
+    - Anlegen und Entfernen stehen in der Audit-Kette (ohne Name), Umbenennen nicht.
 
-Anlegen und Entfernen stehen in der [Audit-Kette](audit-kette.md) jedes Betriebs des Kontos, ohne den
-Namen des Passkeys. Umbenennen steht nicht darin.
+## Austritt
 
-Passkeys brauchen einen aktuellen Browser und eine Adresse mit HTTPS und einem Namen, nicht einer
-IP-Adresse; fehlt etwas davon, bietet Soll sie nicht an. Sie gelten nur unter dem Namen aus `SOLL_URL`:
-Ändert er sich, meldet sich jede Person mit dem Passwort an und legt neue an.
+Verlässt jemand den Betrieb:
 
-## Einladung ohne E-Mail
+1. Öffne **Einstellungen › Personen › Bearbeiten**.
+2. Trage den **letzten Tag im Betrieb** ein (Zukunft, heute oder Vergangenheit). Soll der Zugang sofort enden, trage
+   gestern ein. Endet die letzte Schicht nach Mitternacht, ist es dieser Tag.
 
-1. Der Inhaber (oder für Mitarbeiter und Externe ein Planer) legt unter **Einstellungen › Personen** eine Einladung
-   mit Name und Rolle an, in der Einrichtung auch für eine ganze Liste auf einmal.
-2. Er bekommt einen Link, den er weitergibt.
-3. Wer ihn öffnet, wählt einen Benutzernamen und ein Passwort (mindestens 12 Zeichen) und meldet sich danach damit an;
-   eine E-Mail-Adresse braucht es nicht.
+Bis zum Ende des Tages läuft alles normal. Danach ist für diesen Betrieb gesperrt:{ #nach-dem-letzten-tag }
 
-Ein Link gilt sieben Tage und nur einmal. Gespeichert wird nur der Hash des Links, nicht der Link selbst.
-[Passkeys](#passkeys) lassen sich danach zum Konto hinzufügen.
+- Anmeldung (Passwort und Passkey) und offene Sitzungen,
+- Terminal (PIN, QR, Karte), API-Zugang und Kalender-Feed,
+- Push, Erinnerungen und offene Passwort-Links.
 
-Unter **Einstellungen › Personen** steht auch, wer zum Betrieb gehört, mit Name und Rolle; der Inhaber sieht unter
-„Bearbeiten“ auch den Benutzernamen, falls ihn jemand vergessen hat.
+**Nichts wird gelöscht:** Stempelungen, Abwesenheiten, Stundenzettel, Abschlüsse und Audit-Kette bleiben
+([Löschkonzept](loeschkonzept.md)).
 
-### Offene Einladungen { #offene-einladungen }
-
-Unter **Einstellungen › Personen** stehen die Einladungen, die noch niemand angenommen hat: Name,
-Rolle, bis wann sie gelten und von wem sie sind. Den Link zeigt die Liste nicht noch einmal, der
-Server kennt nur seinen Hash.
-
-- **Widerrufen** löscht die Einladung; ihr Link gilt sofort nicht mehr. Ein Planer widerruft nur Einladungen, die er
-  auch aussprechen dürfte.
-- **Gleichzeitig angenommen:** Dann gilt genau eins von beiden, der Server prüft und schreibt in einer Transaktion.
-- **Abgelaufen:** Die Einladung steht nicht mehr in der Liste, und Soll
-  [löscht sie von selbst](loeschkonzept.md#abgelaufene-zugangsmittel).
-
-Eine Einladung gilt nur, solange die Person, die sie ausgesprochen hat, noch im Betrieb ist und diese
-Rolle noch vergeben darf. Sonst könnte jemand sich vor dem Austritt einen Weg zurück offenhalten.
-
-## Rolle ändern { #rolle-andern }
-
-Unter **Einstellungen › Personen**, „Bearbeiten“, gibt der Inhaber einer Person eine andere Rolle. Ein
-Planer darf dabei nur, was er beim Einladen darf: aus einem Mitarbeiter einen Externen machen und
-umgekehrt. Inhaber, Planer und alle anderen kann er nicht ändern, auch sich selbst nicht. Die Rolle
-„Gerät“ lässt sich nicht vergeben.
-
-Die neue Rolle gilt sofort, auch in offenen Sitzungen und für Zugänge zur API: Der Server liest sie bei
-jedem Aufruf neu. Ein Betrieb behält immer mindestens einen Inhaber, für den kein Austritt eingetragen
-ist; das prüft der Server in derselben Transaktion, in der er schreibt, auch bei zwei Anfragen zugleich.
-
-## Austritt { #austritt }
-
-Verlässt eine Person den Betrieb, trägt der Inhaber unter **Einstellungen › Personen**, „Bearbeiten“,
-ihren **letzten Tag im Betrieb** ein. Der Tag darf in der Zukunft liegen, heute sein oder vergangen.
-
-| Bis zum Ende dieses Tages | Danach |
-| --- | --- |
-| alles wie bisher: anmelden, stempeln, Kalender | in diesem Betrieb nichts mehr ([was gesperrt ist](#nach-dem-letzten-tag)) |
-
-Der Server vergleicht den Tag bei jeder Anfrage mit dem Datum in Berlin, und zwar erst, wenn sie
-vollständig angekommen ist; es braucht keinen Zeitgeber, damit der Zugang endet. Soll er **sofort**
-enden, trägt der Inhaber gestern ein. Endet die letzte Schicht erst nach Mitternacht, ist der letzte
-Tag der, an dem sie endet, sonst fehlt das „Gehen“.
-
-**Nach dem letzten Tag gesperrt**{ #nach-dem-letzten-tag } sind in diesem Betrieb:
-
-- die Anmeldung, weder mit Passwort noch mit Passkey, und jede offene Sitzung;
-- das Terminal (PIN, QR-Code, Karte), der [Zugang zur API](api.md) und der Kalender-Feed;
-- Push-Nachrichten, Erinnerungen und offene Links für ein neues Passwort.
-
-**Was bleibt**: Stempelungen, Abwesenheiten, Stundenzettel, Monatsabschlüsse und die Audit-Kette. Der
-Austritt löscht nichts; wie lange was bleibt, steht im [Löschkonzept](loeschkonzept.md).
-
-- **Letzter Monat:** In der Übersicht und im [DATEV-Export](datev.md) steht die Person weiter, auch wenn sie nur Urlaub
-  hatte oder krank war; der Betrieb schließt ihn ab wie bei allen anderen.
-- **Zeiten und Soll:** Ihre Zeiten kann er weiter mit Grund korrigieren. Nach dem letzten Tag läuft kein Soll mehr auf
-  ([Regeln](regeln.md), R-33).
-- **Schichten** nach diesem Tag bleiben im Dienstplan, bis der Betrieb sie neu verteilt.
-- **Mails**, die der Betrieb selbst auslöst, bekommt die Person noch: den Stundenzettel beim Abschluss und die
-  Entscheidung über einen offenen Antrag.
-
-**Noch nicht gesendete Stempelungen**: Was ein Handy ohne Netz gespeichert hat und erst nach dem
-letzten Tag senden will, nimmt der Server nicht mehr an, denn die Person ist dort nicht mehr angemeldet.
-Gelöscht wird es nicht, es bleibt auf dem Gerät. Der Betrieb trägt fehlende Zeiten unter **Zeiten** mit
-Grund nach.
-
-Ein [Terminal](terminal.md) ohne Netz sendet dagegen als Gerät des Betriebs: Was dort bis zum Ende des letzten Tages
-gestempelt wurde, zählt auch später noch; was danach kam, lehnt der Server ab, und das Terminal zeigt es dem Betrieb.
-
-**Falsches Datum**: Der Inhaber ändert den Tag oder nimmt den Austritt zurück, auch nachdem er vorbei
-ist (Liste „Ausgeschieden“). Danach gelten Konto, Passwort, Passkeys, PIN, Karte und Zugänge zur API
-wie zuvor; offene Sitzungen sind beendet, die Person meldet sich neu an. Eintragen, Ändern und
-Zurücknehmen stehen mit Person und Zeit in der [Audit-Kette](audit-kette.md).
-
-**Wiedereintritt**: Kommt jemand später wieder, lädt der Inhaber neu ein; es entsteht ein neues Konto mit
-neuem Benutzernamen. Zurücknehmen ist nur für den Irrtum gedacht: Es täte so, als wäre die Person nie weg
-gewesen, und für die Zwischenzeit liefe Soll auf.
-
-**Nicht möglich**: Der letzte Inhaber kann nicht ausscheiden; er gibt die Rolle zuerst jemand anderem.
-Gehört ein Konto auch zu einem anderen Betrieb, bleibt dort alles, wie es war.
+- **Letzter Monat:** Die Person bleibt in Übersicht und [DATEV-Export](datev.md), du schließt ihn ab. Zeiten korrigierst
+  du weiter; Soll läuft nicht weiter auf (R-33).
+- **Schichten** danach bleiben im Plan, bis du sie neu verteilst.
+- **Mails**, die du auslöst (Stundenzettel, Antragsentscheidung), bekommt sie noch.
+- **Ohne Netz:** Handy-Stempelungen, die erst danach senden, nimmt der Server nicht an (sie bleiben auf dem Gerät); trage
+  sie unter **Zeiten** nach. Ein Terminal ohne Netz liefert dagegen, was bis zum letzten Tag gestempelt wurde.
+- **Falsches Datum:** ändern oder zurücknehmen (Liste „Ausgeschieden“), dann gilt alles wie zuvor, die Person meldet sich
+  neu an. Alles steht in der Audit-Kette.
+- **Wiedereintritt:** neu einladen, neuer Benutzername. Zurücknehmen ist nur für Irrtümer (sonst liefe Soll für die
+  Lücke auf).
+- **Letzter Inhaber:** kann nicht ausscheiden, erst die Rolle weitergeben. Andere Betriebe bleiben unberührt.
 
 ## PIN
 
-Für das Terminal setzt der Inhaber jeder Person eine PIN aus 6 bis 8 Ziffern; gespeichert wird sie
-als Hash (Argon2id). PINs gehören zum Modul Terminal: Ist es aus, lehnt der Server Setzen und Prüfen ab; gesetzte
-PINs bleiben und gelten wieder, sobald es an ist.
+Für das [Terminal](terminal.md) setzt der Inhaber je Person eine PIN aus 6 bis 8 Ziffern (nur mit Modul Terminal; bei
+ausgeschaltetem Modul bleiben gesetzte PINs gespeichert).
 
-Nach **fünf falschen Versuchen in Folge** ist sie gesperrt, bis der Inhaber eine neue setzt; eine richtige PIN
-dazwischen setzt den Zähler zurück. Jeder Fehlversuch steht in der Audit-Kette. Wer den Betrieb verlassen hat, wird am
-Terminal mit seiner PIN nicht mehr erkannt ([Austritt](#austritt)).
-
-Am [Terminal](terminal.md) erkennt die PIN die Person allein. Deshalb gibt es jede PIN im Betrieb
-nur einmal, und Soll speichert daneben eine Kennung (HMAC-SHA-256 mit einem Schlüssel aus
-`SOLL_SECRET_KEY`), über die es die Person findet; eine gesperrte PIN gilt dort nicht.
-
-Falsche Versuche am Terminal sperren das Terminal, nicht die Person. Eine ältere PIN mit 4 oder 5 Ziffern wird weiter
-geprüft, neu setzen lässt sich nur eine mit 6 bis 8.
+- **Sperre:** Nach fünf falschen Versuchen in Folge gesperrt, bis der Inhaber eine neue setzt. Eine richtige dazwischen
+  setzt den Zähler zurück. Am Terminal sperrt ein Fehlversuch das Terminal, nicht die Person.
+- **Nur einmal** im Betrieb, denn am Terminal erkennt sie die Person allein.
+- **Gespeichert** als Hash (Argon2id), plus eine Kennung zum Finden (HMAC-SHA-256 mit `SOLL_SECRET_KEY`).
+- **Alte PINs** mit 4 oder 5 Ziffern werden weiter geprüft, neu gehen nur 6 bis 8.
+- **Fehlversuche** stehen in der Audit-Kette. Nach dem [Austritt](#austritt) gilt die PIN nicht mehr.
 
 ## Module
 
 | Modul | Wofür | Standard |
 | --- | --- | --- |
 | Arbeitszeit | Stempeln, Prüfung, Monatsabschluss, Abwesenheiten | an |
-| Dienstplan | Schichten planen und veröffentlichen | aus |
+| Dienstplan | Schichten planen | aus |
 | Projektzeit | Kunden, Aufträge, Stoppuhr | aus |
 | Terminal | Tablet am Eingang | aus |
 
-Der Inhaber schaltet die Module, zuerst über die vier Fragen der [Einrichtung](einrichtung.md),
-später unter Einstellungen. Die Navigation zeigt nur die Bereiche der eingeschalteten Module. Ein ausgeschaltetes
-Modul lehnt der Server ab, nicht nur die Oberfläche; seine Daten bleiben erhalten und sind beim Einschalten wieder da.
+Der Inhaber schaltet sie zuerst in der [Einrichtung](einrichtung.md), später unter Einstellungen. Ein ausgeschaltetes
+Modul ist auch im Server gesperrt; die Daten bleiben und sind beim Einschalten wieder da.
 
-Arbeitszeit lässt sich nicht abschalten, solange der Betrieb Beschäftigte hat, denn dann gilt die Pflicht zur
-Erfassung (BAG, 13.09.2022, 1 ABR 22/21). Kommt eine beschäftigte Person hinzu, durch Einladung oder Rollenwechsel,
-schaltet Soll die Arbeitszeit wieder ein und sagt dem Inhaber warum; mehr dazu unter
-[Betrieb ohne Beschäftigte](einrichtung.md#betrieb-ohne-beschaftigte).
-
-Abgelehnt wird jede Adresse unter `/api/v1/<modul>/` (`arbeitszeit`, `dienstplan`, `projektzeit`,
-`terminal`) mit `403` und `{"fehler": "modul_aus", "modul": "…"}`. Ein Test liest alle Routen aus
-dem Server selbst und prüft jede, auch eine später hinzugekommene. Für jeden Betrieb offen bleiben
-nur der Betrieb mit seinen Modulen, die Einrichtung, Standorte, Einladungen, die Auskunft nach
-Art. 15 DSGVO und die [Prüfseite](monatsabschluss.md).
+- **Arbeitszeit** bleibt an, solange Beschäftigte da sind (BAG, 13.09.2022, 1 ABR 22/21). Kommt eine Person hinzu
+  (Einladung oder Rollenwechsel), schaltet Soll sie ein und erklärt warum
+  ([ohne Beschäftigte](einrichtung.md#betrieb-ohne-beschaftigte)).
+- **Immer offen:** Betrieb, Einrichtung, Standorte, Einladungen, Auskunft nach Art. 15 DSGVO und
+  [Prüfseite](monatsabschluss.md).
 
 ## Start des Servers
 
-Der Server braucht `SOLL_SECRET_KEY`: 32 zufällige Bytes in Base64, etwa aus
-`openssl rand -base64 32`. Ohne gültigen Schlüssel startet er nicht. Mit dem Schlüssel signiert
-Better Auth seine Sitzungen, später verschlüsselt Soll damit geheime Spalten. `SOLL_URL` ist die
-Adresse, unter der die Instanz erreichbar ist; sie steht in den Links zum Einladen und zum Zurücksetzen eines Passworts.
+Der Server braucht `SOLL_SECRET_KEY` (32 zufällige Bytes in Base64, etwa `openssl rand -base64 32`), sonst startet er
+nicht. `SOLL_URL` ist die Adresse deiner Instanz; sie steht in den Einladungs- und Passwort-Links. Mehr unter
+[Installation](installation.md#einstellungen).

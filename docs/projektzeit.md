@@ -7,129 +7,117 @@ description: >-
 
 # Projektzeit: Kunden, Aufträge und Stundensätze
 
-Unter **Projekte** legt der Betrieb an, worauf seine Leute Zeit buchen: Kunden, Aufträge und Tätigkeiten, dazu die
-Stundensätze. Der Bereich gehört zum Modul Projektzeit; ist es aus, fehlt er in der Navigation, und der Server lehnt
-jede seiner Routen ab (`403 modul_aus`). Die Daten bleiben dabei erhalten.
+Unter **Projekte** legst du an, worauf dein Team Zeit bucht. Die Projektzeit ist ein eigenes Modul: Ist es aus, fehlt
+der Bereich im Menü, deine Daten bleiben erhalten.
 
-Gebucht wird mit der [Stoppuhr](stoppuhr.md) unter **Heute**. Danach folgen [Auswertung, Stundennachweis und
-Auslastung](auswertung.md) und die [Übergabe an Haben](haben.md).
+Direkt zu: [Kunden und Aufträge](#kunden-und-auftrage) · [Tätigkeiten](#tatigkeiten) · [Stundensätze](#stundensatze) ·
+[Budgets](#budgets) · [Stoppuhr](stoppuhr.md) · [Auswertung und Nachweis](auswertung.md) · [Haben](haben.md)
 
 ![„Projekte“ am Desktop: Kunden und Aufträge](assets/screenshots/projekte-light-desktop.png#only-light)
 ![„Projekte“ am Desktop: Kunden und Aufträge](assets/screenshots/projekte-dark-desktop.png#only-dark)
 
-## Wer was sieht
+## Wer was darf { #wer-was-sieht }
 
-| Rolle | Aufträge und Tätigkeiten | Kunden | Budget in Euro | Stundensätze | Buchungen | Auswertung | Auslastung | Stundennachweise | Haben |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Inhaber, Planer | lesen und ändern | lesen und ändern | ja | lesen und ändern | alle; abrechnen | alle mit Betrag; je Person filtern, wenn eingeschaltet | Team; je Person, wenn eingeschaltet (schalten: nur Inhaber) | alle | Kunden verbinden, übergeben; Zugang: nur Inhaber |
-| Mitarbeiter, Lohnbüro, Betriebsrat, Externe | lesen | lesen (über die API) | nein | nein | eigene | eigene, ohne Geld | eigene, wenn eingeschaltet | eigene | nein |
-| Gerät (Terminal) | nein | nein | nein | nein | nein | nein | nein | nein | nein |
+Aufträge und Stundensätze führen **Inhaber und Planer**. Alle anderen buchen nur. Das Terminal sieht nichts davon.
 
-Ohne Modul Arbeitszeit gibt es keine Auslastung; dort sieht jede Rolle, auch der Inhaber, nur die
-[eigenen gebuchten Stunden](auswertung.md#ohne-arbeitszeit).
+| Was | Inhaber und Planer | Alle anderen |
+| --- | --- | --- |
+| Aufträge und Tätigkeiten | ansehen und ändern | ansehen |
+| Kunden | ansehen und ändern | nur über die [API](api.md) ansehen |
+| Budget in Euro, Stundensätze | ja | nein |
+| Buchungen | alle sehen und abrechnen | eigene |
+| [Auswertung](auswertung.md) | alle, mit Beträgen | eigene, ohne Geld |
+| [Auslastung](auswertung.md#auslastung) | Team; je Person, wenn eingeschaltet | eigene, wenn eingeschaltet |
+| [Stundennachweise](auswertung.md#stundennachweis) | alle | eigene |
+| [Haben](haben.md) | Kunden verbinden und übergeben | nichts |
 
-Wer bucht, muss Aufträge und Tätigkeiten sehen. Geld (Budget in Euro, Stundensätze) braucht nur, wer
-die Aufträge führt.
+- **Nur der Inhaber** trägt den Zugang zu Haben ein und schaltet die Auswertung je Person ein.
+- **Alle anderen** heißt Mitarbeiter, Lohnbüro, Betriebsrat und Externe.
+- **Ohne Modul Arbeitszeit** gibt es keine Auslastung. Jede Person, auch du als Inhaber, sieht dann nur die
+  [eigenen gebuchten Stunden](auswertung.md#ohne-arbeitszeit).
 
 ## Kunden und Aufträge
 
-Ein **Kunde** hat einen Namen und optional eine Kundennummer. Ein **Auftrag** gehört zu genau einem
-Kunden, hat einen Namen, optional eine Auftragsnummer, ein Budget und eine **Farbe**. Den Kunden
-eines Auftrags ändert man nicht; für einen anderen Kunden legt man einen neuen Auftrag an.
+1. Lege unter **Projekte** einen **Kunden** an: Name, bei Bedarf eine Kundennummer.
+2. Lege darunter einen **Auftrag** an: Name, bei Bedarf Auftragsnummer, [Budget](#budgets) und Farbe.
 
-Die Farbe macht Aufträge auf einen Blick unterscheidbar: als Punkt vor dem Namen in der Liste der Aufträge, in der
-Stoppuhr und in den Buchungen. Inhaber und Planer wählen sie beim Anlegen oder in der Liste aus einer festen Palette
-(Blau, Türkis, Grün, Indigo, Violett, Pink, Orange, Grau).
-
-Jede Farbe hat einen festen Wert mit mindestens 3:1 Kontrast zu jeder Fläche, hell und dunkel; ein freier Farbwert
-geht nicht. Ohne Farbe steht kein Punkt vor dem Namen. Die Farbe steht nie allein: Der Name des Auftrags steht immer
-daneben.
-
-Kunde, Auftrag und eigene Tätigkeit können eine **Kennung in einer anderen Quelle** tragen
-(`externQuelle` und `externId`, nur zusammen): den Kontakt in [Haben](https://haben.app/) oder die
-Zeile eines Imports. Dieselbe Kennung gibt es je Betrieb nur einmal, damit ein wiederholter Abgleich
-nichts doppelt anlegt. Die Quelle schreibt man wie bei Haben (`externalSource`) in Kleinbuchstaben,
-Ziffern, `.`, `-` und `_`.
+- **Falscher Kunde?** Den Kunden eines Auftrags kannst du nicht ändern. Lege einen neuen Auftrag an.
+- **Farbe:** Sie steht als Punkt vor dem Namen, in der Liste, in der Stoppuhr und bei den Buchungen. Du wählst sie beim
+  Anlegen oder in der Liste: Blau, Türkis, Grün, Indigo, Violett, Pink, Orange oder Grau.
+- **Ohne Farbe** steht kein Punkt da. Der Name des Auftrags steht immer daneben.
+- **Aus Haben oder einem Import:** Soll merkt sich, woher ein Kunde oder Auftrag stammt. Ein zweiter Abgleich legt ihn
+  deshalb nicht doppelt an.
 
 ## Tätigkeiten
 
-Jeder Betrieb hat vier **feste interne Tätigkeiten**: Fahrt, Werkstatt, Lager und Schulung. Sie
-gehören zu Soll, nicht zum Betrieb: Sie heißen in jeder Sprache passend, lassen sich weder umbenennen
-noch löschen und sind von Anfang an nicht abrechenbar. Ob der Betrieb eine von ihnen doch abrechnet,
-etwa die Fahrt zum Kunden, stellt er an der Tätigkeit ein.
+Vier interne Tätigkeiten sind fest eingebaut: **Fahrt, Werkstatt, Lager und Schulung**. Du kannst sie weder umbenennen
+noch löschen, und sie heißen in jeder Sprache passend.
 
-Wer eine feste Tätigkeit nicht braucht, **blendet sie aus** (Inhaber und Planer, unter **Projekte →
-Tätigkeiten**) und später wieder ein. Ausgeblendet fehlt sie in Stoppuhr, Nachtrag und bei neuen
-Sätzen und nimmt keine neue Buchung an; alte Buchungen, Stundennachweise und Übergaben zeigen sie weiter. Ein
-Betrieb, der die Einrichtung ohne Beschäftigte abschließt, startet mit allen vier ausgeblendet.
+- **Abrechnen:** Die festen Tätigkeiten sind zuerst nicht abrechenbar. Rechnest du etwa die Fahrt zum Kunden ab,
+  stellst du das an der Tätigkeit ein.
+- **Eigene Tätigkeiten** wie „Montage“ oder „Wartung“ legst du selbst an. Sie sind abrechenbar und stehen in den
+  Listen vor den festen.
+- **Ohne Beschäftigte** eingerichtet? Dann sind alle vier festen zuerst ausgeblendet.
 
-Eigene Tätigkeiten (etwa „Montage“ oder „Wartung“) legt der Betrieb an; sie sind von Anfang an
-abrechenbar. In den Auswahllisten stehen sie vor den festen.
+Eine feste Tätigkeit, die du nicht brauchst, blendest du aus (Inhaber und Planer):
+
+1. Öffne **Projekte → Tätigkeiten**.
+2. Blende die Tätigkeit aus. Später kannst du sie wieder einblenden.
+
+Ausgeblendet fehlt sie in der Stoppuhr, beim Nachtragen und bei neuen Stundensätzen. Alte Buchungen, Stundennachweise
+und Übergaben an Haben zeigen sie weiter.
 
 ## Stundensätze
 
-Ein Stundensatz ist ein Betrag in ganzen Cent je Stunde, gültig ab einem Tag. Er kann eine Tätigkeit, einen Auftrag
-oder einen Kunden und eine Person nennen, jede Angabe auch weglassen; ein Satz ohne Angabe ist der Satz des Betriebs.
-Ein Satz nennt nie Auftrag und Kunde zugleich, weil der Auftrag seinen Kunden mitbringt.
+Ein Stundensatz gilt ab einem Tag. Du kannst ihn für den ganzen Betrieb festlegen oder genauer: für eine Tätigkeit,
+einen Auftrag oder Kunden und eine Person.
 
-Als Person nennt ein Satz nur, wer Projektzeit bucht, kein Gerät (`422 person_unbekannt`).
+- **Auftrag oder Kunde**, nie beides: Der Auftrag bringt seinen Kunden mit.
+- **Person:** nur jemand, der Projektzeit bucht, nicht das Terminal.
 
-Für eine Buchung gilt der **genaueste passende Satz**:
+Für eine Buchung gilt der **genaueste passende Satz**, in dieser Reihenfolge:
 
 1. Tätigkeit (mit Auftrag vor ohne)
 2. Auftrag
 3. Kunde
-4. die Person allein
+4. nur die Person
 5. der Satz des Betriebs
 
-Auf jeder Stufe geht der Satz einer Person dem Satz für alle vor.
+- **Person vor alle:** Auf jeder Stufe geht der Satz einer Person dem Satz für alle vor.
+- **Neuere Sätze:** Von gleich genauen Sätzen gilt der mit dem spätesten Beginn bis zum Tag der Buchung.
+- **Kein Satz passt:** Dann steht „nicht hinterlegt“. Soll rät keinen Betrag.
+- **Rundung:** Der Betrag ist Minuten × Satz ÷ 60, auf den Cent gerundet (ab einem halben Cent aufwärts). Die
+  Arbeitszeit selbst wird nie gerundet.
 
-Das ist die Reihenfolge, die [Kimai](https://www.kimai.org/) für seine Sätze verwendet (Tätigkeit 5, Projekt 3, Kunde
-1 Punkt, eine Person einen Punkt mehr, zuletzt der Satz der Person); Soll zählt die Angaben als Bits (Tätigkeit 8,
-Auftrag 4, Kunde 2, Person 1), sodass auch Kombinationen eine eindeutige Stufe haben.
-
-Von mehreren Sätzen derselben Stufe gilt der mit dem spätesten „gültig ab“ bis zum Tag der Buchung; ein Satz, der erst
-später gilt, verdeckt keinen anderen. Passt kein Satz, heißt es „nicht hinterlegt“: Soll rät keinen Betrag.
-
-| Beispiel (Weber Haustechnik, Auftrag „Bad Elbhof“, Sandra, Montage) | gilt |
+| Beispiel: Sandra, Auftrag „Bad Elbhof“, Montage | Es gilt |
 | --- | --- |
-| Satz des Betriebs 55,00 € | 55,00 €, solange nichts Genaueres da ist |
+| Satz des Betriebs 55,00 € | 55,00 € |
 | dazu Sandra 60,00 € | 60,00 € |
 | dazu Kunde Elbhof 65,00 € | 65,00 € |
 | dazu Auftrag „Bad Elbhof“ für Sandra 80,00 € | 80,00 € |
 | dazu Montage 85,00 € | 85,00 € |
 
-Der Betrag einer Buchung ist Minuten × Satz ÷ 60, kaufmännisch auf den Cent gerundet (ab einem halben
-Cent aufwärts), in ganzen Zahlen gerechnet (`betragCent`). Gerundet wird nur der Betrag, nie die
-Arbeitszeit.
-
 ## Budgets
 
-Ein Auftrag kann ein Budget in Stunden (gespeichert in ganzen Minuten), in Euro (in ganzen Cent) oder in beidem haben.
-Ab einer Schwelle (Vorgabe 80 %, je Auftrag von 1 bis 100 %) zeigt Soll eine **Warnung**, ab 100 % heißt das Budget
-**aufgebraucht**.
+Gib einem Auftrag ein Budget in Stunden, in Euro oder beidem.
 
-Verglichen wird in ganzen Zahlen (verbraucht × 100 ≥ Budget × Schwelle), ohne Brüche.
+- **Warnung:** ab 80 % (je Auftrag von 1 bis 100 % einstellbar).
+- **Aufgebraucht:** ab 100 %.
+- **Was zählt:** jede gebuchte Minute, auch eine laufende Stoppuhr. Beim Geld zählen die abrechenbaren Minuten:
+  Abgerechnete mit ihrem damaligen Satz, die übrigen mit dem Satz ihres Arbeitstags. Ohne Satz zählt kein Betrag.
+- **Wo du es siehst:** in der Liste der Aufträge als „verbraucht von Budget“. Den Teil in Euro sehen nur Inhaber und
+  Planer.
+- **Ring oben:** zeigt alle Stundenbudgets zusammen, auch über 100 %. Rot heißt zusammen aufgebraucht, Gelb heißt, ein
+  einzelnes Budget warnt oder ist aufgebraucht.
 
-Was verbraucht ist, zählen die Buchungen der Stoppuhr: jede gebuchte Minute auf dem Auftrag (eine laufende Buchung bis
-jetzt) und der Betrag der abrechenbaren Minuten, eine abgerechnete Buchung mit ihrem festgehaltenen Satz, die übrigen
-mit dem Satz, der an ihrem Arbeitstag gilt. Minuten ohne Satz („nicht hinterlegt“) zählen keinen Betrag.
+## Löschen oder archivieren { #archivieren-statt-loschen }
 
-Die Liste der Aufträge zeigt „verbraucht von Budget“ je Budget, dazu „Warnung“ oder „aufgebraucht“; den Teil in Euro
-sehen nur Inhaber und Planer.
+Was schon benutzt wird, kannst du nicht löschen, nur archivieren: einen Kunden mit Auftrag oder Satz, einen Auftrag
+oder eine Tätigkeit mit Satz oder Buchung.
 
-Über den Reitern steht ein Ring mit dem Anteil aller Stundenbudgets zusammen. Er nennt auch mehr als
-100 %; dann ist er voll. Er ist rot, wenn die Stunden zusammen aufgebraucht sind, und gelb, solange
-ein einzelnes Budget warnt oder aufgebraucht ist.
+- **Archivierter Kunde:** bekommt keine neuen Aufträge. Seine Aufträge bekommen keine neuen Sätze.
+- **Archivierter Auftrag oder Tätigkeit:** keine neuen Sätze und Buchungen. Vorhandene Buchungen kannst du weiter
+  ändern.
+- **Zurückholen** geht jederzeit. Ein Auftrag kommt aber erst zurück, wenn sein Kunde zurück ist.
 
-## Archivieren statt Löschen
-
-Was noch etwas nennt, wird archiviert statt gelöscht: einen Kunden mit Auftrag oder Satz, einen Auftrag oder eine
-Tätigkeit mit Satz oder Buchung lehnt der Server beim Löschen ab (`409 verwendet`).
-
-Ein archivierter Kunde bekommt keine neuen Aufträge, ein archivierter Auftrag oder eine archivierte Tätigkeit keine
-neuen Sätze und keine neuen Buchungen (`409 archiviert`); eine Buchung, die sie schon nennt, bleibt änderbar. Die
-Aufträge eines archivierten Kunden zählen dabei mit: Sie bekommen keine neuen Sätze, und ein archivierter Auftrag
-kommt erst nach seinem Kunden zurück.
-
-Sonst geht zurückholen jederzeit. Jede Änderung steht in der [Audit-Kette](audit-kette.md).
+Jede Änderung steht in der [Audit-Kette](audit-kette.md).

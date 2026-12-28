@@ -167,35 +167,6 @@ Bereich. Soll ist Open Source, ohne Kosten pro Kopf. Den Rundgang in Bildern zei
 
 </div>
 
-## Was Soll besonders macht
-
-- **Prüfung nach Paragraph:** Höchstarbeitszeit (§ 3 ArbZG), Pausen (§ 4 ArbZG), Ruhezeit
-  (§ 5 ArbZG), Nacht-, Sonn- und Feiertagsarbeit, Mindestlohn, Minijob-Grenze, Jugendschutz und
-  Mutterschutz – jeder Befund nennt die konkrete Norm im [Regelwerk](regeln.md).
-- **Unveränderlicher Monatsabschluss:** Jede Schreiboperation hängt an die
-  [Audit-Kette](audit-kette.md) an; Beschäftigte bestätigen ihren Monat und erhalten auf dem
-  Stundenzettel einen Prüfwert, der nachträgliche Änderungen aufdeckt.
-- **Modulare Einrichtung:** Arbeitszeit, [Dienstplan](dienstplan.md), [Projektzeit](projektzeit.md)
-  und [Terminal](terminal.md) lassen sich je Betrieb einzeln ein- und ausschalten.
-- **Reibungsloser Umzug:** Zeiten, Abwesenheiten, Kunden, Aufträge, Tätigkeiten, Schichten und
-  Salden zum Stichtag aus anderen Tools oder Excel/CSV übernehmen ([Umzug](umzug.md)).
-- **Selbst gehostet & ohne Kosten pro Kopf:** Läuft als einzelner Container mit SQLite auf deinem
-  eigenen Server oder NAS ([Installation](installation.md)).
-
-## Funktionen im Überblick
-
-| Bereich | Was Soll abdeckt | Seite |
-| --- | --- | --- |
-| Stempeln & Zeiten | Kommen, Pause, Gehen im Web, als PWA offline und mit Korrekturgrund | [Stempeln](stempeln.md) |
-| Terminal am Eingang | Android-Tablet mit PIN, QR-Code oder NFC-Karte, oder PC mit USB-Leser; auch ohne Netz | [Terminal](terminal.md) |
-| Abwesenheiten & Konten | Urlaub mit Verfallshinweis, Krankmeldung/eAU, Kinderkrankentage, Überstundenkonto | [Abwesenheiten](abwesenheiten.md) |
-| Dienstplan | Schichtvorlagen, Bedarf je Rolle, Arbeitszeitprüfung beim Planen, Schichttausch, Soll aus dem Plan, iCal-Feed | [Dienstplan](dienstplan.md) |
-| Projektzeit | Kunden, Aufträge mit Budgetwarnung, Stoppuhr, Stundennachweis mit Unterschrift | [Projektzeit](projektzeit.md) |
-| Monatsabschluss & Export | Bestätigung, Abschluss, Stundenzettel-PDF, Prüfexport und GoBD-Verfahrensdokumentation | [Monatsabschluss](monatsabschluss.md) |
-| Lohn & Buchhaltung | DATEV-Lohnexport (LODAS / Lohn und Gehalt) mit Zuschlägen nach § 3b EStG | [DATEV-Lohnexport](datev.md) |
-| Datenschutz & Betrieb | Infoblatt für Beschäftigte, Vorlage Betriebsvereinbarung, Löschkonzept | [Löschkonzept](loeschkonzept.md) |
-| Schnittstellen | Versionierte REST-API und schreibgeschützter MCP-Server für KI-Assistenten | [REST-API und MCP-Server](api.md) |
-
 ## Schnellstart
 
 ```sh

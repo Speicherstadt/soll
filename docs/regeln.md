@@ -1348,7 +1348,7 @@ gilt nur für den Teilurlaub nach § 5 Abs. 1 (dieselbe Entscheidung): Ein Model
 
 | Fall | Lage (Modell Mo–Fr, 25 Urlaubstage) | Erwartet | Quelle |
 | --- | --- | --- | --- |
-| erlaubt | Stichtag 1.10.2026, Resturlaub 8,5 Tage, Urlaub am 10.9.2026 in Soll | Rest 8,5 Tage; der Jahresurlaub 2026 und der Urlaub vom 10.9. zählen nicht | [Umzug](umzug.md#salden-zum-stichtag) |
+| erlaubt | Stichtag 1.10.2026, Resturlaub 8,5 Tage, Urlaub am 10.9.2026 in Soll | Rest 8,5 Tage; der Jahresurlaub 2026 und der Urlaub vom 10.9. zählen nicht | [Umzug](umzug-salden.md) |
 | Urlaub nach dem Stichtag | wie oben, 2 Tage Urlaub am 2. und 3.11.2026 | Rest 6,5 Tage | § 7 Abs. 3 BUrlG |
 | Folgejahr | wie oben, Stand 1.2.2027 | Rest 33,5 Tage (8,5 aus 2026 und 25 aus 2027) | § 7 Abs. 3 BUrlG |
 | ohne Hinweis | Stichtag 1.10.2026, 8,5 Tage, kein Hinweis, Stand 1.4.2027 | die 8,5 Tage verfallen nicht, Hinweis „Hinweis auf Verfall fehlt“ | EuGH C-684/16; BAG, 20.12.2022, 9 AZR 266/20 |
@@ -1358,7 +1358,7 @@ gilt nur für den Teilurlaub nach § 5 Abs. 1 (dieselbe Entscheidung): Ein Model
 | Hinweis vor dem Eintrag | Hinweis am 15.10.2026 (nannte 5 Tage), danach Resturlaub zum Stichtag 1.10.2026 mit 20 Tagen eingetragen | abgelehnt (`409 widerspruch`); auch sonst verfiele nur, was ein Hinweis nannte (R-23) | EuGH C-684/16; BAG, 19.02.2019, 9 AZR 541/15 |
 | Grenze | Stichtag 1.10.2026, Resturlaub 0 Tage | gültig, Rest 0 Tage | § 5 Abs. 3 BUrlG |
 | Verstoß | Resturlaub −2 Tage | ungültig (zu viel gewährter Urlaub wird nicht zurückgefordert) | § 5 Abs. 3 BUrlG |
-| kein Monatserster | Stichtag 15.10.2026 | ungültig | [Umzug](umzug.md#salden-zum-stichtag) |
+| kein Monatserster | Stichtag 15.10.2026 | ungültig | [Umzug](umzug-salden.md) |
 | Überstunden | Startsaldo −3:15 zum 1.10.2026, September +5:00 erst danach abgeschlossen, Oktober +2:00 | Saldo −1:15; der September zählt nicht | [Konten](konten.md) |
 
 ## Was Soll nicht prüft

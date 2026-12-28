@@ -20,3 +20,8 @@ Clockifys OpenAPI-Dokument „Clockify API v1“ (`docs.clockify.me`) sowie den 
 des Detailed Report beider Anbieter. Was keine Quelle belegt, ist eine Annahme: dass der
 CSV-Export in der eingestellten Profilzeitzone (`Europe/Berlin`) vorliegt und aufeinanderfolgende
 Einträge durch Abrunden von Beginn und Ende auf die ganze Minute lückenlos anschließen.
+
+**Felder**: Jede übernommene Stempelung, Abwesenheit, jeder Kunde und Auftrag trägt `extern_quelle` und `extern_id`;
+jeder Import ist eine nur angefügte Zeile in `importe`, ein nachgetragener Abschluss eine Zeile in `monatsabschluesse`.
+Die Originaldatei liegt inhaltsadressiert unter `dateien/` (`@speicherstadt/gobd-kern`). Zugang anderer Rollen: `403`,
+Zuordnung auf fremde Betriebe: `422`, Projekt ohne Kunden: `kunde_fehlt`.

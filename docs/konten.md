@@ -7,228 +7,187 @@ description: >-
 
 # Soll, Ist und Konten
 
-Soll rechnet aus dem Arbeitszeitmodell, den Stempelungen und den Abwesenheiten, was eine Person
-schuldet, was sie geleistet hat und was ihr zusteht. Gerechnet wird nur mit ganzen Zahlen: Zeit in
-Minuten, Urlaub in halben Tagen.
+Hier liest du, wie Soll rechnet, was du arbeiten musst (**Soll**), was du geleistet hast (**Ist**) und was dir zusteht:
+Überstunden und Urlaub. Gerechnet wird in ganzen Minuten und halben Urlaubstagen.
 
-Gespeichert werden die Konten nicht; sie entstehen jedes Mal neu aus den Monatsabschlüssen und den Anpassungen von
-Hand. Die Regeln mit ihren Testfällen stehen im [Regelwerk](regeln.md#r-33-soll-ist-und-uberstundenkonto) unter R-23
-bis R-28 und R-33.
+Direkt zu: [Soll eines Tages](#soll-eines-tages) · [Abwesenheiten](#abwesenheiten) · [Überstunden](#uberstundenkonto) ·
+[Urlaub](#urlaub) · [Verfall](#ubertragung-und-verfall) · [Salden beim Umstieg](#salden-zum-stichtag) ·
+[Kinderkrankentage](#kinderkrankentage)
+
+Die Konten werden nicht gespeichert, sondern jedes Mal neu aus den Monatsabschlüssen und deinen Anpassungen berechnet.
+Die Regeln mit Testfällen stehen im [Regelwerk](regeln.md#r-33-soll-ist-und-uberstundenkonto) (R-23 bis R-28, R-33).
 
 ## Soll eines Tages
 
-Das Soll eines Tages sind die Minuten, die das Arbeitszeitmodell für diesen Wochentag vorsieht –
-oder, wenn der Betrieb [Soll aus dem Plan](dienstplan.md#soll-aus-dem-plan) eingeschaltet hat, die
-veröffentlichten Schichten dieses Tages. Beim Arbeitszeitmodell gilt das Modell, das der Person an
-diesem Tag zugeordnet ist; wechselt das Modell mitten im Monat (Teilzeit ab dem 16.), zählt jeder
-Tag mit seinem Modell.
+Das Soll sind die Minuten deines Arbeitszeitmodells für den Wochentag, oder die veröffentlichten Schichten, wenn
+[Soll aus dem Plan](dienstplan.md#soll-aus-dem-plan) an ist. Wechselt das Modell mitten im Monat, zählt jeder Tag mit
+seinem.
 
 | Tag | Soll |
 | --- | --- |
-| Arbeitstag im Modell | die Minuten des Modells |
-| Tag mit Soll aus dem Plan | Summe der veröffentlichten Schichten des Tages (auch an Feiertagen; ohne Schicht 0) |
-| gesetzlicher Feiertag am Standort (Modell) | 0; die ausgefallenen Minuten werden genannt (§ 2 Abs. 1 EntgFG) |
-| Feiertag an einem Tag, den das Modell frei hat | 0, nichts fällt aus |
-| vor dem Eintritt, nach dem Austritt, während das Arbeitsverhältnis ruht (volle Elternzeit) | 0 |
-| Tag der Beschäftigung ohne zugeordnetes Modell (und ohne Soll aus dem Plan) | „nicht hinterlegt“ |
+| Arbeitstag im Modell | Minuten des Modells |
+| Soll aus dem Plan | Summe der veröffentlichten Schichten (auch an Feiertagen; ohne Schicht 0) |
+| Feiertag am Standort (Modell) | 0, die ausgefallenen Minuten werden genannt (§ 2 Abs. 1 EntgFG) |
+| Feiertag an freiem Tag | 0, nichts fällt aus |
+| vor Eintritt, nach Austritt, volle Elternzeit | 0 |
+| ohne Modell (und ohne Plan) | „nicht hinterlegt“ |
 
-Die Feiertage kommen aus dem [Feiertagskalender](feiertage.md) des Standorts der Person. In einem
-Jahr ohne Feiertagskalender ist ein Tag mit Minuten im Modell „nicht hinterlegt“.
+Feiertage kommen aus dem [Kalender](feiertage.md) des Standorts. Ohne Kalender für das Jahr ist ein Tag mit Minuten
+„nicht hinterlegt“.
 
 ## Abwesenheiten
 
-Eine Abwesenheit lässt das Soll stehen und schreibt dem Ist eine Gutschrift gut. So zeigt der Monat
-getrennt, was gearbeitet und was gutgeschrieben wurde. Es zählen nur genehmigte Abwesenheiten; wie
-sie entstehen, steht unter [Abwesenheiten](abwesenheiten.md). Ganze Tage mit Urlaub, Krankheit,
-Kind krank oder Sonderurlaub sind im Ausgleichszeitraum neutral (R-03).
+Ein genehmigter freier Tag lässt das Soll stehen und wird dem Ist gutgeschrieben. So siehst du getrennt, was gearbeitet
+und was gutgeschrieben ist. Anträge: [Abwesenheiten](abwesenheiten.md). Ganze Tage Urlaub, Krankheit, Kind krank oder
+Sonderurlaub zählen im Ausgleichszeitraum neutral (R-03).
 
 | Abwesenheit | Gutschrift | Grundlage |
 | --- | --- | --- |
-| Urlaub | das Soll des Tages; zählt als Urlaubstag nur an einem Tag mit Soll | §§ 1, 3 Abs. 2 BUrlG |
-| Krankheit | das Soll des Tages | §§ 3, 4 Abs. 1 EntgFG |
-| Kind krank | das Soll des Tages (unbezahlt, aber entschuldigt) | § 45 Abs. 3 SGB V |
-| Sonderurlaub | das Soll des Tages | § 616 BGB |
-| Überstundenabbau | nichts: das Konto bezahlt den Tag | § 611a Abs. 1 BGB |
+| Urlaub | Soll des Tages; Urlaubstag nur bei Soll | §§ 1, 3 Abs. 2 BUrlG |
+| Krankheit | Soll des Tages | §§ 3, 4 Abs. 1 EntgFG |
+| Kind krank | Soll des Tages (unbezahlt, entschuldigt) | § 45 Abs. 3 SGB V |
+| Sonderurlaub | Soll des Tages | § 616 BGB |
+| Überstundenabbau | nichts, das Konto zahlt | § 611a Abs. 1 BGB |
 
-Ein halber Tag bekommt die Hälfte des Solls, auf die Minute aufgerundet (7:15 Soll, halber Tag:
-3:38). Zwei halbe Tage zusammen bekommen nie mehr als das Soll.
-
-**Krank im Urlaub** (R-24, § 9 BUrlG): Mit „Bescheinigung liegt vor“ zählt der Tag als
-Krankheitstag und nicht als Urlaub. Ohne Bescheinigung bleibt er Urlaubstag, und der Monat nennt den
-Hinweis „Bescheinigung fehlt“ mit allen Tagen.
+- **Halber Tag:** halbes Soll, auf die Minute aufgerundet (7:15 → 3:38). Zwei halbe Tage nie mehr als das Soll.
+- **Krank im Urlaub** (R-24, § 9 BUrlG): Mit Bescheinigung ein Krankheitstag statt Urlaub, ohne bleibt es Urlaub und der
+  Monat meldet „Bescheinigung fehlt“ mit allen Tagen.
 
 ## Soll und Ist eines Monats
 
-Das Ist sind die Minuten der geschlossenen Schichten aller Arbeitstage, die im Monat beginnen
-(siehe [Arbeitstag](arbeitstag.md)), plus die Gutschriften. Der Saldo ist Ist minus Soll; mit dem
-Monatsabschluss geht er ins Überstundenkonto.
+Das Ist sind alle beendeten Schichten der [Arbeitstage](arbeitstag.md) im Monat plus Gutschriften. **Saldo = Ist − Soll.**
+Mit dem Abschluss geht er ins Überstundenkonto.
 
 | Beispiel (Hamburg, Mo–Fr 8:00) | Soll | Ist | Saldo |
 | --- | --- | --- | --- |
-| November 2026, jeden Arbeitstag 8:00 | 168:00 | 168:00 | 0:00 |
-| November 2026, jeden Arbeitstag 9:00 | 168:00 | 189:00 | +21:00 |
-| Mai 2026 (1.5., 14.5., 25.5. Feiertage), jeden Arbeitstag 8:00 | 144:00 | 144:00 | 0:00 |
-| November 2026, Urlaub 9. bis 13.11., sonst 8:00 | 168:00 | 128:00 + 40:00 | 0:00 |
-| November 2026, Überstundenabbau am 6.11., sonst 8:00 | 168:00 | 160:00 | −8:00 |
+| Nov. 2026, jeden Arbeitstag 8:00 | 168:00 | 168:00 | 0:00 |
+| Nov. 2026, jeden Arbeitstag 9:00 | 168:00 | 189:00 | +21:00 |
+| Mai 2026 (Feiertage 1., 14., 25.), 8:00 | 144:00 | 144:00 | 0:00 |
+| Nov. 2026, Urlaub 9.–13., sonst 8:00 | 168:00 | 128:00 + 40:00 | 0:00 |
+| Nov. 2026, Überstundenabbau 6., sonst 8:00 | 168:00 | 160:00 | −8:00 |
 
-Ein Tag mit noch offener Schicht zählt nicht mit und wird genannt: seine Zeit steht erst mit dem
-„Gehen“ fest (R-01). Fehlt an einem Tag das Modell oder der Feiertagskalender (außer an Tagen mit
-Soll aus dem Plan), ist der ganze Monat „nicht hinterlegt“, mit den fehlenden Tagen; eine Summe mit
-Lücke wäre geschätzt.
+- **Offene Schicht:** zählt erst mit „Gehen“ und wird genannt (R-01).
+- **Lücke:** Fehlt Modell oder Feiertagskalender an einem Tag (außer bei Plan-Soll), ist der ganze Monat „nicht
+  hinterlegt“, mit den Tagen. Soll schätzt nichts.
 
 ## Überstundenkonto
 
-Das Überstundenkonto ist die Summe der Salden aller abgeschlossenen Monate und der Anpassungen von
-Hand:
+Alle Salden abgeschlossener Monate plus deine Anpassungen:
 
-- **Startsaldo**: der Stand zu Beginn eines Monats, wenn die Person mit Soll beginnt (höchstens
-  einer; davor gibt es weder Abschlüsse noch Anpassungen),
-- **Auszahlung**: ausgezahlte Stunden, die abgezogen werden; mit Minus nimmt sie eine Auszahlung
-  desselben Monats zurück,
-- **Korrektur**: mit Vorzeichen.
+- **Startsaldo:** der Stand beim Start mit Soll (höchstens einer, davor nichts).
+- **Auszahlung:** wird abgezogen; mit Minus nimmst du eine desselben Monats zurück.
+- **Korrektur:** Plus oder Minus.
 
-Beispiel: Startsaldo 10:00 zum 1.10.2026, Oktober +2:00, November −1:30 und 5:00 ausgezahlt ergibt
-5:30. Fehlt zwischen dem Startsaldo (ohne ihn dem ersten abgeschlossenen Monat) und dem letzten
-abgeschlossenen Monat ein Abschluss, nennt Soll den Monat als Lücke.
+Beispiel: Start 10:00 zum 1.10.2026, Oktober +2:00, November −1:30, 5:00 ausgezahlt: 5:30. Fehlt ein Abschluss
+dazwischen (ohne Startsaldo ab dem ersten abgeschlossenen Monat), nennt Soll die Lücke.
 
 ## Urlaub
 
-Soll führt Urlaub in halben Tagen und rechnet den Anspruch eines Jahres so:
+So kommt der Anspruch eines Jahres zustande:
 
-1. **Jahresurlaub**: der Urlaub des Arbeitszeitmodells (**Urlaubstage im Jahr**, ganze oder halbe
-   Tage nach Vertrag), mindestens der gesetzliche Mindesturlaub (R-23).
-    - **Mindesturlaub:** 24 Werktage bei sechs Arbeitstagen, umgerechnet `24 × Arbeitstage je Woche ÷ 6`
-      (§ 3 Abs. 1 BUrlG): 20 Tage bei fünf, 16 bei vier Arbeitstagen. Liegt das Modell darunter, gilt er.
-    - **Modell ohne feste Minuten** (Minijob nach Plan): Soll kennt die Arbeitstage je Woche nicht. Der Urlaub ist
-      „nicht hinterlegt“, auch mit Urlaubstagen am Modell.
-2. **Teilurlaub** (§ 5 Abs. 1 BUrlG): ein Zwölftel je vollem Monat, in drei Fällen:
-    - die Wartezeit von sechs Monaten (§ 4) endet im Jahr nicht vor dem 31.12. (Eintritt ab dem 1.7.),
-    - die Person scheidet vor oder mit dem Ende der Wartezeit aus,
-    - oder sie scheidet in der ersten Hälfte des Jahres aus.
+1. **Jahresurlaub** aus dem Arbeitszeitmodell (**Urlaubstage im Jahr**), mindestens der gesetzliche (R-23).
+2. **Teilurlaub**, wenn du erst spät eintrittst oder früh gehst (§ 5 Abs. 1 BUrlG): ein Zwölftel je vollem Monat.
+3. **Rundung** (§ 5 Abs. 2 BUrlG): ab einem halben Tag auf einen ganzen.
+4. **Modellwechsel:** Jedes Modell zählt mit seinen Tagen im Jahr.
+5. **Zusatzurlaub** bei Schwerbehinderung (§ 208 SGB IX, R-25).
+6. **Elternzeit:** Kürzung, wenn der Betrieb sie erklärt (§ 17 Abs. 1 BEEG, R-26).
 
-    Volle Monate zählen vom Tag des Eintritts an: Eintritt 15.8. ergibt vier volle Monate bis 14.12. Der volle Urlaub
-    entsteht erst, wenn die sechs Monate vorbei sind (BAG, 17.11.2015, 9 AZR 179/15): Wer am 1.7. eintritt, bekommt
-    für das Jahr sechs Zwölftel. Wer nach erfüllter Wartezeit im zweiten Halbjahr ausscheidet, bekommt den vollen
-    Urlaub.
-3. **Rundung** (§ 5 Abs. 2 BUrlG): Ein Bruchteil ab einem halben Tag wird auf einen vollen Tag
-   aufgerundet (6,67 → 7, 2,5 → 3).
-    - **Kleinerer Bruchteil:** wird nicht abgerundet, sondern bleibt geschuldet (BAG, 26.01.1989, 8 AZR 730/87); Soll
-      macht daraus einen halben Tag (8,33 → 8,5).
-    - **Gilt nur** für die Zwölftel des Teilurlaubs (§ 5 Abs. 1 BUrlG) und des anteiligen Zusatzurlaubs
-      (§ 208 Abs. 2 SGB IX).
-    - **Sonst** bleibt ein halber Tag ein halber Tag (ein Modell mit 25,5 Tagen gibt im ganzen Jahr 25,5), und nur ein
-      Rest unter einem halben Tag wird auf den nächsten halben Tag aufgerundet.
-4. **Modellwechsel im Jahr**: Wechseln die Arbeitstage je Woche, zählt jedes Modell mit seinen Tagen
-   im Jahr (EuGH C-415/12, Brandes).
-    - Fünf Tage bis 30.6.2026, drei ab 1.7. ergibt 20 × 181 ÷ 365 + 12 × 184 ÷ 365 = 15,97, also 16 Tage.
-5. **Zusatzurlaub** (§ 208 SGB IX, R-25): eine Arbeitswoche, also fünf Tage bei fünf Arbeitstagen,
-   vier bei vier. Trägt der Betrieb weniger ein, gilt das Gesetz, mit Hinweis.
-    - **Nicht die ganze Beschäftigung im Jahr** schwerbehindert: ein Zwölftel je vollem Monat, für sich gerundet. Ein
-      nahtlos verlängerter Bescheid zählt mit dem alten als ein Zeitraum (1.2.–15.4. und 16.4.–30.6. sind fünf volle
-      Monate, nicht zwei und zwei).
-    - **Wechselnde Arbeitstage:** Es zählen nur die Tage mit Schwerbehinderung. Zwei Tage bis 30.9.2026, fünf ab 1.10.
-      und schwerbehindert ab 1.10. ergibt 5 × 3 ÷ 12 = 1,25, also 1,5 Tage.
-6. **Elternzeit** (§ 17 Abs. 1 BEEG, R-26): Der Betrieb kann den Jahresurlaub um ein Zwölftel je
-   vollem Kalendermonat Elternzeit kürzen, nicht bei Teilzeit beim selben Betrieb.
-    - Soll schlägt die Kürzung vor; gekürzt wird erst, wenn der Betrieb sie erklärt, und höchstens um ein Zwölftel je
-      vollem Monat.
-    - Eine Elternzeit über den Jahreswechsel zählt in jedem Jahr dessen volle Monate. Der Zusatzurlaub wird nicht
-      gekürzt.
+### Mindesturlaub und Teilurlaub { #mindesturlaub }
+
+- **Mindesturlaub:** 24 Werktage bei sechs Arbeitstagen, umgerechnet `24 × Arbeitstage ÷ 6` (§ 3 Abs. 1 BUrlG): 20 bei
+  fünf, 16 bei vier. Weniger im Modell zählt nicht.
+- **Minijob nach Plan** ohne feste Minuten: Urlaub „nicht hinterlegt“, auch mit Urlaubstagen.
+- **Zwölftel** gibt es, wenn die Wartezeit von sechs Monaten (§ 4) erst im Jahr nach dem Eintritt endet (Eintritt ab
+  1.7.), wenn du vor oder mit ihrem Ende ausscheidest oder in der ersten Jahreshälfte ausscheidest.
+- **Volle Monate** ab Eintritt: Eintritt 15.8. ergibt vier bis 14.12. Voller Urlaub erst nach sechs Monaten (BAG,
+  17.11.2015, 9 AZR 179/15): Eintritt 1.7. gibt sechs Zwölftel. Ausscheiden im zweiten Halbjahr nach der Wartezeit gibt
+  alles.
+
+??? note "Rundung im Einzelnen"
+
+    - Ab einem halben Tag wird aufgerundet (6,67 → 7, 2,5 → 3).
+    - Kleinere Bruchteile bleiben geschuldet (BAG, 26.01.1989, 8 AZR 730/87), Soll macht daraus einen halben Tag
+      (8,33 → 8,5).
+    - Das gilt nur für Zwölftel beim Teilurlaub und beim anteiligen Zusatzurlaub (§ 208 Abs. 2 SGB IX). Sonst bleibt
+      ein halber Tag (25,5 bleibt 25,5), nur ein Rest unter einem halben Tag wird auf den nächsten halben aufgerundet.
+
+??? note "Modellwechsel, Zusatzurlaub und Elternzeit"
+
+    - **Modellwechsel** (EuGH C-415/12, Brandes): Fünf Tage bis 30.6.2026, drei ab 1.7. ergibt
+      20 × 181 ÷ 365 + 12 × 184 ÷ 365 = 15,97, also 16 Tage.
+    - **Zusatzurlaub:** eine Arbeitswoche (5 bei fünf, 4 bei vier Tagen). Trägst du weniger ein, gilt das Gesetz, mit
+      Hinweis.
+    - **Nur Teil des Jahres schwerbehindert:** ein Zwölftel je vollem Monat, für sich gerundet. Ein nahtlos verlängerter
+      Bescheid zählt mit dem alten als ein Zeitraum (1.2.–15.4. und 16.4.–30.6. sind fünf Monate).
+    - **Wechselnde Tage:** nur Tage mit Schwerbehinderung zählen (zwei bis 30.9.2026, fünf ab 1.10., behindert ab
+      1.10.: 5 × 3 ÷ 12 = 1,25, also 1,5).
+    - **Elternzeit:** um ein Zwölftel je vollem Monat kürzbar, nicht bei Teilzeit beim selben Betrieb. Soll schlägt nur
+      vor. Über den Jahreswechsel zählt jedes Jahr seine Monate; der Zusatzurlaub wird nicht gekürzt.
 
 ## Übertragung und Verfall
 
-Urlaub soll im Kalenderjahr genommen werden; Soll überträgt den Rest bis 31. März des Folgejahres
-(§ 7 Abs. 3 BUrlG), Teilurlaub nach § 5 Abs. 1 Buchst. a auf Verlangen der Person bis 31. Dezember
-des Folgejahres (§ 7 Abs. 3 Satz 4). Genommener Urlaub zählt zuerst gegen den ältesten offenen Urlaub.
+Urlaub soll im Kalenderjahr genommen werden. Den Rest überträgt Soll bis 31. März (§ 7 Abs. 3 BUrlG), Teilurlaub nach
+§ 5 Abs. 1 Buchst. a auf Verlangen bis 31. Dezember des Folgejahres (§ 7 Abs. 3 Satz 4). Genommener Urlaub zählt zuerst
+gegen den ältesten.
 
-- **Vorgriff:** Wer mehr nimmt, als sein Jahr hergibt, dem zählt der Rest gegen den Urlaub des Folgejahres. 22 Tage im
-  Jahr 2026 bei je 20 Tagen ergeben 2026 genommen 20, 2027 genommen 2 und offen 18, und nur diese 18 können verfallen.
-- **Folgejahr unbekannt:** Das Konto zeigt den Rest des Jahres unter null (−2 Tage), bis der Urlaub des Folgejahres
-  feststeht.
-- **Korrektur unter null** (etwa ein Vorgriff aus dem alten Tool): Sie zählt genauso gegen den Urlaub der anderen
-  Jahre. −2 Tage für 2025 bei 20 Tagen 2026 lassen 18 Tage offen, und nur diese nennt ein Hinweis.
-
-Urlaub verfällt nur, wenn der Betrieb die Person **rechtzeitig** auf den offenen Urlaub und den
-Verfall hingewiesen hat (EuGH C-684/16, Max-Planck; BAG, 19.02.2019, 9 AZR 423/16). Soll verlangt
-den Hinweis drei Monate vor dem Verfall:
+Urlaub verfällt **nur nach rechtzeitigem Hinweis** (EuGH C-684/16; BAG, 19.02.2019, 9 AZR 423/16). Soll verlangt ihn drei
+Monate vorher, siehe [Hinweis festhalten](abwesenheiten.md#hinweis-auf-verfall).
 
 | Lage (3 Tage offen aus 2026) | Ergebnis |
 | --- | --- |
-| noch kein Hinweis, bis 31.12.2026 | Hinweis „Hinweis auf Verfall fällig bis 31.12.2026“ |
-| Hinweis am 1.10.2026 | Hinweis „Verfall droht“ bis 31.3.2027, danach verfallen die 3 Tage |
-| Hinweis erst am 15.1.2027 | kein Verfall zum 31.3.2027; der Urlaub verfällt mit Ablauf des 31.3.2028 |
-| kein Hinweis | ab 1.1.2027 Hinweis „Hinweis auf Verfall fehlt“; der Urlaub verfällt nicht und verjährt nicht (BAG, 20.12.2022, 9 AZR 266/20) |
+| kein Hinweis, bis 31.12.2026 | „Hinweis auf Verfall fällig bis 31.12.2026“ |
+| Hinweis am 1.10.2026 | „Verfall droht“ bis 31.3.2027, dann verfallen sie |
+| Hinweis erst am 15.1.2027 | verfällt erst mit dem 31.3.2028 |
+| kein Hinweis | ab 1.1.2027 „Hinweis fehlt“; verfällt nicht, verjährt nicht (BAG, 20.12.2022, 9 AZR 266/20) |
 
-Ein Hinweis nennt allen Urlaub, der an seinem Tag offen ist; er gilt für jedes Jahr ab seinem
-eigenen. Verfallen kann nur, was der letzte Hinweis mit diesem Tag des Verfalls genannt hat und
-noch offen ist:
+??? note "Vorgriff und Sonderfälle beim Hinweis"
 
-- Urlaub, der danach genommen wurde, zählt ab.
-- Kommt danach Urlaub eines Jahres dazu, etwa durch eine Korrektur, bleibt dieser Teil, bis ein neuer Hinweis ihn
-  nennt.
-- Kommt der neue Hinweis nach der Frist, nennt er den 31. März nach seinem eigenen Jahr, nie einen Tag, der schon
-  vorbei ist.
-
-Vor dem Verfall nennt Soll beides getrennt: „Verfall droht“ für jeden Teil, den ein Hinweis nennt, mit seinem eigenen
-Tag (ein später Hinweis hat einen späteren), und „Hinweis auf Verfall fällig“ für den Rest, solange die Frist für den
-Hinweis läuft. Das Datum, bis zu dem der Hinweis fällig ist, zeigt die App bei den Konten.
+    - **Vorgriff:** Nimmst du mehr als das Jahr hergibt, zählt der Rest gegen das Folgejahr. 22 Tage 2026 bei je 20: 2026
+      genommen 20, 2027 genommen 2, offen 18, nur diese können verfallen.
+    - **Folgejahr unbekannt:** Der Rest steht unter null (−2 Tage).
+    - **Korrektur unter null** zählt ebenso gegen andere Jahre (−2 für 2025 bei 20 in 2026: 18 offen).
+    - **Ein Hinweis** nennt allen an dem Tag offenen Urlaub und gilt für jedes Jahr ab seinem. Verfallen kann nur, was
+      der letzte Hinweis mit diesem Verfallstag nannte und noch offen ist.
+    - Danach Genommenes zählt ab. Kommt danach Urlaub dazu (Korrektur), bleibt er bis zum neuen Hinweis.
+    - Kommt ein neuer Hinweis nach der Frist, nennt er den 31. März nach seinem Jahr.
+    - Soll zeigt „Verfall droht“ je genanntem Teil und „Hinweis fällig“ für den Rest getrennt, mit Datum.
 
 ## Salden zum Stichtag
 
-Wer von einem anderen Tool oder von Papier zu Soll wechselt, bringt je Person einen **Stichtag**
-mit, den Ersten eines Monats, und die Salden an diesem Tag (Regel
-[R-34](regeln.md#r-34-salden-zum-stichtag)). Der Inhaber trägt sie unter **Abwesenheiten › Konten ›
-Anpassen** ein (Art „Startsaldo“ und „Resturlaub zum Stichtag“), oder sie kommen aus einem
-[Import](umzug.md#salden-zum-stichtag). Beides gilt gleich und steht in der
-[Audit-Kette](audit-kette.md).
+Beim Umstieg bringst du je Person einen **Stichtag** (Monatserster) und die Salden mit
+([Regel R-34](regeln.md#r-34-salden-zum-stichtag)).
 
-- **Überstunden** zum Stichtag sind der Startsaldo des Überstundenkontos, in ganzen Minuten, auch
-  negativ. Ein Monat davor zählt nicht, auch wenn er erst später abgeschlossen wird.
-- **Resturlaub** zum Stichtag ist aller Urlaub, der an diesem Tag offen ist, der des laufenden
-  Jahres eingeschlossen, in halben Tagen und nie negativ (zu viel gewährter Urlaub wird nicht
-  zurückgefordert, § 5 Abs. 3 BUrlG).
-    - Er ersetzt den Jahresurlaub des Stichtagsjahres; Urlaub vor dem Stichtag zählt nicht mehr, das alte Tool hat ihn
-      schon abgezogen. Die Jahre danach rechnet Soll wie oben.
-- Der Resturlaub gilt ganz als Urlaub des Stichtagsjahres, auch ein Rest aus dem Vorjahr: Er
-  verfällt frühestens mit dem 31. März des Folgejahres und nur nach einem Hinweis in Soll.
-    - Soll weiß nicht, welcher Teil aus dem Vorjahr stammt und ob dafür ein Hinweis kam; die längere Frist ist die für
-      die Person günstigere Lesart. Nichts verfällt still.
+1. Der Inhaber öffnet **Abwesenheiten › Konten › Anpassen**.
+2. Trage **Startsaldo** (Überstunden) und **Resturlaub zum Stichtag** ein, oder [importiere](umzug-salden.md) sie.
 
-| Beispiel (25 Urlaubstage im Jahr) | Ergebnis |
+- **Überstunden:** in Minuten, auch negativ. Monate davor zählen nicht.
+- **Resturlaub:** alles am Stichtag Offene, in halben Tagen, nie negativ (§ 5 Abs. 3 BUrlG). Er ersetzt den Jahresurlaub
+  des Jahres; ein Rest aus dem Vorjahr gilt mit als Urlaub des Stichtagsjahres und verfällt frühestens am 31. März des
+  Folgejahres, nur nach Hinweis in Soll.
+- **Nur einmal** je Person und **nie überschrieben**: Falsches korrigierst du mit Grund.
+- **Nur in offenem Monat:** nicht in oder nach einem abgeschlossenen. Resturlaub geht nicht mehr, sobald ein Hinweis auf
+  Verfall erfasst ist.
+- **Prüfwert:** Der Stichtagsmonat enthält die Salden (Stundenzettel „Startsaldo zum …“). Sie gelten mit Bestätigung und
+  Abschluss als gesichert; ältere Monate ändern sich nicht.
+- **DATEV:** unberührt, ein Startsaldo ist kein Monatslohn.
+
+| Beispiel (25 Urlaubstage) | Ergebnis |
 | --- | --- |
-| Stichtag 1.10.2026, Resturlaub 8,5 Tage, Urlaub am 10.9.2026 schon in Soll | Rest 8,5 Tage |
-| dazu 2 Urlaubstage im November | Rest 6,5 Tage |
-| Stand 1.2.2027 | 33,5 Tage (8,5 aus 2026, 25 aus 2027) |
-| kein Hinweis bis 1.4.2027 | die 8,5 Tage verfallen nicht |
-
-Regeln für beide Salden:
-
-- **Einmal je Person**: ein zweiter Startsaldo wird abgelehnt (`409 vorhanden`); ebenso Resturlaub
-  zum Stichtag neben dem früheren „Resturlaub vor Soll“ (`urlaub_start`, je Jahr, das die API für
-  vorhandene Einträge weiter kennt).
-- **Nie überschrieben**: was falsch ist, korrigiert eine Korrektur mit Grund; der Verlauf bleibt
-  sichtbar.
-- **Nur in einem offenen Monat**: ein Stichtag in einem abgeschlossenen Monat oder nach einem
-  abgeschlossenen Monat der Person wird abgelehnt (`409 widerspruch`).
-    - Ebenso ein Resturlaub zum Stichtag, sobald es einen Hinweis auf Verfall gibt, gleich für welchen Tag (der Hinweis
-      nannte anderen Urlaub).
-- **Im Prüfwert**: der Monat des Stichtags trägt die Salden in seinem Inhalt (Ansicht des Monats,
-  Stundenzettel „Startsaldo zum …“).
-    - Die Person bestätigt sie mit dem Monat, eine Bestätigung vor dem Eintrag gilt nicht mehr, und mit dem Abschluss
-      deckt ihr Prüfwert die Salden. Ältere Monate ohne Saldo behalten Inhalt und Prüfwert.
-- **DATEV** bleibt unberührt: der Export trägt die Stunden eines Monats; ein Startsaldo ist kein
-  Lohn eines Monats, ausgezahlt wird wie bisher über die Auszahlung.
+| Stichtag 1.10.2026, Rest 8,5, Urlaub 10.9. schon erfasst | 8,5 |
+| dazu 2 Tage im November | 6,5 |
+| Stand 1.2.2027 | 33,5 (8,5 aus 2026, 25 aus 2027) |
+| kein Hinweis bis 1.4.2027 | die 8,5 verfallen nicht |
 
 ## Kinderkrankentage
 
-Soll zählt die Arbeitstage mit „Kind krank“ je Kind und Jahr gegen den Anspruch auf Krankengeld
-(§ 45 SGB V, R-28), der als [Jahreswert](jahreswerte.md) hinterlegt ist:
+Soll zählt „Kind krank“ je Kind und Jahr gegen den Anspruch auf Krankengeld (§ 45 SGB V, R-28, ein
+[Jahreswert](jahreswerte.md)):
 
-| Jahr | je Kind (alleinerziehend) | zusammen höchstens (alleinerziehend) |
+| Jahr | je Kind (allein) | zusammen höchstens (allein) |
 | --- | --- | --- |
-| 2026 | 15 Tage (30) | 35 (70) |
-| 2027 | 10 Tage (20) | 25 (50) |
+| 2026 | 15 (30) | 35 (70) |
+| 2027 | 10 (20) | 25 (50) |
 
-Jeder Tag zählt einmal, auch ein halber. Am letzten Tag des Anspruchs kommt der Hinweis „Anspruch erreicht“, danach
-„über dem Anspruch auf Krankengeld“: Der Betrieb muss nicht ablehnen, aber das Krankengeld endet. Vom Kind speichert
-Soll nur eine Kennung. Ein Jahr ohne Jahreswert ist „nicht hinterlegt“.
+Jeder Tag zählt, auch ein halber. Am letzten: „Anspruch erreicht“, danach „über dem Anspruch auf Krankengeld“. Ablehnen
+musst du nicht, aber das Krankengeld endet. Vom Kind wird nur eine Kennung gespeichert; ohne Jahreswert „nicht
+hinterlegt“.

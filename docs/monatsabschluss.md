@@ -7,243 +7,169 @@ description: >-
 
 # Monatsabschluss und Prüfwert
 
-Am Ende jedes Monats bestätigt jede Person ihre Zeiten, danach schließt der Betrieb den Monat ab.
-Ab dann ist der Monat gesperrt, und die Person bekommt ihren **Stundenzettel** mit einem
-**Prüfwert**. An ihm fällt jede spätere Änderung auf, auch eine, die der Betreiber des Servers an
-der Datenbank vorbei macht.
+Am Monatsende bestätigst du deine Zeiten, dann schließt der Inhaber den Monat ab. Danach ist er gesperrt, und du
+bekommst deinen **Stundenzettel** mit einem **Prüfwert**. An ihm fällt jede spätere Änderung auf, auch eine an der
+Datenbank vorbei.
+
+Direkt zu: [Abschließen](#ablauf) · [Alle auf einmal](#alle-personen-auf-einmal) · [Sperre](#danach-ist-der-monat-gesperrt) ·
+[Korrektur](#korrektur-als-gegeneintrag) · [Stundenzettel](#stundenzettel) · [Prüfseite](#prufwert-und-prufseite) ·
+[Aufbewahrung](#aufbewahrung-und-aussonderung)
 
 ![Monatsabschluss eines Monats mit Bestätigung, Abschluss, Soll, Ist, Saldo und den Tagen](assets/screenshots/monat-light-desktop.png#only-light)
 ![Monatsabschluss eines Monats mit Bestätigung, Abschluss, Soll, Ist, Saldo und den Tagen](assets/screenshots/monat-dark-desktop.png#only-dark)
 
-![Die Prüfseite am Handy: ein Prüfwert stimmt mit dem Stand des Betriebs überein](assets/screenshots/pruefen-light-phone.png#only-light)
-![Die Prüfseite am Handy: ein Prüfwert stimmt mit dem Stand des Betriebs überein](assets/screenshots/pruefen-dark-phone.png#only-dark)
+## Monat abschließen { #ablauf }
 
-## Ablauf
+Unter **Zeiten → Monatsabschluss** steht der Vormonat: Soll, Ist, Saldo und die auffälligen Tage.
 
-Unter **Zeiten → Monatsabschluss** steht der Vormonat: oben Soll, Ist und Saldo, darunter die Tage mit
-Arbeit, Feiertag, Abwesenheit, geplanter Schicht, Befund oder Änderung, mit Beginn, Ende, Pause, Dauer,
-Soll, Saldo und Befund mit Norm.
+1. **Du:** Tippe **Monat bestätigen**. Ändert sich danach etwas, gilt die Bestätigung nicht mehr, und du bestätigst neu.
+2. **Inhaber:** Tippe **Monat abschließen**. Hat die Person nicht bestätigt (etwa ausgeschieden), braucht es einen
+   Grund, der auf dem Stundenzettel steht.
 
-- **Soll und Saldo** eines Tages folgen [R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto). Das Soll der übrigen
-  Tage steht nur in der Summe; Gegeneinträge stehen unter der Tabelle.
-- **Feiertag und Gutschrift:** Ein Feiertag hat beim Arbeitszeitmodell Soll 0 und steht mit seinem Namen da. Die
-  Gutschrift eines Urlaubs- oder Kranktags zählt in der Dauer mit und ist als Gutschrift markiert.
-- **„Geändert“:** Tage mit einer Änderung von Hand tragen diese Marke. Wer was wann und warum geändert hat, steht am
-  Tag unter **Zeiten**, den ein Klick auf den Tag öffnet.
+- **Erst wenn er vorbei ist** und keine Schicht offen ist. Ein vergessenes Gehen trägst du zuerst nach. Soll stempelt
+  nie selbst aus. Ein Gehen ohne Kommen hält nicht auf, steht aber als Befund (R-01) da.
+- **9 Stunden warten:** nach der letzten Stempelung, weil die Schicht noch weiterlaufen kann. Die Seite nennt Datum und
+  Uhrzeit („Abschließen geht ab …“).
+- **Später ankommende** Stempelungen ohne Netz aus dieser Zeit lehnt Soll ab; sie werden ein Gegeneintrag.
+- **Tabelle:** Feiertag (Soll 0, mit Namen), Gutschrift markiert, „Geändert“ bei Änderungen von Hand. Ein Klick auf den
+  Tag zeigt wer was warum. Soll und Saldo folgen [R-33](regeln.md#r-33-soll-ist-und-uberstundenkonto); übrige Tage stehen
+  nur in der Summe, Gegeneinträge darunter.
 
-Der Standort und der Beginn der Beschäftigung gehören nicht zum abgeschlossenen Inhalt. Ändern sie sich
-nach dem Abschluss so, dass die Tage nicht mehr zu den Summen passen, zeigen Tabelle, Stundenzettel
-und der Tag unter **Zeiten** die Minuten, die der Abschluss festgehalten hat, ohne Feiertag und
-Gutschrift. Tage, die beim Abschluss „nicht hinterlegt“ waren, bleiben es.
+??? note "Standort oder Beschäftigungsbeginn später geändert?"
 
-1. **Die Person bestätigt** ihren Monat mit **Monat bestätigen**. Ändert sich danach noch etwas an
-   ihren Aufzeichnungen, gilt die Bestätigung nicht mehr („Bestätigung gilt nicht mehr: seitdem
-   geändert“), und sie bestätigt den neuen Stand.
-2. **Der Inhaber schließt ab** mit **Monat abschließen**. Hat die Person den Stand nicht bestätigt,
-   etwa weil sie ausgeschieden ist, geht das nur mit einem Grund; er steht auf dem Stundenzettel.
-
-Abgeschlossen wird nur ein Monat, der vorbei ist, und nur, wenn keine Schicht mehr offen ist: Fehlt
-ein Gehen, wird es zuerst nachgetragen. Soll stempelt nie selbst aus. Ein Gehen ohne Kommen öffnet
-keine Schicht und hält den Abschluss nicht auf; es steht als Befund (R-01) auf dem Stundenzettel.
-
-Abgeschlossen wird außerdem erst **9 Stunden nach der letzten Stempelung** des Monats. So lange kann
-die letzte Schicht noch weiterlaufen: Ein Kommen am Ersten, keine 9 Stunden nach einem Gehen spät am
-letzten Tag, gehört noch zu dieser Schicht. Wäre der Monat schon gesperrt, lehnte Soll dieses Kommen
-ab, und die Arbeitszeit bliebe unaufgezeichnet.
-
-Bis dahin steht unter dem Stand „Abschließen geht ab …“ mit Datum und Uhrzeit. Eine Stempelung ohne Netz aus diesen
-9 Stunden, die erst nach dem Abschluss ankommt, lehnt der Server ab; sie wird als Gegeneintrag erfasst.
+    Beide gehören nicht zum abgeschlossenen Inhalt. Passen die Tage dann nicht mehr zu den Summen, zeigen Tabelle,
+    Stundenzettel und **Zeiten** die Minuten vom Abschluss, ohne Feiertag und Gutschrift. „Nicht hinterlegt“ bleibt.
 
 ## Alle Personen auf einmal
 
-Inhaber und Planer öffnen unter **Zeiten → Monatsabschluss** mit **Alle Personen** die Liste des Monats. Ein Klick
-auf den Namen öffnet den Monat der Person.
+1. Inhaber und Planer öffnen **Zeiten → Monatsabschluss → Alle Personen**.
+2. Der Inhaber wählt mehrere Monate aus und schließt sie zusammen ab. Jeder wird einzeln geprüft, bekommt seinen
+   Prüfwert und Stundenzettel.
 
-- **Je Person:** ob sie bestätigt hat, ob abgeschlossen ist, offene Schichten, die Zahl der Verstöße und Hinweise und
-  der Saldo.
-- **Wer in der Liste steht:** alle, die bis zum Ende des Monats im Betrieb waren und stempeln, und wer im Monat
-  gestempelt hat, Urlaub hatte oder krank war, auch wenn inzwischen [ausgeschieden](anmeldung.md#austritt).
-
-Der Inhaber wählt mehrere Monate aus und schließt sie zusammen ab. Das tut je Person dasselbe wie
-**Monat abschließen**: Jeder Monat wird für sich geprüft, bekommt seinen eigenen Prüfwert, und der
-Stundenzettel geht per Mail raus.
-
-Wird einer abgelehnt, bleiben die anderen abgeschlossen, und die Seite nennt die Person und den Grund. **Anhalten**
-beendet den Lauf nach dem Monat, der gerade abgeschlossen wird; auch wer die Seite verlässt, lässt die übrigen
-Monate offen.
-
-- **Auswählen lässt sich nur, was unauffällig ist**: von der Person gültig bestätigt, ohne offene Schicht,
-  ohne Befund und mit hinterlegtem Soll. Alle anderen Monate öffnet der Inhaber einzeln.
-- **Neue Befunde:** Bekommt ein Monat einen Befund, nachdem die Liste geladen wurde, lehnt der Server ihn im
-  Sammelabschluss ab.
-- **Nichts ist vorausgewählt**, auch kein unauffälliger Monat: Ein Abschluss lässt sich nicht zurücknehmen.
-- **Einen gemeinsamen Grund gibt es nicht.** Ohne Bestätigung wird ein Monat nur einzeln abgeschlossen.
-- **Das Lohnbüro bekommt die Liste nicht**, obwohl es den Monat jeder Person einzeln lesen darf: Es braucht
-  sie nicht, um Lohn abzurechnen, und eine Gegenüberstellung aller Personen soll so wenige wie möglich
-  erreichen.
-- **Keine Rangfolge:** Die Liste ist nach Namen sortiert und lässt sich nicht nach Saldo oder Befunden ordnen; sie
-  zeigt keine Zahl, die nicht im Monat der Person steht (§ 87 Abs. 1 Nr. 6 BetrVG).
-- **Krankheit:** Wer sie nicht sehen darf, sieht auch keinen Hinweis, der sie verriete.
+- **Je Person:** bestätigt, abgeschlossen, offene Schichten, Verstöße und Hinweise, Saldo. Ein Klick öffnet den Monat.
+- **Wer steht da:** alle bis Monatsende im Betrieb, die stempeln, und wer gestempelt, Urlaub oder Krankheit hatte (auch
+  [ausgeschieden](anmeldung.md#austritt)).
+- **Nur Unauffälliges wählbar:** bestätigt, ohne offene Schicht und Befund, mit Soll. Der Rest einzeln. Nichts ist
+  vorausgewählt: Ein Abschluss lässt sich **nicht zurücknehmen**.
+- **Abgelehnt?** Die anderen bleiben abgeschlossen, die Seite nennt Person und Grund. Auch ein neuer Befund führt zur
+  Ablehnung. **Anhalten** stoppt nach dem laufenden Monat.
+- **Kein gemeinsamer Grund**, keine Rangfolge (nach Namen sortiert, § 87 Abs. 1 Nr. 6 BetrVG), kein Krankheitshinweis
+  für Unbefugte. Das Lohnbüro bekommt die Liste nicht.
 
 ## Danach ist der Monat gesperrt
 
-Der Server lehnt jede Schreiboperation ab, die den abgeschlossenen Monat der Person ändern würde:
+Niemand kann mehr stempeln, nachtragen, ändern oder entfernen, was den Monat der Person verändern würde. Das gilt auch
+für Arbeitszeitmodell, Sollquelle, [Abwesenheiten](abwesenheiten.md#abgeschlossener-monat) und Plan-Schichten.
 
-- Stempeln, Nachtragen, Ändern und Entfernen einer Stempelung mit einem Zeitpunkt im Monat, auch das
-  Verschieben einer Stempelung aus einem offenen Monat hinein.
-    - Ausgenommen ist das Gehen am Ersten, das zur Nachtschicht des noch offenen letzten Tags davor gehört: Es zählt
-      zu diesem Tag, nicht zum abgeschlossenen Monat, und bleibt änderbar,
-- am Ersten des Folgemonats jede Änderung, die eine Nachtschicht des letzten Tags ändern würde: Eine
-  Schicht gehört zu dem Tag, an dem sie beginnt.
-    - Ein Kommen am Ersten, das mehr als 9 Stunden nach dem Gehen eine neue Schicht beginnt, bleibt erlaubt,
-- am letzten Tag des Vormonats, auch wenn er noch offen ist, jede Änderung, die eine Stempelung des
-  abgeschlossenen Monats in eine Schicht dieses Tags zöge oder aus ihr löste:
-    - etwa eine Schicht am Abend, der sich die erste Schicht des Monats weniger als 9 Stunden später anschlösse,
-    - oder das Entfernen des Kommens einer Nachtschicht, deren Gehen im Monat liegt,
-- früher im Vormonat jede Änderung, die über eine Kette von Schichten mit weniger als 9 Stunden
-  Abstand die Schichten des Monats anders schnitte (eine Schicht reicht höchstens 24 Stunden über
-  ihren Beginn hinaus, gezählt ab dem Beginn der Kette),
-- eine Zuordnung eines Arbeitszeitmodells, die das Soll eines Tags im Monat ändern würde,
-- eine Änderung der Sollquelle ([Soll aus dem Plan](dienstplan.md#soll-aus-dem-plan)) für einen Tag
-  in oder vor dem letzten abgeschlossenen Monat (`409 monat_gesperrt`),
-- in einem mit Soll aus dem Plan abgeschlossenen Monat das Ändern oder Entfernen veröffentlichter Schichten und das
-  Veröffentlichen von Entwürfen (`409 monat_abgeschlossen`),
-- eine [Abwesenheit](abwesenheiten.md#abgeschlossener-monat), die einen Tag im Monat ändern würde:
-  ein Antrag, eine Freigabe, ein Storno, eine Bescheinigung für Krankheit im Urlaub oder ein neues
-  Ende einer Krankheit.
+??? note "Welche Änderungen rund um den Monatswechsel gesperrt sind"
 
-Erlaubt bleibt jede Änderung, die an den Stempelungen des Monats je Arbeitstag nichts ändert.
-Abschluss, Prüfseite und Sperre lesen einen Monat dafür aus denselben Stempelungen: von sechs
-Monaten und zwei Tagen vor ihm bis zwei Tage nach ihm.
+    - Verschieben aus einem offenen Monat hinein.
+    - Am Ersten jede Änderung an einer Nachtschicht des letzten Tags. Erlaubt bleibt das Gehen am Ersten, das zur
+      Nachtschicht eines noch offenen letzten Tags davor gehört, und ein Kommen über 9 Stunden nach dem Gehen.
+    - Am letzten Tag des Vormonats, auch wenn er offen ist, alles, was eine Stempelung in eine Schicht dieses Tags zöge
+      oder aus ihr löste (etwa eine Abendschicht weniger als 9 Stunden davor, oder das Kommen einer Nachtschicht
+      entfernen, deren Gehen im Monat liegt).
+    - Weiter zurück alles, was eine Kette von Schichten mit weniger als 9 Stunden Abstand anders schnitte (eine Schicht
+      reicht höchstens 24 Stunden über ihren Beginn hinaus, ab Beginn der Kette).
 
-### Korrektur als Gegeneintrag
+    Was die Stempelungen je Arbeitstag nicht ändert, bleibt erlaubt. Soll liest dafür sechs Monate und zwei Tage davor
+    bis zwei Tage danach.
 
-Fällt nach dem Abschluss ein Fehler auf, tragen Inhaber oder Planer einen **Gegeneintrag** ein: den
-Tag, die Minuten (mit Minus zieht er ab) und einen Grund. Der abgeschlossene Monat und sein
-Prüfwert bleiben, wie sie sind.
+### Fehler nach dem Abschluss: Gegeneintrag { #korrektur-als-gegeneintrag }
 
-Der Gegeneintrag zählt im laufenden Monat: Seine Minuten gehen in Ist und Saldo dieses Monats ein. Er steht auf
-dessen Stundenzettel und auf der Prüfseite des abgeschlossenen Monats als Korrektur, nicht als Abweichung.
+1. Inhaber oder Planer tragen einen **Gegeneintrag** ein: Tag, Minuten (mit Minus zieht er ab) und Grund.
+2. Er zählt im laufenden Monat. Der alte Monat und sein Prüfwert bleiben.
+
+Er steht auf dem Stundenzettel des laufenden Monats und auf der Prüfseite des alten als Korrektur.
 
 ## Stundenzettel
 
-Der Stundenzettel ist ein PDF (A4, Deutsch). Jede Person lädt ihn jederzeit unter **Stundenzettel (PDF)** herunter;
-vor dem Abschluss ist er als Entwurf gekennzeichnet und trägt noch keinen Prüfwert. Darauf stehen:
+Ein PDF (A4, Deutsch), jederzeit unter **Stundenzettel (PDF)**. Vor dem Abschluss ist er ein Entwurf ohne Prüfwert.
 
-- die Tage mit ihren genehmigten Abwesenheiten (Urlaub, krank, halber Tag);
-- Soll, Ist und Saldo je Tag wie in der Tabelle (Feiertag nach R-33 mit Namen, Gutschrift in der Dauer und als
-  Hinweis);
-- die Befunde mit Norm und die Gegeneinträge;
-- im Monat eines Stichtags der Startsaldo von Überstunden und Resturlaub
-  ([Salden zum Stichtag](konten.md#salden-zum-stichtag), vom Prüfwert gedeckt);
-- wer bestätigt und wer abgeschlossen hat, und der Prüfwert.
+Darauf: Tage mit Abwesenheiten, Soll, Ist, Saldo je Tag, Befunde mit Norm, Gegeneinträge, Startsalden im Stichtagsmonat
+([Salden zum Stichtag](konten.md#salden-zum-stichtag)), wer bestätigt und abgeschlossen hat, und der Prüfwert.
 
-Soll rechnet die Tageszeilen bei jedem Herunterladen neu, auch für abgeschlossene Monate. Ein erneut
-heruntergeladener Zettel kann deshalb anders aussehen als der damals verschickte; der gespeicherte
-Inhalt des Abschlusses und der Prüfwert bleiben unverändert.
-
-Beim Abschluss schickt Soll den Stundenzettel per Mail an die Person, wenn die Instanz [Mail
-eingerichtet](installation.md#einstellungen) hat und die Person eine E-Mail-Adresse hat (wer per Link ohne E-Mail eingeladen
-wurde, hat keine). Die App sagt dem Inhaber, ob die Mail rausging.
-
-Soll und Ist sind „nicht hinterlegt“, wenn an einem Tag der Beschäftigung weder ein
-Arbeitszeitmodell noch [Soll aus dem Plan](dienstplan.md#soll-aus-dem-plan) gilt oder der Betrieb
-weder Standort noch Bundesland hat; eine Summe mit Lücke wäre geschätzt.
-
-Den Monat abschließen kann der Betrieb trotzdem, denn die Aufzeichnung der Zeiten verlangt das Gesetz (§ 16 Abs. 2
-ArbZG, § 17 MiLoG) unabhängig vom Soll.
+- **Per Mail:** beim Abschluss, wenn [Mail eingerichtet](installation.md#einstellungen) ist und die Person eine Adresse
+  hat. Dem Inhaber sagt die App, ob sie rausging.
+- **Neu berechnet:** Ein später geladener Zettel kann anders aussehen; der gespeicherte Inhalt und der Prüfwert bleiben.
+- **Nicht hinterlegt:** Soll und Ist, wenn an einem Tag Modell oder Plan fehlt, oder Standort und Bundesland. Abschließen
+  geht trotzdem, denn Zeiten aufzuzeichnen ist Pflicht (§ 16 Abs. 2 ArbZG, § 17 MiLoG).
 
 ## Prüfwert und Prüfseite
 
-Der Prüfwert sieht so aus: `Nr. 1234 · 3f98…` (Nummer und 64 Zeichen). Er ist das Kettenglied, mit
-dem der Abschluss in der [Audit-Kette](audit-kette.md) steht, und jede Person hat für jeden Monat
-ihren eigenen.
+Ein Prüfwert sieht so aus: `Nr. 1234 · 3f98…`. Jede Person hat für jeden Monat einen eigenen.
 
-Auf der **Prüfseite** (`/pruefen`, der Link steht auf dem Stundenzettel) gibt man den Prüfwert ein.
-Sie braucht keine Anmeldung: Auch wer ausgeschieden ist, oder eine Prüferin von Zoll oder
-Arbeitsschutz, prüft einen Stundenzettel. Die Antwort ist
+1. Öffne die **Prüfseite** (`/pruefen`, Link auf dem Stundenzettel). Keine Anmeldung nötig, also auch für Ausgeschiedene
+   oder Zoll.
+2. Gib den Prüfwert ein.
 
-- **Übereinstimmend**: der Monat ist so, wie er abgeschlossen wurde, oder
-- **Abweichung**, mit dem Grund:
-    - die Tage, deren Stempelungen, Soll oder Abwesenheiten seit dem Abschluss anders sind,
-    - die Audit-Kette bis zu diesem Prüfwert ist nicht mehr dieselbe (etwa neu berechnet),
-    - der Abschluss selbst wurde geändert.
+![Die Prüfseite am Handy: ein Prüfwert stimmt mit dem Stand des Betriebs überein](assets/screenshots/pruefen-light-phone.png#only-light)
+![Die Prüfseite am Handy: ein Prüfwert stimmt mit dem Stand des Betriebs überein](assets/screenshots/pruefen-dark-phone.png#only-dark)
 
-Monat, Name und geänderte Tage zeigt die Prüfseite nur zu einem Prüfwert, dessen Kettenglied noch
-stimmt: Wer ihn hat, hat den Stundenzettel bekommen.
+- **Übereinstimmend:** Der Monat ist wie beim Abschluss.
+- **Abweichung:** mit Grund (geänderte Tage, die [Audit-Kette](audit-kette.md) bis zum Prüfwert, oder der Abschluss
+  selbst).
+- **Echt, Inhalt nach Ablauf der Frist entfernt:** Monat, Abschluss, Aussonderung und Frist, ohne Namen. Sonst, etwa
+  wenn zu früh entfernt, ist es eine Abweichung.
 
-Nach Ablauf der Aufbewahrungsfrist (unten) antwortet die Prüfseite **Echt, Inhalt nach Ablauf der
-Frist entfernt**, mit Monat, Tag des Abschlusses, Tag der Aussonderung und Frist, aber ohne Namen.
-Das gilt nur, wenn die Aussonderung selbst in der Kette steht, nicht in der Zukunft datiert ist, zum
-Abschluss passt und nicht vor Ablauf der Frist kam; sonst bleibt es eine Abweichung.
+Monat, Name und geänderte Tage erscheinen nur bei einem Prüfwert, dessen Kettenglied noch stimmt.
 
 ## Aufbewahrung und Aussonderung
 
-Jeder abgeschlossene Monat einer Person wird aufbewahrt, solange das Gesetz es verlangt, und danach
-entfernt (Art. 5 Abs. 1 lit. e und Art. 17 DSGVO):
+Soll bewahrt jeden abgeschlossenen Monat so lange auf, wie das Gesetz verlangt, und **entfernt ihn dann**
+(Art. 5 Abs. 1 lit. e, Art. 17 DSGVO):
 
-| Monat | Frist | Grund |
+| Monat | Frist | Warum |
 | --- | --- | --- |
-| an einem Tag (auch einem, den ein im Monat gebuchter Gegeneintrag korrigiert) Stundenlohn, Minijob, ein Zuschlag oder kein Arbeitszeitmodell | 8 Jahre | das Lohnbüro bucht aus ihm Stunden oder Beträge; er ist Buchungsbeleg (§ 147 Abs. 1 Nr. 4, Abs. 3 Satz 1 AO, § 257 Abs. 4 HGB) |
-| sonst (fester Monatslohn ohne Zuschläge) | 2 Jahre | Aufzeichnung der Arbeitszeit (§ 16 Abs. 2 ArbZG, § 17 Abs. 1 MiLoG) |
+| mit Stundenlohn, Minijob, Zuschlag oder ohne Arbeitszeitmodell (an einem Tag, auch durch Gegeneintrag) | 8 Jahre | Buchungsbeleg (§ 147 Abs. 1 Nr. 4, Abs. 3 Satz 1 AO, § 257 Abs. 4 HGB) |
+| sonst (fester Monatslohn) | 2 Jahre | Arbeitszeit (§ 16 Abs. 2 ArbZG, § 17 Abs. 1 MiLoG) |
 
-Die Frist beginnt mit dem Ende des Kalenderjahres, in dem der Monat abgeschlossen wurde: Oktober 2026,
-abgeschlossen im November 2026, ohne Lohnbezug, wird am 1. Januar 2029 entfernt. Ein Monat, der nie
-abgeschlossen wurde, wird nicht entfernt.
+Die Frist beginnt am Ende des Jahres, in dem abgeschlossen wurde: Oktober 2026, im November abgeschlossen, ohne
+Lohnbezug, wird am 1. Januar 2029 entfernt. Nie abgeschlossene Monate bleiben.
 
-Der Server prüft das beim Start und dann alle sechs Stunden. Er entfernt einen Monat nach dem anderen
-und beantwortet dazwischen Anfragen, denn am 1. Januar werden alle Monate eines Jahres zugleich fällig. Entfernt
-werden:
+!!! warning "Vor einer Außenprüfung sichern"
 
-- die Stempelungen des Monats (jede Fassung einer korrigierten Stempelung mit; eine entfernte Stempelung mit dem
-  Monat der Schicht, zu der sie gehörte);
-- die in ihm gebuchten Gegeneinträge, die Bestätigungen und der Abschluss;
-- die Abwesenheiten, die ganz in entfernten Monaten liegen (auch abgelehnte und zurückgezogene Anträge; eine, die in
-  einen noch aufbewahrten Monat reicht, bleibt bis zu dessen Ende);
-- mit ihnen der gespeicherte Inhalt ihrer Einträge in der [Audit-Kette](audit-kette.md).
+    Soll weiß nicht, ob für ein Jahr noch eine Steuerfestsetzung offen ist, dann läuft die Frist nicht ab (§ 147 Abs. 3
+    AO). Wer eine Prüfung hat, legt vorher eine [Sicherung](installation.md#sicherung) an.
 
-Die Einträge selbst bleiben, denn sie enthalten nur den Hash des Inhalts: Die Kette prüft danach fehlerfrei, und
-jeder Prüfwert passt weiter zu seinem Eintrag. Die Aussonderung steht selbst in der Kette, als eigener Eintrag je
-entfernter Zeile und als Zeile, die festhält, welcher Monat welcher Person mit welcher Frist entfernt wurde, ohne
-seinen Inhalt.
+??? note "Was genau entfernt wird"
 
-Der Monat bleibt danach gesperrt: Niemand kann in ihm nachtragen, bestätigen oder abschließen. Die
-Monatsansicht zeigt nur noch, dass und wann sein Inhalt entfernt wurde; einen Stundenzettel gibt es
-nicht mehr. Würde das Entfernen die Aufzeichnungen eines anderen, noch aufbewahrten Monats ändern
-(etwa eine Nachtschicht über den Jahreswechsel), wartet der Monat, bis auch dieser entfernt wird.
-
-Soll weiß nicht, ob für ein Jahr noch eine Steuerfestsetzung offen ist; dann läuft die Frist nicht ab
-(§ 147 Abs. 3 AO). Wer eine Außenprüfung hat, legt vorher eine [Sicherung](installation.md#sicherung) an.
+    - Stempelungen (alle Fassungen), Gegeneinträge, Bestätigungen und der Abschluss.
+    - Abwesenheiten, die ganz in entfernten Monaten liegen (auch abgelehnte und zurückgezogene).
+    - Der gespeicherte Inhalt in der [Audit-Kette](audit-kette.md). Die Einträge bleiben (nur Hash), Kette und Prüfwerte
+      stimmen weiter; die Entfernung steht selbst darin.
+    - Der Monat bleibt gesperrt, einen Stundenzettel gibt es nicht mehr.
+    - Würde das einen noch aufbewahrten Monat ändern (Nachtschicht über Silvester), wartet der Monat.
+    - Der Server prüft beim Start und alle sechs Stunden.
 
 ## Verfahrensdokumentation
 
-Für die [Verfahrensdokumentation](verfahrensdokumentation.md) nach den GoBD (BMF-Schreiben vom
-28.11.2019, Rz. 107 ff. und 151 ff.), die Soll aus dem Stand des Betriebs erzeugt, beschreibt dieser
-Abschnitt, wie der Monatsabschluss Unveränderbarkeit herstellt. Der Text
-zum Prüfwert folgt dem Baustein `pruefwert` aus `packages/gobd-kern/src/verfahrensdoku/kern.ts` in
-[Speicherstadt/bausteine](https://github.com/Speicherstadt/bausteine/tree/main/packages/gobd-kern), erweitert um den Bezug auf den Monat.
+Für die [Verfahrensdokumentation](verfahrensdokumentation.md) nach GoBD (BMF-Schreiben vom 28.11.2019, Rz. 107 ff. und
+151 ff.) beschreibt Soll, wie der Abschluss Unveränderbarkeit herstellt.
 
-**Prüfwert.** Der Prüfwert ist Nummer und Hash des Eintrags im Protokoll, mit dem der Monat einer
-Person abgeschlossen wurde. Außerhalb des Servers aufbewahrt, auf dem Stundenzettel der Person,
-zeigt er später, ob das Protokoll bis zu diesem Eintrag nachträglich verändert wurde.
+??? note "Wortlaut: Prüfwert, Inhalt, Prüfung und Korrektur"
 
-**Inhalt des Abschlusses.** Der Eintrag schreibt eine Zeile mit dem Inhalt des Monats als
-kanonischem JSON (Stempelungen je Arbeitstag, Minuten des Arbeitszeitmodells und bei Soll aus dem
-Plan `planMinuten` je Tag, Soll und Ist, Befunde mit Norm, Gegeneinträge) und dessen SHA-256.
+    Der Text folgt dem Baustein `pruefwert` aus `packages/gobd-kern/src/verfahrensdoku/kern.ts` in
+    [Speicherstadt/bausteine](https://github.com/Speicherstadt/bausteine/tree/main/packages/gobd-kern), erweitert um den
+    Bezug auf den Monat.
 
-Der
-Hash der Zeile steht im Eintrag, der Hash des Eintrags im Prüfwert; damit deckt der Prüfwert genau
-diesen Monat dieser Person.
+    **Prüfwert.** Der Prüfwert ist Nummer und Hash des Eintrags im Protokoll, mit dem der Monat einer Person
+    abgeschlossen wurde. Außerhalb des Servers aufbewahrt, auf dem Stundenzettel der Person, zeigt er später, ob das
+    Protokoll bis zu diesem Eintrag nachträglich verändert wurde.
 
-**Prüfung.** Die Prüfseite rechnet die Kette bis zum Eintrag nach, vergleicht die Zeile des
-Abschlusses mit dem Hash im Eintrag und die Aufzeichnungen des Monats, wie sie die Datenbank heute
-hält, mit denen im Abschluss.
+    **Inhalt des Abschlusses.** Der Eintrag schreibt eine Zeile mit dem Inhalt des Monats als kanonischem JSON
+    (Stempelungen je Arbeitstag, Minuten des Arbeitszeitmodells und bei Soll aus dem Plan `planMinuten` je Tag, Soll und
+    Ist, Befunde mit Norm, Gegeneinträge) und dessen SHA-256.
 
-Eine Änderung an der Datenbank vorbei verhindert das nicht; es macht
-sie sichtbar (Rz. 60). Gegen den, der den Server betreibt, schützt der Prüfwert in der Hand der
-Beschäftigten, den er nicht mehr ändern kann.
+    Der Hash der Zeile steht im Eintrag, der Hash des Eintrags im Prüfwert; damit deckt der Prüfwert genau diesen Monat
+    dieser Person.
 
-**Sperre und Korrektur.** Nach dem Abschluss lehnt der Server jede Schreiboperation ab, die den
-Monat ändern würde; eine Korrektur ist ein Gegeneintrag mit Grund in einer eigenen Tabelle, der
-ebenfalls im Protokoll steht (Rz. 58 f.: Änderungen bleiben nachvollziehbar, der ursprüngliche
-Inhalt bleibt erhalten).
+    **Prüfung.** Die Prüfseite rechnet die Kette bis zum Eintrag nach, vergleicht die Zeile des Abschlusses mit dem Hash
+    im Eintrag und die Aufzeichnungen des Monats, wie sie die Datenbank heute hält, mit denen im Abschluss.
+
+    Eine Änderung an der Datenbank vorbei verhindert das nicht; es macht sie sichtbar (Rz. 60). Gegen den, der den
+    Server betreibt, schützt der Prüfwert in der Hand der Beschäftigten, den er nicht mehr ändern kann.
+
+    **Sperre und Korrektur.** Nach dem Abschluss lehnt der Server jede Schreiboperation ab, die den Monat ändern würde;
+    eine Korrektur ist ein Gegeneintrag mit Grund in einer eigenen Tabelle, der ebenfalls im Protokoll steht (Rz. 58 f.:
+    Änderungen bleiben nachvollziehbar, der ursprüngliche Inhalt bleibt erhalten).

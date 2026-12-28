@@ -145,7 +145,9 @@ Schnittstellen und Hinweise zum Code stehen nicht auf der Website, sondern im Re
 [Terminal](https://github.com/Speicherstadt/soll/blob/main/docs/internals/terminal.md) ·
 [Erinnerungen](https://github.com/Speicherstadt/soll/blob/main/docs/internals/erinnerungen.md) ·
 [Umzug](https://github.com/Speicherstadt/soll/blob/main/docs/internals/umzug.md) ·
-[Daten laden](https://github.com/Speicherstadt/soll/blob/main/docs/internals/daten-laden.md)
+[Daten laden](https://github.com/Speicherstadt/soll/blob/main/docs/internals/daten-laden.md) ·
+[DATEV](https://github.com/Speicherstadt/soll/blob/main/docs/internals/datev.md) ·
+[Anmeldung](https://github.com/Speicherstadt/soll/blob/main/docs/internals/anmeldung.md)
 
 ## Releases
 

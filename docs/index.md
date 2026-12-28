@@ -1,8 +1,8 @@
 ---
-title: Zeiterfassung und Dienstplan, selbst gehostet
+title: "Zeiterfassung und Dienstplan, selbst gehostet"
 description: >-
-  Soll erfasst Arbeitszeit auf deinem Server: Stempeln im Browser, am Handy und am Tablet, Prüfung nach
-  Arbeitszeitgesetz, Dienstplan, Monatsabschluss mit Prüfwert und DATEV-Export. Ein Rundgang in Bildern.
+  Zeiterfassung auf deinem eigenen Server: stempeln im Browser und am Tablet, Prüfung nach Arbeitszeitgesetz,
+  Dienstplan und DATEV-Export.
 hide:
   - navigation
   - toc
@@ -21,7 +21,7 @@ hide:
 Urlaub und Krankmeldung, Monatsabschluss mit Prüfwert und Lohndaten für DATEV. Auf deinem eigenen Server, ohne Kosten
 pro Kopf.</p>
 
-<a href="https://soll.work/demo/" class="md-button md-button--primary">Demo ausprobieren</a> [Rundgang starten](#rundgang){ .md-button } [Installieren](installation.md){ .md-button } [Alle Funktionen im Detail](ueberblick.md){ .md-button }
+<a href="https://soll.work/demo/" class="md-button md-button--primary">Demo ausprobieren</a> [Dokumentation](ueberblick.md){ .md-button } [Installieren](installation.md){ .md-button }
 
 <p class="showcase-hinweis">Als fertiges Image für amd64 und arm64. Was neu ist, steht beim
 <a href="https://github.com/Speicherstadt/soll/releases/latest">neuesten Release</a>.</p>
@@ -116,7 +116,7 @@ Kunden, Aufträge, Tätigkeiten und Stundensätze legt der Betrieb unter Projekt
 unter Heute. Ein Auftrag kann ein Budget in Stunden oder Euro haben: Ab der Schwelle zeigt Soll eine Warnung, ab
 100 % heißt es aufgebraucht. Für den Kunden gibt es den Stundennachweis als PDF mit Unterschrift.
 
-[Projektzeit](projektzeit.md) · [Budgets](projektzeit.md#budgets) · [Stundennachweis](projektzeit.md#stundennachweis)
+[Projektzeit](projektzeit.md) · [Budgets](projektzeit.md#budgets) · [Stundennachweis](auswertung.md#stundennachweis)
 </div>
 <div class="showcase-shot" markdown>
 ![„Projekte“ am Desktop: drei Aufträge, drei Kunden und sechs Tätigkeiten als Kacheln, darunter die Liste der Aufträge mit Budget, „Warnung ab 80 %“ und zwei als „aufgebraucht“ markierten Budgets](assets/screenshots/projekte-light-desktop.png#only-light){ width="2560" height="1600" loading="lazy" }
@@ -265,6 +265,6 @@ curl -fsSL -o soll.env https://raw.githubusercontent.com/Speicherstadt/soll/main
 
 <p class="showcase-claim">Open Source unter AGPL-3.0, ohne Kosten pro Kopf. Du brauchst nur einen Server.</p>
 
-[Installieren](installation.md){ .md-button .md-button--primary } [Alle Funktionen](ueberblick.md){ .md-button } [Quellcode auf GitHub](https://github.com/Speicherstadt/soll){ .md-button }
+[Installieren](installation.md){ .md-button .md-button--primary } [Dokumentation](ueberblick.md){ .md-button } [Quellcode auf GitHub](https://github.com/Speicherstadt/soll){ .md-button }
 
 </div>

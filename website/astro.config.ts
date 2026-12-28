@@ -7,6 +7,7 @@ import { version } from "../package.json";
 import { footer } from "./src/footer.ts";
 import { nav } from "./src/nav.ts";
 import { DESCRIPTION, LANGUAGES, REPO, SITE } from "./src/site.ts";
+import { symbols } from "./src/symbols.ts";
 
 export default defineConfig(
   docsConfig({
@@ -21,6 +22,7 @@ export default defineConfig(
     repo: REPO,
     nav,
     footer,
+    symbols,
     // CNAME keeps the custom domain on GitHub Pages
     files: ["CNAME", "assets/**"],
     pictures: "assets/screenshots/*.png",

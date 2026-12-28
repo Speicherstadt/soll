@@ -5,7 +5,10 @@ import { alsKunde, type KontaktFehler } from "./kontakte.ts";
 import { type DarfNoch, HABEN, type HabenDeps } from "./uebergabe.ts";
 import { anschlussVon, zugangZeile } from "./zugang.ts";
 
-export type AbgleichErgebnis = { ok: true } | KontaktFehler | { ok: false; grund: "abgleich_aus" };
+export type AbgleichErgebnis =
+  | { ok: true; neu: number }
+  | KontaktFehler
+  | { ok: false; grund: "abgleich_aus" };
 
 /** Keeps why the sync did not run, once per reason: a Haben down for weeks does not fill the chain */
 const fehlerMerken = (deps: HabenDeps, kontext: Kontext, fehler: string) => {
@@ -43,8 +46,8 @@ export const abgleichen = async (
     fehlerMerken(deps, kontext, antwort.fehler);
     return { ok: false, grund: "haben", fehler: antwort.fehler, meldung: antwort.meldung };
   }
-  schreiben(deps.schreibDb, kontext, (s) => {
-    kundenSpiegeln(
+  const neu = schreiben(deps.schreibDb, kontext, (s) => {
+    const angelegt = kundenSpiegeln(
       deps.db,
       s,
       kontext,
@@ -60,8 +63,9 @@ export const abgleichen = async (
       { betriebId: kontext.betriebId },
       { abgeglichenAm: kontext.jetzt, abgleichFehler: null },
     );
+    return angelegt;
   });
-  return { ok: true };
+  return { ok: true, neu };
 };
 
 /** The owner's switch; false without an access */

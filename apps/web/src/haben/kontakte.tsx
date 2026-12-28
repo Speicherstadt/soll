@@ -79,8 +79,12 @@ export const KontaktListe = (props: { kunden: Kunde[] }) => {
     props.kunden.filter(
       (k) => k.externQuelle !== "haben" && (k.archiviertAm === null || k.kundeId === vorschlag),
     );
+  const offen = () => quelle.kontakte().filter((k) => !k.kundeId).length;
   return (
     <div class="flex flex-col gap-3">
+      <Show when={offen() > 0}>
+        <p>{m.haben_kontakte_offen({ anzahl: String(offen()) })}</p>
+      </Show>
       <Fehler text={quelle.fehler() ? habenFehler(quelle.fehler()) : fehler()} />
       <Show
         when={quelle.kontakte().length > 0 || quelle.fehler()}

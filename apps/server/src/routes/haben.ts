@@ -87,7 +87,7 @@ export const habenRouten = (
   const abgleich = async (c: Context<Anfrage>) => {
     const gelaufen = await abgleichen(deps, kontextVon(c, jetzt), darfNoch(c));
     return gelaufen.ok
-      ? c.json({ zugang: zugangLesen(db, c.get("betriebId")) })
+      ? c.json({ zugang: zugangLesen(db, c.get("betriebId")), neu: gelaufen.neu })
       : fehlerAntwort(c, gelaufen);
   };
   return new Hono<Anfrage>()
@@ -110,7 +110,7 @@ export const habenRouten = (
         return fehlerAntwort(c, { grund: "haben_fehlt" });
       return eingabe.data.aktiv
         ? abgleich(c)
-        : c.json({ zugang: zugangLesen(db, c.get("betriebId")) });
+        : c.json({ zugang: zugangLesen(db, c.get("betriebId")), neu: 0 });
     })
     .post("/abgleich", abgleich)
     .get("/kontakte", async (c) => {

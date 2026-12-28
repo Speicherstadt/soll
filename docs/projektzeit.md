@@ -363,6 +363,8 @@ auf **Jetzt abgleichen** (Inhaber und Planer). Nach Haben schreibt der Abgleich 
   Haben verbunden ist, legt Soll keinen zweiten an. Die Liste zeigt ihn beim Kontakt zum Verbinden.
 - Bei eingeschaltetem Abgleich sind Name und Kundennummer verbundener Kunden in Soll gesperrt
   (`409 abgeglichen`). Löscht man einen verbundenen Kunden in Soll, legt ihn der nächste Lauf wieder an.
+- Nach **Jetzt abgleichen** und beim Einschalten nennt die Seite, wie viele Kunden neu angelegt wurden; über
+  der Liste steht, wie viele Kontakte noch nicht verbunden sind.
 - Kunden nur in Soll, etwa interne, bleiben unberührt. Ebenso ein verbundener Kunde, den Haben nicht
   mehr als Kunden nennt.
 - Ist Haben nicht erreichbar, das Token ungültig oder die Liste nicht vollständig, ändert sich kein

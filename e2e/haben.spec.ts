@@ -102,9 +102,8 @@ test("the owner connects Haben, links the customer and hands the booking over @p
   await expect(page.getByText(t("person_fehler_recht"))).toBeVisible();
 
   await page.getByRole("button", { name: t("haben_uebergeben", { anzahl: "1" }) }).click();
-  await expect(page.getByRole("status")).toHaveText(
-    t("haben_uebergeben_ergebnis", { gesendet: "1" }),
-  );
+  const ergebnis = t("haben_uebergeben_ergebnis", { gesendet: "1" });
+  await expect(page.getByRole("status").filter({ hasText: ergebnis })).toBeVisible();
   await expect(buchungen).toContainText(t("haben_stand_gesendet"));
   // nothing left to hand over
   await expect(
@@ -121,8 +120,11 @@ test("the owner connects Haben, links the customer and hands the booking over @p
   await expect(kontakte.getByRole("row", { name: /Elbhof Immobilien GmbH/ })).toContainText(
     t("haben_verbunden_kunde", { name: "Elbhof Immobilien GmbH" }),
   );
-  await page.getByRole("button", { name: t("haben_abgleich_jetzt") }).click();
-  await expect(page.getByText(t("haben_abgleich_nie"))).toHaveCount(0);
+  // by keyboard: the focus stays on the button through the run, which says what it created
+  const jetzt = page.getByRole("button", { name: t("haben_abgleich_jetzt") });
+  await jetzt.press("Enter");
+  await expect(page.getByText(t("haben_abgleich_neu", { anzahl: "0" }))).toBeVisible();
+  await expect(jetzt).toBeFocused();
 
   await axeGruen(page);
 });

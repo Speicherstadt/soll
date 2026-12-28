@@ -26,7 +26,7 @@ export const moeglicherDoppelter = (
 /**
  * Brings the customers in line with `quelle`, inside one write: a linked one takes over name,
  * number and archive, a new one is created unless it may be a double. Nothing is removed, and a
- * customer the source does not list stays as it is.
+ * customer the source does not list stays as it is. Returns how many customers it created.
  */
 export const kundenSpiegeln = (
   db: Db,
@@ -34,13 +34,14 @@ export const kundenSpiegeln = (
   kontext: Kontext,
   quelle: string,
   vorbilder: readonly Vorbild[],
-): void => {
+): number => {
   const kunden = kundenLesen(db, kontext.betriebId);
   const verbunden = new Map(
     kunden.flatMap((k) =>
       k.externQuelle === quelle && k.externId !== null ? [[k.externId, k] as const] : [],
     ),
   );
+  const neu: string[] = [];
   // by id: a list that moved between two pages may name a row twice
   for (const vorbild of new Map(vorbilder.map((v) => [v.externId, v])).values()) {
     const { externId, name, nummer, archiviert } = vorbild;
@@ -53,7 +54,8 @@ export const kundenSpiegeln = (
           { kundeId: kunde.kundeId },
           { name, nummer, ...archivWert(umarchiviert ? archiviert : undefined, kontext.jetzt) },
         );
-    } else if (!archiviert && !moeglicherDoppelter(kunden, quelle, vorbild))
+    } else if (!archiviert && !moeglicherDoppelter(kunden, quelle, vorbild)) {
+      neu.push(externId);
       s.einfuegen("kunden", {
         betriebId: kontext.betriebId,
         kundeId: crypto.randomUUID(),
@@ -63,5 +65,7 @@ export const kundenSpiegeln = (
         externId,
         angelegtAm: kontext.jetzt,
       });
+    }
   }
+  return neu.length;
 };

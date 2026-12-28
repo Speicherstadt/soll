@@ -64,7 +64,10 @@ describe("switching the sync of customers on", () => {
     expect(an.status).toBe(200);
     expect(await json(an)).toMatchObject({
       zugang: { abgleich: true, abgeglichenAm: um("18:00"), abgleichFehler: null },
+      // the run says how many customers it created; the next one finds them linked
+      neu: 1,
     });
+    expect(await (await w.jetzt()).json()).toMatchObject({ neu: 0 });
     // Elbhof is in Soll already with the same number: shown to link, not created again
     expect(await w.vonHaben()).toMatchObject([
       { name: "Hafenfest e. V.", nummer: "K-2001", externId: HAFEN, archiviertAm: null },

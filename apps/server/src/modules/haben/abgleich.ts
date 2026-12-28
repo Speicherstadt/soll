@@ -1,5 +1,5 @@
 import { type Kontext, schreiben } from "../audit/index.ts";
-import { kundenLesen, kundenSpiegeln } from "../projektzeit/index.ts";
+import { kundeLesen, kundenSpiegeln } from "../projektzeit/index.ts";
 import { kontakteLesen } from "./haben-api.ts";
 import { alsKunde, type KontaktFehler } from "./kontakte.ts";
 import { type DarfNoch, HABEN, type HabenDeps } from "./uebergabe.ts";
@@ -78,4 +78,4 @@ export const abgleichSchalten = (deps: HabenDeps, kontext: Kontext, aktiv: boole
 /** Whether this customer's name and number are Haben's to change */
 export const gefuehrtVonHaben = (deps: Pick<HabenDeps, "db">, betriebId: string, kundeId: string) =>
   zugangZeile(deps.db, betriebId)?.abgleich === true &&
-  kundenLesen(deps.db, betriebId).some((k) => k.kundeId === kundeId && k.externQuelle === HABEN);
+  kundeLesen(deps.db, betriebId, kundeId)?.externQuelle === HABEN;

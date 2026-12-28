@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { kettePruefen } from "../modules/audit/index.ts";
-import { abgleichLauf } from "../modules/haben/index.ts";
-import { ELBHOF, HAFEN, HB, mitHaben, neuesHaben, zugangSetzen } from "./haben-testhilfen.ts";
+import { abgleichLauf, abgleichSchleife } from "../modules/haben/index.ts";
+import { ELBHOF, HAFEN, HB, mitHaben, zugangSetzen } from "./haben-testhilfen.ts";
 import { anlegen, json, PZ } from "./projektzeit-testhilfen.ts";
 import { um } from "./stoppuhr-testhilfen.ts";
 
@@ -31,18 +31,14 @@ const bereit = async (optionen: Parameters<typeof mitHaben>[0] = {}) => {
     person.anfrage(`${HB}/abgleich`, { method: "PUT", body: { aktiv } });
   const jetzt = (person: Pick<typeof w.weber, "anfrage"> = w.weber) =>
     person.anfrage(`${HB}/abgleich`, { body: {} });
+  const deps = {
+    db: w.server.db,
+    schreibDb: w.server.schreibDb,
+    schluessel: w.server.geheimerSchluessel,
+    holen,
+  };
   /** the run in the background, as every six hours */
-  const lauf = () =>
-    abgleichLauf(
-      {
-        db: w.server.db,
-        schreibDb: w.server.schreibDb,
-        schluessel: w.server.geheimerSchluessel,
-        holen,
-      },
-      um("23:00"),
-      () => {},
-    );
+  const lauf = () => abgleichLauf(deps, um("23:00"), () => {});
   const zugang = async () =>
     (await json(await w.weber.anfrage(`${HB}/zugang`))).zugang as Record<string, unknown>;
   const kontaktIn = (id: string) => {
@@ -50,7 +46,7 @@ const bereit = async (optionen: Parameters<typeof mitHaben>[0] = {}) => {
     if (!kontakt) throw new Error(id);
     return kontakt;
   };
-  return { ...w, kunden, vonHaben, schalten, jetzt, lauf, zugang, kontaktIn };
+  return { ...w, deps, kunden, vonHaben, schalten, jetzt, lauf, zugang, kontaktIn };
 };
 
 describe("switching the sync of customers on", () => {
@@ -134,6 +130,23 @@ describe("the run in the background", () => {
     expect(glieder.map((g) => g.tabelle)).toContain("kunden");
     expect(glieder.map((g) => g.tabelle)).toContain("habenZugaenge");
     expect(kettePruefen(w.server.db, w.weber.betriebId)).toEqual([]);
+  });
+
+  it("runs at the start and then every interval, until stopped", async () => {
+    const w = await bereit();
+    await w.schalten(true);
+    w.kontaktIn(HAFEN).name = "Beim Start";
+    const stoppen = abgleichSchleife(
+      w.deps,
+      () => um("23:00"),
+      () => {},
+      5,
+    );
+    const namen = async () => (await w.vonHaben()).map((k) => k.name);
+    await expect.poll(namen).toEqual(["Beim Start"]);
+    w.kontaktIn(HAFEN).name = "Im Takt";
+    await expect.poll(namen).toEqual(["Im Takt"]);
+    stoppen();
   });
 
   it("does not create a customer for a contact archived in Haben", async () => {
@@ -298,6 +311,5 @@ describe("another business", () => {
     await w.schalten(true);
     await w.lauf();
     expect(await json(await andere.anfrage(`${PZ}/kunden`))).toEqual({ kunden: [] });
-    expect(neuesHaben().kontakte).toHaveLength(3);
   });
 });

@@ -15,8 +15,9 @@ const Verbinden = (props: {
   onFehler: (text: string) => void;
 }) => {
   const id = createUniqueId();
-  const [kundeId, setKundeId] = createSignal("");
+  const [kundeId, setKundeId] = createSignal(() => props.kontakt.vorschlag ?? "");
   const verbinden = kontaktVerbinden();
+  const doppelt = () => props.kunden.find((k) => k.kundeId === props.kontakt.vorschlag)?.name;
   return (
     <div class="flex flex-col gap-2 md:flex-row md:items-center">
       <label for={id} class="sr-only">
@@ -26,11 +27,16 @@ const Verbinden = (props: {
         id={id}
         class={`${feld} md:w-56`}
         value={kundeId()}
+        aria-describedby={doppelt() ? `${id}-doppelt` : undefined}
         onChange={(event) => setKundeId(event.currentTarget.value)}
       >
         <option value="">{m.haben_neuer_kunde()}</option>
         <For each={props.kunden}>
-          {(kunde) => <option value={kunde.kundeId}>{kunde.name}</option>}
+          {(kunde) => (
+            <option value={kunde.kundeId} selected={kunde.kundeId === kundeId()}>
+              {kunde.name}
+            </option>
+          )}
         </For>
       </select>
       <Button
@@ -47,6 +53,13 @@ const Verbinden = (props: {
       >
         {m.haben_verbinden()}
       </Button>
+      <Show when={doppelt()}>
+        {(name) => (
+          <span id={`${id}-doppelt`} class="text-[12px] text-muted-foreground">
+            {m.haben_doppelt_moeglich({ name: name() })}
+          </span>
+        )}
+      </Show>
     </div>
   );
 };
@@ -60,7 +73,12 @@ export const KontaktListe = (props: { kunden: Kunde[] }) => {
   const [fehler, setFehler] = createSignal("");
   const kundeName = (kundeId: string) =>
     props.kunden.find((k) => k.kundeId === kundeId)?.name ?? "";
-  const frei = () => props.kunden.filter((k) => k.archiviertAm === null && !k.externQuelle);
+  // also a customer imported from another tool (the import remembers where it came from), and a
+  // possible double even when archived
+  const frei = (vorschlag: string | null) =>
+    props.kunden.filter(
+      (k) => k.externQuelle !== "haben" && (k.archiviertAm === null || k.kundeId === vorschlag),
+    );
   return (
     <div class="flex flex-col gap-3">
       <Fehler text={quelle.fehler() ? habenFehler(quelle.fehler()) : fehler()} />
@@ -91,7 +109,11 @@ export const KontaktListe = (props: { kunden: Kunde[] }) => {
                     <Show
                       when={kontakt.kundeId}
                       fallback={
-                        <Verbinden kontakt={kontakt} kunden={frei()} onFehler={setFehler} />
+                        <Verbinden
+                          kontakt={kontakt}
+                          kunden={frei(kontakt.vorschlag)}
+                          onFehler={setFehler}
+                        />
                       }
                     >
                       {(kundeId) => (

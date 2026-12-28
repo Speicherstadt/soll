@@ -112,4 +112,17 @@ test("the owner connects Haben, links the customer and hands the booking over @p
   ).toHaveCount(0);
 
   await axeGruen(page);
+
+  // "Kunden abgleichen": the linked customer takes over the contact's name, at once and on demand
+  const abgleich = page.getByRole("checkbox", { name: t("haben_abgleich") });
+  // checked once the server has switched it on and run the first sync
+  await abgleich.click();
+  await expect(abgleich).toBeChecked();
+  await expect(kontakte.getByRole("row", { name: /Elbhof Immobilien GmbH/ })).toContainText(
+    t("haben_verbunden_kunde", { name: "Elbhof Immobilien GmbH" }),
+  );
+  await page.getByRole("button", { name: t("haben_abgleich_jetzt") }).click();
+  await expect(page.getByText(t("haben_abgleich_nie"))).toHaveCount(0);
+
+  await axeGruen(page);
 });

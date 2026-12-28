@@ -4,6 +4,8 @@ import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
 import { modulAktiv } from "../modules/betrieb/index.ts";
 import {
+  abgleichen,
+  abgleichSchalten,
   adresseNormalisieren,
   type HabenDeps,
   HOECHSTENS,
@@ -32,6 +34,8 @@ export const zugangSchema = z
 
 export const verbindenSchema = z.object({ kundeId: z.string().min(1).optional() }).strict();
 
+export const abgleichSchema = z.object({ aktiv: z.boolean() }).strict();
+
 export const uebergabeSchema = z
   .object({ buchungIds: z.array(z.string().min(1)).min(1).max(HOECHSTENS) })
   .strict();
@@ -55,7 +59,7 @@ const fehlerAntwort = (
   f: { grund: string; fehler?: string; meldung?: string },
 ) => {
   if (f.grund === "haben") return c.json({ fehler: f.fehler, meldung: f.meldung ?? "" }, 502);
-  if (f.grund === "haben_fehlt" || f.grund === "schluessel_falsch")
+  if (["haben_fehlt", "schluessel_falsch", "abgleich_aus"].includes(f.grund))
     return c.json({ fehler: f.grund }, 409);
   if (f.grund === "kunde_ohne_haben" || f.grund === "kontakt_unbekannt" || f.grund === "zu_lang")
     return c.json({ fehler: f.grund }, 422);
@@ -79,6 +83,13 @@ export const habenRouten = (
   const deps: HabenDeps = { db, schreibDb, schluessel: haben.schluessel, holen: haben.holen };
   const darfNoch = (c: Context<Anfrage>) => async () =>
     (await c.get("darfNoch")(VERWALTEN)) && modulAktiv(db, c.get("betriebId"), "projektzeit");
+  /** Syncs as the person asking and answers with the access, which tells how it went */
+  const abgleich = async (c: Context<Anfrage>) => {
+    const gelaufen = await abgleichen(deps, kontextVon(c, jetzt), darfNoch(c));
+    return gelaufen.ok
+      ? c.json({ zugang: zugangLesen(db, c.get("betriebId")) })
+      : fehlerAntwort(c, gelaufen);
+  };
   return new Hono<Anfrage>()
     .use(recht(VERWALTEN))
     .get("/zugang", (c) => c.json({ zugang: zugangLesen(db, c.get("betriebId")) }))
@@ -92,6 +103,16 @@ export const habenRouten = (
       });
       return gesetzt.ok ? c.json({ zugang: gesetzt.wert }) : c.json({ fehler: gesetzt.grund }, 422);
     })
+    .put("/abgleich", recht("betrieb:einrichten"), nurSitzung, async (c) => {
+      const eingabe = abgleichSchema.safeParse(await koerper(c));
+      if (!eingabe.success) return ungueltig(c);
+      if (!abgleichSchalten(deps, kontextVon(c, jetzt), eingabe.data.aktiv))
+        return fehlerAntwort(c, { grund: "haben_fehlt" });
+      return eingabe.data.aktiv
+        ? abgleich(c)
+        : c.json({ zugang: zugangLesen(db, c.get("betriebId")) });
+    })
+    .post("/abgleich", abgleich)
     .get("/kontakte", async (c) => {
       const gelesen = await habenKontakte(deps, c.get("betriebId"), darfNoch(c));
       return gelesen.ok ? c.json({ kontakte: gelesen.wert }) : fehlerAntwort(c, gelesen);

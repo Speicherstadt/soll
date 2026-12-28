@@ -15,6 +15,11 @@ export const habenZugaenge = sqliteTable("haben_zugaenge", {
   adresse: text("adresse").notNull(),
   token: text("token").notNull(),
   geaendertAm: integer("geaendert_am").notNull(),
+  // "Kunden abgleichen": whether the owner switched it on, the last run that succeeded and why the
+  // latest one did not
+  abgleich: integer("abgleich", { mode: "boolean" }).notNull().default(false),
+  abgeglichenAm: integer("abgeglichen_am"),
+  abgleichFehler: text("abgleich_fehler"),
 });
 
 /**

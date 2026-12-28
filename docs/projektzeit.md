@@ -289,9 +289,10 @@ eine andere Verbindung zwischen den Programmen gibt es nicht.
    fremden Server geht. Soll ruft nur öffentliche Adressen über `https` ab. Liegt Haben im eigenen
    Netz oder läuft es über `http`, gibt der Betreiber die Adresse mit `SOLL_IMPORT_ALLOWED_ORIGINS`
    frei ([Installation](installation.md)).
-2. **Kunden lesen.** Soll liest die Kontakte aus Haben (ohne archivierte). Jeden verbindet man mit
-   einem Kunden in Soll oder übernimmt ihn als neuen Kunden mit Name und Kundennummer. Ein Kontakt
-   gehört zu höchstens einem Kunden. Nur die Buchungen verbundener Kunden gehen an Haben.
+2. **Kunden lesen.** Soll liest die Kunden aus Haben (ohne archivierte, ohne reine Lieferanten). Jeden
+   verbindet man mit einem Kunden in Soll oder übernimmt ihn als neuen Kunden mit Name und
+   Kundennummer, oder lässt das den [Abgleich](#kunden-abgleichen) tun. Ein Kontakt gehört zu höchstens
+   einem Kunden. Nur die Buchungen verbundener Kunden gehen an Haben.
 3. **Übergeben.** Auftrag und Tage wählen: Soll zeigt die beendeten Buchungen mit ihrem Stand und
    übergibt auf Knopfdruck alle, die noch fehlen, höchstens 100 auf einmal (Haben nimmt 120 Aufrufe
    in der Minute je Token an).
@@ -302,6 +303,35 @@ eine andere Verbindung zwischen den Programmen gibt es nicht.
 | wartet auf Haben | abgerechnet und gesperrt, Haben hat den Eintrag noch nicht bestätigt; der Grund steht daneben |
 | in Haben | Haben hat den Eintrag angelegt oder wiedererkannt |
 | abgerechnet ohne Haben | von Hand abgerechnet, bevor es Haben gab; geht nicht noch einmal in eine Rechnung |
+
+### Kunden abgleichen
+
+Der Inhaber schaltet unter **Projekte → Haben** „Kunden abgleichen“ ein (Vorgabe: aus). Dann führt
+Haben, und Soll folgt: sofort beim Einschalten, danach beim Start des Servers, alle sechs Stunden und
+auf **Jetzt abgleichen** (Inhaber und Planer). Nach Haben schreibt der Abgleich nie.
+
+| In Haben | In Soll |
+| --- | --- |
+| neuer Kunde | neuer Kunde, verbunden |
+| Name oder Kundennummer geändert | wird übernommen |
+| archiviert bzw. wieder aktiv | ebenso, auch wenn er in Soll von Hand anders steht; gelöscht wird nie |
+
+- Gibt es in Soll schon einen Kunden mit gleicher Kundennummer oder gleichem Namen, der nicht mit
+  Haben verbunden ist, legt Soll keinen zweiten an. Die Liste zeigt ihn beim Kontakt zum Verbinden.
+- Bei eingeschaltetem Abgleich sind Name und Kundennummer verbundener Kunden in Soll gesperrt
+  (`409 abgeglichen`). Löscht man einen verbundenen Kunden in Soll, legt ihn der nächste Lauf wieder an.
+- Kunden nur in Soll, etwa interne, bleiben unberührt. Ebenso ein verbundener Kunde, den Haben nicht
+  mehr als Kunden nennt.
+- Ist Haben nicht erreichbar, das Token ungültig oder die Liste nicht vollständig, ändert sich kein
+  Kunde. Die Seite nennt den Grund und den Zeitpunkt des letzten erfolgreichen Abgleichs.
+- Der Abgleich ruht, solange das Modul Projektzeit ausgeschaltet ist. Wer den Zugang entfernt oder die
+  Adresse ändert, schaltet ihn aus.
+- In der [Audit-Kette](audit-kette.md) stehen die Änderungen eines Laufs zusammen mit dem Eintrag des
+  Zugangs, der den Zeitpunkt des Abgleichs vermerkt, mit demselben Zeitstempel. Der automatische Lauf
+  handelt als `system`, der Knopf unter der Person, die ihn drückt.
+
+Haben braucht den Filter `role=kunde` in seiner API (`docs/api.md` in Haben); das Token mit
+`kontakte:lesen` reicht.
 
 **Was übergeben wird.** Je Buchung eine Leistung (`POST /api/v1/leistungen`):
 

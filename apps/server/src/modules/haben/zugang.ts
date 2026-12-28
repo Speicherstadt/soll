@@ -10,22 +10,30 @@ import type { HabenAnschluss } from "./haben-api.ts";
 const ZWECK = "haben_zugaenge:token";
 
 /** The access as the app shows it: the address and whether a token is kept, never the token */
-export type HabenZugang = { adresse: string; tokenGesetzt: true; geaendertAm: number };
+export type HabenZugang = {
+  adresse: string;
+  tokenGesetzt: true;
+  geaendertAm: number;
+  abgleich: boolean;
+  abgeglichenAm: number | null;
+  abgleichFehler: string | null;
+};
 
-const zeileLesen = (db: Db, betriebId: string) =>
+export const zugangZeile = (db: Db, betriebId: string) =>
   db.select().from(habenZugaenge).where(eq(habenZugaenge.betriebId, betriebId)).get();
 
 export const zugangLesen = (db: Db, betriebId: string): HabenZugang | null => {
-  const zeile = zeileLesen(db, betriebId);
-  return zeile
-    ? { adresse: zeile.adresse, tokenGesetzt: true, geaendertAm: zeile.geaendertAm }
-    : null;
+  const zeile = zugangZeile(db, betriebId);
+  if (!zeile) return null;
+  const { adresse, geaendertAm, abgleich, abgeglichenAm, abgleichFehler } = zeile;
+  return { adresse, tokenGesetzt: true, geaendertAm, abgleich, abgeglichenAm, abgleichFehler };
 };
 
 /**
  * Keeps the address and the token (encrypted with SOLL_SECRET_KEY). Without a new token the one kept
  * stays only for the address it was typed for: another one would receive a secret nobody gave it
- * (`token_fehlt`).
+ * (`token_fehlt`). Another address also switches the sync of customers off: its contacts have other
+ * ids, so the owner decides again.
  */
 export const zugangSetzen = (
   db: Db,
@@ -34,7 +42,7 @@ export const zugangSetzen = (
   kontext: Kontext,
   eingabe: { adresse: string; token?: string | undefined },
 ): { ok: true; wert: HabenZugang } | { ok: false; grund: "token_fehlt" } => {
-  const vorhanden = zeileLesen(db, kontext.betriebId);
+  const vorhanden = zugangZeile(db, kontext.betriebId);
   if (vorhanden?.adresse !== eingabe.adresse && eingabe.token === undefined)
     return { ok: false, grund: "token_fehlt" };
   const werte = {
@@ -43,6 +51,9 @@ export const zugangSetzen = (
     ...(eingabe.token === undefined
       ? {}
       : { token: verschluesseln(schluessel, ZWECK, eingabe.token) }),
+    ...(vorhanden && vorhanden.adresse !== eingabe.adresse
+      ? { abgleich: false, abgeglichenAm: null, abgleichFehler: null }
+      : {}),
   };
   schreiben(schreibDb, kontext, (s) =>
     vorhanden
@@ -54,15 +65,12 @@ export const zugangSetzen = (
           geaendertAm: werte.geaendertAm,
         }),
   );
-  return {
-    ok: true,
-    wert: { adresse: eingabe.adresse, tokenGesetzt: true, geaendertAm: kontext.jetzt },
-  };
+  return { ok: true, wert: zugangLesen(db, kontext.betriebId) as HabenZugang };
 };
 
 /** Forgets the access; what was handed over stays (false: there was none) */
 export const zugangEntfernen = (db: Db, schreibDb: SchreibDb, kontext: Kontext): boolean => {
-  if (!zeileLesen(db, kontext.betriebId)) return false;
+  if (!zugangZeile(db, kontext.betriebId)) return false;
   schreiben(schreibDb, kontext, (s) =>
     s.loeschen("habenZugaenge", { betriebId: kontext.betriebId }),
   );
@@ -81,7 +89,7 @@ export const anschlussVon = (
 ):
   | { ok: true; wert: HabenAnschluss }
   | { ok: false; grund: "haben_fehlt" | "schluessel_falsch" } => {
-  const zeile = zeileLesen(db, betriebId);
+  const zeile = zugangZeile(db, betriebId);
   if (!zeile) return { ok: false, grund: "haben_fehlt" };
   const token = entschluesseln(schluessel, ZWECK, zeile.token);
   if (!token.ok) return { ok: false, grund: "schluessel_falsch" };

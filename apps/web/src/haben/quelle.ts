@@ -56,6 +56,37 @@ export const zugangEntfernen = () =>
     () => ZUGANG_AENDERT,
   );
 
+/** The customers load again after a sync, and with it the access that tells how it went */
+const ABGLEICH_AENDERT = [
+  alle(PFAD.habenZugang),
+  alle(PFAD.habenKontakte),
+  alle(PFAD.kunden),
+  alle(PFAD.habenBuchungen),
+];
+
+/** The owner's switch "Kunden abgleichen"; switched on, the server syncs at once */
+export const abgleichSchalten = () =>
+  aenderung(
+    (aktiv: boolean) =>
+      anfrage(route<typeof habenRouten, "/abgleich", "$put">(PFAD.habenAbgleich), {
+        method: "PUT",
+        body: { aktiv },
+      }),
+    () => ABGLEICH_AENDERT,
+    { immer: true },
+  );
+
+/** "Jetzt abgleichen" */
+export const abgleichen = () =>
+  aenderung(
+    () =>
+      anfrage(route<typeof habenRouten, "/abgleich", "$post">(PFAD.habenAbgleich), {
+        method: "POST",
+      }),
+    () => ABGLEICH_AENDERT,
+    { immer: true },
+  );
+
 /** Links a contact with a customer, or takes it over as a new one; the customers load again */
 export const kontaktVerbinden = () =>
   aenderung(

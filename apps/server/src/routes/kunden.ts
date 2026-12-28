@@ -1,10 +1,12 @@
 import { Hono } from "hono";
 import { z } from "zod";
 import type { Db, SchreibDb } from "../db/oeffnen.ts";
+import { gefuehrtVonHaben } from "../modules/haben/index.ts";
 import {
   kundeAendern,
   kundeAnlegen,
   kundeEntfernen,
+  kundeLesen,
   kundenLesen,
 } from "../modules/projektzeit/index.ts";
 import { type Anfrage, recht } from "./kontext.ts";
@@ -47,7 +49,15 @@ export const kundenRouten = (db: Db, schreibDb: SchreibDb, jetzt: () => number) 
       const eingabe = aenderungSchema.safeParse(await koerper(c));
       if (!eingabe.success) return ungueltig(c);
       const kontext = kontextVon(c, jetzt);
-      return antwort(c, kundeAendern(db, schreibDb, kontext, c.req.param("kundeId"), eingabe.data));
+      const kundeId = c.req.param("kundeId");
+      const alt = kundeLesen(db, kontext.betriebId, kundeId);
+      const { name: neuerName = alt?.name, nummer: neueNummer = alt?.nummer } = eingabe.data;
+      if (
+        (neuerName !== alt?.name || neueNummer !== alt?.nummer) &&
+        gefuehrtVonHaben({ db }, kontext.betriebId, kundeId)
+      )
+        return c.json({ fehler: "abgeglichen" }, 409);
+      return antwort(c, kundeAendern(db, schreibDb, kontext, kundeId, eingabe.data));
     })
     .delete("/:kundeId", recht("projekte:verwalten"), (c) =>
       antwort(c, kundeEntfernen(db, schreibDb, kontextVon(c, jetzt), c.req.param("kundeId"))),

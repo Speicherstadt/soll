@@ -120,4 +120,5 @@ export const zeilenId = (name: TabellenName, zeile: Record<string, unknown>): st
  */
 export const NEUE_SPALTEN: { readonly [N in TabellenName]?: Readonly<Record<string, Wert>> } = {
   arbeitszeitmodelle: { urlaubHalbtage: null },
+  habenZugaenge: { abgleich: false, abgeglichenAm: null, abgleichFehler: null },
 };

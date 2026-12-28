@@ -1,6 +1,11 @@
 import type { Kontext } from "../audit/index.ts";
-import { kundeAnlegen, kundenLesen, kundeVerbinden } from "../projektzeit/index.ts";
-import { type HabenFehler, kontakteLesen, kontaktLesen } from "./haben-api.ts";
+import {
+  kundeAnlegen,
+  kundenLesen,
+  kundeVerbinden,
+  moeglicherDoppelter,
+} from "../projektzeit/index.ts";
+import { type HabenFehler, type HabenKontakt, kontakteLesen, kontaktLesen } from "./haben-api.ts";
 import { type DarfNoch, HABEN, type HabenDeps } from "./uebergabe.ts";
 import { anschlussVon } from "./zugang.ts";
 
@@ -24,13 +29,21 @@ export type Kontakt = {
   name: string;
   kundennummer: string | null;
   kundeId: string | null;
+  /** for an unlinked contact: the customer that is probably the same one */
+  vorschlag: string | null;
 };
 
 /** Soll's limits for a customer's name and number (routes/projektzeit-gemeinsam.ts) */
 const NAME = 100;
 const NUMMER = 40;
 
-/** The contacts in the business's Haben that are not archived, each with its linked customer */
+/** A contact's name and customer number as a customer of Soll takes them */
+export const alsKunde = (k: HabenKontakt) => ({
+  name: k.name.trim().slice(0, NAME) || k.id,
+  nummer: (k.kundennummer ?? "").trim().slice(0, NUMMER),
+});
+
+/** The customers in the business's Haben that are not archived, each with its linked customer */
 export const habenKontakte = async (
   deps: HabenDeps,
   betriebId: string,
@@ -42,19 +55,27 @@ export const habenKontakte = async (
   if (!antwort.ok)
     return { ok: false, grund: "haben", fehler: antwort.fehler, meldung: antwort.meldung };
   if (!(await darfNoch())) return { ok: false, grund: "keine_berechtigung" };
+  const kunden = kundenLesen(deps.db, betriebId);
   const verbunden = new Map(
-    kundenLesen(deps.db, betriebId)
+    kunden
       .filter((k) => k.externQuelle === HABEN && k.externId !== null)
       .map((k) => [k.externId, k.kundeId]),
   );
   return {
     ok: true,
-    wert: antwort.wert.map((k) => ({
-      id: k.id,
-      name: k.name,
-      kundennummer: k.kundennummer,
-      kundeId: verbunden.get(k.id) ?? null,
-    })),
+    wert: antwort.wert.map((k) => {
+      const kundeId = verbunden.get(k.id) ?? null;
+      return {
+        id: k.id,
+        name: k.name,
+        kundennummer: k.kundennummer,
+        kundeId,
+        vorschlag:
+          kundeId === null
+            ? (moeglicherDoppelter(kunden, HABEN, alsKunde(k))?.kundeId ?? null)
+            : null,
+      };
+    }),
   };
 };
 
@@ -81,8 +102,7 @@ export const kontaktVerbinden = async (
   const extern = { externQuelle: HABEN, externId: kontakt.wert.id };
   return kundeId === undefined
     ? kundeAnlegen(deps.schreibDb, kontext, {
-        name: kontakt.wert.name.trim().slice(0, NAME) || kontakt.wert.id,
-        nummer: (kontakt.wert.kundennummer ?? "").trim().slice(0, NUMMER),
+        ...alsKunde(kontakt.wert),
         ...extern,
       })
     : kundeVerbinden(deps.db, deps.schreibDb, kontext, kundeId, extern);

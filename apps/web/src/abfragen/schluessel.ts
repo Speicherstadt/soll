@@ -105,6 +105,7 @@ export const PFAD = {
   auswertung: `${PZ}/auswertung`,
   habenZugang: `${PZ}/haben/zugang`,
   habenKontakte: `${PZ}/haben/kontakte`,
+  habenAbgleich: `${PZ}/haben/abgleich`,
   habenBuchungen: `${PZ}/haben/buchungen`,
   habenUebergabe: `${PZ}/haben/uebergabe`,
   // the Verfahrensdokumentation with the business's statements, for the owner

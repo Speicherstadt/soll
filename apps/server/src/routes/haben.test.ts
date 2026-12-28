@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { kettePruefen } from "../modules/audit/index.ts";
 import { entschluesseln } from "../modules/geheim/index.ts";
-import {
-  ELBHOF,
-  HAFEN,
-  HB,
-  LIEFERANT,
-  mitHaben,
-  neuesHaben,
-  zugangSetzen,
-} from "./haben-testhilfen.ts";
+import { ELBHOF, HAFEN, HB, mitHaben, neuesHaben, zugangSetzen } from "./haben-testhilfen.ts";
 import { anlegen, json } from "./projektzeit-testhilfen.ts";
 import { baustelle } from "./stundennachweis-testhilfen.ts";
 
@@ -26,6 +18,9 @@ describe("the access to Haben: address and token, the token encrypted", () => {
         adresse: "https://haben.test",
         tokenGesetzt: true,
         geaendertAm: expect.any(Number),
+        abgleich: false,
+        abgeglichenAm: null,
+        abgleichFehler: null,
       },
     });
     const gelesen = await w.weber.anfrage(`${HB}/zugang`);
@@ -133,9 +128,15 @@ describe("customers from Haben (Kunden lesen)", () => {
         name: "Elbhof Immobilien GmbH",
         kundennummer: "K-1001",
         kundeId: w.kunde.kundeId,
+        vorschlag: null,
       },
-      { id: LIEFERANT, name: "Großhandel Nord", kundennummer: null, kundeId: null },
-      { id: HAFEN, name: "Hafenfest e. V.", kundennummer: "K-2001", kundeId: null },
+      {
+        id: HAFEN,
+        name: "Hafenfest e. V.",
+        kundennummer: "K-2001",
+        kundeId: null,
+        vorschlag: null,
+      },
     ]);
   });
 

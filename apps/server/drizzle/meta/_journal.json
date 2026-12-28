@@ -267,6 +267,13 @@
       "when": 1798212761685,
       "tag": "0037_urlaub_je_modell",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1798456265086,
+      "tag": "0038_haben_abgleich",
+      "breakpoints": true
     }
   ]
 }

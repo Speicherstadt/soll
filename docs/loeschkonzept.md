@@ -125,7 +125,7 @@ einer Karte (siehe [Offene Punkte](#offene-punkte)).
 | `projekte` | B | Aufträge mit Budget | archiviert; löscht, wenn nichts ihn nennt |
 | `taetigkeiten` | B | eigene Tätigkeiten und Einstellung der festen; bei einer aus Kimai übernommenen Import, Werkzeug und Kennung im alten Tool | archiviert; löscht, wenn nichts sie nennt |
 | `datev_einstellungen` | B | Berater, Mandant, Lohnarten | bleibt, wird geändert |
-| `haben_zugaenge` | B | Adresse und Token für Haben, verschlüsselt | löscht beim Trennen |
+| `haben_zugaenge` | B | Adresse und Token für Haben, verschlüsselt; Stand des Kundenabgleichs | löscht beim Trennen |
 | `tauschregeln` | B | ob ein Tausch eine Freigabe braucht | bleibt, wird geändert |
 | `sollquellen` | B | ab welchem Tag das Tagessoll aus dem Dienstplan statt aus dem Arbeitszeitmodell kommt | bleibt, wird ergänzt oder für offene Tage geändert |
 | `verfahrensdoku_angaben` | B | Angaben des Betriebs zu seiner [Verfahrensdokumentation](verfahrensdokumentation.md): Rechtsform, Anschrift, Verantwortliche, Ort der Aufbewahrung, Betrieb des Servers, Datensicherung, Ort der Schlüssel und eigene Abschnitte; ein Name nur, wenn der Inhaber ihn einträgt | bleibt, der Inhaber ändert oder leert die Felder; frühere Fassungen bleiben als gespeicherte Inhalte ihrer Kettenglieder (Klasse A) |

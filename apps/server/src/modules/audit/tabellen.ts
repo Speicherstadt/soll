@@ -14,6 +14,7 @@ import {
   erinnerungseinstellungen,
   erinnerungsregeln,
   geraete,
+  habenAbgleiche,
   habenUebergaben,
   habenZugaenge,
   importe,
@@ -96,6 +97,7 @@ export const kettenTabellen = {
   kalenderAbos: { tabelle: kalenderAbos, schluessel: ["nutzerId"] },
   aussonderungen: { tabelle: aussonderungen, schluessel: ["aussonderungId"] },
   habenZugaenge: { tabelle: habenZugaenge, schluessel: ["betriebId"] },
+  habenAbgleiche: { tabelle: habenAbgleiche, schluessel: ["betriebId"] },
   habenUebergaben: { tabelle: habenUebergaben, schluessel: ["buchungId"] },
   kontoAnpassungen: { tabelle: kontoAnpassungen, schluessel: ["anpassungId"] },
   urlaubshinweise: { tabelle: urlaubshinweise, schluessel: ["hinweisId"] },
@@ -120,5 +122,4 @@ export const zeilenId = (name: TabellenName, zeile: Record<string, unknown>): st
  */
 export const NEUE_SPALTEN: { readonly [N in TabellenName]?: Readonly<Record<string, Wert>> } = {
   arbeitszeitmodelle: { urlaubHalbtage: null },
-  habenZugaenge: { abgleich: false, abgeglichenAm: null, abgleichFehler: null },
 };

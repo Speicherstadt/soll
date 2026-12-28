@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import type { Db, SchreibDb } from "../../db/oeffnen.ts";
-import { habenZugaenge } from "../../db/schema.ts";
+import { habenAbgleiche, habenZugaenge } from "../../db/schema.ts";
 import { type Kontext, schreiben } from "../audit/index.ts";
 import { entschluesseln, verschluesseln } from "../geheim/index.ts";
 import { apiBasis } from "./adresse.ts";
@@ -22,11 +22,21 @@ export type HabenZugang = {
 export const zugangZeile = (db: Db, betriebId: string) =>
   db.select().from(habenZugaenge).where(eq(habenZugaenge.betriebId, betriebId)).get();
 
+export const abgleichZeile = (db: Db, betriebId: string) =>
+  db.select().from(habenAbgleiche).where(eq(habenAbgleiche.betriebId, betriebId)).get();
+
 export const zugangLesen = (db: Db, betriebId: string): HabenZugang | null => {
   const zeile = zugangZeile(db, betriebId);
   if (!zeile) return null;
-  const { adresse, geaendertAm, abgleich, abgeglichenAm, abgleichFehler } = zeile;
-  return { adresse, tokenGesetzt: true, geaendertAm, abgleich, abgeglichenAm, abgleichFehler };
+  const stand = abgleichZeile(db, betriebId);
+  return {
+    adresse: zeile.adresse,
+    tokenGesetzt: true,
+    geaendertAm: zeile.geaendertAm,
+    abgleich: stand?.aktiv ?? false,
+    abgeglichenAm: stand?.abgeglichenAm ?? null,
+    abgleichFehler: stand?.fehler ?? null,
+  };
 };
 
 /**
@@ -51,29 +61,31 @@ export const zugangSetzen = (
     ...(eingabe.token === undefined
       ? {}
       : { token: verschluesseln(schluessel, ZWECK, eingabe.token) }),
-    ...(vorhanden && vorhanden.adresse !== eingabe.adresse
-      ? { abgleich: false, abgeglichenAm: null, abgleichFehler: null }
-      : {}),
   };
-  schreiben(schreibDb, kontext, (s) =>
-    vorhanden
-      ? s.aendern("habenZugaenge", { betriebId: kontext.betriebId }, werte)
-      : s.einfuegen("habenZugaenge", {
-          betriebId: kontext.betriebId,
-          token: werte.token ?? "",
-          adresse: werte.adresse,
-          geaendertAm: werte.geaendertAm,
-        }),
-  );
+  const andere = vorhanden !== undefined && vorhanden.adresse !== eingabe.adresse;
+  const abschalten = andere && abgleichZeile(db, kontext.betriebId) !== undefined;
+  schreiben(schreibDb, kontext, (s) => {
+    if (abschalten) s.loeschen("habenAbgleiche", { betriebId: kontext.betriebId });
+    if (vorhanden) s.aendern("habenZugaenge", { betriebId: kontext.betriebId }, werte);
+    else
+      s.einfuegen("habenZugaenge", {
+        betriebId: kontext.betriebId,
+        token: werte.token ?? "",
+        adresse: werte.adresse,
+        geaendertAm: werte.geaendertAm,
+      });
+  });
   return { ok: true, wert: zugangLesen(db, kontext.betriebId) as HabenZugang };
 };
 
 /** Forgets the access; what was handed over stays (false: there was none) */
 export const zugangEntfernen = (db: Db, schreibDb: SchreibDb, kontext: Kontext): boolean => {
   if (!zugangZeile(db, kontext.betriebId)) return false;
-  schreiben(schreibDb, kontext, (s) =>
-    s.loeschen("habenZugaenge", { betriebId: kontext.betriebId }),
-  );
+  const abgleich = abgleichZeile(db, kontext.betriebId) !== undefined;
+  schreiben(schreibDb, kontext, (s) => {
+    if (abgleich) s.loeschen("habenAbgleiche", { betriebId: kontext.betriebId });
+    s.loeschen("habenZugaenge", { betriebId: kontext.betriebId });
+  });
   return true;
 };
 

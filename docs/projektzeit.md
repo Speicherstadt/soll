@@ -371,8 +371,8 @@ auf **Jetzt abgleichen** (Inhaber und Planer). Nach Haben schreibt der Abgleich 
   Kunde. Die Seite nennt den Grund und den Zeitpunkt des letzten erfolgreichen Abgleichs.
 - Der Abgleich ruht, solange das Modul Projektzeit ausgeschaltet ist. Wer den Zugang entfernt oder die
   Adresse ändert, schaltet ihn aus.
-- In der [Audit-Kette](audit-kette.md) stehen die Änderungen eines Laufs zusammen mit dem Eintrag des
-  Zugangs, der den Zeitpunkt des Abgleichs vermerkt, mit demselben Zeitstempel. Der automatische Lauf
+- In der [Audit-Kette](audit-kette.md) stehen die Änderungen eines Laufs zusammen mit dem Eintrag
+  `habenAbgleiche`, der den Zeitpunkt des Abgleichs vermerkt, mit demselben Zeitstempel. Der automatische Lauf
   handelt als `system`, der Knopf unter der Person, die ihn drückt.
 
 ## Archivieren statt Löschen

@@ -154,6 +154,6 @@ export const migrationen: readonly { tag: string; sql: string }[] = [
   },
   {
     "tag": "0038_haben_abgleich",
-    "sql": "ALTER TABLE `haben_zugaenge` ADD `abgleich` integer DEFAULT false NOT NULL;--> statement-breakpoint\nALTER TABLE `haben_zugaenge` ADD `abgeglichen_am` integer;--> statement-breakpoint\nALTER TABLE `haben_zugaenge` ADD `abgleich_fehler` text;"
+    "sql": "CREATE TABLE `haben_abgleiche` (\n\t`betrieb_id` text PRIMARY KEY NOT NULL,\n\t`aktiv` integer NOT NULL,\n\t`abgeglichen_am` integer,\n\t`fehler` text\n);\n"
   }
 ];

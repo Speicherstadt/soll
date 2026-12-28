@@ -131,7 +131,9 @@ describe("the run in the background", () => {
       .all(um("23:00")) as { akteur: string; tabelle: string }[];
     expect(glieder.every((g) => g.akteur === "system")).toBe(true);
     expect(glieder.map((g) => g.tabelle)).toContain("kunden");
-    expect(glieder.map((g) => g.tabelle)).toContain("habenZugaenge");
+    expect(glieder.map((g) => g.tabelle)).toContain("habenAbgleiche");
+    // a run, good or bad, never copies the access and its token into the chain again
+    expect(glieder.map((g) => g.tabelle)).not.toContain("habenZugaenge");
     expect(kettePruefen(w.server.db, w.weber.betriebId)).toEqual([]);
   });
 

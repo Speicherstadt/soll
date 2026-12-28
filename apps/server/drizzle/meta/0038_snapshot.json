@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "a0fe2111-3b75-41ee-975f-1869a4a2e97c",
+  "id": "f392b628-f279-4ce0-924c-6edfe577ba74",
   "prevId": "02807210-90d5-4f6d-9f70-19a8ceb772a6",
   "tables": {
     "arbeitszeitmodelle": {
@@ -2356,6 +2356,44 @@
       "uniqueConstraints": {},
       "checkConstraints": {}
     },
+    "haben_abgleiche": {
+      "name": "haben_abgleiche",
+      "columns": {
+        "betrieb_id": {
+          "name": "betrieb_id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "aktiv": {
+          "name": "aktiv",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "abgeglichen_am": {
+          "name": "abgeglichen_am",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "fehler": {
+          "name": "fehler",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraints": {}
+    },
     "haben_uebergaben": {
       "name": "haben_uebergaben",
       "columns": {
@@ -2466,28 +2504,6 @@
           "type": "integer",
           "primaryKey": false,
           "notNull": true,
-          "autoincrement": false
-        },
-        "abgleich": {
-          "name": "abgleich",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true,
-          "autoincrement": false,
-          "default": false
-        },
-        "abgeglichen_am": {
-          "name": "abgeglichen_am",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "abgleich_fehler": {
-          "name": "abgleich_fehler",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
           "autoincrement": false
         }
       },

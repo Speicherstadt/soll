@@ -52,6 +52,7 @@ export const ABDECKUNG: Readonly<Record<string, string>> = {
     "ausgenommen: Nummer und Ergebnis der Einträge eines Tablets ohne Netz, ohne Ausweis; die Stempelung selbst steht unter stempelungen",
   ausweise: "ausweis (wann und von wem ausgestellt, ohne den Hash des QR-Codes)",
   haben_zugaenge: "ausgenommen: Adresse und Token des Betriebs für Haben, keine Daten der Person",
+  haben_abgleiche: "ausgenommen: Stand des Kundenabgleichs mit Haben, keine Daten der Person",
   haben_uebergaben:
     "ausgenommen: Leistung des Betriebs an seinen Kunden ohne Namen der Person; die Buchung selbst steht unter projektzeiten",
   karten: "karten (Art, wann und von wem eingetragen, widerrufen; ohne UID, Schlüssel und Zähler)",
@@ -152,6 +153,7 @@ export const INHABERKOPIE: Readonly<Record<string, Freigabe>> = {
     "ob und wann der Inhaber den QR-Code ausgestellt hat, wie die Einstellungen es zeigen",
   ),
   haben_zugaenge: aus("keine Daten der Person (Zugang des Betriebs zu Haben)"),
+  haben_abgleiche: aus("keine Daten der Person (Stand des Kundenabgleichs mit Haben)"),
   haben_uebergaben: aus("keine eigenen Daten: die Buchungen stehen unter projektzeiten"),
   karten: frei(
     "welche Karten der Inhaber der Person eingetragen hat, wie die Einstellungen es zeigen",

@@ -22,10 +22,10 @@ Excel (`.xlsx`, erstes Blatt) oder CSV: Zeile 1 ist die Kopfzeile, jede weitere 
 | Angabe | Nötig | So darf sie aussehen |
 | --- | --- | --- |
 | Person | ja | Name oder Kennung |
-| Datum | ja | `01.09.2026`, `1.9.26`, `2026-09-01`, Excel-Datum |
-| Beginn | ja | `7:00`, `700`, `7`, Excel-Uhrzeit |
+| Datum | ja | `01.09.2026`, `1.9.2026`, `1.9.26`, `2026-09-01` (auch mit Uhrzeit), Excel-Datum oder -Seriennummer |
+| Beginn | ja | `7:00`, `07:00`, `7:00:00`, `700`, `0700`, `7`, Excel-Uhrzeit |
 | Ende | ja, oder Dauer | wie Beginn; vor dem Beginn = nächster Tag |
-| Dauer | statt Ende | `8`, `7,5`, `7:30` |
+| Dauer | statt Ende | `8`, `7,5`, `7.5`, `7:30` |
 | Pause | nein | Minuten (`30`), `0:30`, `0,5` |
 | Projekt, Tätigkeit | nein | Name (Projekt auch Nummer) |
 | Kennung | nein | eindeutige Nummer je Zeile |

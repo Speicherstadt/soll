@@ -33,3 +33,20 @@ die gespeicherten Inhalte ihrer Glieder entfernt, und schreibt `aussonderungen`.
 
 Mail kommt über SMTP aus `SOLL_SMTP_URL` (etwa `smtps://soll:geheim@mail.example.de:465`) mit dem
 Absender aus `SOLL_MAIL_VON`; beide zusammen oder keins. Die Tests schicken an einen SMTP-Testserver.
+
+## Feldnamen, Fehlercodes und Umsetzung
+
+Details, die auf den Bedienseiten fehlen, im Wortlaut.
+
+**monatsabschluss, Alle Personen auf einmal**
+
+- Es braucht sie nicht, um Lohn abzurechnen, und eine Gegenüberstellung aller Personen soll so wenige wie möglich erreichen. Keine Rangfolge:
+
+**monatsabschluss, Danach ist der Monat gesperrt**
+
+- eine Änderung der Sollquelle (Soll aus dem Plan) für einen Tag in oder vor dem letzten abgeschlossenen Monat (`409 monat_gesperrt`),
+- in einem mit Soll aus dem Plan abgeschlossenen Monat das Ändern oder Entfernen veröffentlichter Schichten und das Veröffentlichen von Entwürfen (`409 monat_abgeschlossen`),
+
+**monatsabschluss, Prüfwert und Prüfseite**
+
+- 1234 · 3f98…` (Nummer und 64 Zeichen).

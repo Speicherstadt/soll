@@ -39,3 +39,11 @@ in einem Zeitraum, auf Wunsch mit Entwurf, für den Antrag und die offenen Schic
 Krankmeldung; bei abgeschaltetem Modul keine.
 Umgekehrt liest der Plan mit `abwesenheitenIn` die genehmigten Abwesenheiten eines Tags und zeigt
 jede nur als „abwesend“, wie der Teamkalender.
+
+## Feldnamen, Fehlercodes und Umsetzung
+
+Details, die auf den Bedienseiten fehlen, im Wortlaut.
+
+**abwesenheiten, Konten**
+
+- Unter Zeiten gilt ein Modell ab heute, rückwirkend geht es nur über die API (`PUT /api/v1/arbeitszeit/personen/:nutzerId/modell` mit `gueltigAb`).

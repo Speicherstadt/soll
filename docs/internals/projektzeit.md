@@ -69,3 +69,81 @@ lässt sich mit dem jetzigen `SOLL_SECRET_KEY` nicht entschlüsseln), `422 kunde
 `kontakt_unbekannt`, `ohne_auftrag` (interne Zeit hat keinen Kunden) oder `zu_lang` (über 1.440 Minuten), und `502` mit `fehler`
 (`nicht_erreichbar`, `adresse_intern`, `zugang_abgelehnt`, `recht_fehlt`, `abgelehnt`, `zu_viele`, `haben_fehler`) und
 `meldung`, dem Text von Haben, wenn Haben die Kontakte nicht liefert.
+
+## Feldnamen, Fehlercodes und Umsetzung
+
+Details, die auf den Bedienseiten fehlen, im Wortlaut.
+
+**projektzeit, Kunden und Aufträge**
+
+- Jede Farbe hat einen festen Wert mit mindestens 3:1 Kontrast zu jeder Fläche, hell und dunkel; ein freier Farbwert geht nicht.
+- Kunde, Auftrag und eigene Tätigkeit können eine Kennung in einer anderen Quelle tragen (`externQuelle` und `externId`, nur zusammen): den Kontakt in Haben oder die Zeile eines Imports.
+- Dieselbe Kennung gibt es je Betrieb nur einmal, damit ein wiederholter Abgleich nichts doppelt anlegt.
+- Die Quelle schreibt man wie bei Haben (`externalSource`) in Kleinbuchstaben, Ziffern, `.`, `-` und `_`.
+
+**projektzeit, Stundensätze**
+
+- Als Person nennt ein Satz nur, wer Projektzeit bucht, kein Gerät (`422 person_unbekannt`).
+- Das ist die Reihenfolge, die Kimai für seine Sätze verwendet (Tätigkeit 5, Projekt 3, Kunde 1 Punkt, eine Person einen Punkt mehr, zuletzt der Satz der Person); Soll zählt die Angaben als Bits (Tätigkeit 8, Auftrag 4, Kunde 2, Person 1), sodass auch Kombinationen eine eindeutige Stufe haben.
+
+**projektzeit, Budgets**
+
+- Verglichen wird in ganzen Zahlen (verbraucht × 100 ≥ Budget × Schwelle), ohne Brüche.
+
+**projektzeit, Archivieren statt Löschen**
+
+- Was noch etwas nennt, wird archiviert statt gelöscht: einen Kunden mit Auftrag oder Satz, einen Auftrag oder eine Tätigkeit mit Satz oder Buchung lehnt der Server beim Löschen ab (`409 verwendet`).
+- Ein archivierter Kunde bekommt keine neuen Aufträge, ein archivierter Auftrag oder eine archivierte Tätigkeit keine neuen Sätze und keine neuen Buchungen (`409 archiviert`); eine Buchung, die sie schon nennt, bleibt änderbar.
+
+**stoppuhr, Starten und wechseln**
+
+- Die laufende Uhr zeigt Stunden, Minuten und Sekunden (`0:00:12`), damit man sieht, dass sie läuft; der Punkt daneben pulsiert, außer das Gerät bittet um weniger Bewegung.
+
+**stoppuhr, Arbeitstag, Hinweis und Lücken**
+
+- Beispiel (Sandra, 20.11.2026) · gestempelt · gebucht · Hinweis
+
+**stoppuhr, Buchungen ändern bis „abgerechnet“**
+
+- Sie endet nach ihrem Beginn, nicht in der Zukunft und höchstens 24 Stunden danach (`422 spanne`).
+- Buchungen derselben Person überschneiden sich nicht (`409 ueberschneidung`); aneinander anschließen dürfen sie.
+- `2`, `2:30`, `2,5` oder `2.5`, mehr als 0 und höchstens 24.
+- Eine Buchung, die Soll ohne Beginn an die letzte des Tages anhängt, hätte ohne frühere Buchung am Tag keinen Anker, könnte in der Zukunft enden und trüge Zeiten, die niemand eingegeben hat.
+- Danach ist die Buchung gesperrt (`409 abgerechnet`), und sie behält den Satz, mit dem sie abgerechnet wurde: den Satz, der an ihrem Arbeitstag gilt, für eine abrechenbare Tätigkeit auf einem Auftrag, sonst keinen.
+
+**auswertung, Stundennachweis**
+
+- Ändern und Löschen lehnt der Server ab (`409 unterschrieben`), abrechnen geht weiter.
+- Hat sich zwischen Vorschau und Unterschrift eine Buchung geändert, ist eine dazugekommen oder weggefallen, lehnt der Server die Unterschrift ab (`409 abweichung`); der Kunde sieht die neue Liste und unterschreibt noch einmal.
+- Das PDF trägt die Unterschrift als Zeichnung und den SHA-256 seines Inhalts; derselbe Inhalt ergibt dieselbe Datei.
+
+**haben, Übergabe an Haben**
+
+- Soll spricht dafür die dokumentierte REST-API von Haben an (`docs/api.md` in Haben); eine andere Verbindung zwischen den Programmen gibt es nicht.
+
+**haben, Einrichten und übergeben**
+
+- (`kontakte:lesen`) und „Leistungen anlegen“ (`leistungen:schreiben`) anlegen.
+- Liegt Haben im eigenen Netz oder läuft es über `http`, gibt der Betreiber die Adresse mit `SOLL_IMPORT_ALLOWED_ORIGINS` frei (Installation). Kunden lesen.
+- Soll zeigt die beendeten Buchungen mit ihrem Stand und übergibt auf Knopfdruck alle, die noch fehlen, höchstens 100 auf einmal (Haben nimmt 120 Aufrufe in der Minute je Token an).
+
+**haben, Was übergeben wird**
+
+- Je Buchung eine Leistung (`POST /api/v1/leistungen`):
+- `contactId` · der Kontakt, mit dem der Kunde des Auftrags verbunden ist
+- `workedOn` · der Arbeitstag der Buchung
+- `minutes` · die ganzen Minuten der Buchung
+- `description` · Tätigkeit und Notiz, dazu „Stundennachweis Nr. …“, wenn die Buchung in einem unterschriebenen Nachweis steht; kein Name der Person
+- `hourlyRateCents` · der Satz, mit dem die Buchung abgerechnet wurde; ohne Satz („nicht hinterlegt“) fehlt das Feld, und Haben nimmt den Satz des Kunden
+- `nonBillable` · `true` für eine Tätigkeit, die der Betrieb nicht abrechnet: Haben führt sie, rechnet sie aber nie ab
+- `project` · Auftragsnummer und Name
+- `source`, `externalId` · `soll` und die Kennung der Buchung
+
+**haben, Wiederholen: nichts doppelt**
+
+- Weil die Kennung der Buchung `externalId` ist, legt Haben bei einer Wiederholung nichts neu an, sondern antwortet mit dem vorhandenen Eintrag: nach einer verlorenen Antwort, einem zweiten Klick oder einem neuen Versuch nach einem Fehler.
+- Eine Buchung über 24 Stunden (eine vergessene Stoppuhr) nimmt Haben nicht an; Soll lehnt sie vor dem Abrechnen ab (`422 zu_lang`), man korrigiert sie zuerst.
+
+**haben, Korrekturen und Stundennachweis**
+
+- Eine übergebene Buchung ist abgerechnet und bleibt gesperrt (`409 abgerechnet`).

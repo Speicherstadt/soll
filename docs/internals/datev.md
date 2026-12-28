@@ -8,7 +8,7 @@ Die API dazu (Rolle Inhaber oder Lohnbüro, Modul Arbeitszeit eingeschaltet):
 | --- | --- |
 | `GET /api/v1/arbeitszeit/datev` | Zuordnung, Posten und Personen mit Personalnummer |
 | `PUT /api/v1/arbeitszeit/datev` | Zuordnung setzen; eine Personalnummer `null` entfernt sie |
-| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend`; [Kopfzeilen](#kopfzeilen-des-exports) nennen, was fehlt |
+| `GET /api/v1/arbeitszeit/datev/export?monat=JJJJ-MM&ziel=lodas` | die Datei (`ziel=lug` für Lohn und Gehalt) oder 409 mit `fehlend`; die Kopfzeilen (unten) nennen, was fehlt |
 
 **Kopfzeilen des Exports**{ #kopfzeilen-des-exports }:
 
@@ -84,3 +84,15 @@ Deshalb folgt das Format öffentlichen Dateien, die LODAS und Lohn und Gehalt ei
 
 Ein Testimport bei einer Steuerberatung steht noch aus; bis dahin ist der Export gegen diese Quellen
 gebaut, nicht gegen das Handbuch selbst.
+
+## Feldnamen, Fehlercodes und Umsetzung
+
+Details, die auf den Bedienseiten fehlen, im Wortlaut.
+
+**datev, Nur abgeschlossene Monate**
+
+- Der Inhaber kann das Modell über die API mit einem früheren `gueltigAb` nachtragen. Monat abgeschlossen:
+
+**datev, Was in der Datei steht**
+
+- 487 Minuten sind 8,1166… Stunden, in der Datei 8,12.

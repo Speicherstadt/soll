@@ -89,7 +89,8 @@ Betrieb wählt die App ihn selbst.
   sieht nichts davon.
 - **Neue Konten ohne Einladung** kann der Betreiber mit `SOLL_REGISTRIERUNG=zu` abschalten
   ([Einstellungen](installation.md#einstellungen)).
-- **Begrenzung:** Anmeldung und Registrierung sind je Internet-Adresse begrenzt.
+- **Begrenzung:** Anmeldung und Registrierung sind je Internet-Adresse begrenzt
+  (`SOLL_TRUSTED_PROXIES`, [Einstellungen](installation.md#einstellungen)).
 
 ## Passwort ändern und zurücksetzen
 
@@ -103,7 +104,7 @@ warten.
 
 | Wer | Wie | Link gilt |
 | --- | --- | --- |
-| du selbst | „Passwort vergessen?“ (wenn der Server Mail versendet und du eine Adresse hast) | 1 Stunde |
+| du selbst | „Passwort vergessen?“ (Server versendet Mail, `SOLL_SMTP_URL`, und du hast eine Adresse) | 1 Stunde |
 | Inhaber | **Einstellungen › Personen › Passwort zurücksetzen**, gibt ihn weiter | 24 Stunden |
 | Betreiber des Servers | [`soll password-link <name>`](installation.md#ausgesperrter-inhaber), etwa für den einzigen Inhaber | 1 Stunde |
 

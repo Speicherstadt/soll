@@ -59,7 +59,8 @@ das Diagramm immer.
 ## Exportieren
 
 - **CSV:** genau die gefilterten Buchungen, eine Zeile je Buchung, ohne Summen. Inhaber und Planer bekommen Satz und
-  Betrag dazu. Ohne Betrag bleibt die Zelle leer. Format wie die anderen Exporte (für Excel geeignet).
+  Betrag in Euro (mit Komma) dazu. Spalten: Datum, Beginn, Ende, Kunde und Kundennummer, Auftrag und Auftragsnummer,
+  Tätigkeit, abrechenbar (ohne Auftrag immer „nein“), Person, Dauer in Minuten, Notiz, Stand. Ohne Betrag bleibt die Zelle leer. Format wie die anderen Exporte (für Excel geeignet).
 - **Stundenzettel (PDF):** für genau einen Kunden. Er nennt Betrieb, Kunde und Zeitraum, je Auftrag die Buchungen und
   Summen. Er hat keine Nummer, Unterschrift oder Prüfsumme und keine Beträge (die Rechnung schreibt
   [Haben](haben.md)). Er ist auf Deutsch.

@@ -55,7 +55,7 @@ darunter: während der Arbeit als „Bitte prüfen“, danach als „Verstoß“
 
 **Automatischer Pausenabzug:** Ist er in deinem Arbeitszeitmodell an, zieht Soll nach Schichtende fehlende
 Pflichtpausen ab, aber nie unter 6 bzw. 9 Stunden. Die Minuten stehen am Tag und Monat. Eine nicht gestempelte Pause
-wird trotzdem gemeldet.
+wird trotzdem gemeldet ([R-04](regeln.md)).
 
 Wie Soll aus deinen Stempelungen den Tag bildet, liest du unter [Arbeitstag](arbeitstag.md).
 

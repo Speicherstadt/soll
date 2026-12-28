@@ -100,8 +100,8 @@ Yusuf Yılmaz;
 
 !!! warning "Die Links jetzt kopieren"
 
-    Du siehst sie nur jetzt, Soll speichert nur ihren Hash. Jeder gilt sieben Tage und einmal. Lade die Seite nicht neu:
-    Liste und Links sind nur dort.
+    Du siehst sie nur jetzt, Soll speichert nur ihren Hash. Jeder gilt sieben Tage und einmal. Lass die Seite offen:
+    Liste und Links sind nur dort. Beim Neuladen oder Schließen fragt der Browser vorher.
 
 - **Ohne Link:** Beim Abschließen fragt Soll nach: Links erstellen oder ohne sie abschließen.
 - **Später** lädst du unter **Einstellungen › Personen** ein. Lange Listen gehen in Teilen; Geschafftes bleibt.

@@ -121,7 +121,10 @@ Audit-Kette. Ein gesperrtes Terminal fragt alle 15 Sekunden nach, ob es wieder g
 
 ## Ohne Netz
 
-Ohne Netz stempelt das Terminal weiter. Links unter dem Namen steht **Verbunden** oder **Ohne Netz**, wie viele
+Ohne Netz stempelt das Terminal weiter. Als „ohne Netz“ gilt auch eine Antwort nach 15 Sekunden oder die Fehlerseite
+eines Reverse Proxys beim Neustart. Kommt der Aufruf doch noch an, bleibt es bei einer Stempelung.
+
+ Links unter dem Namen steht **Verbunden** oder **Ohne Netz**, wie viele
 Stempelungen warten und wann zuletzt eine ankam.
 
 1. PIN, QR-Code oder Karte wie sonst. Das Terminal zeigt **keinen Namen** („Keine Verbindung zum Server“).

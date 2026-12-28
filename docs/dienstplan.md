@@ -93,8 +93,8 @@ Lege unter **Bedarf** fest, wie viele Personen einer Rolle an einem Wochentag vo
 1. Plane die Woche.
 2. Klicke oben auf **Veröffentlichen** (nur Inhaber und Planer, nur bei Entwurf).
 
-Das gibt alle Entwürfe der gezeigten Woche am gezeigten Standort frei. Darunter steht, wie viele Schichten und
-Benachrichtigungen es waren.
+Das gibt alle Entwürfe der gezeigten Woche am gezeigten Standort frei. Darunter steht, wie viele Schichten veröffentlicht
+und wie viele Personen benachrichtigt wurden.
 
 - **Nachricht:** Jede Person mit neuer Schicht bekommt eine, du selbst keine. Offene Schichten melden nichts.
 - **Weg:** Web Push auf jedes Gerät mit Erinnerungen, in dessen Sprache. Ohne Gerät eine Mail auf Deutsch (wenn Mail

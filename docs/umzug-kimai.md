@@ -19,7 +19,8 @@ Soll holt die Daten selbst über die API von [Kimai](https://www.kimai.org/). [A
 - **Nur sichere Adressen:** `https`, ohne Benutzer und Passwort, öffentlich. Weiterleitungen folgt Soll nicht, Antworten
   höchstens 10 MB und 30 Sekunden.
 - **Kimai im eigenen Netz?** Der Betreiber gibt die Adresse frei, mit `SOLL_IMPORT_ALLOWED_ORIGINS`
-  ([Installation](installation.md#abrufziele)).
+   (etwa `=https://kimai.intern`, mehrere mit Komma;
+  [Installation](installation.md#abrufziele)).
 
 ## Das kommt mit { #kimai-mit }
 

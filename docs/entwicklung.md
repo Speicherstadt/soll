@@ -147,7 +147,8 @@ Schnittstellen und Hinweise zum Code stehen nicht auf der Website, sondern im Re
 [Umzug](https://github.com/Speicherstadt/soll/blob/main/docs/internals/umzug.md) ·
 [Daten laden](https://github.com/Speicherstadt/soll/blob/main/docs/internals/daten-laden.md) ·
 [DATEV](https://github.com/Speicherstadt/soll/blob/main/docs/internals/datev.md) ·
-[Anmeldung](https://github.com/Speicherstadt/soll/blob/main/docs/internals/anmeldung.md)
+[Anmeldung](https://github.com/Speicherstadt/soll/blob/main/docs/internals/anmeldung.md) ·
+[Einrichtung](https://github.com/Speicherstadt/soll/blob/main/docs/internals/einrichtung.md)
 
 ## Releases
 

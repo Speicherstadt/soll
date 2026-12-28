@@ -17,7 +17,7 @@ Soll holt die Daten über die API der drei Schichtplaner. Hast du nur eine CSV o
 | Planday | App-ID und Token | Einstellungen → Integrationen → API-Zugang, App mit Leserecht auf Mitarbeiter, Schichten, Stempeluhr, Abwesenheiten |
 | Crewmeister | E-Mail und Passwort | eigenes Konto mit Leserecht auf die ganze Crew |
 
-Der Zugang gilt nur für diesen Abruf und wird **nirgends gespeichert**. Der Zeitraum ist höchstens ein Jahr, bis 92
+Die Adressen sind fest, du gibst keine ein. Der Zugang gilt nur für diesen Abruf und wird **nirgends gespeichert**. Der Zeitraum ist höchstens ein Jahr, bis 92
 Tage in die Zukunft (Dienstplan und genehmigter Urlaub). Gestempelte Zeiten nur bis heute.
 
 ## Das kommt mit { #schichtplaner-mit }

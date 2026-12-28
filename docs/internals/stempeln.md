@@ -41,3 +41,16 @@ lang nichts kommt. Danach fragt die App erst nach der Sitzung und dann nach dem 
 fünf Sekunden ohne Antwort nimmt sie, was das Gerät sich gemerkt hat. Kommt die Antwort doch noch,
 zeigt Heute sie. Ein Tipp liegt sofort in der Warteschlange, auch wenn ein älterer noch im Netz hängt;
 antwortet der Server nicht in drei Sekunden, zeigt Heute ihn als wartend.
+
+## Feldnamen, Fehlercodes und Umsetzung
+
+Details, die auf den Bedienseiten fehlen, im Wortlaut.
+
+**stempeln, Der laufende Tag**
+
+- der Zustand mit Uhrzeit („Eingestempelt seit 07:58“, „In Pause seit 12:00“),
+- Pause nach 6 Stunden (30 min) oder nach 9 Stunden (45 min), oder nach 6 Stunden am Stück · „Pause fällig in 1:48 · Mindestens 30 Minuten, spätestens ab 13:58“ · § 4 ArbZG
+
+**stempeln, Lücke in der Nummer**
+
+- Auch eine Lücke, die Soll vorher gezeigt hat, verschwindet dann, wenn sie direkt an den entfernten Monat grenzt.

@@ -48,7 +48,7 @@ Nach dem Erkennen gibt der Server dem Terminal einen Beleg, der 20 Sekunden und 
 stempelt der Tipp auf Kommen, Pause oder Gehen, denn die Nachricht selbst ist dann schon verbraucht.
 
 Eine unbekannte Karte, eine falsche PIN zur Karte und eine gefälschte oder wiederholte Nachricht
-zählen wie eine falsche PIN zur [Sperre](#sperre) und stehen in der Audit-Kette; das Terminal sagt in
+zählen wie eine falsche PIN zur [Sperre](../terminal.md#sperre) und stehen in der Audit-Kette; das Terminal sagt in
 allen Fällen dasselbe, damit niemand am Tablet erfährt, was an seiner Karte nicht stimmte.
 
 ## Stempeln ohne Netz am Terminal
@@ -68,8 +68,8 @@ Was dabei auf dem Tablet liegt und wie der Server es prüft:
 - **Beim Übertragen** prüft der Server die Signatur mit dem angemeldeten Schlüssel, erkennt die
   Person mit dem entschlüsselten Ausweis wie am Terminal mit Netz und stempelt für sie:
     - Quelle „Terminal“, das Terminal, als **offline** markiert, zur Zeit des Tablets, verschoben um die
-      Abweichung seiner Uhr beim Senden (wie [ohne Netz am Handy](stempeln.md)).
-- **Falsche Eingaben ohne Netz:** Eine falsche PIN oder Karte zählt zur [Sperre](#sperre) und steht in der
+      Abweichung seiner Uhr beim Senden (wie [ohne Netz am Handy](../stempeln.md)).
+- **Falsche Eingaben ohne Netz:** Eine falsche PIN oder Karte zählt zur [Sperre](../terminal.md#sperre) und steht in der
   Audit-Kette. Die kurzen Wartezeiten der Sperre halten Einträge ohne Netz nicht auf.
 - **Nach dem zwanzigsten falschen Versuch** des Tages lehnt der Server eine PIN (auch mit Karte) ungeprüft als
   „gesperrt“ ab, QR-Code und NTAG 424 DNA prüft er weiter. So hält niemand mit Rateversuchen ohne Netz die echten
@@ -98,6 +98,30 @@ Was dabei auf dem Tablet liegt und wie der Server es prüft:
       abgeschlossen.
     - Ohne Netz kann das Tablet eine falsche PIN nicht erkennen; die Person sieht „gespeichert“, der Inhaber später
       die Ablehnung und trägt die Stempelung bei Bedarf mit Grund nach.
-- **Nach einem [Austritt](anmeldung.md#austritt)** zählt, wann gestempelt wurde, nicht wann übertragen:
+- **Nach einem [Austritt](../anmeldung.md#austritt)** zählt, wann gestempelt wurde, nicht wann übertragen:
   Einträge bis zum Ende des letzten Tages gelten, spätere lehnt der Server als unbekannt ab.
 - **Entkoppeln** wirkt auch hier: Ein widerrufenes Terminal überträgt nichts mehr, auch nicht, was noch wartet.
+
+## Feldnamen, Fehlercodes und Umsetzung
+
+Details, die auf den Bedienseiten fehlen, im Wortlaut.
+
+**terminal, PIN und QR-Code**
+
+- Ein Browser ohne `BarcodeDetector` zeigt nur das Ziffernfeld.
+
+**terminal, NFC-Karten**
+
+- Diese Karte erzeugt bei jedem Lesen eine neue, signierte Nachricht (SUN, „Secure Unique NFC“) in ihrer Adresse, etwa `https://…?e=…&c=…`.
+
+**terminal, Web NFC**
+
+- Das Terminal liest Karten mit Web NFC (`NDEFReader`).
+
+**terminal, Sperre**
+
+- Richtige Eingaben heben nichts auf, sonst könnte jemand am Tablet zwischen zwei Rateversuchen die eigene PIN tippen. Entsperren:
+
+**terminal, Ohne Netz**
+
+- Kommt der abgebrochene Aufruf später doch noch an, bleibt es bei einer Stempelung:

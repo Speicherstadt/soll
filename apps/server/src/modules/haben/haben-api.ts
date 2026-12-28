@@ -35,6 +35,7 @@ const kontaktSchema = z.object({
   name: z.string(),
   kundennummer: z.string().nullable(),
   archived: z.boolean().optional(),
+  isCustomer: z.boolean().optional(),
 });
 export type HabenKontakt = z.infer<typeof kontaktSchema>;
 
@@ -116,8 +117,9 @@ const aufrufen = async <T>(
 };
 
 /**
- * The customers among the contacts (`role=kunde`), not archived unless `archivierte`, page by page
- * (`limit`, `offset`, `total`). A list Soll could not read to its end is a failure, not a shorter list.
+ * The customers among the contacts, not archived unless `archivierte`, page by page (`limit`,
+ * `offset`, `total`). Soll sorts out suppliers itself: released Haben (0.19.1) has no `role` filter
+ * and refuses unknown parameters. A list Soll could not read to its end is a failure, not a shorter list.
  */
 export const kontakteLesen = async (
   anschluss: HabenAnschluss,
@@ -127,12 +129,13 @@ export const kontakteLesen = async (
   for (let seite = 0; seite < SEITEN; seite++) {
     const antwort = await aufrufen(
       anschluss,
-      `/kontakte?role=kunde${archivierte ? "&archived=true" : ""}&limit=${SEITE}&offset=${seite * SEITE}`,
+      `/kontakte?${archivierte ? "archived=true&" : ""}limit=${SEITE}&offset=${seite * SEITE}`,
       kontaktListe,
     );
     if (!antwort.ok) return antwort;
     alle.push(...antwort.wert.data);
-    if (alle.length >= antwort.wert.total) return { ok: true, wert: alle, status: 200 };
+    if (alle.length >= antwort.wert.total)
+      return { ok: true, wert: alle.filter((k) => k.isCustomer !== false), status: 200 };
     if (antwort.wert.data.length === 0) break;
   }
   return { ok: false, fehler: "haben_fehler", meldung: "" };

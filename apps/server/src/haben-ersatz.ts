@@ -81,7 +81,6 @@ const kontaktFrage = z
   .object({
     q: z.string().trim().max(200).optional(),
     archived: z.enum(["true", "false"]).default("false"),
-    role: z.enum(["kunde", "lieferant"]).optional(),
     limit: z.coerce.number().int().min(1).max(500).default(100),
     offset: z.coerce.number().int().min(0).default(0),
   })
@@ -98,6 +97,7 @@ const alsKontakt = (k: ErsatzKontakt, basis: string) => ({
   email: "",
   hourlyRateCents: k.hourlyRateCents ?? null,
   archived: k.archived ?? false,
+  isCustomer: k.isCustomer !== false,
   version: 1,
   url: `${basis}/kontakte/${k.id}`,
 });
@@ -168,12 +168,10 @@ const app = (zs: Zustand, basis: string) => {
       if (abgelehnt) return abgelehnt;
       const frage = kontaktFrage.safeParse(c.req.query());
       if (!frage.success) return fehler(c, 400, "validation_failed", "Ungültige Eingabe.");
-      const { q, archived, role, limit, offset } = frage.data;
+      const { q, archived, limit, offset } = frage.data;
       const passend = zs.kontakte.filter(
         (k) =>
           (archived === "true" || !k.archived) &&
-          // every contact of the stand-in is a customer unless it says it is not (a supplier)
-          (!role || (role === "kunde") === (k.isCustomer !== false)) &&
           (!q || `${k.name} ${k.kundennummer ?? ""}`.toLowerCase().includes(q.toLowerCase())),
       );
       const data = passend.slice(offset, offset + limit).map((k) => alsKontakt(k, basis));

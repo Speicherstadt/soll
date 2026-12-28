@@ -42,7 +42,7 @@ describe("Haben's REST API as docs/api.md describes it", () => {
     const h = haben();
     const antwort = await kontakteLesen(anschluss(h));
     expect(antwort.ok && antwort.wert.map((k) => k.name)).toEqual(["Elbhof Immobilien GmbH"]);
-    expect(h.anfragen()[0]?.pfad).toBe("/api/v1/kontakte?role=kunde&limit=500&offset=0");
+    expect(h.anfragen()[0]?.pfad).toBe("/api/v1/kontakte?limit=500&offset=0");
   });
 
   it("reads page after page while Haben has more than 500 contacts", async () => {
@@ -55,9 +55,9 @@ describe("Haben's REST API as docs/api.md describes it", () => {
     const antwort = await kontakteLesen(anschluss(h));
     expect(antwort.ok && antwort.wert.length).toBe(1_203);
     expect(h.anfragen().map((a) => a.pfad)).toEqual([
-      "/api/v1/kontakte?role=kunde&limit=500&offset=0",
-      "/api/v1/kontakte?role=kunde&limit=500&offset=500",
-      "/api/v1/kontakte?role=kunde&limit=500&offset=1000",
+      "/api/v1/kontakte?limit=500&offset=0",
+      "/api/v1/kontakte?limit=500&offset=500",
+      "/api/v1/kontakte?limit=500&offset=1000",
     ]);
   });
 

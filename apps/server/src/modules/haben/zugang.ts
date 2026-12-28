@@ -66,7 +66,10 @@ export const zugangSetzen = (
   const abschalten = andere && abgleichZeile(db, kontext.betriebId) !== undefined;
   schreiben(schreibDb, kontext, (s) => {
     if (abschalten) s.loeschen("habenAbgleiche", { betriebId: kontext.betriebId });
-    if (vorhanden) s.aendern("habenZugaenge", { betriebId: kontext.betriebId }, werte);
+    const zeile = { betriebId: kontext.betriebId };
+    // a replaced token also leaves the chain's stored contents
+    if (vorhanden && eingabe.token !== undefined) s.inhalteEntfernen("habenZugaenge", zeile, werte);
+    else if (vorhanden) s.aendern("habenZugaenge", zeile, werte);
     else
       s.einfuegen("habenZugaenge", {
         betriebId: kontext.betriebId,
@@ -78,13 +81,16 @@ export const zugangSetzen = (
   return { ok: true, wert: zugangLesen(db, kontext.betriebId) as HabenZugang };
 };
 
-/** Forgets the access; what was handed over stays (false: there was none) */
+/**
+ * Forgets the access, also the token in the chain's stored contents; what was handed over stays
+ * (false: there was none)
+ */
 export const zugangEntfernen = (db: Db, schreibDb: SchreibDb, kontext: Kontext): boolean => {
   if (!zugangZeile(db, kontext.betriebId)) return false;
   const abgleich = abgleichZeile(db, kontext.betriebId) !== undefined;
   schreiben(schreibDb, kontext, (s) => {
     if (abgleich) s.loeschen("habenAbgleiche", { betriebId: kontext.betriebId });
-    s.loeschen("habenZugaenge", { betriebId: kontext.betriebId });
+    s.aussondern("habenZugaenge", { betriebId: kontext.betriebId });
   });
   return true;
 };

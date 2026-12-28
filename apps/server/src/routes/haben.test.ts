@@ -27,6 +27,24 @@ describe("the access to Haben: address and token, the token encrypted", () => {
     expect(await gelesen.text()).not.toContain(haben.token);
   });
 
+  it("keeps only the current token in the audit chain, and none once removed", async () => {
+    const haben = neuesHaben();
+    const w = await baustelle({ habenFetch: haben.fetch });
+    const inKette = () =>
+      (w.server.sqlite.query("SELECT inhalt FROM audit_inhalte").all() as { inhalt: string }[])
+        .map((g) => (JSON.parse(g.inhalt) as { token?: string } | null)?.token)
+        .filter((token) => token !== undefined);
+    await zugangSetzen(w.weber, haben);
+    await zugangSetzen(w.weber, haben);
+    const zeile = w.server.sqlite.query("SELECT token FROM haben_zugaenge").get() as {
+      token: string;
+    };
+    expect(inKette()).toEqual([zeile.token]);
+    await w.weber.anfrage(`${HB}/zugang`, { method: "DELETE" });
+    expect(inKette()).toEqual([]);
+    expect(kettePruefen(w.server.db, w.weber.betriebId)).toEqual([]);
+  });
+
   it("stores the token encrypted with SOLL_SECRET_KEY, also in the audit chain", async () => {
     const haben = neuesHaben();
     const w = await baustelle({ habenFetch: haben.fetch });

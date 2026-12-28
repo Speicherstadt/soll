@@ -6,14 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": [
-      "**",
-      "!**/*.md",
-      "!overrides",
-      "!design/mockup",
-      "!**/*.gen.ts",
-      "!**/drizzle/meta"
-    ]
+    "includes": ["**", "!**/*.md", "!design/mockup", "!**/*.gen.ts", "!**/drizzle/meta"]
   },
   "formatter": {
     "indentStyle": "space",

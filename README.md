@@ -15,7 +15,7 @@ und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
 [![Neuestes Release](https://img.shields.io/github/v/release/Speicherstadt/soll?label=Release)](https://github.com/Speicherstadt/soll/releases/latest)
 [![CI](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml)
 [![Lizenz: AGPL-3.0](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
-[![Doku](https://img.shields.io/badge/Doku-soll.work-4f46e5?logo=zensical&logoColor=white)](https://soll.work/)
+[![Doku](https://img.shields.io/badge/Doku-soll.work-4f46e5?logo=astro&logoColor=white)](https://soll.work/)
 
 [Warum?](#warum-soll) •
 [Funktionen](#funktionen) •

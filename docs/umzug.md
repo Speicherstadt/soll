@@ -543,6 +543,7 @@ vorher als Datumsformat `JJJJ-MM-TT` oder `TT.MM.JJJJ` ein; Datumsangaben mit `/
 in `Europe/Berlin` (24-Stunden- oder 12-Stunden-Format mit AM/PM, mit oder ohne Sekunden).
 
 **API-Abruf**:
+
 - **Toggl Track**: API-Token aus dem Profil. Die API v9 (`api.track.toggl.com`) liefert höchstens
   die letzten **89 Tage**; ältere Zeiten lädst du als CSV-Export.
 - **Clockify**: API-Schlüssel aus den Profileinstellungen sowie die Region des Arbeitsbereichs
@@ -552,6 +553,7 @@ in `Europe/Berlin` (24-Stunden- oder 12-Stunden-Format mit AM/PM, mit oder ohne 
   Kontingent trotzdem nicht, hilft ein kürzerer Zeitraum oder der CSV-Export.
 
 **Was daraus wird**:
+
 - **Zeiten werden Projektzeit**, keine Stempelungen der Arbeitszeit. Wer Arbeitszeit samt Kommen
   und Gehen übernehmen will, nutzt [Excel/CSV mit freien Spalten](#excelcsv-mit-freien-spalten).
 - **Projekt ohne Kunden**: Ein Auftrag braucht in Soll einen Kunden. Hat ein Projekt beim Anbieter

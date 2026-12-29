@@ -1,18 +1,25 @@
 ---
+title: "Mindestlohn, Aufzeichnung und Minijob"
 description: >-
   Wie Soll die Aufzeichnung binnen sieben Tagen nach § 17 MiLoG, den Mindestlohn je Monat und die
-  Minijob-Grenze nach § 8 SGB IV prüft – mit ganzen Cent und Minuten, ohne Rundung.
+  Minijob-Grenze nach § 8 SGB IV prüft.
 ---
 
 # Mindestlohn, Aufzeichnung und Minijob
 
-Soll prüft drei Regeln rund um den Lohn: ob ein Arbeitstag rechtzeitig aufgezeichnet ist
-(§ 17 MiLoG, R-13), ob der Lohn eines Monats den Mindestlohn erreicht (§ 1 MiLoG, R-14) und ob ein
-Minijob unter seiner Grenze bleibt (§ 8 SGB IV, R-32). Grenzwerte und Testfälle stehen im
-[Regelwerk](regeln.md#r-13-aufzeichnung-binnen-sieben-tagen). Jeder Befund nennt Regel, Norm auf
-Deutsch, Schwere und die betroffenen Tage. Gerechnet wird nur mit ganzen Zahlen: Geld in Cent, Zeit
-in Minuten. Ein Tag vor der ersten Regelversion (1.1.2026) und ein Jahr ohne
-[Jahreswert](jahreswerte.md) heißen „nicht hinterlegt“; Soll rechnet nie mit dem Wert eines anderen
+Soll prüft drei Regeln rund um den Lohn:
+
+| Regel | Geprüft wird |
+| --- | --- |
+| § 17 MiLoG (R-13) | ob ein Arbeitstag rechtzeitig aufgezeichnet ist |
+| § 1 MiLoG (R-14) | ob der Lohn eines Monats den Mindestlohn erreicht |
+| § 8 SGB IV (R-32) | ob ein Minijob unter seiner Grenze bleibt |
+
+Grenzwerte und Testfälle stehen im [Regelwerk](regeln.md#r-13-aufzeichnung-binnen-sieben-tagen). Jeder Befund nennt
+Regel, Norm auf Deutsch, Schwere und die betroffenen Tage.
+
+Gerechnet wird nur mit ganzen Zahlen: Geld in Cent, Zeit in Minuten. Ein Tag vor der ersten Regelversion (1.1.2026)
+und ein Jahr ohne [Jahreswert](jahreswerte.md) heißen „nicht hinterlegt“; Soll rechnet nie mit dem Wert eines anderen
 Jahres.
 
 !!! note "Nur im Dienstplan"
@@ -37,8 +44,9 @@ Privathaushalt (§ 8a SGB IV) ist ausgenommen.
 Jede Stempelung trägt den Zeitpunkt, zu dem sie **erfasst** wurde, und eine geänderte oder gelöschte
 den, zu dem sie **ersetzt** wurde. So sieht Soll jeden Tag so, wie er zum Ablauf der Frist stand:
 War er da vollständig, ist er rechtzeitig, auch wenn er danach korrigiert wird; war er es nicht,
-bleibt der Verstoß, auch wenn der Tag später vollständig wird. Die Frist endet um Mitternacht in
-`Europe/Berlin`, auch über die Zeitumstellung.
+bleibt der Verstoß, auch wenn der Tag später vollständig wird.
+
+Die Frist endet um Mitternacht in `Europe/Berlin`, auch über die Zeitumstellung.
 
 Die Branchen des § 2a SchwarzArbG: Bau; Gaststätten und Beherbergung; Personenbeförderung;
 Spedition, Transport und Logistik (auch plattformbasierte Lieferdienste); Schausteller;
@@ -59,10 +67,11 @@ Bruch. Beim Stundenlohn ist der Lohn mal 60 der Stundenlohn mal die Minuten.
 - **Arbeitszeit**: die Minuten der geschlossenen Schichten des Monats ohne Ruhepausen; eine offene
   Schicht meldet R-01.
 - **Ausnahmen nach § 22 MiLoG** stehen am Mitarbeiter, mit dem letzten Tag, an dem sie gelten:
-  Pflichtpraktikum, Orientierungs- und Begleitpraktikum (bis zu drei Monate),
-  Einstiegsqualifizierung, Jugendliche ohne Berufsabschluss (bis zum 18. Geburtstag), Auszubildende, Ehrenamt,
-  Langzeitarbeitslose (die ersten sechs Monate). Eine befristete Ausnahme ohne Ende gilt nicht. Ein
-  Monat, den eine Ausnahme nur zum Teil deckt, wird ganz geprüft.
+    - Pflichtpraktikum, Orientierungs- und Begleitpraktikum (bis zu drei Monate), Einstiegsqualifizierung,
+    - Jugendliche ohne Berufsabschluss (bis zum 18. Geburtstag), Auszubildende, Ehrenamt,
+    - Langzeitarbeitslose (die ersten sechs Monate).
+
+    Eine befristete Ausnahme ohne Ende gilt nicht. Ein Monat, den eine Ausnahme nur zum Teil deckt, wird ganz geprüft.
 
 Der Befund nennt die Minuten, den Lohn, den Mindestlohn des Monats und was fehlt. Was fehlt, wird auf
 den Cent aufgerundet, ein Stundenlohn mit Bruchteil eines Cents abgerundet: nie zulasten der

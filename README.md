@@ -15,7 +15,7 @@ und DATEV-Export. Auf deinem Server, ohne Kosten pro Kopf.
 [![Neuestes Release](https://img.shields.io/github/v/release/Speicherstadt/soll?label=Release)](https://github.com/Speicherstadt/soll/releases/latest)
 [![CI](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml/badge.svg)](https://github.com/Speicherstadt/soll/actions/workflows/ci.yml)
 [![Lizenz: AGPL-3.0](https://img.shields.io/badge/Lizenz-AGPL--3.0-blue)](LICENSE)
-[![Doku](https://img.shields.io/badge/Doku-soll.work-4f46e5?logo=zensical&logoColor=white)](https://soll.work/)
+[![Doku](https://img.shields.io/badge/Doku-soll.work-4f46e5?logo=astro&logoColor=white)](https://soll.work/)
 
 [Warum?](#warum-soll) •
 [Funktionen](#funktionen) •
@@ -72,7 +72,7 @@ Außerdem: [Erinnerungen](https://soll.work/erinnerungen.html) per Web Push und 
 fälliger Pause, offenem Monat oder fehlender Bescheinigung;
 [Anmeldung](https://soll.work/anmeldung.html) mit Passkey oder Passwort, Einladungslinks, Rollen und Austritt;
 [Einrichtung](https://soll.work/einrichtung.html) in sechs Sprachen (`de`, `en`, `tr`, `pl`, `uk`, `ar` von rechts
-nach links); versionierte [REST-API](https://soll.work/api.html) mit OpenAPI und schreibgeschützter MCP-Server für
+nach links); versionierte [REST-API](https://soll.work/api.html) mit OpenAPI und MCP-Server für
 KI-Assistenten.
 
 ## Screenshots
@@ -154,7 +154,7 @@ Nein. API-Tokens und Zugänge für den [Umzug](https://soll.work/umzug.html) wer
 <details>
 <summary><b>Kann ich Soll mit Haben verbinden?</b></summary>
 
-Ja. Abgerechnete Projektzeiten lassen sich als Leistungspositionen an [Haben](https://github.com/Speicherstadt/haben) übergeben, und auf Wunsch gleicht Soll die Kunden aus Haben laufend ab ([Projektzeit](https://soll.work/projektzeit.html)).
+Ja. Abgerechnete Projektzeiten lassen sich als Leistungspositionen an [Haben](https://github.com/Speicherstadt/haben) übergeben, und auf Wunsch gleicht Soll die Kunden aus Haben laufend ab ([Übergabe an Haben](https://soll.work/haben.html)).
 </details>
 
 ## Dokumentation

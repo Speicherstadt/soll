@@ -1,8 +1,8 @@
 ---
+title: "Jugendarbeits- und Mutterschutz prüfen"
 description: >-
-  Wie Soll die Arbeitszeit von Jugendlichen nach §§ 8, 11 bis 18 JArbSchG und von Schwangeren und
-  Stillenden nach §§ 3 bis 6 MuSchG prüft – Alter aus dem Geburtsdatum, Pausen, Nachtruhe,
-  Doppelwoche, Monatsdurchschnitt, Sonntage und Schutzfristen.
+  Wie Soll Arbeitszeiten von Jugendlichen nach JArbSchG und von Schwangeren und Stillenden nach MuSchG prüft,
+  von Pausen bis Schutzfristen.
 ---
 
 # Prüfung nach JArbSchG und MuSchG
@@ -10,10 +10,11 @@ description: >-
 Auf denselben [Arbeitstagen](arbeitstag.md) wie die [Prüfung nach §§ 3 bis 5 ArbZG](pruefung.md)
 und die [Prüfung nach §§ 2, 6, 9 bis 11 ArbZG](nacht-sonntag.md) prüft Soll für Jugendliche das
 Jugendarbeitsschutzgesetz und für Schwangere und Stillende das Mutterschutzgesetz. Beide gelten
-neben dem Arbeitszeitgesetz; wo sie strenger sind, zählt ihr Befund. Jeder Befund nennt Regel, Norm
-auf Deutsch, Schwere (immer Verstoß) und die betroffenen Tage. Grenzwerte und Testfälle stehen im
-[Regelwerk](regeln.md#jugendliche) unter R-15 bis R-21. Ein Tag vor der ersten Regelversion
-(1.1.2026) wird nicht geprüft, sondern als „nicht hinterlegt“ genannt.
+neben dem Arbeitszeitgesetz; wo sie strenger sind, zählt ihr Befund.
+
+Jeder Befund nennt Regel, Norm auf Deutsch, Schwere (immer Verstoß) und die betroffenen Tage. Grenzwerte und Testfälle
+stehen im [Regelwerk](regeln.md#jugendliche) unter R-15 bis R-21. Ein Tag vor der ersten Regelversion (1.1.2026) wird
+nicht geprüft, sondern als „nicht hinterlegt“ genannt.
 
 !!! note "Nur im Dienstplan"
 
@@ -23,9 +24,9 @@ auf Deutsch, Schwere (immer Verstoß) und die betroffenen Tage. Grenzwerte und T
 
 ## Jugendliche (R-15 bis R-20)
 
-Soll nimmt vom Mitarbeiter nur das **Geburtsdatum**. Die Regeln gelten an jedem Arbeitstag vor dem
-18. Geburtstag; am Geburtstag selbst ist die Person 18 (§ 187 Abs. 2 Satz 2 BGB). Wer am
-29. Februar geboren ist, wird in einem Jahr ohne diesen Tag am 1. März 18. Die Woche ist Montag bis
+Soll nimmt vom Mitarbeiter nur das **Geburtsdatum**. Die Regeln gelten an jedem Arbeitstag vor
+dem 18. Geburtstag; am Geburtstag selbst ist die Person 18 (§ 187 Abs. 2 Satz 2 BGB). Wer am 29. Februar
+geboren ist, wird in einem Jahr ohne diesen Tag am 1. März 18. Die Woche ist Montag bis
 Sonntag (§ 4 Abs. 4 JArbSchG).
 
 | Regel | Grenze | Befund |
@@ -34,16 +35,25 @@ Sonntag (§ 4 Abs. 4 JArbSchG).
 | Ruhepausen (§ 11) | 30 min über 4:30, 60 min über 6:00, je Pause mindestens 15 min; höchstens 4:30 am Stück; jede Pause frühestens 1:00 nach Beginn und spätestens 1:00 vor Ende der Schicht | „Pause fehlt“, „über 4:30 ohne Pause“, „Pause zu früh“, „Pause zu spät“ |
 | Schichtzeit (§ 12) | 10:00 vom ersten Beginn bis zum letzten Ende des Tages, 11:00 in Gaststätten, Landwirtschaft und Tierhaltung und auf Bau- und Montagestellen, 8:00 im Bergbau unter Tage | „Schichtzeit über 10 h“ |
 | Freizeit (§ 13) | 12:00 zwischen zwei Arbeitstagen | „Freizeit 11:59“ |
-| Nachtruhe (§ 14) | 6 bis 20 Uhr; ab 16 Jahren in Gaststätten und bei Schaustellern bis 22 Uhr, im Mehrschichtbetrieb bis 23 Uhr, in der Landwirtschaft ab 5 oder bis 21 Uhr, in Bäckereien und Konditoreien ab 5 Uhr, ab 17 Jahren in Bäckereien ab 4 Uhr; vor einem Berufsschultag mit Unterricht vor 9 Uhr nie nach 20 Uhr | Minuten außerhalb der erlaubten Zeit |
+| Nachtruhe (§ 14) | 6 bis 20 Uhr, mit [Ausnahmen nach Alter und Branche](#ausnahmen-von-der-nachtruhe) | Minuten außerhalb der erlaubten Zeit |
 | Fünf-Tage-Woche (§ 15) | höchstens fünf Kalendertage mit Arbeit je Woche | „sechs Arbeitstage“ |
 | Samstag, Sonntag (§§ 16, 17) | nur in den Fällen von § 16 Abs. 2 und § 17 Abs. 2; dann mindestens zwei freie Sonntage im Monat | „Samstag“, „Sonntag“, „mindestens zwei Sonntage frei“ |
 | Feiertage (§ 18) | nur in den Fällen von § 17 Abs. 2, nie am 25.12., 1.1., Ostersonntag und 1.5.; am 24. und 31.12. nicht nach 14 Uhr | „Feiertag“, „nach 14 Uhr“ |
 
+**Ausnahmen von der Nachtruhe**{ #ausnahmen-von-der-nachtruhe }:
+
+- **Ab 16 Jahren:** in Gaststätten und bei Schaustellern bis 22 Uhr, im Mehrschichtbetrieb bis 23 Uhr.
+- **Landwirtschaft:** ab 5 oder bis 21 Uhr.
+- **Bäckereien:** in Bäckereien und Konditoreien ab 5 Uhr, ab 17 Jahren in Bäckereien ab 4 Uhr.
+- **Berufsschule:** vor einem Berufsschultag mit Unterricht vor 9 Uhr nie nach 20 Uhr.
+
 Die Arbeitszeit, die an einem Feiertag ausfällt, zählt zur Woche (§ 4 Abs. 4 Satz 2 JArbSchG).
 Solange das Soll des Tages nicht bekannt ist, rechnet Soll dafür 8 Stunden, aber nur für so viele
 Feiertage, dass mit den gearbeiteten Tagen höchstens fünf Arbeitstage in der Woche liegen, und am
-Samstag nur, wo Samstagsarbeit erlaubt ist. Ein freier Tag ist keine verkürzte Arbeitszeit: Wer
-montags bis donnerstags 8:30 arbeitet und freitags frei hat, verstößt gegen § 8.
+Samstag nur, wo Samstagsarbeit erlaubt ist.
+
+Ein freier Tag ist keine verkürzte Arbeitszeit: Wer montags bis donnerstags 8:30 arbeitet und freitags frei hat,
+verstößt gegen § 8.
 
 ### Einstellungen
 
@@ -81,19 +91,21 @@ Daten nur, wo eine Regel sie braucht. Was nicht eingetragen ist, gilt als nicht 
   die Frau an einem Tag der Doppelwoche noch unter 18, gelten 80:00.
 - **Monatsdurchschnitt**: Je Tag des Monats im Zeitraum zählt ein Siebtel der vertraglichen
   Wochenarbeitszeit aus dem Arbeitszeitmodell; Soll rechnet in ganzen Minuten ohne Rundung
-  (Arbeitszeit × 7 ≤ Summe der Wochenarbeitszeiten). Bei 20 Stunden in der Woche sind im November
-  85:42 erlaubt, 85:43 nicht. Ohne Arbeitszeitmodell ist der Monat „nicht hinterlegt“.
+  (Arbeitszeit × 7 ≤ Summe der Wochenarbeitszeiten).
+    - Bei 20 Stunden in der Woche sind im November 85:42 erlaubt, 85:43 nicht. Ohne Arbeitszeitmodell ist der Monat
+      „nicht hinterlegt“.
 - **Ersatzruhetag**: ein Werktag derselben Woche (Montag bis Sonntag) ohne Arbeit von 0 bis 24 Uhr,
-  vor dem 11 Stunden ohne Arbeit liegen (die Arbeit am Vortag endet spätestens um 13 Uhr). Soll
-  prüft die Woche, wenn sie vorbei ist. Dass keine Gefährdung durch Alleinarbeit besteht
-  (§ 6 Abs. 1 Satz 2 Nr. 4), sieht Soll nicht; das stellt der Betrieb sicher.
-- **Schutzfristen** trägt der Betrieb mit Beginn und Ende ein. Soll rechnet sie vor: sechs Wochen
-  vor dem voraussichtlichen Tag der Entbindung bis zu diesem Tag, acht Wochen nach der Entbindung
-  (zwölf bei Früh- und Mehrlingsgeburten und auf Antrag bei Behinderung des Kindes, länger um die
-  Tage, die vor der Entbindung fehlten), nach einer Fehlgeburt ab der 13., 17. und 20.
-  Schwangerschaftswoche zwei, sechs und acht Wochen. Die Woche der Schwangerschaft braucht Soll nur
-  für diese Rechnung; gespeichert wird der Zeitraum. Ein nach § 3 Abs. 4 früheres Ende trägt der
-  Betrieb ohne Grund und ohne Zeugnis ein.
+  vor dem 11 Stunden ohne Arbeit liegen (die Arbeit am Vortag endet spätestens um 13 Uhr).
+    - Soll prüft die Woche, wenn sie vorbei ist. Dass keine Gefährdung durch Alleinarbeit besteht
+      (§ 6 Abs. 1 Satz 2 Nr. 4), sieht Soll nicht; das stellt der Betrieb sicher.
+- **Schutzfristen** trägt der Betrieb mit Beginn und Ende ein. Soll rechnet sie vor:
+    - sechs Wochen vor dem voraussichtlichen Tag der Entbindung bis zu diesem Tag;
+    - acht Wochen nach der Entbindung (zwölf bei Früh- und Mehrlingsgeburten und auf Antrag bei Behinderung des
+      Kindes, länger um die Tage, die vor der Entbindung fehlten);
+    - nach einer Fehlgeburt ab der 13., 17. und 20. Schwangerschaftswoche zwei, sechs und acht Wochen.
+
+    Die Woche der Schwangerschaft braucht Soll nur für diese Rechnung; gespeichert wird der Zeitraum. Ein nach § 3
+    Abs. 4 früheres Ende trägt der Betrieb ohne Grund und ohne Zeugnis ein.
 
 ### Einstellungen
 

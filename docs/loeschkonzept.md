@@ -1,8 +1,8 @@
 ---
-title: Löschkonzept
+title: "Löschkonzept nach DIN 66398"
 description: >-
   Welche Daten Soll speichert, wie lange und wer sie löscht: Datenarten, Löschklassen mit Frist und
-  Startereignis nach DIN 66398, jede Tabelle der Datenbank mit dem, was der Code heute tut.
+  Startereignis und jede Tabelle.
 ---
 
 # Löschkonzept
@@ -14,8 +14,9 @@ description: >-
 
 Personenbezogene Daten dürfen nur so lange gespeichert werden, wie es für ihren Zweck nötig ist
 (Art. 5 Abs. 1 lit. e DSGVO), und sind danach zu löschen (Art. 17 Abs. 1 lit. a DSGVO), es sei denn,
-eine gesetzliche Pflicht verlangt, sie aufzubewahren (Art. 17 Abs. 3 lit. b DSGVO). Diese Seite folgt
-dem Aufbau der DIN 66398: Datenarten, Löschklassen mit Regelfrist und Startereignis, Umsetzung,
+eine gesetzliche Pflicht verlangt, sie aufzubewahren (Art. 17 Abs. 3 lit. b DSGVO).
+
+Diese Seite folgt dem Aufbau der DIN 66398: Datenarten, Löschklassen mit Regelfrist und Startereignis, Umsetzung,
 Verantwortung, Sicherungen und Löschsperren.
 
 Ein Test (`apps/server/src/db/loeschkonzept.test.ts`) vergleicht die Tabelle
@@ -144,9 +145,9 @@ Frist. Was noch gilt oder keinen Ablauf hat, bleibt.
 
 - **Einladungen und Zugänge zur API** stehen in der Audit-Kette. Soll löscht sie wie bei der
   Aussonderung: Die Zeile und die gespeicherten Inhalte ihrer Glieder verschwinden (der Name der
-  eingeladenen Person, der Name des Zugangs). Die Glieder bleiben und sagen weiter, wer die Einladung
-  oder den Zugang wann angelegt hat; die Löschung ist ein eigenes Glied mit dem Akteur `system`, und
-  die Kette prüft danach ohne Befund.
+  eingeladenen Person, der Name des Zugangs).
+    - Die Glieder bleiben und sagen weiter, wer die Einladung oder den Zugang wann angelegt hat; die Löschung ist ein
+      eigenes Glied mit dem Akteur `system`, und die Kette prüft danach ohne Befund.
 - **Sitzungen und Bestätigungswerte** gehören Better Auth und stehen nicht in der Kette. Wer einen Link
   zum Zurücksetzen eines Passworts erzeugt hat, bleibt in `passwort_vorgaenge`.
 - **Angenommene Einladungen** bleiben: Sie lassen niemanden mehr herein, sondern halten fest, wie die
@@ -160,40 +161,66 @@ wieder versucht. Das Log nennt nur Anzahlen und die Art eines Fehlers.
 
 | Wo | Was | Frist |
 | --- | --- | --- |
-| Sicherungen (`soll backup`) | eine Kopie der ganzen Datenbank, auch was danach ausgesondert wurde | der Betreiber räumt sie weg ([Installation](installation.md#sicherung)); von den täglichen des Servers bleibt nur die Zahl aus `SOLL_BACKUP_KEEP`, und nach dem Abschalten löscht der Betreiber die übrigen `soll-auto-…` selbst; eine Sicherung sollte nicht länger liegen als die längste Frist der Daten in ihr, höchstens 8 Jahre und ein Kalenderjahr; wer aus einer alten Sicherung wiederherstellt, lässt danach die Aussonderung laufen, sie holt Fälliges von selbst nach |
-| Dateispeicher `/data/dateien/` (`SOLL_DATA_DIR/dateien/`) | jede Originaldatei eines Imports unverändert unter ihrem SHA-256 (CSV oder Excel-Mappe `.xlsx`, auch mit weiteren Blättern, die Soll nicht liest; bei einem Abruf die Datei, die der Abruf wurde, ohne Token, Beschreibungen und Sätze), mit Namen, Zeiten und Salden aller Personen darin; die Tabelle `importe` nennt Name und Hash | Regelfrist wie Klasse M: sobald alle zugehörigen `importe`-Zeilen ausgesondert sind und kein anderer Import denselben SHA-256 nutzt, verschiebt Soll die Datei nach `dateien/papierkorb/` und löscht sie dort nach 30 Tagen, ebenso eine Datei ohne Import, die älter als 24 Stunden ist (etwa nach einer abgebrochenen Übernahme oder nach dem Wiederherstellen einer älteren Datenbank); nennt die Datenbank sie in den 30 Tagen wieder, kommt sie zurück; sie liegt nicht in `soll backup`, sondern im Backup des Datenverzeichnisses |
+| Sicherungen (`soll backup`) | eine Kopie der ganzen Datenbank, auch was danach ausgesondert wurde | der Betreiber räumt sie weg ([Regeln](#sicherungen-wegraeumen)) |
+| Dateispeicher `/data/dateien/` (`SOLL_DATA_DIR/dateien/`) | jede Originaldatei eines Imports, mit Namen, Zeiten und Salden aller Personen darin ([Inhalt](#originaldateien)) | Regelfrist wie Klasse M, dann Papierkorb für 30 Tage ([Ablauf](#originaldateien)) |
 | Log des Servers | je Anfrage Zeit, Methode, Pfad ohne Query, Status und Dauer; keine Header, keine Inhalte; ein Pfad kann die Kennung einer Person enthalten | der Betreiber legt sie im Log-System fest (Vorschlag: 14 Tage) |
 | Gerät der Person | die Warteschlange ohne Netz, darin die Stempelungen, die der Server nicht angenommen hat, und der zuletzt geladene Tag (IndexedDB) | bis die Warteschlange gesendet ist; nicht angenommene Stempelungen, bis die Person sie von diesem Gerät entfernt; der Tag bis zum nächsten Laden |
 | Tablet am Eingang | die Warteschlange des Terminals ohne Netz, der Ausweis darin nur verschlüsselt für den Server | bis sie gesendet ist |
 | Lohnbüro, DATEV, Haben, Kunden | was der Betrieb exportiert oder überträgt | nach den Regeln des Empfängers; Soll löscht dort nichts |
 
+**Sicherungen wegräumen**{ #sicherungen-wegraeumen }:
+
+- **Wie:** siehe [Installation](installation.md#sicherung). Von den täglichen des Servers bleibt nur die Zahl aus
+  `SOLL_BACKUP_KEEP`; nach dem Abschalten löscht der Betreiber die übrigen `soll-auto-…` selbst.
+- **Wie lange:** Eine Sicherung sollte nicht länger liegen als die längste Frist der Daten in ihr, höchstens 8 Jahre und
+  ein Kalenderjahr.
+- **Wiederherstellen:** Wer aus einer alten Sicherung wiederherstellt, lässt danach die Aussonderung laufen; sie holt
+  Fälliges von selbst nach.
+
+**Originaldateien der Importe**{ #originaldateien }:
+
+- **Inhalt:** unverändert unter ihrem SHA-256, CSV oder Excel-Mappe `.xlsx` (auch mit weiteren Blättern, die Soll nicht
+  liest). Bei einem Abruf die Datei, die der Abruf wurde, ohne Token, Beschreibungen und Sätze. Die Tabelle `importe`
+  nennt Name und Hash.
+- **Papierkorb:** Sobald alle zugehörigen `importe`-Zeilen ausgesondert sind und kein anderer Import denselben SHA-256
+  nutzt, verschiebt Soll die Datei nach `dateien/papierkorb/` und löscht sie dort nach 30 Tagen.
+- **Ohne Import:** ebenso eine Datei, die älter als 24 Stunden ist (etwa nach einer abgebrochenen Übernahme oder nach
+  dem Wiederherstellen einer älteren Datenbank).
+- **Zurück:** Nennt die Datenbank sie in den 30 Tagen wieder, kommt sie zurück.
+- **Sicherung:** Sie liegt nicht in `soll backup`, sondern im Backup des Datenverzeichnisses.
+
 ## Löschsperren
 
 Eine Frist kann länger laufen als oben: Solange die Festsetzungsfrist für Steuern noch läuft
-(Ablaufhemmung nach § 147 Abs. 3 AO; welcher Satz, ist bei der juristischen Prüfung nachzusehen), etwa während einer Außenprüfung, oder solange ein
-Rechtsstreit die Unterlagen braucht. Soll kennt solche Sperren nicht. Wer eine hat, sichert die
-Datenbank vorher (`soll backup`) und bewahrt die Sicherung bis zum Ende der Sperre auf.
+(Ablaufhemmung nach § 147 Abs. 3 AO; welcher Satz, ist bei der juristischen Prüfung nachzusehen), etwa während einer
+Außenprüfung, oder solange ein Rechtsstreit die Unterlagen braucht.
+
+Soll kennt solche Sperren nicht. Wer eine hat, sichert die Datenbank vorher (`soll backup`) und bewahrt die Sicherung
+bis zum Ende der Sperre auf.
 
 ## Löschen auf Verlangen
 
 Eine Person kann verlangen, dass ihre Daten gelöscht werden (Art. 17 Abs. 1 DSGVO). Was eine
 gesetzliche Pflicht aufzubewahren verlangt (Klasse M, L nach der Abrechnung), bleibt bis zum Ende der
-Frist (Art. 17 Abs. 3 lit. b DSGVO). Anderes löscht der Inhaber von Hand, wo Soll einen Weg hat:
-QR-Code, NFC-Karte (der Schlüssel), Zugänge zur API, Kalender-Abo, Push-Abos, Personalnummer,
-offene Einladungen, Schichten, nicht abgerechnete Buchungen; Passkeys entfernt die Person
-selbst, solange sie im Betrieb ist. Keinen Weg zum Löschen gibt es für die PIN (der Inhaber kann sie nur durch eine neue ersetzen), die Geräte der Warteschlange, das Konto und die
-Angaben für die Prüfung; das sind offene Punkte unten, bis dahin bleibt nur der Betreiber mit
-Zugriff auf die Datenbank. Was über eine Person gespeichert ist, zeigt die
+Frist (Art. 17 Abs. 3 lit. b DSGVO). Was über eine Person gespeichert ist, zeigt die
 [Auskunft](pruefexport.md#auskunft-nach-art-15-dsgvo).
+
+- **Von Hand durch den Inhaber**, wo Soll einen Weg hat: QR-Code, NFC-Karte (der Schlüssel), Zugänge zur API,
+  Kalender-Abo, Push-Abos, Personalnummer, offene Einladungen, Schichten, nicht abgerechnete Buchungen.
+- **Passkeys** entfernt die Person selbst, solange sie im Betrieb ist.
+- **Kein Weg zum Löschen** für die PIN (der Inhaber kann sie nur durch eine neue ersetzen), die Geräte der
+  Warteschlange, das Konto und die Angaben für die Prüfung. Das sind offene Punkte unten, bis dahin bleibt nur der
+  Betreiber mit Zugriff auf die Datenbank.
 
 ## Offene Punkte
 
 Was Soll heute nicht von selbst löscht und ein Betrieb bis dahin anders regeln muss:
 
-- **Daten nach dem Austritt** (Klasse P): Mitgliedschaft mit dem letzten Tag, Angaben für die
-  Prüfung (mit dem Mutterschutz), Zuordnung der Modelle, Konten, Hinweise, Einstellungen der Erinnerungen, PIN, Geräte,
-  Passkeys, die angenommene Einladung, Zugänge zur API ohne Ablauf und das Konto selbst bleiben, bis die Datenbank gelöscht wird. Gebraucht werden sie, bis der letzte Monat der Person
-  ausgesondert ist.
+- **Daten nach dem Austritt** (Klasse P) bleiben, bis die Datenbank gelöscht wird. Gebraucht werden sie, bis der letzte
+  Monat der Person ausgesondert ist. Dazu gehören:
+    - Mitgliedschaft mit dem letzten Tag, Angaben für die Prüfung (mit dem Mutterschutz), Zuordnung der Modelle,
+    - Konten, Hinweise, Einstellungen der Erinnerungen, PIN, Geräte, Passkeys,
+    - die angenommene Einladung, Zugänge zur API ohne Ablauf und das Konto selbst.
 - **Planung und Hinweise** (Klasse V): Schichten und gesendete Erinnerungen haben keine Frist.
 - **Leistungsnachweise** (Klasse L): abgerechnete Buchungen, Stundennachweise und Übergaben an Haben
   bleiben ohne Frist.

@@ -1,8 +1,8 @@
 ---
-title: Demo-Daten
+title: "Demo-Daten anlegen"
 description: >-
-  bun run demo legt Weber Haustechnik und Café Elbblick mit drei Monaten Stempelungen,
-  Abwesenheiten, Dienstplänen, Projektzeit und abgeschlossenen Monaten an, nur zum Ausprobieren.
+  Mit bun run demo legst du zwei Musterbetriebe mit drei Monaten Stempelungen, Dienstplan und Projektzeit an,
+  nur zum Ausprobieren.
 ---
 
 # Demo-Daten
@@ -75,7 +75,7 @@ bis freitags auf dem Handy, Leon nicht am Freitag (Berufsschule), Anna im Büro 
 Monteure buchen jeden Abend Fahrt und Montage oder Wartung auf drei Aufträge (Kunden „Elbhof
 Wohnungsbau“, „Familie Petersen“, „Hotel Speicherblick“). Der Betrieb rechnet 60 € je Stunde ab,
 Wartung 65 €; die Fahrt ist nicht abrechenbar. Für den Auftrag „Bäder Elbhof, 3. OG“
-unterschreibt die Kundin den [Stundennachweis](projektzeit.md) des mittleren Monats. Sandra und Anna
+unterschreibt die Kundin den [Stundennachweis](auswertung.md#stundennachweis) des mittleren Monats. Sandra und Anna
 nehmen Urlaub, der Inhaber gibt ihn frei; Max ist vier Tage krank, am vierten Tag ist die eAU
 abgerufen. Anna trägt ein vergessenes „Gehen“ nach und korrigiert ein zu spät gestempeltes „Kommen“,
 jeweils mit Grund. Eine Einladung für Emre Yıldız ist noch offen.

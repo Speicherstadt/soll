@@ -1,8 +1,8 @@
 ---
-title: Entwicklung
+title: "Entwicklung: Aufbau und Befehle"
 description: >-
-  So ist Soll aufgebaut und so startest du es zum Entwickeln: Workspaces, Befehle, Ports, Tests und
-  Sprachen.
+  So ist Soll aufgebaut und so startest du es zum Entwickeln: Workspaces, Befehle, Ports, Tests, Sprachen,
+  Konventionen und Releases.
 ---
 
 # Entwicklung
@@ -44,12 +44,13 @@ bun run demo         # Demo-Daten: Weber Haustechnik und Café Elbblick mit drei
 bun run screenshots  # die Bilder für README und Doku unter docs/assets/screenshots/
 ```
 
-Die App ruft die API unter ihrer eigenen Adresse auf; Vite leitet `/api` an den Server weiter
-(`SOLL_API_PORT`, Standard 18200), so sehen Sitzungs-Cookie und die Herkunftsprüfung von Better Auth
-und `/api/v1` eine einzige Adresse. Für Playwright startet `scripts/e2e-server.ts` den Server auf Port 28200 mit
-einer leeren Datenbank in einem temporären Verzeichnis und einem Schlüssel nur für diesen Lauf;
-Playwright beendet ihn mit `SIGTERM` (`gracefulShutdown`), damit er das Verzeichnis wieder löscht;
-`e2e/betrieb.ts` legt je Test ein eigenes Konto mit Betrieb an.
+Die App ruft die API unter ihrer eigenen Adresse auf; Vite leitet `/api` an den Server weiter (`SOLL_API_PORT`,
+Standard 18200), so sehen Sitzungs-Cookie und die Herkunftsprüfung von Better Auth und `/api/v1` eine einzige Adresse.
+
+Für Playwright startet `scripts/e2e-server.ts` den Server auf Port 28200 mit einer leeren Datenbank in einem
+temporären Verzeichnis und einem Schlüssel nur für diesen Lauf; Playwright beendet ihn mit `SIGTERM`
+(`gracefulShutdown`), damit er das Verzeichnis wieder löscht; `e2e/betrieb.ts` legt je Test ein eigenes Konto mit
+Betrieb an.
 
 In der CI laufen die Ende-zu-Ende-Tests in vier Teilen parallel (`--shard`, Job `e2e-teil`), jeder
 mit eigenen Servern und vier Workern; der Job `e2e` fasst sie zu einem Ergebnis zusammen. Chromium
@@ -77,20 +78,23 @@ Code, aber gegen die App im selben Prozess und ohne Zeitgrenze
 Pull Requests, die den Server ändern, jeden Montag und von Hand; er ist keine Pflichtprüfung, weil
 Zeiten auf einem geteilten Runner schwanken.
 
-Gemessen am 21.11.2026 in zwei Läufen auf 4 Kernen: 2.500 Stempelungen in 8,7 bis 8,9 s (rund 280
-je Sekunde), kein Fehler, p50 3,6 bis 5,2 s, p95 6,5 bis 8,6 s, die langsamste 8,7 bis 8,9 s; jede
-Stempelung genau einmal, alle 50 Ketten ohne Befund. Das Anlegen der Personen dauert zwei bis fünf
-Minuten, vor allem wegen scrypt für die Passwörter.
+Gemessen am 21.11.2026 in zwei Läufen auf 4 Kernen: 2.500 Stempelungen in 8,7 bis 8,9 s (rund 280 je Sekunde), kein
+Fehler, p50 3,6 bis 5,2 s, p95 6,5 bis 8,6 s, die langsamste 8,7 bis 8,9 s; jede Stempelung genau einmal, alle 50
+Ketten ohne Befund.
+
+Das Anlegen der Personen dauert zwei bis fünf Minuten, vor allem wegen scrypt für die Passwörter.
 
 ## Screenshots
 
 Die Bilder in der README und in dieser Dokumentation erzeugt `bun run screenshots`, nie eine Hand.
-Das Skript baut die App, schreibt die [Demo-Daten](demo.md) in ein frisches temporäres Verzeichnis
-und startet darauf den Server (`apps/server/src/screenshots/`), mit dem statischen Build der App und
-einer Uhr, die auf 10:45 Uhr (Europe/Berlin) des Tags `--heute` steht, auf einem freien Port. Dann
-meldet sich Playwright für jedes Bild über die API als die passende Person an (Sandra, Anna und
-Jonas bei Weber Haustechnik, Lea im Café, das Terminal mit einem neuen Kopplungscode von Mia), öffnet
-die Seite und legt das Bild hell und dunkel ab:
+
+Das Skript baut die App, schreibt die [Demo-Daten](demo.md) in ein frisches temporäres Verzeichnis und startet darauf
+den Server (`apps/server/src/screenshots/`), mit dem statischen Build der App und einer Uhr, die auf 10:45 Uhr
+(Europe/Berlin) des Tags `--heute` steht, auf einem freien Port.
+
+Dann meldet sich Playwright für jedes Bild über die API als die passende Person an (Sandra, Anna und Jonas bei Weber
+Haustechnik, Lea im Café, das Terminal mit einem neuen Kopplungscode von Mia), öffnet die Seite und legt das Bild hell
+und dunkel ab:
 
 ```sh
 bun run screenshots                           # alle Bilder, Tag 2026-11-25
@@ -100,25 +104,80 @@ bun run screenshots --heute 2027-03-10 --ohne-build
 
 Welche Seiten, als wer, auf welchen Geräten und worauf vor dem Bild gewartet wird, steht in
 `scripts/screenshots/bildschirme.ts`; die Dateien heißen
-`docs/assets/screenshots/<name>-<light|dark>-<desktop|phone|terminal>.png`. Desktop und Terminal
-haben 1280 × 800, das Handy 412 × 915, alle mit doppelter Pixeldichte. Die Uhr steht auch im Browser
-(`clock.setFixedTime`), Zeitzone, Sprache (auch für Datumsfelder) und Thema sind fest, Animationen
-aus; zeigt eine Seite ihre Überschrift oder den erwarteten Text nicht, bricht der Lauf ab, statt ein
-falsches Bild zu schreiben. Bei gleichem `--heute` entstehen dieselben Bilder bis auf Kennungen und
-Prüfwerte, die Soll bei jedem Lauf neu vergibt (Monatsabschluss und Prüfseite).
+`docs/assets/screenshots/<name>-<light|dark>-<desktop|phone|terminal>.png`. Desktop und Terminal haben 1280 × 800, das
+Handy 412 × 915, alle mit doppelter Pixeldichte.
 
-Ein Test (`scripts/screenshots/bildschirme.test.ts`) prüft die Liste: eindeutige Namen, das Schema
-der Dateinamen, jede Seite eine Route der App, jede Überschrift ein Text aus `messages/de.json`;
-jedes Bild, auf das README oder `docs/` verweisen, liegt vor und steht in der Liste, und unter
-`docs/assets/screenshots/` liegt nichts anderes. In der Doku stehen die Bilder paarweise mit
-`#only-light` und `#only-dark`, in der README in `<picture>`.
+Die Uhr steht auch im Browser (`clock.setFixedTime`), Zeitzone, Sprache (auch für Datumsfelder) und Thema sind fest,
+Animationen aus; zeigt eine Seite ihre Überschrift oder den erwarteten Text nicht, bricht der Lauf ab, statt ein
+falsches Bild zu schreiben.
 
-Nach jedem erfolgreichen Release laufen sie von selbst, wenn sich seit den letzten Bildern etwas an `apps`, `packages`, `messages`, `design` oder `scripts/screenshots` geändert hat. Zwischendurch nach einer Änderung am Aussehen: **Actions → Update screenshots → Run workflow**
-(`.github/workflows/screenshots.yml`). Der Workflow läuft über den gemeinsamen Workflow
-`firsttris/workflows/.github/workflows/screenshots.yml@v1` im passenden Playwright-Image und
-committet geänderte Bilder unter `docs/assets/screenshots/` direkt auf den Branch (ohne Änderung
-keinen Commit). Der Push läuft über den Deploy Key (`BUMP_DEPLOY_KEY`), damit ein Ruleset auf
-`main` ihn durchlässt und die Doku danach automatisch neu gebaut wird.
+Bei gleichem `--heute` entstehen dieselben Bilder bis auf Kennungen und Prüfwerte, die Soll bei jedem Lauf neu vergibt
+(Monatsabschluss und Prüfseite).
+
+Ein Test (`scripts/screenshots/bildschirme.test.ts`) prüft die Liste: eindeutige Namen, das Schema der Dateinamen,
+jede Seite eine Route der App, jede Überschrift ein Text aus `messages/de.json`; jedes Bild, auf das README oder
+`docs/` verweisen, liegt vor und steht in der Liste, und unter `docs/assets/screenshots/` liegt nichts anderes.
+
+In der Doku stehen die Bilder paarweise mit `#only-light` und `#only-dark`, in der README in `<picture>`.
+
+Nach jedem erfolgreichen Release laufen sie von selbst, wenn sich seit den letzten Bildern etwas an `apps`,
+`packages`, `messages`, `design` oder `scripts/screenshots` geändert hat. Zwischendurch nach einer Änderung am
+Aussehen: **Actions → Update screenshots → Run workflow** (`.github/workflows/screenshots.yml`).
+
+Der Workflow läuft über den gemeinsamen Workflow `firsttris/workflows/.github/workflows/screenshots.yml@v1` im
+passenden Playwright-Image und committet geänderte Bilder unter `docs/assets/screenshots/` direkt auf den Branch (ohne
+Änderung keinen Commit). Der Push läuft über den Deploy Key (`BUMP_DEPLOY_KEY`), damit ein Ruleset auf `main` ihn
+durchlässt und die Doku danach automatisch neu gebaut wird.
+
+## Interna
+
+Schnittstellen und Hinweise zum Code stehen nicht auf der Website, sondern im Repository unter `docs/internals/`:
+
+[Stempeln](https://github.com/Speicherstadt/soll/blob/main/docs/internals/stempeln.md) ·
+[Arbeitstag](https://github.com/Speicherstadt/soll/blob/main/docs/internals/arbeitstag.md) ·
+[Prüfung](https://github.com/Speicherstadt/soll/blob/main/docs/internals/pruefung.md) ·
+[Bereitschaft](https://github.com/Speicherstadt/soll/blob/main/docs/internals/bereitschaft.md) ·
+[Abwesenheiten](https://github.com/Speicherstadt/soll/blob/main/docs/internals/abwesenheiten.md) ·
+[Konten](https://github.com/Speicherstadt/soll/blob/main/docs/internals/konten.md) ·
+[Monatsabschluss](https://github.com/Speicherstadt/soll/blob/main/docs/internals/monatsabschluss.md) ·
+[Projektzeit](https://github.com/Speicherstadt/soll/blob/main/docs/internals/projektzeit.md) ·
+[Dienstplan](https://github.com/Speicherstadt/soll/blob/main/docs/internals/dienstplan.md) ·
+[Terminal](https://github.com/Speicherstadt/soll/blob/main/docs/internals/terminal.md) ·
+[Erinnerungen](https://github.com/Speicherstadt/soll/blob/main/docs/internals/erinnerungen.md) ·
+[Umzug](https://github.com/Speicherstadt/soll/blob/main/docs/internals/umzug.md) ·
+[Daten laden](https://github.com/Speicherstadt/soll/blob/main/docs/internals/daten-laden.md) ·
+[DATEV](https://github.com/Speicherstadt/soll/blob/main/docs/internals/datev.md) ·
+[Anmeldung](https://github.com/Speicherstadt/soll/blob/main/docs/internals/anmeldung.md) ·
+[Einrichtung](https://github.com/Speicherstadt/soll/blob/main/docs/internals/einrichtung.md)
+
+## Releases
+
+Ein Tag `vX.Y.Z` baut das Image für amd64 und arm64 (jede Architektur auf ihrem eigenen Runner) und
+veröffentlicht es als `:x.y.z`, `:x.y` und `:latest`, ein Tag `vX.Y.Z-rc.N` als `:next`; von Hand
+auf `main` gestartet entsteht `:edge`. Der Release-Workflow (`.github/workflows/release.yml`) nutzt
+den gemeinsamen Docker-Release aus
+[firsttris/workflows](https://github.com/firsttris/workflows#docker-release) und veröffentlicht nur,
+wenn das Secret `DOCKER_PAT` gesetzt ist.
+
+Jeder Pull Request baut das Image für amd64, startet es
+mit leerem Datenverzeichnis und prüft `/health`, Sicherung und Wiederherstellung
+(`scripts/image-test.sh`).
+
+## Website der Doku
+
+`docs/` erscheint als [soll.work](https://soll.work/), gebaut mit [Astro Starlight](https://starlight.astro.build/) aus
+`website/` und dem Paket [`@speicherstadt/docs`](https://github.com/Speicherstadt/bausteine/tree/main/packages/docs).
+`.github/workflows/docs.yml` prüft sie in Pull Requests und veröffentlicht sie von `main`, mit der Demo unter `/demo/`.
+`docs/solid-2.0/` gehört nicht dazu.
+
+```sh
+cd website
+bun install --frozen-lockfile
+bun run dev         # Vorschau beim Schreiben
+bun run build && bun run typecheck && bun run check:dist
+```
+
+Eine neue Seite in `docs/` braucht eine `description:` im Front Matter und ihren Eintrag in `website/src/nav.ts`.
 
 ## Komponenten
 
@@ -130,27 +189,31 @@ Entwicklungsserver (`?theme=dark`, `?dir=rtl`); Playwright prüft dort Tastatur 
 
 ## App
 
-Die App fragt beim Start den Server, wer angemeldet ist (`GET /api/v1/betrieb`), und führt ohne
-Sitzung zur Anmeldung, ein Konto ohne Betrieb und einen Inhaber vor dem Abschluss in die
-[Einrichtung](einrichtung.md) und von einem abgeschalteten Modul zurück zu Heute
-(`apps/web/src/sitzung/ziel.ts`). Ist der Server nicht erreichbar, öffnet sie sich mit dem zuletzt
-gesehenen Betrieb, damit sie offline startet. Sie hat am Desktop eine Seitenleiste mit den
-Bereichen Heute, Zeiten, Abwesenheiten, Dienstplan, Projekte, Auswertungen und Einstellungen, am
-Handy eine Tab-Leiste mit Heute, Zeiten, Plan, Abwesenheit und Mehr; beide zeigen nur die Bereiche der
-Module des Betriebs, Auswertungen nur, wem es dort etwas zeigt (`apps/web/src/rahmen/auswertungen.ts`).
-Unter „Mehr“ und in den Einstellungen stehen Farben (hell, dunkel, wie das
-Gerät) und Sprache; beides merkt sich der Browser. Die Routen liegen in `apps/web/src/routes/`, der
-Routenbaum `routeTree.gen.ts` entsteht beim Build oder im Entwicklungsserver neu und ist
-eingecheckt, damit der Typcheck ihn kennt. Jede Seite steht in `e2e/accessibility.spec.ts`.
+Die App fragt beim Start den Server, wer angemeldet ist (`GET /api/v1/betrieb`), und führt ohne Sitzung zur Anmeldung,
+ein Konto ohne Betrieb und einen Inhaber vor dem Abschluss in die [Einrichtung](einrichtung.md) und von einem
+abgeschalteten Modul zurück zu Heute (`apps/web/src/sitzung/ziel.ts`).
+
+Ist der Server nicht erreichbar, öffnet sie sich mit dem zuletzt gesehenen Betrieb, damit sie offline startet.
+
+Sie hat am Desktop eine Seitenleiste mit den Bereichen Heute, Zeiten, Abwesenheiten, Dienstplan, Projekte,
+Auswertungen und Einstellungen, am Handy eine Tab-Leiste mit Heute, Zeiten, Plan, Abwesenheit und Mehr; beide zeigen
+nur die Bereiche der Module des Betriebs, Auswertungen nur, wem es dort etwas zeigt
+(`apps/web/src/rahmen/auswertungen.ts`).
+
+Unter „Mehr“ und in den Einstellungen stehen Farben (hell, dunkel, wie das Gerät) und Sprache; beides merkt sich der
+Browser. Die Routen liegen in `apps/web/src/routes/`, der Routenbaum `routeTree.gen.ts` entsteht beim Build oder im
+Entwicklungsserver neu und ist eingecheckt, damit der Typcheck ihn kennt. Jede Seite steht in
+`e2e/accessibility.spec.ts`.
 
 ### Solid 2.0 { #solid-2-0 }
 
-Der Client ist Solid 2.0 (stabil seit 11/2026). Seine API unterscheidet sich stark von 1.x, und das
-meiste, was ein Agent im Gedächtnis hat, ist 1.x. Jede Änderung an Solid-Code stützt sich deshalb
-auf die kopierte Referenz in `docs/solid-2.0/`, nicht auf das Gedächtnis: vorher vor allem
-`MIGRATION.md` und `CHEATSHEET.md` lesen, die RFCs (`01-…` bis `12-…`) erklären die Einzelheiten.
-Im Zweifel dort nachschlagen, nicht raten. Daten vom Server gehen durch `@tanstack/solid-query`
-([Daten laden](#daten-laden)).
+Der Client ist Solid 2.0 (stabil seit 11/2026). Seine API unterscheidet sich stark von 1.x, und das meiste, was ein
+Agent im Gedächtnis hat, ist 1.x.
+
+Jede Änderung an Solid-Code stützt sich deshalb auf die kopierte Referenz in `docs/solid-2.0/`, nicht auf das
+Gedächtnis: vorher vor allem `MIGRATION.md` und `CHEATSHEET.md` lesen, die RFCs (`01-…` bis `12-…`) erklären die
+Einzelheiten. Im Zweifel dort nachschlagen, nicht raten. Daten vom Server gehen durch `@tanstack/solid-query` ([Daten
+laden](#daten-laden)).
 
 `bun run solid2` (`scripts/solid2.ts`, Teil von `bun run check` und der CI) schlägt bei den
 verbotenen Formen aus 1.x fehl:
@@ -183,56 +246,9 @@ Attribute sind Attribute (klein geschrieben, Boolesche durch ihr Vorhandensein).
 
 ### Daten laden
 
-Daten vom Server lädt die App mit `@tanstack/solid-query` (v6, für Solid 2), nicht mit eigenen
-Ladern aus Effekt und Signal:
-
-- Jede Ressource steht mit Schlüssel und Pfad in `apps/web/src/abfragen/schluessel.ts`. Der
-  Schlüssel beginnt mit dem API-Pfad, die Parameter folgen als Objekt
-  (`["/api/v1/arbeitszeit/monat", { monat, nutzerId }]`), so trifft `alle(PFAD.monat)` jeden Monat.
-  Die Woche unter **Zeiten** liegt mit ihrem Schlüssel unter dem Monat, denn was einen Monat ändert,
-  ändert seine Wochen.
-- Den Typ ihrer Antwort nimmt jede Ressource vom Server: `route<typeof zeitRouten, "/personen">(…)`
-  bindet den Pfad an die Route, die ihn beantwortet (Gruppe der Routen, Pfad in der Gruppe, Methode;
-  ohne Angabe `$get`). `apps/server/src/routes/antworttyp.ts` liest den Typ aus der Kette von Hono.
-  Das Web kennt den Server nur als Typen (`references` in `apps/web/tsconfig.json`, nur
-  `import type`); antwortet eine Route anders, wird `tsc -b` im Web rot. Antworttypen werden nicht
-  kopiert: Ein Typ im Web ist `Daten<typeof ressourcen.…>` oder ein Teil davon.
-- `api()` gibt die Antwort ohne Typ zurück (`Antwort<unknown>`); einen Typ bekommt sie nur über
-  `anfrage(ziel)` mit einer Route aus `route()`. Das ist die einzige Stelle, an der JSON einen Typ
-  erhält; zur Laufzeit wird die Antwort nicht geprüft. Eine Ablehnung (`{ fehler }`) gehört nicht
-  zum Typ. Gibt ein Weg einer Route eine rohe `Response` statt `c.json()` zurück, verliert die ganze
-  Route ihren Typ, weil Hono deren Inhalt nicht kennt; solche Ablehnungen tragen ihren Typ
-  (`TypedResponse`, wie in `routes/importe.ts`).
-- Die Demo (`apps/web/src/demo/`) antwortet mit denselben Typen: Ihre Antworten auf Lesen (`GET`)
-  sowie Kalender und Angaben im Dienstplan sind mit `satisfies Daten<…>` oder als Rückgabetyp gegen
-  die Route geprüft. Schreibende Wege antworten meist nur `{ ok: true }` und sind nicht geprüft.
-- `abfrage()` (`abfragen/abfrage.ts`) liest eine Ressource. Ihre Daten sind die Antwort von
-  `anfrage()` als Wert (`ok`, `daten` oder `fehler`): Eine Ablehnung oder fehlendes Netz zeigt
-  dieselben Texte wie zuvor und erreicht nie eine Fehlergrenze. Gelesen wird unter `<Loading>`; das
-  erste Laden zeigt den Platzhalter der Grenze, ein späteres Neuladen behält den alten Stand, bis der
-  neue da ist.
-  Schlägt ein späteres Neuladen fehl, bleibt der zuletzt geladene Stand zu sehen (`daten()` liest
-  ihn als `letzte`), und die Seite nennt den Fehler daneben.
-- `aenderung()` und `schreiben()` schreiben über eine Mutation und machen danach die Schlüssel
-  ungültig, die sich ändern. Das Neuladen läuft in der Aktion der Mutation, das Ende des Schreibens
-  und die neuen Daten erscheinen zusammen; `isPending` der Mutation sperrt den Knopf solange.
-- Ein Client für die ganze App (`abfragen/client.ts`, in `main.tsx` bereitgestellt): kein
-  Wiederholen, Abfragen auch offline (sie kommen als „kein Netz“ zurück), kein Neuladen bei Fokus
-  oder Netzwechsel, weil ein Terminal den Fokus ständig wechselt. Nur der Tag auf Heute und unter
-  Zeiten (`zeiten/quelle.ts`) lädt neu, sobald die App wieder zu sehen ist, damit ein Stempel vom
-  Terminal erscheint („Heute im Betrieb“ ebenso, `zeiten/imBetrieb.tsx`), und nach einem Laden ohne Netz, sobald das Netz zurück ist, sonst alle 15
-  Sekunden; das Terminal selbst fragt ihn nie ab. Der Cache gehört einer Person in
-  einem Betrieb; beim Abmelden oder Wechsel leert ihn `sitzung.ts`.
-- Die Offline-Warteschlange von Heute (`apps/web/src/offline/`) bleibt eigen; nach dem
-  Senden macht sie den Tag ungültig.
-- Das Terminal fragt seinen Stand mit dem Token des Geräts statt einer Sitzung ab, als Abfrage je
-  Terminal; gesperrt fragt es alle 15 Sekunden nach (`refetchInterval`), und jede Antwort zählt,
-  auch eine wie die vorige (`terminal/ablauf.ts`).
-- Eigen bleiben auch die Sitzung (`sitzung/sitzung.ts`: sie entscheidet, wem der Cache gehört, und
-  leert ihn, gilt offline aus dem Gerät und wird vor jeder Route geprüft) und die einmaligen Schritte
-  ohne Daten im Cache: Anmelden, Registrieren, Abmelden, eine Einladung annehmen, die Prüfseite und
-  die Schritte der Einrichtung. Was sie ändern, steht in der Sitzung; danach fragen sie sie neu
-  (`sitzungNeu()`).
+Daten vom Server lädt die App mit `@tanstack/solid-query`, nicht mit eigenen Ladern aus Effekt und Signal. Schlüssel,
+Antworttypen, Schreiben und Offline-Verhalten:
+[Interna zum Laden der Daten](https://github.com/Speicherstadt/soll/blob/main/docs/internals/daten-laden.md).
 
 ## Server
 
@@ -259,11 +275,12 @@ auskommen: `soll backup [ziel]`, `soll restore <quelle>`, `soll password-link <n
 `scripts/image-test.sh <image>` prüft es wie die CI (leeres Volume, `/health`, Sicherung und
 Wiederherstellung).
 
-Jede Anfrage schreibt eine Zeile JSON ins Log, mit Methode, Pfad, Status und Dauer. Die Query der
-Adresse (etwa der Token eines Kalender-Feeds) steht nur als `?…` darin, der Token eines Links zum Einladen oder
-Zurücksetzen als `…`, Header und Inhalte nie. Wirft eine Route einen unerwarteten Fehler, kommt eine Zeile mit
-`fehler`, `path` und `stelle` dazu; von einer gescheiterten Abfrage steht dort nur die Meldung der
-Datenbank, nie die Werte.
+Jede Anfrage schreibt eine Zeile JSON ins Log, mit Methode, Pfad, Status und Dauer. Die Query der Adresse (etwa der
+Token eines Kalender-Feeds) steht nur als `?…` darin, der Token eines Links zum Einladen oder Zurücksetzen als `…`,
+Header und Inhalte nie.
+
+Wirft eine Route einen unerwarteten Fehler, kommt eine Zeile mit `fehler`, `path` und `stelle` dazu; von einer
+gescheiterten Abfrage steht dort nur die Meldung der Datenbank, nie die Werte.
 
 ## Datenbank
 
@@ -281,11 +298,11 @@ Laufen Pull Requests nebeneinander, stoßen die Nummern der Migrationen zusammen
 Snapshot werden gelöscht und obendrauf neu erzeugt (in `apps/server`:
 `bunx drizzle-kit generate --name <name>`), danach `bun scripts/migrationen.ts`.
 
-Tests laufen gegen SQLite in einer temporären Datei:
-`testDatenbank()` legt sie in einem eigenen Verzeichnis unter dem temporären Verzeichnis des
-Systems an und löscht es nach dem Test wieder, auch wenn der Test scheitert oder in seine Zeitgrenze
-läuft; was ein `beforeAll` oder der Rumpf eines `describe` öffnet, verschwindet, wenn die Datei
-fertig ist. Andere Tests holen sich ein temporäres Verzeichnis ebenso mit `temporaerOrdner()` aus
+Tests laufen gegen SQLite in einer temporären Datei: `testDatenbank()` legt sie in einem eigenen Verzeichnis unter dem
+temporären Verzeichnis des Systems an und löscht es nach dem Test wieder, auch wenn der Test scheitert oder in seine
+Zeitgrenze läuft; was ein `beforeAll` oder der Rumpf eines `describe` öffnet, verschwindet, wenn die Datei fertig ist.
+
+Andere Tests holen sich ein temporäres Verzeichnis ebenso mit `temporaerOrdner()` aus
 `apps/server/src/test-ordner.ts`.
 
 ## Sprachen
@@ -307,14 +324,15 @@ mit zwei Abweichungen von `tech-stack.md`:
   REST-API und den MCP-Server, und der Service Worker hält den statischen Build ganz im Cache, damit
   Stempeln offline geht.
 
-Server: Bun, Hono, Drizzle auf SQLite (WAL), Zod an jeder Grenze, Better Auth (Plugin
-„organization“ für mehrere Betriebe in einer Instanz, Passkeys, Einladungslinks),
-`bun build --compile`. Client: Solid 2 ([Solid 2.0](#solid-2-0)), `@tanstack/solid-router` (v2) und
-`@tanstack/solid-query` (v6), beide für Solid 2, Paraglide, Tailwind 4. Oberfläche im Stil von
-shadcn ohne Komponentenbibliothek: natives `<dialog>`, die Popover-API, CSS Anchor Positioning,
-eigene `cn()` und `variants()`, Icons von lucide (die Daten aus `lucide` über `Icon` in
-`packages/ui`, weil `lucide-solid` nur Solid 1 kennt), Geist, Zinc-Farben. PDFs (Stundenzettel,
-Prüfexport, Arbeitsnachweise) mit `pdf-lib`.
+Server: Bun, Hono, Drizzle auf SQLite (WAL), Zod an jeder Grenze, Better Auth (Plugin „organization“ für mehrere
+Betriebe in einer Instanz, Passkeys, Einladungslinks), `bun build --compile`.
+
+Client: Solid 2 ([Solid 2.0](#solid-2-0)), `@tanstack/solid-router` (v2) und `@tanstack/solid-query` (v6), beide für
+Solid 2, Paraglide, Tailwind 4. Oberfläche im Stil von shadcn ohne Komponentenbibliothek: natives `<dialog>`, die
+Popover-API, CSS Anchor Positioning, eigene `cn()` und `variants()`, Icons von lucide (die Daten aus `lucide` über
+`Icon` in `packages/ui`, weil `lucide-solid` nur Solid 1 kennt), Geist, Zinc-Farben.
+
+PDFs (Stundenzettel, Prüfexport, Arbeitsnachweise) mit `pdf-lib`.
 
 ### Code { #code }
 
@@ -323,13 +341,13 @@ Abhängigkeiten werden übergeben, keine Doppelungen, kein toter Code, Kommentar
 Ideen hinter SOLID und den Entwurfsmustern sind willkommen, als Funktionen, Daten und Closures, nicht
 als Klassen, Vererbung oder Klassenhierarchien.
 
-Funktional, nicht objektorientiert: reine Funktionen, die Daten nehmen und Daten zurückgeben,
-Seiteneffekte am Rand; Funktionskomponenten, keine Klassen; Fehler als Werte. Eine Datei tut eine
-Sache: über ~400 Zeilen wird sie geteilt, eine Funktion über ~80. Ein Refactor ändert kein
-Verhalten. Kein `let` im Produktionscode (Tests und Testhilfen ausgenommen): zuerst eine Funktion
-extrahieren, die den Wert zurückgibt, sonst `const` mit Ausdrücken, map/filter/reduce oder
-Array.from; ein leeres `{} as …`, das später `Object.assign` oder Zuweisungen füllen, ersetzt
-`const` nicht (`checks let`, alte Stellen in `.checks/let.txt`).
+Funktional, nicht objektorientiert: reine Funktionen, die Daten nehmen und Daten zurückgeben, Seiteneffekte am Rand;
+Funktionskomponenten, keine Klassen; Fehler als Werte. Eine Datei tut eine Sache: über ~400 Zeilen wird sie geteilt,
+eine Funktion über ~80. Ein Refactor ändert kein Verhalten.
+
+Kein `let` im Produktionscode (Tests und Testhilfen ausgenommen): zuerst eine Funktion extrahieren, die den Wert
+zurückgibt, sonst `const` mit Ausdrücken, map/filter/reduce oder Array.from; ein leeres `{} as …`, das später
+`Object.assign` oder Zuweisungen füllen, ersetzt `const` nicht (`checks let`, alte Stellen in `.checks/let.txt`).
 
 ### Aufbau des Servers { #aufbau-des-servers }
 
@@ -338,18 +356,18 @@ Array.from; ein leeres `{} as …`, das später `Object.assign` oder Zuweisungen
   sich nicht abschalten, solange der Betrieb Beschäftigte hat.
 - Routen in `apps/server` bleiben dünn: Anmeldung, Zod, dann ein Aufruf in
   `apps/server/src/modules/`; ein Modul erreicht ein anderes nur über dessen `index.ts`.
-- Jede Tabelle von Soll trägt `betrieb_id`, jede Abfrage filtert danach; ein Test je Endpunkt
-  zeigt, dass kein Betrieb die Daten eines anderen sieht. Die Tabellen von Better Auth (Nutzer,
-  Sitzungen, Konten, Organisationen, Mitglieder) gehören Better Auth und sind ausgenommen;
-  Rolle, Austritt und das Annehmen einer Einladung schreibt `apps/server/src/auth/mitglieder.ts` in
-  einer Transaktion dort und in die Audit-Kette. Ob jemand dabei ist, entscheidet nur
-  `aktivesMitglied` (`modules/mitglieder`) mit dem letzten Tag aus `austritte`; die Routen von Better
-  Auth dafür sind aus.
-- Schreiben in die Tabellen von Soll geht durch eine Funktion, die in derselben Transaktion an die
-  Audit-Kette anhängt (Akteur, Tabelle, Zeile, Hash des Inhalts, Hash des vorigen Glieds); einen
-  anderen Weg zu schreiben gibt es nicht. Ein abgeschlossener Monat sperrt seine Zeilen. Die Kette
-  hasht den Hash des Inhalts, nicht den Inhalt, damit sich Inhalte nach ihrer Aufbewahrungsfrist
-  löschen lassen, ohne die Prüfung zu brechen ([Audit-Kette und Prüfwert](audit-kette.md)).
+- Jede Tabelle von Soll trägt `betrieb_id`, jede Abfrage filtert danach; ein Test je Endpunkt zeigt, dass kein Betrieb
+  die Daten eines anderen sieht.
+    - Die Tabellen von Better Auth (Nutzer, Sitzungen, Konten, Organisationen, Mitglieder) gehören Better Auth und
+      sind ausgenommen; Rolle, Austritt und das Annehmen einer Einladung schreibt `apps/server/src/auth/mitglieder.ts`
+      in einer Transaktion dort und in die Audit-Kette.
+    - Ob jemand dabei ist, entscheidet nur `aktivesMitglied` (`modules/mitglieder`) mit dem letzten Tag aus
+      `austritte`; die Routen von Better Auth dafür sind aus.
+- Schreiben in die Tabellen von Soll geht durch eine Funktion, die in derselben Transaktion an die Audit-Kette anhängt
+  (Akteur, Tabelle, Zeile, Hash des Inhalts, Hash des vorigen Glieds); einen anderen Weg zu schreiben gibt es nicht.
+    - Ein abgeschlossener Monat sperrt seine Zeilen.
+    - Die Kette hasht den Hash des Inhalts, nicht den Inhalt, damit sich Inhalte nach ihrer Aufbewahrungsfrist löschen
+      lassen, ohne die Prüfung zu brechen ([Audit-Kette und Prüfwert](audit-kette.md)).
 - Der Schutz gegen Änderungen durch den Betrieb selbst ist der Prüfwert auf dem monatlichen
   Stundenzettel jeder Person, nicht der Server: Wer den Server betreibt, kann seine Datenbank
   ändern, aber nicht den Prüfwert, den eine Person schon in der Hand hat.
@@ -388,12 +406,12 @@ Herstellers vor.
   LStDV § 4, DSGVO, alle auf gesetze-im-internet.de; BAG 1 ABR 22/21; EuGH C-55/18 (CCOO),
   C-151/02 (Jaeger), C-518/15 (Matzak).
 - **GoBD**: BMF-Schreiben vom 28.11.2019 (GoBD), Rz. 107 ff. (Unveränderbarkeit) und 151 ff.
-  (Verfahrensdokumentation). Das Format des Prüfwerts und der Dateispeicher unter dem SHA-256 kommen
-  aus `@speicherstadt/gobd-kern` (`./pruefwert`, `./dateispeicher`;
+  (Verfahrensdokumentation). Das Format des Prüfwerts und der Dateispeicher unter dem SHA-256 kommen aus
+  `@speicherstadt/gobd-kern` (`./pruefwert`, `./dateispeicher`;
   [Speicherstadt/bausteine](https://github.com/Speicherstadt/bausteine/tree/main/packages/gobd-kern)).
-  Die Hash-Kette ist Solls eigene, weil `./sql` und `./sperren` dort PostgreSQL voraussetzen; die
-  Texte der Verfahrensdokumentation sind aus `verfahrensdoku/` im selben Paket abgeschrieben und
-  nennen ihre Quelle.
+
+    Die Hash-Kette ist Solls eigene, weil `./sql` und `./sperren` dort PostgreSQL voraussetzen; die Texte der
+    Verfahrensdokumentation sind aus `verfahrensdoku/` im selben Paket abgeschrieben und nennen ihre Quelle.
 - **Kennwort**: `Speicherstadt/kennwort` für denselben Stack in der Praxis (Solid 2, Hono, Better
   Auth, Paraglide, das UI-Paket, CI und Doku).
 - **Haben**: `firsttris/haben`, `docs/api.md` für `POST /api/v1/leistungen`, `docs/lohn.md` für die

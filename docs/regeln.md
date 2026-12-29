@@ -1,34 +1,36 @@
 ---
-title: Regelwerk
+title: "Regelwerk: jede Prüfregel mit Norm"
 description: >-
-  Jede Regel, die Soll prüft: Norm, Grenzwerte, Ausnahmen, Schwere und Testfälle mit Quelle – vom
-  Arbeitszeitgesetz über Jugend- und Mutterschutz bis zu Mindestlohn, Urlaub und Zuschlägen.
+  Jede Regel, die Soll prüft: Norm, Grenzwerte, Ausnahmen, Schwere und Testfälle mit Quelle, vom
+  Arbeitszeitgesetz bis zu Mindestlohn, Urlaub und Zuschlägen.
 ---
 
 # Regelwerk
 
-Soll prüft Zeiten gegen diese Regeln. Beim Stempeln und im Monat sind es Höchstarbeitszeit, Pausen
-und Ruhezeit (R-01 bis R-05) und die Krankmeldung (R-24).
-Beim Einplanen gelten R-02 bis R-09, R-14 bis R-22 und R-32 für die geplanten Schichten,
-zusammen mit dem, was vor heute gestempelt ist; wie Soll eine geplante Schicht liest, steht im
-[Dienstplan](dienstplan.md#prufung-beim-einplanen). Jede
-Regel hat eine Kennung (`R-…`), ihre Norm, die Grenzwerte, die Ausnahmen und eine **Schwere**:
+Soll prüft Zeiten gegen diese Regeln. Beim Stempeln und im Monat sind es Höchstarbeitszeit, Pausen und Ruhezeit (R-01
+bis R-05) und die Krankmeldung (R-24).
+
+Beim Einplanen gelten R-02 bis R-09, R-14 bis R-22 und R-32 für die geplanten Schichten, zusammen mit dem, was vor
+heute gestempelt ist; wie Soll eine geplante Schicht liest, steht im
+[Dienstplan](dienstplan.md#prufung-beim-einplanen). Jede Regel hat eine Kennung (`R-…`), ihre Norm, die Grenzwerte,
+die Ausnahmen und eine **Schwere**:
 
 - **Hinweis**: Etwas ist zu beachten oder bald fällig, ist aber für sich erlaubt (etwa mehr als 8 h
   an einem Tag, die ausgeglichen werden müssen).
 - **Verstoß**: Die Zeit ist so nicht erlaubt (etwa mehr als 10 h an einem Tag).
 
-Jeder Befund nennt die Norm auf Deutsch, in jeder Sprache („§ 4 ArbZG“), die Schwere und die
-betroffenen Tage. Jede Regel hat mindestens drei Testfälle: **erlaubt**, **Grenze** (genau an der
-Grenze) und **Verstoß** (jenseits der Grenze; bei einer Regel der Schwere Hinweis ist das Ergebnis
-ein Hinweis, bei einer Berechnung der Teil über der Grenze). Weitere Fälle tragen einen eigenen
-Namen. Die Tests in `packages/arbeitszeit` übernehmen sie wörtlich; `scripts/regeln.test.ts` prüft,
-dass jede Regel ihre drei Fälle mit Quelle hat und jede beobachtete Norm eine Regel.
+Jeder Befund nennt die Norm auf Deutsch, in jeder Sprache („§ 4 ArbZG“), die Schwere und die betroffenen Tage. Jede
+Regel hat mindestens drei Testfälle: **erlaubt**, **Grenze** (genau an der Grenze) und **Verstoß** (jenseits der
+Grenze; bei einer Regel der Schwere Hinweis ist das Ergebnis ein Hinweis, bei einer Berechnung der Teil über der
+Grenze).
+
+Weitere Fälle tragen einen eigenen Namen. Die Tests in `packages/arbeitszeit` übernehmen sie wörtlich;
+`scripts/regeln.test.ts` prüft, dass jede Regel ihre drei Fälle mit Quelle hat und jede beobachtete Norm eine Regel.
 
 Die Regeln sind Daten mit Gültigkeit: Eine Reform des Arbeitszeitgesetzes wird eine neue
 Regelversion, keine Änderung der alten. Diese Fassung ist die **Regelversion 2026-1**, gültig
-ab dem 1. Januar 2026. Grundlage sind die Gesetzestexte auf gesetze-im-internet.de, Stand
-20. November 2026. Bei Widerspruch gilt das Gesetz, nicht diese Seite.
+ab dem 1. Januar 2026. Grundlage sind die Gesetzestexte auf gesetze-im-internet.de,
+Stand 20. November 2026. Bei Widerspruch gilt das Gesetz, nicht diese Seite.
 
 ## Grundbegriffe
 
@@ -50,7 +52,7 @@ ab dem 1. Januar 2026. Grundlage sind die Gesetzestexte auf gesetze-im-internet.
 | Nachtarbeit (Steuer) | 20 bis 6 Uhr, für die steuerfreien Zuschläge; nicht die Nachtzeit des ArbZG | § 3b Abs. 2 Satz 2 EStG |
 | Grundlohn | laufender Arbeitslohn bei der regelmäßigen Arbeitszeit des Lohnzahlungszeitraums, umgerechnet in einen Stundenlohn (beim Monatslohn durch die Wochenstunden × 4,35), für die Steuerfreiheit höchstens 50 € je Stunde | § 3b Abs. 2 Satz 1 EStG; R 3b Abs. 2 LStR |
 
-Dauern rechnet Soll in ganzen Minuten. Gerundet wird nie zulasten der Beschäftigten (AGENTS.md, „Nie“).
+Dauern rechnet Soll in ganzen Minuten. Gerundet wird nie zulasten der Beschäftigten.
 
 ## Übersicht
 
@@ -123,25 +125,28 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   geeignete Organisation zu sorgen“); EuGH, Urteil vom 14.05.2019, C-55/18 (CCOO).
 - **Regel**: Jeder Arbeitstag hat Beginn, Ende und Dauer. Ein Tag mit „Kommen“ ohne „Gehen“ ist
   unvollständig.
-- **Arbeitstag aus Stempelungen**: Soll liest die Stempelungen in zeitlicher Reihenfolge,
-  gleich in welcher sie ankommen. „Kommen“ bis „Gehen“ und „Pause-Ende“ bis „Pause-Beginn“ sind
-  Arbeit; dazwischen liegt eine gestempelte Pause oder eine Lücke zwischen zwei Paaren. Eine
-  Unterbrechung unter 9 h gehört zur Schicht, auch über Mitternacht; die ganze Schicht zählt zum
-  Tag, an dem sie beginnt. Gezählt werden echte Minuten, auch über die Zeitumstellung. Beginne
-  zählen ab der angefangenen Minute, Enden bis zur nächsten vollen (nie zulasten der
-  Beschäftigten); eine Unterbrechung unter 15 min ist Arbeitszeit (R-04). Eine wiederholte Stempelung
-  derselben Art zählt so, dass mehr Arbeitszeit entsteht (frühester Beginn, spätestes Ende), mit
-  Hinweis; dieselbe Art zweimal in derselben Minute ist ein doppelter Tipp und kein Befund; es zählt der erste Tipp. „Kommen“
-  während einer Pause beendet die Pause. Was fehlt, ergänzt Soll nie: Ein „Gehen“ ohne „Kommen“,
-  ein „Pause-Ende“ ohne „Pause-Beginn“ und ein „Gehen“ während der Pause sind Hinweise, und die
-  Zeit, deren Ende nicht feststeht, zählt nicht.
-- **Grenzwerte**: Ein offener Tag gilt ab 0 Uhr des Folgetags als unvollständig, eine laufende
-  Nachtschicht erst 16 h nach ihrem Beginn (danach ist ein vergessenes „Gehen“ wahrscheinlich).
-  Soll nimmt den späteren der beiden Zeitpunkte: Eine Schicht, die um Mitternacht noch läuft, ist
-  eine Nachtschicht. Dasselbe gilt für eine Pause ohne Ende. Spätestens 24 h nach Beginn ist es
-  ein Befund, auch wenn Mitternacht später liegt (Tag der Zeitumstellung im Oktober): Danach kann
-  keine Stempelung die Schicht mehr beenden.
-- **Ausnahmen**: keine. Soll stempelt nie selbst aus (AGENTS.md, „Nie“), es erinnert nur.
+- **Arbeitstag aus Stempelungen**: Soll liest die Stempelungen in zeitlicher Reihenfolge, gleich in welcher sie
+  ankommen. „Kommen“ bis „Gehen“ und „Pause-Ende“ bis „Pause-Beginn“ sind Arbeit; dazwischen liegt eine gestempelte
+  Pause oder eine Lücke zwischen zwei Paaren.
+    - Eine Unterbrechung unter 9 h gehört zur Schicht, auch über Mitternacht; die ganze Schicht zählt zum Tag, an dem
+      sie beginnt.
+    - Gezählt werden echte Minuten, auch über die Zeitumstellung.
+    - Beginne zählen ab der angefangenen Minute, Enden bis zur nächsten vollen (nie zulasten der Beschäftigten); eine
+      Unterbrechung unter 15 min ist Arbeitszeit (R-04).
+    - Eine wiederholte Stempelung derselben Art zählt so, dass mehr Arbeitszeit entsteht (frühester Beginn, spätestes
+      Ende), mit Hinweis; dieselbe Art zweimal in derselben Minute ist ein doppelter Tipp und kein Befund; es zählt
+      der erste Tipp.
+    - „Kommen“ während einer Pause beendet die Pause.
+    - Was fehlt, ergänzt Soll nie: Ein „Gehen“ ohne „Kommen“, ein „Pause-Ende“ ohne „Pause-Beginn“ und ein „Gehen“
+      während der Pause sind Hinweise, und die Zeit, deren Ende nicht feststeht, zählt nicht.
+- **Grenzwerte**: Ein offener Tag gilt ab 0 Uhr des Folgetags als unvollständig, eine laufende Nachtschicht erst 16 h
+  nach ihrem Beginn (danach ist ein vergessenes „Gehen“ wahrscheinlich).
+    - Soll nimmt den späteren der beiden Zeitpunkte: Eine Schicht, die um Mitternacht noch läuft, ist eine
+      Nachtschicht.
+    - Dasselbe gilt für eine Pause ohne Ende.
+    - Spätestens 24 h nach Beginn ist es ein Befund, auch wenn Mitternacht später liegt (Tag der Zeitumstellung im
+      Oktober): Danach kann keine Stempelung die Schicht mehr beenden.
+- **Ausnahmen**: keine. Soll stempelt nie selbst aus, es erinnert nur.
 - **Schwere**: Hinweis an die Person und den Betrieb; zum Monatsabschluss sperrt ein unvollständiger
   Tag die Bestätigung, bis er nachgetragen ist.
 
@@ -165,14 +170,14 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 | 24 h, Zeitumstellung | So 25.10.2026 0:30 MESZ Kommen, kein Gehen, So 23:30 MEZ | Hinweis „Gehen fehlt“ für So (24 h nach Beginn, vor Mitternacht) | Grundbegriff „Schicht“; § 3 Abs. 2 Nr. 1 ArbSchG |
 | 9 h, Gehen | Mo 8:00 Kommen, 12:00 Gehen, Di 7:30 Gehen | Mo 4:00 Arbeitszeit, vollständig; Hinweis „Kommen fehlt“ für Di | Grundbegriff „Schicht“; § 3 Abs. 2 Nr. 1 ArbSchG |
 | 9 h, Pause | Mo 8:00 Kommen, 12:00 Pause, Di 7:00 Kommen, 15:00 Gehen | Hinweis „Pause-Ende fehlt“ für Mo (4:00 gezählt), Di 8:00 Arbeitszeit | Grundbegriff „Schicht“; § 3 Abs. 2 Nr. 1 ArbSchG |
-| 24 h, Sekunden | Mo 8:00:30 Kommen, Di 8:00:30 Gehen und Kommen, 12:00 Gehen | Mo 24:00, Di 4:00 Arbeitszeit: die Minute ab 8:00 zählt einmal, bei Di | Grundbegriff „Schicht“; AGENTS.md, „Nie“ (nie zulasten der Beschäftigten) |
+| 24 h, Sekunden | Mo 8:00:30 Kommen, Di 8:00:30 Gehen und Kommen, 12:00 Gehen | Mo 24:00, Di 4:00 Arbeitszeit: die Minute ab 8:00 zählt einmal, bei Di | Grundbegriff „Schicht“; Grundsatz von Soll: nie zulasten der Beschäftigten |
 | ungeordnet | dieselben Stempelungen in anderer Reihenfolge | dasselbe Ergebnis | Regel dieser Seite |
 | doppelter Tipp | Mo 8:00:05 und 8:00:40 Kommen, 16:00 Gehen | kein Befund, 8:00 Arbeitszeit | Regel dieser Seite |
 | doppelter Tipp, 9 h | Mo 7:00 Kommen, 16:00:05 und 16:00:50 Gehen, Di 1:00:20 Kommen, 5:00 Gehen | zwei Schichten wie ohne den zweiten Tipp: Mo 9:01, Di 4:00 Arbeitszeit | Grundbegriff „Schicht“; Regel dieser Seite |
-| doppelt | Mo 8:00 und 8:10 Kommen, 16:00 und 16:20 Gehen | Hinweis „doppelt“ je Wiederholung, 8:20 Arbeitszeit, Tag vollständig | AGENTS.md, „Nie“ (nie zulasten der Beschäftigten) |
+| doppelt | Mo 8:00 und 8:10 Kommen, 16:00 und 16:20 Gehen | Hinweis „doppelt“ je Wiederholung, 8:20 Arbeitszeit, Tag vollständig | Grundsatz von Soll: nie zulasten der Beschäftigten |
 | Kommen fehlt | Mo 16:00 Gehen, sonst nichts | Hinweis „Kommen fehlt“ für Mo, Tag unvollständig | § 3 Abs. 2 Nr. 1 ArbSchG |
 | Pause-Ende fehlt | Mo 22:00 Kommen, 23:30 Pause, Di 6:00 Gehen | Hinweis „Pause-Ende fehlt“ für Mo, 1:30 Arbeitszeit, Tag unvollständig | § 3 Abs. 2 Nr. 1 ArbSchG |
-| Minuten | Mo 8:00:59 Kommen, 16:00:01 Gehen | 8:01 Arbeitszeit | AGENTS.md, „Nie“ (nie zulasten der Beschäftigten) |
+| Minuten | Mo 8:00:59 Kommen, 16:00:01 Gehen | 8:01 Arbeitszeit | Grundsatz von Soll: nie zulasten der Beschäftigten |
 
 ### R-02 Höchstarbeitszeit am Tag
 
@@ -202,21 +207,23 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 ### R-03 Ausgleichszeitraum
 
 - **Norm**: § 3 Satz 2 ArbZG; § 11 Abs. 2 ArbZG (Sonn- und Feiertagsarbeit zählt mit).
-- **Regel**: Im Durchschnitt von sechs Kalendermonaten oder von 24 Wochen höchstens 8 h je Werktag,
-  also höchstens 48 h je Woche mit sechs Werktagen. Der Betrieb wählt den Zeitraum; ohne Wahl prüft
-  Soll beide und meldet nur, wenn **beide** überschritten sind (das Gesetz lässt jeden genügen).
-- **Grenzwerte**: Summe der Arbeitszeit im Zeitraum ≤ 8 h × Zahl der Werktage im Zeitraum. Urlaubs-
-  und Krankheitstage sind neutral: Soll nimmt sie samt ihrer Zeit aus dem Zeitraum heraus, sie
-  senken den Durchschnitt nicht und sind kein Ausgleich (Art. 16 Buchst. b Unterabs. 2
-  RL 2003/88/EG; BVerwG, 09.05.2018, 8 C 13/17; Soll behandelt auch übergesetzlichen Urlaub so,
-  vorsichtige Auslegung).
-- **Lage der Zeiträume**: Die Zeiträume folgen lückenlos aufeinander, ab einem Beginn am Betrieb
-  (Einstellung; ohne sie der 1. Januar 2026): sechs Kalendermonate ab dem Ersten des Monats, in den
-  der Beginn fällt (ohne Einstellung also Kalenderhalbjahre), 24 Wochen (168 Tage) ab dem Beginn
-  selbst. Werktage sind alle Tage außer Sonntagen und den Feiertagen am Standort. Ohne Wahl zählt
-  ein überschrittener Zeitraum nur, wenn auch ein Zeitraum der anderen Art überschritten ist,
-  gleich ob sich die beiden überschneiden (dann verstößt jede der beiden Wahlen): Verstoß, wenn
-  beide beendet sind, sonst Hinweis.
+- **Regel**: Im Durchschnitt von sechs Kalendermonaten oder von 24 Wochen höchstens 8 h je Werktag, also höchstens 48
+  h je Woche mit sechs Werktagen.
+
+    Der Betrieb wählt den Zeitraum; ohne Wahl prüft Soll beide und meldet nur, wenn **beide** überschritten sind (das
+    Gesetz lässt jeden genügen).
+- **Grenzwerte**: Summe der Arbeitszeit im Zeitraum ≤ 8 h × Zahl der Werktage im Zeitraum.
+
+    Urlaubs- und Krankheitstage sind neutral: Soll nimmt sie samt ihrer Zeit aus dem Zeitraum heraus, sie senken den
+    Durchschnitt nicht und sind kein Ausgleich (Art. 16 Buchst. b Unterabs. 2 RL 2003/88/EG; BVerwG, 09.05.2018, 8 C
+    13/17; Soll behandelt auch übergesetzlichen Urlaub so, vorsichtige Auslegung).
+- **Lage der Zeiträume**: Die Zeiträume folgen lückenlos aufeinander, ab einem Beginn am Betrieb (Einstellung; ohne
+  sie der 1. Januar 2026): sechs Kalendermonate ab dem Ersten des Monats, in den der Beginn fällt (ohne Einstellung
+  also Kalenderhalbjahre), 24 Wochen (168 Tage) ab dem Beginn selbst.
+    - Werktage sind alle Tage außer Sonntagen und den Feiertagen am Standort.
+    - Ohne Wahl zählt ein überschrittener Zeitraum nur, wenn auch ein Zeitraum der anderen Art überschritten ist,
+      gleich ob sich die beiden überschneiden (dann verstößt jede der beiden Wahlen): Verstoß, wenn beide beendet
+      sind, sonst Hinweis.
 - **Laufender Zeitraum**: Der Hinweis kommt, sobald die Arbeitszeit seit Beginn des Zeitraums mehr
   als 8 h je bisherigem Werktag beträgt, bei geplanten Schichten bis zum letzten geplanten
   Tag. Er nennt die Minuten, die bis zum Ende des Zeitraums auszugleichen sind.
@@ -241,15 +248,17 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   sechs bis zu neun Stunden und 45 Minuten bei einer Arbeitszeit von mehr als neun Stunden“; Blöcke
   von mindestens 15 Minuten; „Länger als sechs Stunden hintereinander dürfen Arbeitnehmer nicht ohne
   Ruhepause beschäftigt werden.“
-- **Grenzwerte**: Arbeitszeit bis 6:00 keine Pause; über 6:00 bis 9:00 mindestens 30 min; über 9:00
-  mindestens 45 min. Eine Unterbrechung unter 15 min zählt nicht als Pause, sondern als Arbeitszeit
-  (das ändert auch die Dauer). Kein Block ohne Pause über 6:00.
+- **Grenzwerte**: Arbeitszeit bis 6:00 keine Pause; über 6:00 bis 9:00 mindestens 30 min; über 9:00 mindestens 45 min.
+  Eine Unterbrechung unter 15 min zählt nicht als Pause, sondern als Arbeitszeit (das ändert auch die Dauer).
+
+    Kein Block ohne Pause über 6:00.
 - **Sekunden**: Gemessen wird zwischen den Stempelungen, angefangene Minuten fallen
   weg; die Rundung der Arbeitszeit verkürzt keine Pause. Was sie von einer genommenen Pause zur
   Arbeitszeit macht, wird bezahlt, erhöht aber nicht die verlangte Pause.
-- **Je Schicht**: Soll misst § 4 an jeder Schicht für sich. Zwischen zwei Schichten eines Tages
-  liegen mindestens 9 h (Grundbegriff „Schicht“), mehr als jede Pause, die das Gesetz verlangt.
-  Eine Lücke zwischen zwei Paaren von mindestens 15 min ist eine Ruhepause wie eine gestempelte.
+- **Je Schicht**: Soll misst § 4 an jeder Schicht für sich. Zwischen zwei Schichten eines Tages liegen mindestens 9 h
+  (Grundbegriff „Schicht“), mehr als jede Pause, die das Gesetz verlangt.
+
+    Eine Lücke zwischen zwei Paaren von mindestens 15 min ist eine Ruhepause wie eine gestempelte.
 - **Ausnahmen**: Kurzpausen in Schicht- und Verkehrsbetrieben nach § 7 Abs. 1 Nr. 2 ArbZG
   (Einstellung). Ein automatischer Pausenabzug am Arbeitszeitmodell gleicht eine fehlende Pause
   nicht aus: Soll zieht sie ab und meldet sie trotzdem, wenn sie nicht gestempelt ist.
@@ -284,13 +293,14 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
   Verkehr, Rundfunk, Landwirtschaft und Tierhaltung bis 10:00, wenn jede Verkürzung innerhalb eines
   Kalendermonats oder von vier Wochen durch eine Ruhezeit von mindestens 12:00 ausgeglichen wird
   (Branche am Betrieb). § 7 Abs. 1 Nr. 3 ArbZG (Tarif, bis 9:00) als Einstellung.
-- **Ausgleich nach § 5 Abs. 2**: Jede Verkürzung braucht eine eigene spätere Ruhezeit von
-  mindestens 12:00, deren erste 12:00 im Ausgleichszeitraum liegen: im Kalendermonat, in dem die verkürzte
-  Ruhezeit beginnt, oder in vier Wochen ab diesem Tag (28 Tage). Der Betrieb wählt; ohne Wahl genügt
-  jeder der beiden (wie R-03), der Verstoß kommt erst, wenn beide abgelaufen sind. Soll zählt nur
-  einen Ausgleich nach der Verkürzung (vorsichtige Auslegung). Auch die Ruhezeit nach dem letzten
-  „Gehen“ zählt, sobald 12:00 vergangen sind, ehe die nächste Schicht beginnt. Ohne Branche am
-  Betrieb gilt keine Verkürzung.
+- **Ausgleich nach § 5 Abs. 2**: Jede Verkürzung braucht eine eigene spätere Ruhezeit von mindestens 12:00, deren
+  erste 12:00 im Ausgleichszeitraum liegen: im Kalendermonat, in dem die verkürzte Ruhezeit beginnt, oder in vier
+  Wochen ab diesem Tag (28 Tage).
+    - Der Betrieb wählt; ohne Wahl genügt jeder der beiden (wie R-03), der Verstoß kommt erst, wenn beide abgelaufen
+      sind.
+    - Soll zählt nur einen Ausgleich nach der Verkürzung (vorsichtige Auslegung).
+    - Auch die Ruhezeit nach dem letzten „Gehen“ zählt, sobald 12:00 vergangen sind, ehe die nächste Schicht beginnt.
+    - Ohne Branche am Betrieb gilt keine Verkürzung.
 - **Sekunden**: Gemessen wird zwischen den Stempelungen, angefangene Minuten fallen
   weg; die Rundung der Arbeitszeit verkürzt keine Ruhezeit.
 - **Offene Schicht**: Das Ende einer offenen Schicht steht nicht fest (R-01); die Ruhezeit danach
@@ -319,18 +329,20 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 - **Norm**: § 2 Abs. 3 bis 5 ArbZG; § 6 Abs. 2 ArbZG: werktäglich 8 h, bis 10 h nur, wenn „innerhalb
   von einem Kalendermonat oder innerhalb von vier Wochen im Durchschnitt acht Stunden werktäglich
   nicht überschritten werden“.
-- **Regel**: Nachtarbeit ist eine Schicht mit mehr als 2:00 zwischen 23 und 6 Uhr (Bäckerei 22 bis
-  5 Uhr). Nachtarbeitnehmer ist, wer Nachtarbeit in Wechselschicht leistet (Merkmal am Mitarbeiter)
-  oder an mindestens 48 Tagen im Kalenderjahr; Soll zählt die Tage mit.
-- **Messung**: Die Nachtzeit ist Uhrzeit in `Europe/Berlin`, gezählt werden echte Minuten der Arbeit
-  einer Schicht in ihr (Unterbrechungen unter 15 min eingerechnet, Ruhepausen nicht), auch über die
-  Zeitumstellung. Nachtarbeit ist je Schicht; ein Nachtarbeitstag ist der Arbeitstag (Starttag) einer
-  solchen Schicht.
-- **Nachtarbeitnehmer**: mit dem Merkmal „Wechselschicht“ am Mitarbeiter (ohne Merkmal: nein) von
-  Anfang an; sonst ab dem 48. Nachtarbeitstag des Kalenderjahrs bis zu seinem Ende und das ganze
-  folgende Jahr (wer im Vorjahr 48 Nächte hatte, wird sie wieder haben; das Gesetz fragt nach dem
-  laufenden Jahr, vorsichtige Auslegung). Ein Hinweis am 40. Nachtarbeitstag („bald
-  Nachtarbeitnehmer“) und einer am 48. („Nachtarbeitnehmer“), je einmal im Jahr.
+- **Regel**: Nachtarbeit ist eine Schicht mit mehr als 2:00 zwischen 23 und 6 Uhr (Bäckerei 22 bis 5 Uhr).
+
+    Nachtarbeitnehmer ist, wer Nachtarbeit in Wechselschicht leistet (Merkmal am Mitarbeiter) oder an mindestens 48
+    Tagen im Kalenderjahr; Soll zählt die Tage mit.
+- **Messung**: Die Nachtzeit ist Uhrzeit in `Europe/Berlin`, gezählt werden echte Minuten der Arbeit einer Schicht in
+  ihr (Unterbrechungen unter 15 min eingerechnet, Ruhepausen nicht), auch über die Zeitumstellung.
+
+    Nachtarbeit ist je Schicht; ein Nachtarbeitstag ist der Arbeitstag (Starttag) einer solchen Schicht.
+- **Nachtarbeitnehmer**: mit dem Merkmal „Wechselschicht“ am Mitarbeiter (ohne Merkmal: nein) von Anfang an; sonst ab
+  dem 48. Nachtarbeitstag des Kalenderjahrs bis zu seinem Ende und das ganze folgende Jahr (wer im Vorjahr 48 Nächte
+  hatte, wird sie wieder haben; das Gesetz fragt nach dem laufenden Jahr, vorsichtige Auslegung).
+
+    Ein Hinweis am 40. Nachtarbeitstag („bald Nachtarbeitnehmer“) und einer am 48. („Nachtarbeitnehmer“), je einmal im
+    Jahr.
 - **Grenzwerte**: wie R-02, aber Ausgleich in einem Kalendermonat oder vier Wochen. Die vier Wochen
   (28 Tage) folgen lückenlos aufeinander ab einem Beginn am Betrieb (ohne Einstellung der
   1. Januar 2026), der Kalendermonat ist der Monat selbst. Werktage, Sonn- und Feiertagsarbeit und
@@ -368,17 +380,18 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 - **Regel**: Arbeitszeit an einem Sonntag oder Feiertag am Standort ist nur erlaubt, wenn der
   Betrieb eine Ausnahme nach § 10 Abs. 1 ArbZG angegeben hat (etwa Nr. 4 Gaststätten, Nr. 3
   Pflege) oder eine Bewilligung der Aufsichtsbehörde (§ 13 ArbZG) eingetragen ist.
-- **Grenzwerte**: 0:00 bis 24:00 des Sonn- oder Feiertags; eine Schicht über Mitternacht zählt mit
-  dem Teil, der in den Tag fällt. Mehrschichtbetriebe: Verschiebung um bis zu 6 h nach § 9 Abs. 2
-  (Einstellung): Beginn und Ende rücken um die eingetragene Uhrzeit vor oder zurück, die Ruhe dauert
-  aber mindestens die 24 echten Stunden ab ihrem Beginn (am 29.3.2026 also bis So 19:00, am
-  25.10.2026 bis So 18:00, 25 Stunden); eine Verschiebung über
-  6 h oder nicht in ganzen Minuten gilt nicht, dann bleibt es bei 0 bis 24 Uhr. Gemessen wird in
-  echten Minuten (der 25.10.2026 hat 25 Stunden), nur an geschlossenen Schichten (R-01).
-- **Einstellungen**: eine Ausnahme nach § 10 Abs. 1 Nr. 1 bis 16 (eine andere Nummer erlaubt nichts),
-  § 10 Abs. 3 für Bäckereien (bis 3:00 je Sonn- und Feiertag) oder eine Bewilligung nach § 13 mit
-  Fundstelle, für die Tage, die sie nennt, oder ohne Tage für jeden. Ohne Einstellung gilt § 9.
-  Der 24. und der 31.12. sind keine gesetzlichen Feiertage.
+- **Grenzwerte**: 0:00 bis 24:00 des Sonn- oder Feiertags; eine Schicht über Mitternacht zählt mit dem Teil, der in
+  den Tag fällt.
+    - Mehrschichtbetriebe: Verschiebung um bis zu 6 h nach § 9 Abs. 2 (Einstellung): Beginn und Ende rücken um die
+      eingetragene Uhrzeit vor oder zurück, die Ruhe dauert aber mindestens die 24 echten Stunden ab ihrem Beginn (am
+      29.3.2026 also bis So 19:00, am 25.10.2026 bis So 18:00, 25 Stunden); eine Verschiebung über 6 h oder nicht in
+      ganzen Minuten gilt nicht, dann bleibt es bei 0 bis 24 Uhr.
+    - Gemessen wird in echten Minuten (der 25.10.2026 hat 25 Stunden), nur an geschlossenen Schichten (R-01).
+- **Einstellungen**: eine Ausnahme nach § 10 Abs. 1 Nr. 1 bis 16 (eine andere Nummer erlaubt nichts), § 10 Abs. 3 für
+  Bäckereien (bis 3:00 je Sonn- und Feiertag) oder eine Bewilligung nach § 13 mit Fundstelle, für die Tage, die sie
+  nennt, oder ohne Tage für jeden.
+
+    Ohne Einstellung gilt § 9. Der 24. und der 31.12. sind keine gesetzlichen Feiertage.
 - **Ausnahmen**: § 10 Abs. 1 Nr. 1 bis 16, Abs. 3 (Bäckereien bis 3 h) ArbZG.
 - **Schwere**: Verstoß ohne Ausnahme; mit Ausnahme kein Befund, aber R-08 und R-09.
 
@@ -423,17 +436,20 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 - **Norm**: § 11 Abs. 3 ArbZG: für einen Sonntag „innerhalb eines den Beschäftigungstag
   einschließenden Zeitraums von zwei Wochen“, für einen Feiertag an einem Werktag innerhalb von acht
   Wochen; § 11 Abs. 4 ArbZG (in Verbindung mit einer Ruhezeit).
-- **Regel**: Ein Ersatzruhetag ist ein Werktag ohne Arbeitszeit von 0 bis 24 Uhr. Soll ordnet jedem
-  Sonntag den frühesten freien Werktag im Zeitraum zu, der noch keinem anderen zugeordnet ist. Es
-  wählen zuerst die Sonn- und Feiertage, deren Zeitraum zuerst endet; so bleiben so wenige wie möglich
-  ohne Ersatzruhetag (ein Feiertag mit acht Wochen nimmt einem Sonntag nicht seinen einzigen Tag).
-- **Frei** ist ein Werktag erst, wenn er vorbei ist; ein Werktag, in den eine Nachtschicht reicht,
-  ist nicht frei, ebenso der Tag einer offenen Schicht. Ein Feiertag an einem Sonntag folgt der Regel
-  für Sonntage. Beschäftigt ist, wer in der Ruhe nach R-07 arbeitet.
-- **Grenzwerte**: Sonntag: ein Zeitraum von 14 Tagen, der den Sonntag einschließt; er kann vor oder
-  nach dem Sonntag liegen, der Ersatzruhetag also bis zu 13 Tage davor oder danach (Montag der
-  Vorwoche bis Samstag der übernächsten Woche). Feiertag: 8 Wochen entsprechend, bis zu 55 Tage
-  davor oder danach.
+- **Regel**: Ein Ersatzruhetag ist ein Werktag ohne Arbeitszeit von 0 bis 24 Uhr. Soll ordnet jedem Sonntag den
+  frühesten freien Werktag im Zeitraum zu, der noch keinem anderen zugeordnet ist.
+
+    Es wählen zuerst die Sonn- und Feiertage, deren Zeitraum zuerst endet; so bleiben so wenige wie möglich ohne
+    Ersatzruhetag (ein Feiertag mit acht Wochen nimmt einem Sonntag nicht seinen einzigen Tag).
+- **Frei** ist ein Werktag erst, wenn er vorbei ist; ein Werktag, in den eine Nachtschicht reicht, ist nicht frei,
+  ebenso der Tag einer offenen Schicht. Ein Feiertag an einem Sonntag folgt der Regel für Sonntage.
+
+    Beschäftigt ist, wer in der Ruhe nach R-07 arbeitet.
+- **Grenzwerte**: Sonntag: ein Zeitraum von 14 Tagen, der den Sonntag einschließt; er kann vor oder nach dem Sonntag
+  liegen, der Ersatzruhetag also bis zu 13 Tage davor oder danach (Montag der Vorwoche bis Samstag der übernächsten
+  Woche).
+
+    Feiertag: 8 Wochen entsprechend, bis zu 55 Tage davor oder danach.
 - **Schwere**: Hinweis, solange der Zeitraum läuft; Verstoß, wenn er ohne Ersatzruhetag endet.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -471,21 +487,22 @@ Jede beobachtete Norm hat eine Regel im Regelwerk:
 
 - **Norm**: § 2 Abs. 1 ArbZG; § 7 Abs. 1 Nr. 1 Buchst. a ArbZG; EuGH, Urteil vom 09.09.2003, C-151/02
   (Jaeger): Bereitschaftsdienst am Arbeitsplatz ist Arbeitszeit; § 7 Abs. 9 ArbZG.
-- **Regel**: Bereitschaftsdienst (am vom Betrieb bestimmten Ort) zählt voll als Arbeitszeit, für
-  R-02 bis R-06; Arbeitsbereitschaft ebenso. Er ist ein Stück der Schicht wie andere Arbeit: Soll
-  schneidet die Schichten wie bei Stempelungen (Grundbegriff „Schicht“), eine Ruhepause ist er nie,
-  und was schon gestempelt ist, zählt nicht doppelt.
-- **Ausnahmen**: Tarifvertrag oder Betriebsvereinbarung nach § 7 Abs. 1 Nr. 1 Buchst. a ArbZG
-  (Einstellung des Betriebs mit Fundstelle): mehr als 10 h an einem Tag, in den Bereitschaftsdienst
-  fällt. Ein Tag ohne Bereitschaftsdienst bleibt beim Grenzwert von R-02, auch mit einer
-  Rufbereitschaft, die ganz zählt (R-12): Die Norm nennt nur Arbeitsbereitschaft und
-  Bereitschaftsdienst. Über 12 h muss im unmittelbaren Anschluss an das Ende der Arbeit des Tages
-  eine Ruhezeit von mindestens 11 h folgen, ohne Verkürzung nach § 5 Abs. 2 und ohne Ausgleich von
-  Einsätzen nach § 5 Abs. 3 (§ 7 Abs. 9 ArbZG). Ist sie kürzer, ist das keine Verkürzung nach § 5
-  Abs. 2: Sie bekommt keinen Befund nach R-05 und nimmt keiner anderen verkürzten Ruhezeit den
-  Ausgleich von 12 h. Eine Ruhezeit zwischen zwei Schichten dieses Tages
-  liegt vor diesem Ende und bleibt bei R-05 und R-12. Gemessen wird bis zur nächsten Arbeit, auch bis
-  zu einem Einsatz, der eine eigene Schicht ist (R-12). Ohne Einstellung gilt der Grenzwert von R-02.
+- **Regel**: Bereitschaftsdienst (am vom Betrieb bestimmten Ort) zählt voll als Arbeitszeit, für R-02 bis R-06;
+  Arbeitsbereitschaft ebenso.
+
+    Er ist ein Stück der Schicht wie andere Arbeit: Soll schneidet die Schichten wie bei Stempelungen (Grundbegriff
+    „Schicht“), eine Ruhepause ist er nie, und was schon gestempelt ist, zählt nicht doppelt.
+- **Ausnahmen**: Tarifvertrag oder Betriebsvereinbarung nach § 7 Abs. 1 Nr. 1 Buchst. a ArbZG (Einstellung des
+  Betriebs mit Fundstelle): mehr als 10 h an einem Tag, in den Bereitschaftsdienst fällt.
+    - Ein Tag ohne Bereitschaftsdienst bleibt beim Grenzwert von R-02, auch mit einer Rufbereitschaft, die ganz zählt
+      (R-12): Die Norm nennt nur Arbeitsbereitschaft und Bereitschaftsdienst.
+    - Über 12 h muss im unmittelbaren Anschluss an das Ende der Arbeit des Tages eine Ruhezeit von mindestens 11 h
+      folgen, ohne Verkürzung nach § 5 Abs. 2 und ohne Ausgleich von Einsätzen nach § 5 Abs. 3 (§ 7 Abs. 9 ArbZG).
+    - Ist sie kürzer, ist das keine Verkürzung nach § 5 Abs. 2: Sie bekommt keinen Befund nach R-05 und nimmt keiner
+      anderen verkürzten Ruhezeit den Ausgleich von 12 h. Eine Ruhezeit zwischen zwei Schichten dieses Tages liegt vor
+      diesem Ende und bleibt bei R-05 und R-12.
+    - Gemessen wird bis zur nächsten Arbeit, auch bis zu einem Einsatz, der eine eigene Schicht ist (R-12).
+    - Ohne Einstellung gilt der Grenzwert von R-02.
 - **Schwere**: kein eigener Befund ohne Einstellung; die Zeit geht in die anderen Regeln ein.
   Hinweis, wenn ein Bereitschaftsdienst über 10 h nur mit tariflicher Einstellung nach § 7 erlaubt
   ist; Verstoß, wenn nach mehr als 12 h keine 11 h Ruhezeit folgen.
@@ -515,29 +532,33 @@ ohne sie gilt der Fall „Pause“.
 - **Norm**: §§ 2, 5 ArbZG; EuGH, Urteil vom 21.02.2018, C-518/15 (Matzak): Rufbereitschaft mit so
   kurzer Reaktionszeit, dass die Freizeit erheblich eingeschränkt ist, ist Arbeitszeit; § 5 Abs. 3
   und § 7 Abs. 2 Nr. 1 ArbZG.
-- **Regel**: Rufbereitschaft selbst ist keine Arbeitszeit. Ein Einsatz ist Arbeitszeit, mit Wegezeit,
-  und beendet die Ruhezeit: Nach dem Einsatz beginnt eine neue Ruhezeit von 11 h. Ist die
-  Reaktionszeit am Dienst kürzer als 30 min (Einstellung am Rufdienst), wertet Soll die ganze
-  Rufbereitschaft als Arbeitszeit (Matzak: wenige Minuten; die 30 min sind eine vorsichtige Grenze
-  von Soll und als solche gekennzeichnet). Ohne eingestellte Reaktionszeit wertet Soll sie ebenso
-  (vorsichtige Vorgabe: eine kurze ist nicht auszuschließen). Sie zählt dann für jeden Grenzwert,
-  ist aber kein Bereitschaftsdienst für § 7 Abs. 1 Nr. 1 Buchst. a ArbZG (R-11).
-- **Einsatz und Arbeitstag**: Ein Einsatz zählt zum Arbeitstag der Schicht, zu der er nach dem
-  Grundbegriff „Schicht“ gehört, also zu einer Schicht, die höchstens 9 h vorher endet, sonst zum Tag,
-  an dem er beginnt. Ein Einsatz verbindet nie zwei Stücke anderer Arbeit zu einer Schicht: Die
-  nächste Schicht ist ein eigener Arbeitstag, wenn sie nicht binnen 9 h nach anderer Arbeit beginnt.
-  Liegen weniger als 15 min zwischen einem Einsatz und anderer Arbeit, ist er ein Stück dieser Arbeit
-  (§ 4 Satz 2 ArbZG); zwei Einsätze mit weniger als 15 min Abstand sind einer.
-- **Ruhezeit**: Gemessen wird vom Ende der letzten Arbeit, auch eines Einsatzes, bis zur ersten
-  anderen Arbeit des nächsten Arbeitstags, mit den Grenzwerten und der Branchenausnahme von R-05.
-  Beginnt nach einem Einsatz eine eigene Schicht am selben Kalendertag, endet die Ruhezeit mit ihr.
-  Die Ruhezeit vor einem Einsatz zählt nicht, denn nach ihm beginnt eine neue; nur die 11 h nach
-  einem Tag über 12 h (§ 7 Abs. 9 ArbZG, R-11) endet er.
-- **Ausnahmen**: Krankenhäuser und Pflege dürfen Kürzungen bis zur Hälfte der Ruhezeit zu anderen
-  Zeiten ausgleichen (§ 5 Abs. 3 ArbZG): Dauern die Einsätze zwischen zwei Arbeitstagen zusammen
-  höchstens 5:30, unterbrechen sie die Ruhezeit nicht, Soll misst sie zwischen den Schichten und
-  erinnert an den Ausgleich; einen Zeitraum dafür nennt das Gesetz nicht. Tarif nach § 7 Abs. 2
-  Nr. 1 ArbZG als Einstellung mit Fundstelle.
+- **Regel**: Rufbereitschaft selbst ist keine Arbeitszeit.
+    - Ein Einsatz ist Arbeitszeit, mit Wegezeit, und beendet die Ruhezeit: Nach dem Einsatz beginnt eine neue Ruhezeit
+      von 11 h.
+    - Ist die Reaktionszeit am Dienst kürzer als 30 min (Einstellung am Rufdienst), wertet Soll die ganze
+      Rufbereitschaft als Arbeitszeit (Matzak: wenige Minuten; die 30 min sind eine vorsichtige Grenze von Soll und
+      als solche gekennzeichnet).
+    - Ohne eingestellte Reaktionszeit wertet Soll sie ebenso (vorsichtige Vorgabe: eine kurze ist nicht
+      auszuschließen).
+    - Sie zählt dann für jeden Grenzwert, ist aber kein Bereitschaftsdienst für § 7 Abs. 1 Nr. 1 Buchst. a ArbZG
+      (R-11).
+- **Einsatz und Arbeitstag**: Ein Einsatz zählt zum Arbeitstag der Schicht, zu der er nach dem Grundbegriff „Schicht“
+  gehört, also zu einer Schicht, die höchstens 9 h vorher endet, sonst zum Tag, an dem er beginnt.
+    - Ein Einsatz verbindet nie zwei Stücke anderer Arbeit zu einer Schicht: Die nächste Schicht ist ein eigener
+      Arbeitstag, wenn sie nicht binnen 9 h nach anderer Arbeit beginnt.
+    - Liegen weniger als 15 min zwischen einem Einsatz und anderer Arbeit, ist er ein Stück dieser Arbeit (§ 4 Satz 2
+      ArbZG); zwei Einsätze mit weniger als 15 min Abstand sind einer.
+- **Ruhezeit**: Gemessen wird vom Ende der letzten Arbeit, auch eines Einsatzes, bis zur ersten anderen Arbeit des
+  nächsten Arbeitstags, mit den Grenzwerten und der Branchenausnahme von R-05.
+    - Beginnt nach einem Einsatz eine eigene Schicht am selben Kalendertag, endet die Ruhezeit mit ihr.
+    - Die Ruhezeit vor einem Einsatz zählt nicht, denn nach ihm beginnt eine neue; nur die 11 h nach einem Tag über 12
+      h (§ 7 Abs. 9 ArbZG, R-11) endet er.
+- **Ausnahmen**: Krankenhäuser und Pflege dürfen Kürzungen bis zur Hälfte der Ruhezeit zu anderen Zeiten ausgleichen
+  (§ 5 Abs. 3 ArbZG): Dauern die Einsätze zwischen zwei Arbeitstagen zusammen höchstens 5:30, unterbrechen sie die
+  Ruhezeit nicht, Soll misst sie zwischen den Schichten und erinnert an den Ausgleich; einen Zeitraum dafür nennt das
+  Gesetz nicht.
+
+    Tarif nach § 7 Abs. 2 Nr. 1 ArbZG als Einstellung mit Fundstelle.
 - **Schwere**: Verstoß, wenn nach einem Einsatz keine 11 h bis zur nächsten Schicht bleiben (mit
   Branchenausnahme nach § 5 Abs. 2 wie R-05); Hinweis „Einsatz ausgleichen“ nach § 5 Abs. 3.
 
@@ -608,27 +629,29 @@ Die Fälle ohne Angabe der Reaktionszeit haben eine Reaktionszeit von 30 min ode
 | Branche nicht eingestellt | Vollzeit, Branche am Betrieb nicht eingestellt, offen am 10.11. | Verstoß „Aufzeichnung verspätet“ | nie weniger streng als das Gesetz |
 | Zeitumstellung | Arbeitstag Mo 19.10.2026, noch offen am Di 27.10. um 0:00 (MEZ, nach dem 25.10.) | Verstoß „Aufzeichnung verspätet“ | § 17 Abs. 1 Satz 1 MiLoG |
 
-Ob ein Tag rechtzeitig aufgezeichnet ist, entscheidet sein Stand zum Ablauf der Frist: Jede
-Stempelung trägt den Zeitpunkt, zu dem sie erfasst wurde, und eine geänderte den, zu dem sie ersetzt
-wurde. War der Tag zum Ablauf des siebten Folgetags vollständig, ist er rechtzeitig, auch wenn er
-danach noch geändert wird (dann „nachgetragen“); war er es nicht, bleibt der Verstoß, auch wenn der
-Tag später vollständig wird. Wer alle Stempelungen eines Tags nach der Frist löscht, lässt ihn
-nicht verschwinden: Der Tag bleibt als nachgetragen gekennzeichnet, und war er zum Ablauf der Frist
-unvollständig oder erst danach erfasst, bleibt der Verstoß. Nicht geprüft werden die Einschränkungen der
-Mindestlohndokumentationspflichtenverordnung (§ 1 MiLoDokV: Monatsentgelt über 4.461 € oder über
-2.974 € seit zwölf Monaten, mitarbeitende Ehegatten, Kinder und Eltern); ohne Einstellung gilt die
-Pflicht.
+Ob ein Tag rechtzeitig aufgezeichnet ist, entscheidet sein Stand zum Ablauf der Frist: Jede Stempelung trägt den
+Zeitpunkt, zu dem sie erfasst wurde, und eine geänderte den, zu dem sie ersetzt wurde.
+
+War der Tag zum Ablauf des siebten Folgetags vollständig, ist er rechtzeitig, auch wenn er danach noch geändert wird
+(dann „nachgetragen“); war er es nicht, bleibt der Verstoß, auch wenn der Tag später vollständig wird.
+
+Wer alle Stempelungen eines Tags nach der Frist löscht, lässt ihn nicht verschwinden: Der Tag bleibt als nachgetragen
+gekennzeichnet, und war er zum Ablauf der Frist unvollständig oder erst danach erfasst, bleibt der Verstoß.
+
+Nicht geprüft werden die Einschränkungen der Mindestlohndokumentationspflichtenverordnung (§ 1 MiLoDokV: Monatsentgelt
+über 4.461 € oder über 2.974 € seit zwölf Monaten, mitarbeitende Ehegatten, Kinder und Eltern); ohne Einstellung gilt
+die Pflicht.
 
 ### R-14 Mindestlohn je Monat
 
 - **Norm**: § 1 Abs. 1 und 2 MiLoG; Höhe nach der jeweiligen Mindestlohnanpassungsverordnung
   (Jahreswert).
-- **Regel**: Lohn des Monats in Cent ÷ Arbeitszeit des Monats in Minuten ≥ Mindestlohn je Stunde ÷ 60.
-  Gerechnet wird ohne Rundung mit ganzen Zahlen: `lohnCent × 60 ≥ mindestlohnCent × minuten`.
-  Zuschläge für Sonn- und Feiertagsarbeit zählen mit (BAG, 24.05.2017, 5 AZR 431/16; 17.01.2018,
-  5 AZR 69/17), Nachtzuschläge nach § 6 Abs. 5 ArbZG nicht (Zahlung mit besonderer gesetzlicher
-  Zweckbestimmung, BAG, 25.05.2016, 5 AZR 135/16). Fehlt der Mindestlohn des Jahres, heißt
-  das Ergebnis „nicht hinterlegt“, nie der Wert des Vorjahres (AGENTS.md, „Nie“).
+- **Regel**: Lohn des Monats in Cent ÷ Arbeitszeit des Monats in Minuten ≥ Mindestlohn je Stunde ÷ 60. Gerechnet wird
+  ohne Rundung mit ganzen Zahlen: `lohnCent × 60 ≥ mindestlohnCent × minuten`.
+    - Zuschläge für Sonn- und Feiertagsarbeit zählen mit (BAG, 24.05.2017, 5 AZR 431/16; 17.01.2018, 5 AZR 69/17),
+      Nachtzuschläge nach § 6 Abs. 5 ArbZG nicht (Zahlung mit besonderer gesetzlicher Zweckbestimmung, BAG,
+      25.05.2016, 5 AZR 135/16).
+    - Fehlt der Mindestlohn des Jahres, heißt das Ergebnis „nicht hinterlegt“, nie der Wert des Vorjahres.
 - **Ausnahmen**: § 22 MiLoG (Auszubildende, Jugendliche ohne Berufsabschluss, bestimmte Praktika,
   Langzeitarbeitslose in den ersten sechs Monaten) als Merkmal am Mitarbeiter.
 - **Schwere**: Verstoß.
@@ -638,7 +661,7 @@ Pflicht.
 | erlaubt | 603,00 € für 43 h (Minijob) | 14,02 €/h, kein Befund | § 1 Abs. 1 MiLoG |
 | Grenze | 597,70 € für 43 h | genau 13,90 €/h, kein Befund | § 1 Abs. 1 MiLoG („mindestens“) |
 | Verstoß | 597,69 € für 43 h | Verstoß „unter dem Mindestlohn“ | § 1 Abs. 1 MiLoG |
-| nicht hinterlegt | Monat in einem Jahr ohne Jahreswert | „nicht hinterlegt“ | AGENTS.md, „Nie“ |
+| nicht hinterlegt | Monat in einem Jahr ohne Jahreswert | „nicht hinterlegt“ | Grundsatz von Soll |
 | Stundenlohn | 43 h zu 13,90 € je Stunde | kein Befund | § 1 Abs. 1 MiLoG |
 | Stundenlohn darunter | 43 h zu 13,89 € je Stunde | Verstoß „unter dem Mindestlohn“, es fehlen 0,43 € | § 1 Abs. 1 MiLoG |
 | Sonntagszuschlag | 590,00 € und 7,70 € Sonntagszuschlag für 43 h | kein Befund | BAG, 24.05.2017, 5 AZR 431/16 |
@@ -649,11 +672,12 @@ Pflicht.
 | Ausnahme ohne Ende | langzeitarbeitslos ohne Ende der Ausnahme, 500,00 € für 43 h | Verstoß „unter dem Mindestlohn“ | § 22 Abs. 4 MiLoG („in den ersten sechs Monaten“) |
 | Ausnahme Jugendliche ohne Ende | Jugendlicher ohne Berufsabschluss ohne Ende der Ausnahme, 500,00 € für 43 h | Verstoß „unter dem Mindestlohn“ | § 22 Abs. 2 MiLoG mit § 2 Abs. 1 und 2 JArbSchG: nur bis zum 18. Geburtstag |
 
-Die Arbeitszeit des Monats sind die Minuten der geschlossenen Schichten seiner Arbeitstage (R-01
-meldet offene). Eine Schicht über den 1. Januar schuldet jede Minute zum Mindestlohn des Kalendertags,
-auf den sie fällt ([Jahreswerte](jahreswerte.md#wechsel-mitten-in-einer-schicht)). Ein Monat, den eine
-Ausnahme nach § 22 MiLoG nur zum Teil deckt, wird ganz geprüft: Welcher Teil des Lohns auf die Tage
-nach der Ausnahme fällt, weiß Soll nicht.
+Die Arbeitszeit des Monats sind die Minuten der geschlossenen Schichten seiner Arbeitstage (R-01 meldet offene). Eine
+Schicht über den 1. Januar schuldet jede Minute zum Mindestlohn des Kalendertags, auf den sie fällt
+([Jahreswerte](jahreswerte.md#wechsel-mitten-in-einer-schicht)).
+
+Ein Monat, den eine Ausnahme nach § 22 MiLoG nur zum Teil deckt, wird ganz geprüft: Welcher Teil des Lohns auf die
+Tage nach der Ausnahme fällt, weiß Soll nicht.
 
 Die Höhe des Mindestlohns und die Minijob-Grenze stehen nicht hier, sondern als
 [Jahreswerte](jahreswerte.md) mit Quelle in `packages/arbeitszeit`.
@@ -663,24 +687,25 @@ Die Höhe des Mindestlohns und die Minijob-Grenze stehen nicht hier, sondern als
 Gilt für Beschäftigte unter 18 Jahren am Arbeitstag (Geburtsdatum am Mitarbeiter, § 2 Abs. 2
 JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
 
-- **Alter**: Soll nimmt vom Mitarbeiter nur das Geburtsdatum. Ein Lebensjahr ist mit dem Ablauf des
-  Tages vor dem Geburtstag vollendet (§ 187 Abs. 2 Satz 2, § 188 Abs. 2 BGB): Die Regeln gelten bis
-  zum Tag vor dem 18. Geburtstag, am Geburtstag nicht mehr. Wer am 29. Februar geboren ist, wird in
-  einem Jahr ohne 29. Februar am 1. März 18 (§ 188 Abs. 2 und 3 BGB). Unter 15 gelten die strengeren
-  Regeln für Kinder (§§ 5 bis 7 JArbSchG), die Soll nicht prüft; die Regeln für Jugendliche prüft
-  es auch dann.
-- **Woche** ist Montag bis Sonntag (§ 4 Abs. 4 Satz 1 JArbSchG). In Wochen, Monate und
-  Schichtzeiten zählen nur die Tage, an denen die Person noch nicht 18 ist; für eine Ruhezeit genügt
-  es, dass sie es an einem der beiden Tage ist.
-- **Einstellungen** (Vorgabe nie weniger streng als das Gesetz): Branche (Gaststätten,
-  Schausteller, Landwirtschaft und Tierhaltung, Bäckereien und Konditoreien, Bergbau unter Tage;
-  Vorgabe keine), mehrschichtiger Betrieb (Vorgabe nein), die Tage auf Bau- und Montagestellen,
-  die Berufsschultage mit Unterricht vor 9 Uhr (ohne Eintrag kann jeder Tag einer sein) und die
-  Ausnahmen nach § 16 Abs. 2 und § 17 Abs. 2 (Vorgabe keine; die Branche bringt ihre mit:
-  Gaststätten Samstag Nr. 6 und Sonntag Nr. 8, Schausteller Nr. 6 und Nr. 4, Landwirtschaft und
-  Tierhaltung Samstag Nr. 4, Bäckereien und Konditoreien Samstag Nr. 2). Die Ausnahmen nach § 14
-  Abs. 5 bis 7 (Anzeige an die Aufsichtsbehörde, Hitze, Aufführungen, Sport) und die Verteilung nach
-  § 8 Abs. 2 und 3 prüft Soll nicht; ohne sie gelten die strengeren Grenzen.
+- **Alter**: Soll nimmt vom Mitarbeiter nur das Geburtsdatum.
+    - Ein Lebensjahr ist mit dem Ablauf des Tages vor dem Geburtstag vollendet (§ 187 Abs. 2 Satz 2, § 188 Abs. 2
+      BGB): Die Regeln gelten bis zum Tag vor dem 18. Geburtstag, am Geburtstag nicht mehr.
+    - Wer am 29. Februar geboren ist, wird in einem Jahr ohne 29. Februar am 1. März 18 (§ 188 Abs. 2 und 3 BGB).
+    - Unter 15 gelten die strengeren Regeln für Kinder (§§ 5 bis 7 JArbSchG), die Soll nicht prüft; die Regeln für
+      Jugendliche prüft es auch dann.
+- **Woche** ist Montag bis Sonntag (§ 4 Abs. 4 Satz 1 JArbSchG).
+
+    In Wochen, Monate und Schichtzeiten zählen nur die Tage, an denen die Person noch nicht 18 ist; für eine Ruhezeit
+    genügt es, dass sie es an einem der beiden Tage ist.
+- **Einstellungen** (Vorgabe nie weniger streng als das Gesetz): Branche (Gaststätten, Schausteller, Landwirtschaft
+  und Tierhaltung, Bäckereien und Konditoreien, Bergbau unter Tage; Vorgabe keine), mehrschichtiger Betrieb (Vorgabe
+  nein), die Tage auf Bau- und Montagestellen, die Berufsschultage mit Unterricht vor 9 Uhr (ohne Eintrag kann jeder
+  Tag einer sein) und die Ausnahmen nach § 16 Abs. 2 und § 17 Abs. 2 (Vorgabe keine; die Branche bringt ihre mit:
+  Gaststätten Samstag Nr. 6 und Sonntag Nr. 8, Schausteller Nr. 6 und Nr. 4, Landwirtschaft und Tierhaltung Samstag
+  Nr. 4, Bäckereien und Konditoreien Samstag Nr. 2).
+
+    Die Ausnahmen nach § 14 Abs. 5 bis 7 (Anzeige an die Aufsichtsbehörde, Hitze, Aufführungen, Sport) und die
+    Verteilung nach § 8 Abs. 2 und 3 prüft Soll nicht; ohne sie gelten die strengeren Grenzen.
 
 ### R-15 Arbeitszeit
 
@@ -688,16 +713,18 @@ JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
   wöchentlich“; Abs. 2a: bis 8,5 h, wenn an anderen Werktagen derselben Woche weniger als 8 h.
 - **Grenzwerte**: Tag ≤ 8:00, oder ≤ 8:30, wenn die Woche 40:00 nicht übersteigt und an einem
   anderen Werktag weniger als 8 h gearbeitet wird; Woche (Mo–So) ≤ 40:00.
-- **Verkürzt** ist ein anderer Werktag derselben Woche (Montag bis Samstag, kein Feiertag am
-  Standort), an dem die Person arbeitet, aber weniger als 8:00. Ein freier Tag ist keine verkürzte
-  Arbeitszeit (vorsichtige Auslegung von „an einzelnen Werktagen die Arbeitszeit … verkürzt“).
-  8:30 gelten nur an einem Werktag („an den übrigen Werktagen“), an einem Sonn- oder Feiertag
-  bleibt es bei 8:00.
-- **Feiertage**: Die Arbeitszeit, die an einem Werktag wegen eines gesetzlichen Feiertags ausfällt,
-  zählt zur Woche (§ 4 Abs. 4 Satz 2 JArbSchG). Solange das Soll des Tages nicht bekannt ist,
-  rechnet Soll 8:00 für jeden Feiertag von Montag bis Freitag ohne Arbeit, am Samstag nur mit einer
-  Ausnahme nach § 16 Abs. 2, und nur so viele, dass mit den gearbeiteten Tagen höchstens fünf Tage
-  der Woche Arbeitstage sind (§ 15).
+- **Verkürzt** ist ein anderer Werktag derselben Woche (Montag bis Samstag, kein Feiertag am Standort), an dem die
+  Person arbeitet, aber weniger als 8:00.
+
+    Ein freier Tag ist keine verkürzte Arbeitszeit (vorsichtige Auslegung von „an einzelnen Werktagen die Arbeitszeit
+    … verkürzt“). 8:30 gelten nur an einem Werktag („an den übrigen Werktagen“), an einem Sonn- oder Feiertag bleibt
+    es bei 8:00.
+- **Feiertage**: Die Arbeitszeit, die an einem Werktag wegen eines gesetzlichen Feiertags ausfällt, zählt zur Woche (§
+  4 Abs. 4 Satz 2 JArbSchG).
+
+    Solange das Soll des Tages nicht bekannt ist, rechnet Soll 8:00 für jeden Feiertag von Montag bis Freitag ohne
+    Arbeit, am Samstag nur mit einer Ausnahme nach § 16 Abs. 2, und nur so viele, dass mit den gearbeiteten Tagen
+    höchstens fünf Tage der Woche Arbeitstage sind (§ 15).
 - **Schwere**: Verstoß.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -718,9 +745,10 @@ JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
 - **Norm**: § 11 Abs. 1 JArbSchG: 30 min bei mehr als 4,5 bis 6 h, 60 min bei mehr als 6 h, Blöcke
   ab 15 min; Abs. 2: frühestens 1 h nach Beginn, spätestens 1 h vor Ende, höchstens 4,5 h am Stück.
 - **Je Schicht** und nach Sekunden wie R-04: Arbeitszeit bis 4:30 keine Pause, über 4:30 bis 6:00 mindestens 30 min,
-  über 6:00 mindestens 60 min; eine Unterbrechung unter 15 min ist Arbeitszeit; kein Block ohne Pause
-  über 4:30. Die Lage prüft Soll an jeder Ruhepause einer Schicht, die eine Pause braucht: Beginn
-  frühestens 1:00 nach dem Beginn der Schicht, Ende spätestens 1:00 vor ihrem Ende.
+  über 6:00 mindestens 60 min; eine Unterbrechung unter 15 min ist Arbeitszeit; kein Block ohne Pause über 4:30.
+
+    Die Lage prüft Soll an jeder Ruhepause einer Schicht, die eine Pause braucht: Beginn frühestens 1:00 nach dem
+    Beginn der Schicht, Ende spätestens 1:00 vor ihrem Ende.
 - **Schwere**: Verstoß.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -771,10 +799,10 @@ JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
   Schaustellergewerbe bis 22 Uhr, in mehrschichtigen Betrieben bis 23 Uhr, in der Landwirtschaft ab
   5 oder bis 21 Uhr, in Bäckereien ab 5 Uhr; Abs. 3: über 17 in Bäckereien ab 4 Uhr; Abs. 4: vor
   einem Berufsschultag mit Beginn vor 9 Uhr nicht nach 20 Uhr.
-- **Grenzwerte**: Uhrzeit in `Europe/Berlin`, gezählt werden die echten Minuten der Arbeit außerhalb
-  der erlaubten Zeit (kurze Unterbrechungen mit). „Über 16 Jahre“ ist, wer 16 geworden ist. Das
-  Alter und die Branche des Arbeitstags bestimmen die Grenzen. In der Landwirtschaft wählt der
-  Betrieb „ab 5 Uhr“ oder „bis 21 Uhr“; ohne Wahl gilt 6 bis 20 Uhr.
+- **Grenzwerte**: Uhrzeit in `Europe/Berlin`, gezählt werden die echten Minuten der Arbeit außerhalb der erlaubten
+  Zeit (kurze Unterbrechungen mit). „Über 16 Jahre“ ist, wer 16 geworden ist.
+    - Das Alter und die Branche des Arbeitstags bestimmen die Grenzen.
+    - In der Landwirtschaft wählt der Betrieb „ab 5 Uhr“ oder „bis 21 Uhr“; ohne Wahl gilt 6 bis 20 Uhr.
 - **Schwere**: Verstoß.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -795,12 +823,12 @@ JArbSchG); in den Testdaten Leon, Azubi bei Weber Haustechnik, 17.
   des Abs. 2, mindestens zwei Sonntage im Monat frei); § 18 (Feiertage, am 24. und 31.12. nicht
   nach 14 Uhr; nie am 25.12., 1.1., Ostersonntag, 1.5.).
 - **Grenzwerte**: Ein Tag mit Arbeit ist jeder Kalendertag, in den von 0 bis 24 Uhr Arbeit fällt.
-  Je Woche (Mo–So) höchstens fünf; Samstag und Sonntag nur mit einer Ausnahme nach § 16 Abs. 2 und
-  § 17 Abs. 2 (Einstellung oder Branche); mit Ausnahme sind im Kalendermonat mindestens zwei
-  Sonntage frei, ein Verstoß, sobald so viele gearbeitet sind, dass es nicht mehr geht. Feiertage
-  am Standort nur mit einer Ausnahme nach § 17 Abs. 2, nie am 25.12., 1.1., Ostersonntag und 1.5.;
-  am 24. und 31.12. keine Arbeit nach 14 Uhr. Die Freistellung für einen Feiertag an einem Werktag
-  (§ 18 Abs. 3) braucht den Dienstplan.
+    - Je Woche (Mo–So) höchstens fünf; Samstag und Sonntag nur mit einer Ausnahme nach § 16 Abs. 2 und § 17 Abs. 2
+      (Einstellung oder Branche); mit Ausnahme sind im Kalendermonat mindestens zwei Sonntage frei, ein Verstoß,
+      sobald so viele gearbeitet sind, dass es nicht mehr geht.
+    - Feiertage am Standort nur mit einer Ausnahme nach § 17 Abs. 2, nie am 25.12., 1.1., Ostersonntag und 1.5.; am 24.
+      und 31.12. keine Arbeit nach 14 Uhr.
+    - Die Freistellung für einen Feiertag an einem Werktag (§ 18 Abs. 3) braucht den Dienstplan.
 - **Schwere**: Verstoß.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -827,8 +855,8 @@ Gilt, solange am Mitarbeiter ein Zeitraum für Mutterschutz eingetragen ist (Dat
 
 - **Norm**: § 3 MuSchG (Schutzfristen: sechs Wochen vor, acht Wochen nach der Entbindung, zwölf
   bei Früh- und Mehrlingsgeburten und auf Antrag, wenn binnen acht Wochen eine Behinderung des
-  Kindes ärztlich festgestellt wird, Abs. 2 Satz 2 Nr. 3; nach einer Fehlgeburt ab der 13., 17. und
-  20. Schwangerschaftswoche zwei, sechs und acht Wochen, soweit sich die Frau nicht ausdrücklich
+  Kindes ärztlich festgestellt wird, Abs. 2 Satz 2 Nr. 3; nach einer Fehlgeburt ab der 13., 17.
+  und 20. Schwangerschaftswoche zwei, sechs und acht Wochen, soweit sich die Frau nicht ausdrücklich
   zur Arbeit bereit erklärt, § 3 Abs. 5 MuSchG, seit 1. Juni 2025); § 4 Abs. 1 (über 18 Jahre höchstens 8,5 h täglich und 90 h in
   der Doppelwoche, unter 18 Jahren 8 h und 80 h; nicht mehr als die vertragliche Wochenarbeitszeit im
   Monatsdurchschnitt), Abs. 2 (Ruhezeit 11 h); § 5 Abs. 1 (nicht zwischen 20 und 6 Uhr, bis 22 Uhr
@@ -838,27 +866,29 @@ Gilt, solange am Mitarbeiter ein Zeitraum für Mutterschutz eingetragen ist (Dat
   Entbindung arbeiten, wenn sie es ausdrücklich verlangt und nach ärztlichem Zeugnis nichts dagegen
   spricht (§ 3 Abs. 4 MuSchG); der Betrieb trägt dann das Ende der Schutzfrist am Mitarbeiter ein,
   ohne Grund und ohne Zeugnis.
-- **Eingaben**: der Zeitraum (schwanger oder stillend, ohne zu sagen, was), das Geburtsdatum (ohne
-  Geburtsdatum gelten die Grenzen für unter 18 Jahre), die vertragliche Wochenarbeitszeit je Tag
-  (aus dem Arbeitszeitmodell; ohne sie ist der Monat „nicht hinterlegt“), die Schutzfristen mit
-  Beginn, Ende, Art und einer ausdrücklichen Erklärung der Frau, die Erklärung zur Sonn- und
-  Feiertagsarbeit mit Zeitraum, die Ausnahmen nach § 10 ArbZG am Betrieb (R-07) und eine
-  Genehmigung nach § 28 mit Fundstelle. Was nicht eingetragen ist, gilt als nicht gegeben.
-- **Grenzwerte**: Tag ≤ 8:30 (unter 18 Jahren 8:00), gemessen wie R-02. Doppelwoche: je zwei
-  aufeinanderfolgende Kalenderwochen (Mo–So), also jede Woche mit der folgenden und mit der
-  vorigen, ≤ 90:00 (unter 18 Jahren, wenn sie es an einem Tag der Doppelwoche ist, 80:00).
-  Monat: Arbeitszeit des Kalendermonats × 7 ≤ Summe der vertraglichen Wochenarbeitszeit über
-  seine Tage, ganze Minuten ohne Rundung; es zählen nur die Tage im Zeitraum. Ruhezeit ≥ 11:00
-  zwischen zwei Arbeitstagen, wenn einer davon im Zeitraum liegt (wie R-05, ohne Verkürzung).
-  Nacht: keine Arbeit von 20 bis 6 Uhr, mit Genehmigung nach § 28 von 22 bis 6 Uhr, Uhrzeit, echte
-  Minuten. Sonn- und Feiertag (0 bis 24 Uhr am Standort, wie R-07, ohne Verschiebung) nur mit
-  Erklärung und einer Ausnahme nach § 10 ArbZG, dazu in derselben Woche (Mo–So) ein vergangener
-  Werktag ohne Arbeit als Ersatzruhetag, vor dem 11:00 ohne Arbeit liegen (die Woche wird geprüft,
-  wenn sie vorbei ist). Schutzfrist: jeder Kalendertag in ihr, in den Arbeit fällt.
-- **Schutzfristen** rechnet Soll so: vor der Entbindung die sechs Wochen vor dem voraussichtlichen
-  Tag und dieser Tag selbst, nach der Entbindung die acht (zwölf) Wochen nach dem Tag der Entbindung,
-  nach einer Fehlgeburt der Tag selbst und die zwei, sechs oder acht Wochen danach. Die Woche der
-  Schwangerschaft braucht Soll nur für diese Rechnung, gespeichert wird der Zeitraum.
+- **Eingaben**: der Zeitraum (schwanger oder stillend, ohne zu sagen, was), das Geburtsdatum (ohne Geburtsdatum gelten
+  die Grenzen für unter 18 Jahre), die vertragliche Wochenarbeitszeit je Tag (aus dem Arbeitszeitmodell; ohne sie ist
+  der Monat „nicht hinterlegt“), die Schutzfristen mit Beginn, Ende, Art und einer ausdrücklichen Erklärung der Frau,
+  die Erklärung zur Sonn- und Feiertagsarbeit mit Zeitraum, die Ausnahmen nach § 10 ArbZG am Betrieb (R-07) und eine
+  Genehmigung nach § 28 mit Fundstelle.
+
+    Was nicht eingetragen ist, gilt als nicht gegeben.
+- **Grenzwerte**: Tag ≤ 8:30 (unter 18 Jahren 8:00), gemessen wie R-02.
+    - Doppelwoche: je zwei aufeinanderfolgende Kalenderwochen (Mo–So), also jede Woche mit der folgenden und mit der
+      vorigen, ≤ 90:00 (unter 18 Jahren, wenn sie es an einem Tag der Doppelwoche ist, 80:00).
+    - Monat: Arbeitszeit des Kalendermonats × 7 ≤ Summe der vertraglichen Wochenarbeitszeit über seine Tage, ganze
+      Minuten ohne Rundung; es zählen nur die Tage im Zeitraum.
+    - Ruhezeit ≥ 11:00 zwischen zwei Arbeitstagen, wenn einer davon im Zeitraum liegt (wie R-05, ohne Verkürzung).
+    - Nacht: keine Arbeit von 20 bis 6 Uhr, mit Genehmigung nach § 28 von 22 bis 6 Uhr, Uhrzeit, echte Minuten.
+    - Sonn- und Feiertag (0 bis 24 Uhr am Standort, wie R-07, ohne Verschiebung) nur mit Erklärung und einer Ausnahme
+      nach § 10 ArbZG, dazu in derselben Woche (Mo–So) ein vergangener Werktag ohne Arbeit als Ersatzruhetag, vor dem
+      11:00 ohne Arbeit liegen (die Woche wird geprüft, wenn sie vorbei ist).
+    - Schutzfrist: jeder Kalendertag in ihr, in den Arbeit fällt.
+- **Schutzfristen** rechnet Soll so: vor der Entbindung die sechs Wochen vor dem voraussichtlichen Tag und dieser Tag
+  selbst, nach der Entbindung die acht (zwölf) Wochen nach dem Tag der Entbindung, nach einer Fehlgeburt der Tag
+  selbst und die zwei, sechs oder acht Wochen danach.
+
+    Die Woche der Schwangerschaft braucht Soll nur für diese Rechnung, gespeichert wird der Zeitraum.
 - **Schwere**: Verstoß. In der Schutzfrist nach der Entbindung ist jede Arbeitszeit ein Verstoß (außer nach § 3 Abs. 4);
   vor der Entbindung und nach einer Fehlgeburt nur, wenn keine ausdrückliche Erklärung der Frau
   eingetragen ist (§ 3 Abs. 1 Satz 1, Abs. 5 Satz 1 MuSchG).
@@ -899,12 +929,13 @@ Gilt, solange am Mitarbeiter ein Zeitraum für Mutterschutz eingetragen ist (Dat
   drei aufeinanderfolgende Stunden; § 12 Abs. 1 Satz 3: ohne vereinbarte Wochenarbeitszeit gelten
   20 Stunden; § 12 Abs. 3 Satz 1: der Betrieb legt den Zeitrahmen (Referenzstunden und -tage) fest, in dem
   abgerufen werden kann; Arbeit außerhalb verpflichtet ebenfalls nicht.
-- **Regel**: Für Mitarbeiter mit Arbeit auf Abruf (Merkmal an der Person, das der Inhaber unter
-  „Angaben zur Prüfung“ setzt) prüft der Dienstplan den Abstand zwischen Mitteilung und
-  Schichtbeginn. Mitgeteilt ist eine Schicht mit ihrer Veröffentlichung; ein Entwurf
-  frühestens heute, so warnt der Plan schon beim Einplanen. Der Tag der Mitteilung zählt nicht mit
-  (§ 187 Abs. 1 BGB): Mitteilung am Mo, frühester Schichttag Sa. Eine tägliche Dauer ist vereinbart,
-  wenn das Arbeitszeitmodell für den Wochentag Minuten hat; sonst gelten mindestens 3 Stunden.
+- **Regel**: Für Mitarbeiter mit Arbeit auf Abruf (Merkmal an der Person, das der Inhaber unter „Angaben zur Prüfung“
+  setzt) prüft der Dienstplan den Abstand zwischen Mitteilung und Schichtbeginn.
+    - Mitgeteilt ist eine Schicht mit ihrer Veröffentlichung; ein Entwurf frühestens heute, so warnt der Plan schon
+      beim Einplanen.
+    - Der Tag der Mitteilung zählt nicht mit (§ 187 Abs. 1 BGB): Mitteilung am Mo, frühester Schichttag Sa.
+    - Eine tägliche Dauer ist vereinbart, wenn das Arbeitszeitmodell für den Wochentag Minuten hat; sonst gelten
+      mindestens 3 Stunden.
 - **Ausnahmen**: Tarifvertrag nach § 12 Abs. 6 TzBfG (Einstellung).
 - **Schwere**: Hinweis (die Person muss dann nicht kommen; verboten ist die Schicht nicht).
 
@@ -930,32 +961,32 @@ Soll prüft deshalb vorsichtig: Mitteilung am Montag reicht für eine Schicht ab
   § 5 (ein Zwölftel je vollem Monat, Bruchteile ab einem halben Tag aufrunden); § 7 Abs. 3 (Urlaub im
   Kalenderjahr, übertragen nur bis 31. März des Folgejahres; Teilurlaub nach § 5 Abs. 1 Buchst. a
   auf Verlangen der Person in das ganze nächste Kalenderjahr, § 7 Abs. 3 Satz 4).
-- **Regel**: Das Arbeitszeitmodell gibt den Urlaub in Arbeitstagen; Soll prüft, dass er umgerechnet
-  nicht unter dem gesetzlichen Mindesturlaub liegt (24 Werktage bei 6 Tagen = 20 Arbeitstage bei 5,
-  allgemein `24 × Arbeitstage je Woche ÷ 6`), und rechnet darunter mit dem Mindesturlaub
-  (§ 13 Abs. 1 Satz 1 BUrlG). Urlaub in halben Tagen (AGENTS.md, „Nie“). Volle Monate zählen vom Tag des
-  Eintritts an (§§ 187 Abs. 2, 188 Abs. 2 und 3 BGB), nicht nach Kalendermonaten; wechseln die
-  Arbeitstage je Woche im Jahr, zählt jedes Modell mit seinen Tagen im Jahr (EuGH C-415/12, Brandes).
-  Übertragener Urlaub verfällt nur, wenn der Betrieb die Person rechtzeitig auf den offenen Urlaub
-  und den Verfall hingewiesen hat (EuGH C-684/16, Max-Planck; BAG, 19.02.2019, 9 AZR 423/16): Soll
-  verlangt den Hinweis drei Monate vor dem Verfall, also bis 31. Dezember (beim übertragenen
-  Teilurlaub bis 30. September des Folgejahres); ein späterer Hinweis lässt den Urlaub erst mit dem
-  31. März nach dem Jahr des Hinweises verfallen, ohne Hinweis verfällt er nicht (BAG, 20.12.2022,
-  9 AZR 266/20). Es verfällt nur, was der letzte Hinweis mit diesem Tag des Verfalls für das Jahr
-  nannte, abzüglich des Urlaubs, der danach aus diesem Jahr genommen wurde; Urlaub, der danach
-  dazukam (etwa durch eine Korrektur), bleibt, bis ein Hinweis ihn nennt. Ein Hinweis nach der
-  Frist (nach dem 31. Dezember, beim übertragenen Teilurlaub nach dem 30. September des
-  Folgejahres) nennt nie einen vergangenen Tag: Der Urlaub tritt zum Urlaub des Jahres, in dem der
-  Hinweis kommt, und verfällt mit Ablauf des 31. März danach (BAG, 19.02.2019, 9 AZR 423/16;
-  Soll gewährt die Übertragung immer). Vor dem Verfall nennt Soll jeden Teil, den ein Hinweis
-  verfallen lässt, mit seinem eigenen Tag („Verfall droht“), und als „Hinweis fällig“ oder „fehlt“
-  genau den Teil, den kein Hinweis verfallen lässt.
-  Genommener Urlaub zählt zuerst gegen den ältesten offenen Urlaub; was über den Urlaub seines
-  Jahres hinausgeht (Vorgriff), zählt gegen den Urlaub der folgenden Jahre, so verfällt nur Urlaub,
-  der wirklich offen ist. Geht er über jeden Urlaub hinaus, den Soll kennt (das Folgejahr ist noch
-  nicht da), steht der Rest seines Jahres unter null, bis der Urlaub des Folgejahres feststeht.
-  Ebenso zählt ein Jahr, das eine Korrektur unter null bringt (ein Vorgriff aus dem alten Tool),
-  gegen den Urlaub der anderen Jahre, den ältesten zuerst.
+- **Regel**: Das Arbeitszeitmodell gibt den Urlaub in Arbeitstagen; Soll prüft, dass er umgerechnet nicht unter dem
+  gesetzlichen Mindesturlaub liegt (24 Werktage bei 6 Tagen = 20 Arbeitstage bei 5, allgemein `24 × Arbeitstage je
+  Woche ÷ 6`), und rechnet darunter mit dem Mindesturlaub (§ 13 Abs. 1 Satz 1 BUrlG).
+    - Urlaub in halben Tagen.
+    - Volle Monate zählen vom Tag des Eintritts an (§§ 187 Abs. 2, 188 Abs. 2 und 3 BGB), nicht nach Kalendermonaten;
+      wechseln die Arbeitstage je Woche im Jahr, zählt jedes Modell mit seinen Tagen im Jahr (EuGH C-415/12, Brandes).
+    - Übertragener Urlaub verfällt nur, wenn der Betrieb die Person rechtzeitig auf den offenen Urlaub und den Verfall
+      hingewiesen hat (EuGH C-684/16, Max-Planck; BAG, 19.02.2019, 9 AZR 423/16): Soll verlangt den Hinweis drei
+      Monate vor dem Verfall, also bis 31. Dezember (beim übertragenen Teilurlaub bis 30. September des Folgejahres);
+      ein späterer Hinweis lässt den Urlaub erst mit dem
+  31. März nach dem Jahr des Hinweises verfallen, ohne Hinweis verfällt er nicht (BAG, 20.12.2022, 9 AZR 266/20).
+      - Es verfällt nur, was der letzte Hinweis mit diesem Tag des Verfalls für das Jahr nannte, abzüglich des
+        Urlaubs, der danach aus diesem Jahr genommen wurde; Urlaub, der danach dazukam (etwa durch eine Korrektur),
+        bleibt, bis ein Hinweis ihn nennt.
+      - Ein Hinweis nach der Frist (nach dem 31. Dezember, beim übertragenen Teilurlaub nach dem 30. September des
+        Folgejahres) nennt nie einen vergangenen Tag: Der Urlaub tritt zum Urlaub des Jahres, in dem der Hinweis
+        kommt, und verfällt mit Ablauf des 31. März danach (BAG, 19.02.2019, 9 AZR 423/16; Soll gewährt die
+        Übertragung immer).
+      - Vor dem Verfall nennt Soll jeden Teil, den ein Hinweis verfallen lässt, mit seinem eigenen Tag („Verfall
+        droht“), und als „Hinweis fällig“ oder „fehlt“ genau den Teil, den kein Hinweis verfallen lässt.
+      - Genommener Urlaub zählt zuerst gegen den ältesten offenen Urlaub; was über den Urlaub seines Jahres hinausgeht
+        (Vorgriff), zählt gegen den Urlaub der folgenden Jahre, so verfällt nur Urlaub, der wirklich offen ist.
+      - Geht er über jeden Urlaub hinaus, den Soll kennt (das Folgejahr ist noch nicht da), steht der Rest seines
+        Jahres unter null, bis der Urlaub des Folgejahres feststeht.
+      - Ebenso zählt ein Jahr, das eine Korrektur unter null bringt (ein Vorgriff aus dem alten Tool), gegen den
+        Urlaub der anderen Jahre, den ältesten zuerst.
 - **Schwere**: Hinweis zum Arbeitszeitmodell (berechnet, in der App noch nicht angezeigt); Hinweis auf Verfall zum 31. März, für
   übertragenen Teilurlaub nach § 7 Abs. 3 Satz 4 BUrlG zum 31. Dezember des Folgejahres.
 
@@ -991,11 +1022,12 @@ Soll prüft deshalb vorsichtig: Mitteilung am Montag reicht für eine Schicht ab
 | Vorgriff ohne Folgejahr | 2026 20 Tage, 22 Tage genommen, Stand 1.12.2026 (2027 noch nicht bekannt) | Rest 2026: −2 Tage; ab 4.1.2027 mit 20 Tagen 2027: Rest 2026 0, Rest 2027 18 Tage | § 7 Abs. 3 BUrlG; [Konten](konten.md) |
 | Vorgriff aus einer Korrektur | 2026 20 Tage, Korrektur für 2025 −2 Tage (Vorgriff aus dem alten Tool), Hinweis am 1.10.2026, Stand 1.4.2027 | offen und im Hinweis genannt 18 Tage aus 2026; am 1.4.2027 sind 18 Tage verfallen, Rest 0 (nie unter null) | § 7 Abs. 3 BUrlG; EuGH C-684/16 (der Hinweis nennt den offenen Urlaub richtig) |
 
-Hinweis zur Rundung: § 5 Abs. 2 BUrlG rundet nur Bruchteile ab einem halben Tag auf; kleinere
-Bruchteile werden nicht abgerundet, sondern bleiben geschuldet (BAG, 26.01.1989, 8 AZR 730/87).
-Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halben Tag auf (8,33 auf
-8,5). § 5 Abs. 2 gilt nur für den Teilurlaub nach § 5 Abs. 1 (dieselbe Entscheidung): Ein Modell mit
-25,5 Tagen gibt im ganzen Jahr 25,5 Tage, nicht 26.
+Hinweis zur Rundung: § 5 Abs. 2 BUrlG rundet nur Bruchteile ab einem halben Tag auf; kleinere Bruchteile werden nicht
+abgerundet, sondern bleiben geschuldet (BAG, 26.01.1989, 8 AZR 730/87).
+
+Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halben Tag auf (8,33 auf 8,5). § 5 Abs. 2
+gilt nur für den Teilurlaub nach § 5 Abs. 1 (dieselbe Entscheidung): Ein Modell mit 25,5 Tagen gibt im ganzen Jahr
+25,5 Tage, nicht 26.
 
 ### R-24 Krank im Urlaub
 
@@ -1015,11 +1047,13 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 
 - **Norm**: § 208 Abs. 1 SGB IX: fünf Arbeitstage bei fünf Arbeitstagen je Woche, entsprechend mehr
   oder weniger; Abs. 2: ein Zwölftel je vollem Monat, ab einem halben Tag aufrunden.
-- **Regel**: Die Schwerbehinderung steht am Mitarbeiter nur als Zeitraum. Besteht sie während der
-  ganzen Beschäftigung im Jahr, folgt der Zusatzurlaub dem Urlaub (auch dem Teilurlaub nach § 5
-  BUrlG); sonst ein Zwölftel je vollem Monat (Zeiträume, die nahtlos aneinander anschließen oder sich überschneiden, zählen als einer), und bei einem Modellwechsel zählen nur die Arbeitstage
-  je Woche der Tage mit Schwerbehinderung (EuGH C-415/12, Brandes). Er wird für sich gerundet und dem Urlaub hinzugerechnet
-  (§ 208 Abs. 2 Satz 3 SGB IX); die Kürzung bei Elternzeit trifft ihn nicht.
+- **Regel**: Die Schwerbehinderung steht am Mitarbeiter nur als Zeitraum.
+    - Besteht sie während der ganzen Beschäftigung im Jahr, folgt der Zusatzurlaub dem Urlaub (auch dem Teilurlaub
+      nach § 5 BUrlG); sonst ein Zwölftel je vollem Monat (Zeiträume, die nahtlos aneinander anschließen oder sich
+      überschneiden, zählen als einer), und bei einem Modellwechsel zählen nur die Arbeitstage je Woche der Tage mit
+      Schwerbehinderung (EuGH C-415/12, Brandes).
+    - Er wird für sich gerundet und dem Urlaub hinzugerechnet (§ 208 Abs. 2 Satz 3 SGB IX); die Kürzung bei Elternzeit
+      trifft ihn nicht.
 - **Schwere**: Hinweis, wenn der eingetragene Zusatzurlaub darunter liegt.
 
 | Fall | Lage | Erwartet | Quelle |
@@ -1037,10 +1071,11 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 
 - **Norm**: § 17 Abs. 1 BEEG: ein Zwölftel je vollem Kalendermonat der Elternzeit, nicht bei
   Teilzeit beim selben Arbeitgeber.
-- **Regel**: Die Kürzung ist ein Recht des Betriebs, keine Automatik: Soll schlägt sie vor, der
-  Betrieb bestätigt sie (im Audit-Log). Gekürzt wird der Jahresurlaub um die erklärten Zwölftel,
-  höchstens eines je vollem Kalendermonat, und das Ergebnis wie in R-23 gerundet; ohne Erklärung
-  wird nichts gekürzt.
+- **Regel**: Die Kürzung ist ein Recht des Betriebs, keine Automatik: Soll schlägt sie vor, der Betrieb bestätigt sie
+  (im Audit-Log).
+
+    Gekürzt wird der Jahresurlaub um die erklärten Zwölftel, höchstens eines je vollem Kalendermonat, und das Ergebnis
+    wie in R-23 gerundet; ohne Erklärung wird nichts gekürzt.
 - **Schwere**: Hinweis.
 
 | Fall | Elternzeit | Erwartet | Quelle |
@@ -1061,16 +1096,20 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   Bescheinigung „spätestens an dem darauffolgenden Arbeitstag“; Satz 3: der Arbeitgeber kann sie
   früher verlangen; Abs. 1a: gesetzlich Versicherte lassen die Arbeitsunfähigkeit nur feststellen,
   der Arbeitgeber ruft die eAU bei der Krankenkasse ab (§ 109 SGB IV).
-- **Regel**: Soll erinnert die Person am Tag, an dem die Bescheinigung fällig ist, und den Betrieb,
-  die eAU über sein Lohnprogramm abzurufen. Gespeichert wird nur „Bescheinigung liegt vor“ (eAU oder
-  Papier im Büro), keine Diagnose und keine Datei (AGENTS.md, „Nie“; Art. 9 DSGVO).
-- **Grenzwerte**: Erster Krankheitstag ist Tag 1; dauert die Krankheit über Tag 3 hinaus, ist die
-  Bescheinigung am nächsten Arbeitstag nach Tag 3 fällig (bei Krankheit ab Montag also Donnerstag).
-  Der Betrieb kann „ab Tag 1“, „ab Tag 2“ oder „ab Tag 3“ einstellen; dann ist die Bescheinigung am
-  ersten Arbeitstag ab diesem Tag fällig. Arbeitstag ist ein Tag mit Soll im Arbeitszeitmodell (kein
-  Feiertag am Standort, kein freier Tag), ohne Modell Montag bis Freitag. Die Erinnerung an den
-  Betrieb gilt ab dem Tag der Fälligkeit, bis „Bescheinigung liegt vor“ markiert ist; der Hinweis
-  folgt am Tag danach. Für „Kind krank“ gilt § 5 EntgFG nicht.
+- **Regel**: Soll erinnert die Person am Tag, an dem die Bescheinigung fällig ist, und den Betrieb, die eAU über sein
+  Lohnprogramm abzurufen.
+
+    Gespeichert wird nur „Bescheinigung liegt vor“ (eAU oder Papier im Büro), keine Diagnose und keine Datei (Art. 9
+    DSGVO).
+- **Grenzwerte**: Erster Krankheitstag ist Tag 1; dauert die Krankheit über Tag 3 hinaus, ist die Bescheinigung am
+  nächsten Arbeitstag nach Tag 3 fällig (bei Krankheit ab Montag also Donnerstag).
+    - Der Betrieb kann „ab Tag 1“, „ab Tag 2“ oder „ab Tag 3“ einstellen; dann ist die Bescheinigung am ersten
+      Arbeitstag ab diesem Tag fällig.
+    - Arbeitstag ist ein Tag mit Soll im Arbeitszeitmodell (kein Feiertag am Standort, kein freier Tag), ohne Modell
+      Montag bis Freitag.
+    - Die Erinnerung an den Betrieb gilt ab dem Tag der Fälligkeit, bis „Bescheinigung liegt vor“ markiert ist; der
+      Hinweis folgt am Tag danach.
+    - Für „Kind krank“ gilt § 5 EntgFG nicht.
 - **Umsetzung**: `bescheinigungPruefen()` in `packages/arbeitszeit/src/abwesenheit/`; der
   Hinweis steht an der Krankmeldung und in der Liste des Betriebs, nicht im Monatsabschluss: Er gilt
   einem Dokument, nicht der Arbeitszeit, und änderte sonst die Bestätigung des Monats.
@@ -1111,20 +1150,22 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   Feiertagen und am 31.12. ab 14 Uhr; 150 % am 24.12. ab 14 Uhr, am 25. und 26.12. und am 1.5.;
   Grundlohn höchstens 50 € je Stunde; Feiertage am Ort der Arbeitsstätte; bei Beginn vor 0 Uhr zählt
   0 bis 4 Uhr des Folgetags noch als Sonn- oder Feiertag (Abs. 3). R 3b LStR, H 3b LStH.
-- **Regel**: Soll rechnet je Minute den höchsten anwendbaren Sonn- oder Feiertagssatz plus den
-  Nachtsatz (die Sätze addieren sich, R 3b Abs. 3 LStR; ist ein Sonntag zugleich Feiertag, gilt nur der Feiertagssatz, R 3b Abs. 4 LStR). Der Teil des gezahlten Zuschlags über den
-  steuerfreien Sätzen ist steuerpflichtig und wird getrennt an DATEV gegeben. Beträge in
-  Cent, gerundet wird auf ganze Cent zugunsten der Steuerfreiheit nur bis zur Grenze.
-  Im Einzelnen: Die Sätze des Betriebs (in Basispunkten, 2500 = 25 %) gelten für dieselben Zeiten
-  wie § 3b EStG. Zahlt der Betrieb nur einen Zuschlag, ist er bis zur Summe der Sätze steuerfrei
-  („auch dann zusammenzurechnen, wenn nur ein Zuschlag gezahlt wird“, R 3b Abs. 3 LStR). „Vor 0 Uhr
-  aufgenommen“ heißt: Dieselbe Schicht hat zwischen 20 und 0 Uhr des Vorabends gearbeitet. Es zählt
-  die Uhrzeit am Ort, die Nacht der Umstellung im Oktober hat von 0 bis 4 Uhr fünf Stunden, die im
-  März drei. Der Stundenlohn aus dem Grundlohn bleibt ein genauer Bruch; gerundet wird erst die
-  Summe eines Arbeitstags (des Tags, an dem die Schicht beginnt): der gezahlte Betrag auf, der
-  steuerfreie ab, nie über die Grenze; lässt ein Abschnitt mit diesem Zuschlag unter seiner Grenze
-  Raum, bleibt der aufgerundete Bruchteil eines Cents steuerfrei. 24.12. und 31.12. ab 14 Uhr sind keine Feiertage und tragen
-  sich nicht in den Folgetag (Abs. 3 Nr. 2: „des auf den Sonntag oder Feiertag folgenden Tages“).
+- **Regel**: Soll rechnet je Minute den höchsten anwendbaren Sonn- oder Feiertagssatz plus den Nachtsatz (die Sätze
+  addieren sich, R 3b Abs. 3 LStR; ist ein Sonntag zugleich Feiertag, gilt nur der Feiertagssatz, R 3b Abs. 4 LStR).
+    - Der Teil des gezahlten Zuschlags über den steuerfreien Sätzen ist steuerpflichtig und wird getrennt an DATEV
+      gegeben.
+    - Beträge in Cent, gerundet wird auf ganze Cent zugunsten der Steuerfreiheit nur bis zur Grenze.
+    - Im Einzelnen: Die Sätze des Betriebs (in Basispunkten, 2500 = 25 %) gelten für dieselben Zeiten wie § 3b EStG.
+    - Zahlt der Betrieb nur einen Zuschlag, ist er bis zur Summe der Sätze steuerfrei („auch dann zusammenzurechnen,
+      wenn nur ein Zuschlag gezahlt wird“, R 3b Abs. 3 LStR).
+    - „Vor 0 Uhr aufgenommen“ heißt: Dieselbe Schicht hat zwischen 20 und 0 Uhr des Vorabends gearbeitet.
+    - Es zählt die Uhrzeit am Ort, die Nacht der Umstellung im Oktober hat von 0 bis 4 Uhr fünf Stunden, die im März
+      drei.
+    - Der Stundenlohn aus dem Grundlohn bleibt ein genauer Bruch; gerundet wird erst die Summe eines Arbeitstags (des
+      Tags, an dem die Schicht beginnt): der gezahlte Betrag auf, der steuerfreie ab, nie über die Grenze; lässt ein
+      Abschnitt mit diesem Zuschlag unter seiner Grenze Raum, bleibt der aufgerundete Bruchteil eines Cents
+      steuerfrei. 24.12. und 31.12. ab 14 Uhr sind keine Feiertage und tragen sich nicht in den Folgetag (Abs. 3 Nr.
+      2: „des auf den Sonntag oder Feiertag folgenden Tages“).
 - **Schwere**: kein Befund; eine Berechnung. Die Beispiele aus R 3b LStR und H 3b LStH sind die Tests.
 
 | Fall | Lage (Grundlohn 20 €, gezahlt 25 % Nacht) | Erwartet | Quelle |
@@ -1149,9 +1190,9 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | 31.12. ab 14 Uhr | Do 31.12.2026 12:00 – 16:00 | bis 14 Uhr nichts, danach 125 % | § 3b Abs. 1 Nr. 3 EStG |
 | Jahreswechsel | Do 31.12.2026 22:00 – Fr 1.1.2027 6:00 | 150 %, 165 % von 0 bis 4 Uhr (40 % + 125 % Neujahr), 150 % von 4 bis 6 Uhr | § 3b Abs. 1 Nr. 3, Abs. 3 Nr. 1 EStG |
 | Grundlohn über 50 € | 80 € je Stunde, 1.5. 10:00 – 11:00, gezahlt 150 % | 75,00 € steuerfrei, 45,00 € steuerpflichtig | § 3b Abs. 2 Satz 1 EStG |
-| Rundung | 13,90 € je Stunde, Mi 22:00 – 22:07, gezahlt 25 % | 0,41 € gezahlt (aufgerundet), 0,40 € steuerfrei (abgerundet), 0,01 € steuerpflichtig | AGENTS.md, „Nie“; § 3b Abs. 1 EStG („nicht übersteigen“) |
+| Rundung | 13,90 € je Stunde, Mi 22:00 – 22:07, gezahlt 25 % | 0,41 € gezahlt (aufgerundet), 0,40 € steuerfrei (abgerundet), 0,01 € steuerpflichtig | Grundsatz von Soll; § 3b Abs. 1 EStG („nicht übersteigen“) |
 | Rundung unter der Grenze | 13,90 € je Stunde, So 22:00 – 22:07, gezahlt 25 % Nacht; So 10:00 – 10:07, gezahlt 25 % Sonntag | je 0,41 € gezahlt und 0,41 € steuerfrei (Grenze 75 % bzw. 50 %) | § 3b Abs. 1 EStG („nicht übersteigen“) |
-| nicht hinterlegt | Arbeitstag 31.12.2025, vor der ersten Regelversion | „nicht hinterlegt“ | AGENTS.md, „Nie“ |
+| nicht hinterlegt | Arbeitstag 31.12.2025, vor der ersten Regelversion | „nicht hinterlegt“ | Grundsatz von Soll |
 
 ## Mitbestimmung und Datenschutz
 
@@ -1159,11 +1200,12 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 
 - **Norm**: § 87 Abs. 1 Nr. 6 BetrVG: Mitbestimmung bei technischen Einrichtungen, die Verhalten
   oder Leistung überwachen.
-- **Regel**: Eine Auswertung je Person (Auslastung, gebuchte gegen anwesende Zeit) gibt es nur,
-  wenn der Betrieb sie eingeschaltet hat; die Einstellung steht im Audit-Log, und die Beschäftigten
-  sehen, dass sie eingeschaltet ist (DESIGN.md, „Kontrolle sichtbar machen“). Eine Auswertung je
-  Team darf keine Person erkennbar machen: Zahlen erst ab drei Personen und nur für abgelaufene
-  Monate ([Auslastung](projektzeit.md#auslastung)).
+- **Regel**: Eine Auswertung je Person (Auslastung, gebuchte gegen anwesende Zeit) gibt es nur, wenn der Betrieb sie
+  eingeschaltet hat; die Einstellung steht im Audit-Log, und die Beschäftigten sehen, dass sie eingeschaltet ist
+  (DESIGN.md, „Kontrolle sichtbar machen“).
+
+    Eine Auswertung je Team darf keine Person erkennbar machen: Zahlen erst ab drei Personen und nur für abgelaufene
+    Monate ([Auslastung](auswertung.md#auslastung)).
 - **Schwere**: Verstoß, wenn eine Auswertung je Person ohne Einstellung erzeugt würde (der Server
   lehnt ab).
 
@@ -1173,15 +1215,17 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | Grenze | Auswertung je Team mit nur zwei Personen im Monat | keine Zahlen, nur „zu wenige Personen“ | § 87 Abs. 1 Nr. 6 BetrVG; Art. 5 Abs. 1 lit. c DSGVO |
 | Grenze | Auswertung je Person, eingeschaltet am 1.11., Abruf am 1.11. | erlaubt, Hinweis an die Beschäftigten | § 87 Abs. 1 Nr. 6 BetrVG |
 | Verstoß | Auswertung je Person ohne Einstellung | abgelehnt | § 87 Abs. 1 Nr. 6 BetrVG |
-| erlaubt | Betrieb ohne Modul Arbeitszeit, eine Person ruft ihre [eigenen gebuchten Stunden](projektzeit.md#ohne-arbeitszeit) ab | nur die eigenen Zahlen, kein Schalter; über andere nichts | niemand wird überwacht (§ 87 Abs. 1 Nr. 6 BetrVG) |
+| erlaubt | Betrieb ohne Modul Arbeitszeit, eine Person ruft ihre [eigenen gebuchten Stunden](auswertung.md#ohne-arbeitszeit) ab | nur die eigenen Zahlen, kein Schalter; über andere nichts | niemand wird überwacht (§ 87 Abs. 1 Nr. 6 BetrVG) |
 
 ### R-31 Gesundheitsdaten, Auskunft, Löschen
 
 - **Norm**: Art. 9 DSGVO (Gesundheitsdaten), Art. 5 Abs. 1 lit. c und e (Datenminimierung,
   Speicherbegrenzung), Art. 15 (Auskunft), Art. 17 (Löschen), Art. 88 (Beschäftigtenkontext).
-- **Regel**: „Krank“ und „Kind krank“ sehen nur die Person, der Inhaber und das Lohnbüro; alle
-  anderen sehen „abwesend“. Keine Diagnose, keine hochgeladene Bescheinigung. Die Auskunft gibt alle
-  Daten einer Person als Export ([Prüfexport und Auskunft](pruefexport.md)). Nach Ablauf der Frist werden Inhalte entfernt.
+- **Regel**: „Krank“ und „Kind krank“ sehen nur die Person, der Inhaber und das Lohnbüro; alle anderen sehen
+  „abwesend“. Keine Diagnose, keine hochgeladene Bescheinigung. Die Auskunft gibt alle Daten einer Person als Export
+  ([Prüfexport und Auskunft](pruefexport.md)).
+
+    Nach Ablauf der Frist werden Inhalte entfernt.
 - **Schwere**: Verstoß, wenn eine Ansicht oder Schnittstelle einer anderen Rolle „krank“ zeigen
   würde (der Server lehnt ab).
 
@@ -1201,19 +1245,19 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   ein „unvorhersehbares Überschreiten“ schadet nicht, wenn die Grenze „innerhalb des … Zeitjahres in
   nicht mehr als zwei Kalendermonaten um jeweils einen Betrag bis zur Höhe der
   Geringfügigkeitsgrenze überschritten wird“.
-- **Regel**: Für jeden Monat, in dem das Arbeitszeitmodell ein Minijob ist: Arbeitsentgelt des
-  Monats gegen die Grenze seines Jahres, mit ganzen Zahlen ohne Rundung
-  (`lohnCent × 60 ≤ grenzeCent × 60`, beim Stundenlohn `stundenlohnCent × minuten`). Zuschläge
-  zählen mit, soweit sie nicht nach § 3b EStG steuerfrei sind (§ 1 Abs. 1 Satz 1 Nr. 1 SvEV); ein
-  steuerfreier zählt doch mit, soweit der Lohn je gearbeiteter Stunde, auf dem er berechnet wird,
-  25 € übersteigt (dort zweiter Halbsatz; dieser Teil wird aufgerundet). Das
-  Zeitjahr ist der Monat mit den elf Monaten davor (Geringfügigkeits-Richtlinien vom 14.12.2023: es
-  endet mit dem Monat des Überschreitens). Liegt der Monat über der Grenze, ist er
-  **gelegentlich**, wenn im Zeitjahr höchstens zwei Monate über der Grenze liegen, jeder um
-  höchstens die Grenze; sonst **schwankend**, wenn das Entgelt der Minijob-Monate des Zeitjahres
-  zusammen ihre Grenzen nicht übersteigt (regelmäßiges Entgelt als Durchschnitt der Jahresprognose,
-  Geringfügigkeits-Richtlinien); sonst ist es kein Minijob mehr. Fehlt die Grenze des Monats oder
-  eines Monats im Zeitjahr, heißt das Ergebnis „nicht hinterlegt“.
+- **Regel**: Für jeden Monat, in dem das Arbeitszeitmodell ein Minijob ist: Arbeitsentgelt des Monats gegen die Grenze
+  seines Jahres, mit ganzen Zahlen ohne Rundung (`lohnCent × 60 ≤ grenzeCent × 60`, beim Stundenlohn `stundenlohnCent
+  × minuten`).
+    - Zuschläge zählen mit, soweit sie nicht nach § 3b EStG steuerfrei sind (§ 1 Abs. 1 Satz 1 Nr. 1 SvEV); ein
+      steuerfreier zählt doch mit, soweit der Lohn je gearbeiteter Stunde, auf dem er berechnet wird, 25 € übersteigt
+      (dort zweiter Halbsatz; dieser Teil wird aufgerundet).
+    - Das Zeitjahr ist der Monat mit den elf Monaten davor (Geringfügigkeits-Richtlinien vom 14.12.2023: es endet mit
+      dem Monat des Überschreitens).
+    - Liegt der Monat über der Grenze, ist er **gelegentlich**, wenn im Zeitjahr höchstens zwei Monate über der Grenze
+      liegen, jeder um höchstens die Grenze; sonst **schwankend**, wenn das Entgelt der Minijob-Monate des Zeitjahres
+      zusammen ihre Grenzen nicht übersteigt (regelmäßiges Entgelt als Durchschnitt der Jahresprognose,
+      Geringfügigkeits-Richtlinien); sonst ist es kein Minijob mehr.
+    - Fehlt die Grenze des Monats oder eines Monats im Zeitjahr, heißt das Ergebnis „nicht hinterlegt“.
 - **Ausnahmen**: kurzfristige Beschäftigung (§ 8 Abs. 1 Nr. 2 SGB IV) und das Zusammenrechnen
   mehrerer Beschäftigungen (§ 8 Abs. 2 SGB IV) prüft Soll nicht: Beides steht in keiner Stempelung.
 - **Schwere**: Hinweis bei gelegentlichem Überschreiten (erlaubt nur, wenn es nicht vorhersehbar
@@ -1234,7 +1278,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | steuerfreier Zuschlag | 590,00 € und 20,00 € steuerfreier Sonntagszuschlag | kein Befund | § 1 Abs. 1 Satz 1 Nr. 1 SvEV |
 | steuerfreier Zuschlag über 25 € je Stunde | 20 h zu 30,00 € je Stunde und 120,00 € steuerfreier Sonntagszuschlag | Hinweis „gelegentlich überschritten“, 20,00 € des Zuschlags zählen | § 1 Abs. 1 Satz 1 Nr. 1 SvEV („soweit das Entgelt, auf dem sie berechnet werden, mehr als 25 Euro für jede Stunde beträgt“) |
 | Jahreswechsel | je 620,00 € im Dezember 2026 und im Januar 2027 (Grenze 633 €) | Hinweis „gelegentlich überschritten“ im Dezember, kein Befund im Januar | § 8 Abs. 1a SGB IV |
-| nicht hinterlegt | Monat in einem Jahr ohne Jahreswert | „nicht hinterlegt“ | AGENTS.md, „Nie“ |
+| nicht hinterlegt | Monat in einem Jahr ohne Jahreswert | „nicht hinterlegt“ | Grundsatz von Soll |
 
 ## Soll, Ist und Konten
 
@@ -1244,19 +1288,18 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
   EntgFG (für die Arbeitszeit, die „infolge eines gesetzlichen Feiertages ausfällt“, wird das
   Entgelt gezahlt, sie wird nicht nachgearbeitet); §§ 3, 4 Abs. 1 EntgFG (Krankheit); §§ 1, 3 Abs. 2
   BUrlG (Urlaub nur an Arbeitstagen, die keine Feiertage sind).
-- **Regel**: Das Soll eines Tages sind die Minuten des Arbeitszeitmodells, das an diesem Tag gilt,
-  für seinen Wochentag; ein Feiertag am Standort setzt es auf 0, vor dem Eintritt, nach dem Austritt
-  und während das Arbeitsverhältnis ruht (volle Elternzeit) ist es 0. Wählt der Betrieb unter
-  **Einstellungen → Betrieb → Tagessoll** ab einem Tag nach dem letzten abgeschlossenen Monat
-  **Veröffentlichter Dienstplan** ([Dienstplan](dienstplan.md#soll-aus-dem-plan)), tritt ab diesem
-  Tag die Summe der veröffentlichten Schichten des Tages (Arbeitszeit ohne Pause, am Tag des Beginns,
-  in echten Minuten über die Zeitumstellung) an die Stelle des Arbeitszeitmodells; Entwürfe zählen
-  nicht, und eine am Feiertag geplante Schicht zählt als Soll. Ist sind die gearbeiteten Minuten der
-  geschlossenen Schichten (R-01) und die Gutschrift für Abwesenheiten: Urlaub, Krankheit, Kind krank
-  und Sonderurlaub bekommen das Soll des Tages gutgeschrieben (Ausfallprinzip bei Krankheit nach § 4
-  Abs. 1 EntgFG), ein halber Tag die Hälfte, aufgerundet; Überstundenabbau bekommt nichts. Das
-  Überstundenkonto ist die Summe aus Ist minus Soll der abgeschlossenen Monate und den Anpassungen
-  von Hand (Startsaldo, Auszahlung, Korrektur).
+- **Regel**: Das Soll eines Tages sind die Minuten des Arbeitszeitmodells, das an diesem Tag gilt, für seinen
+  Wochentag; ein Feiertag am Standort setzt es auf 0, vor dem Eintritt, nach dem Austritt und während das
+  Arbeitsverhältnis ruht (volle Elternzeit) ist es 0. Wählt der Betrieb unter **Einstellungen → Betrieb → Tagessoll**
+  ab einem Tag nach dem letzten abgeschlossenen Monat **Veröffentlichter Dienstplan**
+  ([Dienstplan](dienstplan.md#soll-aus-dem-plan)), tritt ab diesem Tag die Summe der veröffentlichten Schichten des
+  Tages (Arbeitszeit ohne Pause, am Tag des Beginns, in echten Minuten über die Zeitumstellung) an die Stelle des
+  Arbeitszeitmodells; Entwürfe zählen nicht, und eine am Feiertag geplante Schicht zählt als Soll.
+    - Ist sind die gearbeiteten Minuten der geschlossenen Schichten (R-01) und die Gutschrift für Abwesenheiten:
+      Urlaub, Krankheit, Kind krank und Sonderurlaub bekommen das Soll des Tages gutgeschrieben (Ausfallprinzip bei
+      Krankheit nach § 4 Abs. 1 EntgFG), ein halber Tag die Hälfte, aufgerundet; Überstundenabbau bekommt nichts.
+    - Das Überstundenkonto ist die Summe aus Ist minus Soll der abgeschlossenen Monate und den Anpassungen von Hand
+      (Startsaldo, Auszahlung, Korrektur).
 - **Schwere**: kein Befund; eine Berechnung. Ein Tag der Beschäftigung ohne Arbeitszeitmodell (und
   ohne Soll aus dem Plan) oder ohne Feiertage macht den Monat „nicht hinterlegt“. Die Woche unter **Zeiten**
   rechnet ihre sieben Tage genauso, und jede Tagesanzeige (Heute, der Tag unter Zeiten, die Tabelle
@@ -1273,7 +1316,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | Eintritt | Eintritt Mi 18.11.2026 | Soll 72:00 (9 Arbeitstage ab 18.11.) | § 611a Abs. 1 BGB |
 | Urlaub | Urlaub Mo 9.11. – Fr 13.11.2026, sonst je 8:00 | 128:00 gearbeitet + 40:00 gutgeschrieben = Ist 168:00, 5 Urlaubstage | § 1 BUrlG |
 | Urlaub am Feiertag | Urlaub Mo 11.5. – Fr 15.5.2026 (Do 14.5. Christi Himmelfahrt) | 4 Urlaubstage, 32:00 gutgeschrieben | § 3 Abs. 2 BUrlG |
-| halber Tag | Modell Fr 7:15, halber Urlaubstag am Fr 27.11.2026 | 3:38 gutgeschrieben (aufgerundet), 0,5 Urlaubstage | AGENTS.md, „Nie“ (nie zulasten der Beschäftigten) |
+| halber Tag | Modell Fr 7:15, halber Urlaubstag am Fr 27.11.2026 | 3:38 gutgeschrieben (aufgerundet), 0,5 Urlaubstage | Grundsatz von Soll: nie zulasten der Beschäftigten |
 | krank | krank Mo 2.11. – Mi 4.11.2026 | 24:00 gutgeschrieben | §§ 3 Abs. 1, 4 Abs. 1 EntgFG |
 | Überstundenabbau | Überstundenabbau Fr 6.11.2026 | 0:00 gutgeschrieben, Saldo −8:00 | [Konten](konten.md#abwesenheiten) |
 | Überstundenkonto | Startsaldo 10:00 zum 1.10.2026, Oktober +2:00, November −1:30, Auszahlung 5:00 im November | Saldo 5:30 | [Konten](konten.md) |
@@ -1286,25 +1329,27 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 - **Norm**: § 7 Abs. 3 BUrlG (Übertragung und Verfall); § 5 Abs. 3 BUrlG (zu viel gewährter Urlaub
   wird nicht zurückgefordert); EuGH C-684/16 (Max-Planck) und BAG, 19.02.2019, 9 AZR 423/16
   (Verfall nur nach Hinweis); § 611a Abs. 1 BGB (das Überstundenkonto).
-- **Regel**: Wer von einem anderen Tool kommt, bringt je Person einen Stichtag mit, den Ersten eines
-  Monats, und die Salden an diesem Tag. Die Überstunden zum Stichtag sind der Startsaldo des
-  Überstundenkontos (R-33); ein Monat davor zählt nicht, auch wenn er erst später abgeschlossen
-  wird. Der Resturlaub zum Stichtag ist aller Urlaub, der an diesem Tag offen ist, der des laufenden
-  Jahres eingeschlossen: Er ersetzt den Jahresurlaub des Stichtagsjahres, Urlaub vor dem Stichtag
-  zählt nicht mehr (das alte Tool hat ihn schon abgezogen), ein Hinweis auf Verfall vor dem
-  Stichtag auch nicht; die Jahre danach rechnet Soll nach R-23. Der Resturlaub gilt ganz als Urlaub
-  des Stichtagsjahres, auch ein Rest aus dem Vorjahr: Er verfällt frühestens mit Ablauf des
-  31. März des Folgejahres und nur nach einem Hinweis (R-23). Das ist die für die Person günstigere
-  Lesart; Soll weiß nicht, welcher Teil aus dem Vorjahr stammt und ob dafür ein Hinweis kam.
-  Negativer Resturlaub und ein Stichtag, der kein Monatserster ist, sind ungültig. Nach einem
-  Hinweis auf Verfall nimmt Soll keinen Resturlaub zum Stichtag mehr an, gleich für welchen Tag:
-  der Hinweis nannte anderen Urlaub, als das Konto danach hielte. Ohnehin verfällt nur, was ein
-  Hinweis nannte (R-23).
+- **Regel**: Wer von einem anderen Tool kommt, bringt je Person einen Stichtag mit, den Ersten eines Monats, und die
+  Salden an diesem Tag.
+    - Die Überstunden zum Stichtag sind der Startsaldo des Überstundenkontos (R-33); ein Monat davor zählt nicht, auch
+      wenn er erst später abgeschlossen wird.
+    - Der Resturlaub zum Stichtag ist aller Urlaub, der an diesem Tag offen ist, der des laufenden Jahres
+      eingeschlossen: Er ersetzt den Jahresurlaub des Stichtagsjahres, Urlaub vor dem Stichtag zählt nicht mehr (das
+      alte Tool hat ihn schon abgezogen), ein Hinweis auf Verfall vor dem Stichtag auch nicht; die Jahre danach
+      rechnet Soll nach R-23.
+    - Der Resturlaub gilt ganz als Urlaub des Stichtagsjahres, auch ein Rest aus dem Vorjahr: Er verfällt frühestens
+      mit Ablauf des
+  31. März des Folgejahres und nur nach einem Hinweis (R-23). Das ist die für die Person günstigere Lesart; Soll weiß
+      nicht, welcher Teil aus dem Vorjahr stammt und ob dafür ein Hinweis kam.
+      - Negativer Resturlaub und ein Stichtag, der kein Monatserster ist, sind ungültig.
+      - Nach einem Hinweis auf Verfall nimmt Soll keinen Resturlaub zum Stichtag mehr an, gleich für welchen Tag: der
+        Hinweis nannte anderen Urlaub, als das Konto danach hielte.
+      - Ohnehin verfällt nur, was ein Hinweis nannte (R-23).
 - **Schwere**: kein Befund; eine Berechnung.
 
 | Fall | Lage (Modell Mo–Fr, 25 Urlaubstage) | Erwartet | Quelle |
 | --- | --- | --- | --- |
-| erlaubt | Stichtag 1.10.2026, Resturlaub 8,5 Tage, Urlaub am 10.9.2026 in Soll | Rest 8,5 Tage; der Jahresurlaub 2026 und der Urlaub vom 10.9. zählen nicht | [Umzug](umzug.md#salden-zum-stichtag) |
+| erlaubt | Stichtag 1.10.2026, Resturlaub 8,5 Tage, Urlaub am 10.9.2026 in Soll | Rest 8,5 Tage; der Jahresurlaub 2026 und der Urlaub vom 10.9. zählen nicht | [Umzug](umzug-salden.md) |
 | Urlaub nach dem Stichtag | wie oben, 2 Tage Urlaub am 2. und 3.11.2026 | Rest 6,5 Tage | § 7 Abs. 3 BUrlG |
 | Folgejahr | wie oben, Stand 1.2.2027 | Rest 33,5 Tage (8,5 aus 2026 und 25 aus 2027) | § 7 Abs. 3 BUrlG |
 | ohne Hinweis | Stichtag 1.10.2026, 8,5 Tage, kein Hinweis, Stand 1.4.2027 | die 8,5 Tage verfallen nicht, Hinweis „Hinweis auf Verfall fehlt“ | EuGH C-684/16; BAG, 20.12.2022, 9 AZR 266/20 |
@@ -1314,7 +1359,7 @@ Soll führt Urlaub in halben Tagen und rundet sie deshalb auf den nächsten halb
 | Hinweis vor dem Eintrag | Hinweis am 15.10.2026 (nannte 5 Tage), danach Resturlaub zum Stichtag 1.10.2026 mit 20 Tagen eingetragen | abgelehnt (`409 widerspruch`); auch sonst verfiele nur, was ein Hinweis nannte (R-23) | EuGH C-684/16; BAG, 19.02.2019, 9 AZR 541/15 |
 | Grenze | Stichtag 1.10.2026, Resturlaub 0 Tage | gültig, Rest 0 Tage | § 5 Abs. 3 BUrlG |
 | Verstoß | Resturlaub −2 Tage | ungültig (zu viel gewährter Urlaub wird nicht zurückgefordert) | § 5 Abs. 3 BUrlG |
-| kein Monatserster | Stichtag 15.10.2026 | ungültig | [Umzug](umzug.md#salden-zum-stichtag) |
+| kein Monatserster | Stichtag 15.10.2026 | ungültig | [Umzug](umzug-salden.md) |
 | Überstunden | Startsaldo −3:15 zum 1.10.2026, September +5:00 erst danach abgeschlossen, Oktober +2:00 | Saldo −1:15; der September zählt nicht | [Konten](konten.md) |
 
 ## Was Soll nicht prüft

@@ -8,7 +8,7 @@ data
 docs
 design
 e2e
-site
+website
 test-results
 playwright-report
 coverage

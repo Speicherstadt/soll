@@ -10,6 +10,9 @@ const t = (key: string) => de[key] ?? key;
 const PZ = "/api/v1/projektzeit";
 const TAG_MS = 24 * 60 * 60 * 1000;
 
+/** Noon UTC two days ago: the same day in Berlin at any hour the test runs */
+const vorgesternMittag = () => Math.floor((Date.now() - 2 * TAG_MS) / TAG_MS) * TAG_MS + TAG_MS / 2;
+
 /** Two days ago: a booking with a note on the order, and two on internal time */
 const mitNotizen = async (page: Page) => {
   await betriebAnlegen(page);
@@ -18,7 +21,7 @@ const mitNotizen = async (page: Page) => {
     kundeId: kunde.kundeId,
     name: "Bad Elbhof",
   });
-  const mittag = Math.floor((Date.now() - 2 * TAG_MS) / TAG_MS) * TAG_MS + TAG_MS / 2;
+  const mittag = vorgesternMittag();
   const eintraege = [
     { projektId: projekt.projektId, notiz: "Vorwand montiert" },
     { projektId: null, notiz: "Vorrat gezählt" },
@@ -242,7 +245,7 @@ test("a note changes on a booking longer than a day without cutting its time", a
     },
   );
   const tag = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Berlin" }).format(
-    Date.now() - 2 * TAG_MS,
+    vorgesternMittag(),
   );
   await stoppuhr(page).getByLabel(t("stoppuhr_tag"), { exact: true }).fill(tag);
   const zeile = stoppuhr(page).getByRole("row", { name: /Lager geräumt/ });

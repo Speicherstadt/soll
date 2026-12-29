@@ -1,5 +1,8 @@
 ---
-description: Mindestlohn, Minijob-Grenze, Kinderkrankentage und die Regelversion als Daten mit Gültigkeit; ein fehlender Wert heißt „nicht hinterlegt“.
+title: "Jahreswerte: Mindestlohn und Minijob"
+description: >-
+  Mindestlohn, Minijob-Grenze, Kinderkrankentage und Regelversion als Daten mit Gültigkeit. Fehlt ein Wert,
+  heißt er „nicht hinterlegt“.
 ---
 
 # Jahreswerte und Regelversionen
@@ -38,5 +41,7 @@ Zeitumstellung.
 
 Ein neuer Wert ist ein neuer Eintrag mit `von`, `bis` und Quelle (Verordnung oder Gesetz mit
 Fundstelle); alte Einträge bleiben unverändert. Einzige Ausnahme: Löst eine neue Regelversion
-die offene alte ab, bekommt die alte als `bis` den Tag vor dem Beginn der neuen. Der [Gesetzeswächter](gesetzeswaechter.md) meldet, wenn für das
-laufende Jahr oder ab dem 1. Oktober für das nächste ein Wert fehlt.
+die offene alte ab, bekommt die alte als `bis` den Tag vor dem Beginn der neuen.
+
+Der [Gesetzeswächter](gesetzeswaechter.md) meldet, wenn für das laufende Jahr oder ab dem 1. Oktober für das nächste
+ein Wert fehlt.

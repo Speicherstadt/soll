@@ -23,7 +23,8 @@ gehört zum Modul [Projektzeit](projektzeit.md).
   es nie an einen fremden Server geht.
 - **Adresse:** Soll ruft nur öffentliche Adressen mit `https` auf. Läuft Haben im eigenen Netz oder mit `http`, gibt der
   Betreiber der Instanz die Adresse frei ([Installation](installation.md#abrufziele)).
-- **Kunden:** Archivierte Kontakte und reine Lieferanten fehlen. Ein Kontakt gehört zu höchstens einem Kunden. Nur Buchungen verbundener
+- **Kunden:** Archivierte Kontakte und reine Lieferanten fehlen; reine Lieferanten erst ab Haben 0.20.0, ältere Versionen
+  nennen sie wie Kunden. Ein Kontakt gehört zu höchstens einem Kunden. Nur Buchungen verbundener
   Kunden gehen an Haben.
 
 ## Kunden abgleichen

@@ -91,6 +91,18 @@ describe("switching the sync of customers on", () => {
     expect(await w.vonHaben()).toEqual([]);
   });
 
+  it("takes over a long name cut before an emoji, and only once", async () => {
+    const w = await bereit();
+    w.kontaktIn(HAFEN).name = `${"a".repeat(99)}😀`;
+    await w.schalten(true);
+    expect(await w.vonHaben()).toMatchObject([{ name: "a".repeat(99) }]);
+    const glieder = () =>
+      w.server.sqlite.query("SELECT seq FROM audit_glieder WHERE tabelle = 'kunden'").all().length;
+    const vorher = glieder();
+    expect((await w.jetzt()).status).toBe(200);
+    expect(glieder()).toBe(vorher);
+  });
+
   it("changes no customer on a second run, and none only in Soll", async () => {
     const w = await bereit();
     await anlegen(w.weber, "/kunden", { name: "Intern" });

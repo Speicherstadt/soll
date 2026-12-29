@@ -37,10 +37,22 @@ export type Kontakt = {
 const NAME = 100;
 const NUMMER = 40;
 
+/**
+ * Text cut to Soll's limit, never inside a surrogate pair: SQLite would give the half back as U+FFFD,
+ * and every run of the sync would take the name over again
+ */
+const gekuerzt = (text: string, hoechstens: number) =>
+  text
+    .trim()
+    .toWellFormed()
+    .slice(0, hoechstens)
+    .replace(/[\ud800-\udbff]$/, "")
+    .trim();
+
 /** A contact's name and customer number as a customer of Soll takes them */
 export const alsKunde = (k: HabenKontakt) => ({
-  name: k.name.trim().slice(0, NAME) || k.id,
-  nummer: (k.kundennummer ?? "").trim().slice(0, NUMMER),
+  name: gekuerzt(k.name, NAME) || k.id,
+  nummer: gekuerzt(k.kundennummer ?? "", NUMMER),
 });
 
 /** The customers in the business's Haben that are not archived, each with its linked customer */

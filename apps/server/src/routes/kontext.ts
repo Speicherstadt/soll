@@ -62,15 +62,24 @@ export const abgelehnt = (c: Context, anmeldung: Abgelehnt) => {
 };
 
 /** Reads the body in full and hands it on; false without one, an answer when it is refused */
-export const koerperVorab = async (c: Context) => {
+export const koerperVorab = async (c: Context, grenze = MAX_KOERPER) => {
   if (!c.req.raw.body) return false;
-  const koerper = await koerperLesen(c.req.raw, MAX_KOERPER).catch(() => null);
+  const koerper = await koerperLesen(c.req.raw, grenze).catch(() => null);
   if (koerper === null) return c.json({ fehler: "ungueltig" }, 400);
   if (koerper === "zu_gross") return c.json({ fehler: "zu_gross" }, 413);
   const { url, method, headers, signal } = c.req.raw;
   c.req.raw = new Request(url, { method, headers, signal, body: koerper });
   return true;
 };
+
+/** For the routes without a sign-in: refuses a body over `grenze` before the route reads it */
+export const koerperBis =
+  (grenze: number): MiddlewareHandler =>
+  async (c, next) => {
+    const gelesen = await koerperVorab(c, grenze);
+    if (typeof gelesen !== "boolean") return gelesen;
+    await next();
+  };
 
 /**
  * A signed-in member of the business chosen in the session, or the person of a personal access

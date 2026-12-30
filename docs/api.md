@@ -65,7 +65,7 @@ gestempelt wird, trägt die Quelle `api` statt `app`. Zustandsändernde Aufrufe 
 `SOLL_URL` (sonst `403` `herkunft_verboten`).
 
 Ohne Anmeldung (Anmelden unter `/api/auth`, Einladung, Passwort-Links, Prüfseite, Koppeln eines Terminals)
-nimmt der Server höchstens 64 KiB an (`413` `zu_gross`).
+nimmt der Server höchstens 64 KiB an (`413` `zu_gross`), unter `/api/auth` auch mit Sitzung.
 
 ### OpenAPI
 

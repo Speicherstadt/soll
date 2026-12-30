@@ -107,8 +107,8 @@ SOLL_SECRET_KEY=… SOLL_URL=https://soll.example.de SOLL_DATA_DIR=/var/lib/soll
   anderswo oder nutzt du Podman, trage dessen Adresse ein.
 - **Fälschbar:** Liegt euer eigenes Netz in `172.16.0.0/12`, nur die genaue Adresse des Proxys: Sonst kann jemand dort
   seine Adresse fälschen.
-- **Fehlt sie:** Die [Grenze für Anmeldungen](anmeldung.md) und die der [Prüfseite](monatsabschluss.md) gelten für alle
-  zusammen.
+- **Fehlt sie:** Die [Grenze für Anmeldungen](anmeldung.md), die der [Prüfseite](monatsabschluss.md) und
+  die für das Koppeln eines Terminals gelten für alle zusammen.
 
 **`SOLL_IMPORT_ALLOWED_ORIGINS`**{ #abrufziele } nennt Ursprünge, die ein [Umzug](umzug-kimai.md) und die
 [Verbindung zu Haben](haben.md) abrufen dürfen, obwohl sie `http` sind oder im eigenen Netz liegen, etwa

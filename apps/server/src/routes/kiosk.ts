@@ -18,6 +18,7 @@ import {
 } from "../modules/terminal/index.ts";
 import { offlineRoute, schluesselRoute } from "./kiosk-offline.ts";
 import { koerperVorab } from "./kontext.ts";
+import { jeAdresse } from "./passwort.ts";
 import { art, zeitpunkt } from "./stempel-antwort.ts";
 
 /** A call of a paired terminal: its row, found by its device token */
@@ -55,6 +56,9 @@ const offlineAusweisAus = (klartext: string) => {
 export const stempelSchema = z
   .object({ ausweis: ausweisSchema, art, geraetZeitpunkt: zeitpunkt.optional() })
   .strict();
+
+/** Far above the tablets a business pairs at once, far below what guessing a code would need */
+const KOPPLUNGEN_JE_MINUTE = 60;
 
 const STEMPEL_STATUS = {
   unbekannt: 404,
@@ -138,7 +142,7 @@ export const kioskRouten = (
           rest: FEHLVERSUCHE_BIS_SPERRE - ergebnis.fehlversuche,
         } as const);
   return new Hono<KioskAnfrage>()
-    .post("/koppeln", async (c) => {
+    .post("/koppeln", jeAdresse(jetzt, KOPPLUNGEN_JE_MINUTE), async (c) => {
       const eingabe = kopplungSchema.safeParse(await c.req.json().catch(() => null));
       if (!eingabe.success) return c.json({ fehler: "ungueltig" }, 400);
       const ergebnis = koppeln(db, schreibDb, eingabe.data.code, jetzt());

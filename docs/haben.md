@@ -39,8 +39,9 @@ Planer). Nach Haben schreibt der Abgleich nie.
 | Name oder Kundennummer geändert | wird übernommen |
 | archiviert bzw. wieder aktiv | ebenso, auch wenn er in Soll von Hand anders steht; gelöscht wird nie |
 
-- **Gleiche Nummer oder gleicher Name:** Gibt es in Soll schon einen solchen Kunden ohne Verbindung, legt Soll keinen
-  zweiten an. Die Liste zeigt ihn beim Kontakt zum Verbinden.
+- **Gleiche Nummer oder gleicher Name:** Gibt es in Soll schon einen solchen Kunden ohne Verbindung, oder nennt Haben
+  seinen Kontakt nicht mehr (dort neu angelegt, anderes Haben), legt Soll keinen zweiten an. Die Liste zeigt ihn beim
+  Kontakt zum Verbinden.
 - **Gesperrt:** Solange der Abgleich an ist, lassen sich Name und Kundennummer verbundener Kunden in Soll nicht
   ändern. Löschst du einen verbundenen Kunden in Soll, legt ihn der nächste Lauf wieder an.
 - **Was du siehst:** Nach **Jetzt abgleichen** und beim Einschalten, wie viele Kunden neu angelegt wurden; über der

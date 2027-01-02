@@ -99,7 +99,10 @@ test("R-08: the last Sunday that may be worked next year leaves no further one",
     ausgleichBeginn: null,
   });
   for (const sonntag of sonntage) await planen(page, ort, sonntag, "10:00", "14:00");
-  await befundZeigt(page, sonntage.at(-1) ?? "", "R-08", t("plan_regel_r08"), ort);
+  const letzter = sonntage.at(-1) ?? "";
+  const eintrag = await befundZeigt(page, letzter, "R-08", t("plan_regel_r08"), ort);
+  // still allowed: a Verstoß here would mean the rule strikes too early
+  await expect(eintrag).toContainText(t("befund_hinweis"));
 });
 
 test("R-09: a Sunday with every Werktag of the two weeks before planned", async ({ page }) => {

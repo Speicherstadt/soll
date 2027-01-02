@@ -7,8 +7,7 @@ import type { BereitschaftEingabe, BereitschaftsTag, Rufdienst, Spanne } from ".
 import { bestandAus, tageAus } from "./zusammenfuehren.ts";
 
 export type BereitschaftstageErgebnis =
-  | { ok: true; wert: BereitschaftsTag[] }
-  | { ok: false; grund: "ungueltig" };
+  { ok: true; wert: BereitschaftsTag[] } | { ok: false; grund: "ungueltig" };
 
 const spanneGueltig = ({ beginn, ende }: Spanne): boolean =>
   zeitpunktGueltig(beginn) && zeitpunktGueltig(ende) && ende > beginn;

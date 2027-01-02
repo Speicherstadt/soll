@@ -81,8 +81,7 @@ export type Lohnproblem = {
 };
 
 export type LohnmonatErgebnis =
-  | { ok: true; wert: Lohnmonat }
-  | { ok: false; probleme: Lohnproblem[] };
+  { ok: true; wert: Lohnmonat } | { ok: false; probleme: Lohnproblem[] };
 
 type Summen = Map<Postenart, number>;
 

@@ -12,8 +12,7 @@ import {
 export type Feiertag = { tag: Tag; schluessel: string; name: string; norm: string };
 
 export type FeiertageErgebnis =
-  | { ok: true; feiertage: Feiertag[] }
-  | { ok: false; grund: "nicht_hinterlegt" };
+  { ok: true; feiertage: Feiertag[] } | { ok: false; grund: "nicht_hinterlegt" };
 
 const bussUndBettag = (jahr: number): Tag => {
   const vor = plusTage(tagAus(jahr, 11, 23), -1);
@@ -72,8 +71,7 @@ export const feiertageZwischen = (standort: Standort, von: Tag, bis: Tag): Feier
 };
 
 export type FeiertagErgebnis =
-  | { ok: true; feiertag: Feiertag | null }
-  | { ok: false; grund: "nicht_hinterlegt" | "kein_tag" };
+  { ok: true; feiertag: Feiertag | null } | { ok: false; grund: "nicht_hinterlegt" | "kein_tag" };
 
 /** The holiday on a day at a place, null on a working day; "nicht hinterlegt" before the data, "kein_tag" for no real day */
 export const feiertagAm = (tag: Tag, standort: Standort): FeiertagErgebnis => {

@@ -56,8 +56,7 @@ export type Urlaubsanspruch = {
 };
 
 export type UrlaubsanspruchErgebnis =
-  | { ok: true; wert: Urlaubsanspruch }
-  | { ok: false; grund: "nicht_hinterlegt" | "ungueltig" };
+  { ok: true; wert: Urlaubsanspruch } | { ok: false; grund: "nicht_hinterlegt" | "ungueltig" };
 
 /** The days of the year in the employment, both included; null in a year without employment */
 type Spanne = { von: Tag; bis: Tag };

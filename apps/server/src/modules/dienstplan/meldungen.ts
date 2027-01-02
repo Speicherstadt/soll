@@ -24,12 +24,7 @@ export type Zeitraum = { schichtId: string; tag: Tag; beginn: number; ende: numb
 
 /** The steps of a swap that tell someone */
 export type TauschArt =
-  | "angeboten"
-  | "uebernommen"
-  | "freigabe"
-  | "freigegeben"
-  | "abgelehnt"
-  | "zurueckgezogen";
+  "angeboten" | "uebernommen" | "freigabe" | "freigegeben" | "abgelehnt" | "zurueckgezogen";
 
 export type Meldung =
   | { art: "veroeffentlicht"; nutzerId: string; standortId: string; tag: Tag; kw: number }

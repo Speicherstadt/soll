@@ -40,8 +40,7 @@ export type TauschFehler =
   | "ueberschneidung";
 
 export type TauschErgebnis =
-  | { ok: true; tausch: Tausch; meldungen: Meldung[] }
-  | { ok: false; grund: TauschFehler };
+  { ok: true; tausch: Tausch; meldungen: Meldung[] } | { ok: false; grund: TauschFehler };
 
 const fehler = (grund: TauschFehler): TauschErgebnis => ({ ok: false, grund });
 

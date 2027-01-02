@@ -17,11 +17,7 @@ export type BescheinigungBefund = Befund<"bescheinigung_faellig">;
  * the person is still sick then), due today, overdue, or there
  */
 export type Bescheinigungsstand =
-  | "nicht_noetig"
-  | "spaeter"
-  | "heute"
-  | "ueberfaellig"
-  | "liegt_vor";
+  "nicht_noetig" | "spaeter" | "heute" | "ueberfaellig" | "liegt_vor";
 
 export type Krankheit = { von: Tag; bis: Tag | null; bescheinigung?: boolean };
 

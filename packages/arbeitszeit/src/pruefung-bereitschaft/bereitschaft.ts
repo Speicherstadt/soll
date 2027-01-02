@@ -24,10 +24,7 @@ import type { BereitschaftsTag } from "./typen.ts";
 import { bestandAus, tageAus } from "./zusammenfuehren.ts";
 
 export type BereitschaftBefund =
-  | TarifBefund
-  | TarifRuhezeitBefund
-  | EinsatzRuhezeitBefund
-  | EinsatzAusgleichBefund;
+  TarifBefund | TarifRuhezeitBefund | EinsatzRuhezeitBefund | EinsatzAusgleichBefund;
 
 /** The options of §§ 3 to 5 ArbZG, and the agreement under § 7 Abs. 1 Nr. 1 Buchst. a (default none) */
 export type BereitschaftOptionen = ArbzgOptionen & { tarif?: Tarif };

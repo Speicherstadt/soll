@@ -80,12 +80,18 @@ test("R-07: a Sunday without an exception, none with § 10 Abs. 1 Nr. 4 ArbZG", 
   await expect(hinweise(page)).toContainText(t("plan_befunde_keine"));
 });
 
-test("R-08: the 37th Sunday of next year leaves no further one", async ({ page }) => {
+test("R-08: the last Sunday that may be worked next year leaves no further one", async ({
+  page,
+}) => {
   const ort = await betriebMitPlan(page);
   const jahr = Number(heute().slice(0, 4)) + 1;
   const erster = `${jahr}-01-01`;
   const ersterSonntag = plus(erster, (7 - new Date(`${erster}T12:00:00Z`).getUTCDay()) % 7);
-  const sonntage = Array.from({ length: 37 }, (_, index) => plus(ersterSonntag, index * 7));
+  const alle = Array.from({ length: 53 }, (_, index) => plus(ersterSonntag, index * 7)).filter(
+    (tag) => tag.startsWith(`${jahr}-`),
+  );
+  // 15 Sundays stay free (§ 11 Abs. 1 ArbZG): 37 of 52 may be worked, 38 in a year with 53 (2028)
+  const sonntage = alle.slice(0, -15);
   await senden(page, "PUT", "/api/v1/betrieb/pruefung", {
     branche: null,
     sonntagsausnahme: 4,
@@ -93,7 +99,10 @@ test("R-08: the 37th Sunday of next year leaves no further one", async ({ page }
     ausgleichBeginn: null,
   });
   for (const sonntag of sonntage) await planen(page, ort, sonntag, "10:00", "14:00");
-  await befundZeigt(page, sonntage[36] ?? "", "R-08", t("plan_regel_r08"), ort);
+  const letzter = sonntage.at(-1) ?? "";
+  const eintrag = await befundZeigt(page, letzter, "R-08", t("plan_regel_r08"), ort);
+  // still allowed: a Verstoß here would mean the rule strikes too early
+  await expect(eintrag).toContainText(t("befund_hinweis"));
 });
 
 test("R-09: a Sunday with every Werktag of the two weeks before planned", async ({ page }) => {

@@ -343,6 +343,21 @@ describe("the run in the background", () => {
     expect(await w.zugang()).toMatchObject({ abgeglichenAm: um("19:01") });
   });
 
+  it("keeps the number of a customer when Haben has none for the contact", async () => {
+    const w = await bereit();
+    // Elbhof has its number only in Soll
+    w.kontaktIn(ELBHOF).kundennummer = null;
+    const body = { kundeId: w.kunde.kundeId };
+    expect((await w.weber.anfrage(`${HB}/kontakte/${ELBHOF}`, { body })).status).toBe(200);
+    await w.schalten(true);
+    Object.assign(w.kontaktIn(HAFEN), { name: "Hafenfest gGmbH", kundennummer: null });
+    await w.lauf();
+    expect(await w.vonHaben()).toMatchObject([
+      { name: "Elbhof Immobilien GmbH", nummer: "K-1001" },
+      { name: "Hafenfest gGmbH", nummer: "K-2001" },
+    ]);
+  });
+
   it("takes a contact named on two pages once", async () => {
     const w = await bereit();
     w.haben.kontakte.push({ ...w.kontaktIn(HAFEN) });

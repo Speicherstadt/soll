@@ -18,11 +18,16 @@ const fehlerMerken = (deps: HabenDeps, kontext: Kontext, fehler: string) => {
   );
 };
 
+/** Whether a run started after this one has already written while this one waited for Haben */
+const ueberholt = (vorher: number | null, nachher: number | null, start: number) =>
+  nachher !== null && nachher !== vorher && nachher > start;
+
 /**
  * One sync of the customers, Haben to Soll. The whole list is read first; a failure changes no
  * customer. All changes and the time of the run are one transaction, so in the audit chain they stand
  * together with the sync's row: what marks them as the sync. After waiting for Haben nothing is
- * written unless the access is still the same, the sync on and `darfNoch`.
+ * written unless the access is still the same, the sync on and `darfNoch`, nor over what a run
+ * started later brought meanwhile.
  */
 export const abgleichen = async (
   deps: HabenDeps,
@@ -31,8 +36,8 @@ export const abgleichen = async (
 ): Promise<AbgleichErgebnis> => {
   const vorher = zugangZeile(deps.db, kontext.betriebId);
   if (!vorher) return { ok: false, grund: "haben_fehlt" };
-  if (!abgleichZeile(deps.db, kontext.betriebId)?.aktiv)
-    return { ok: false, grund: "abgleich_aus" };
+  const standVorher = abgleichZeile(deps.db, kontext.betriebId);
+  if (!standVorher?.aktiv) return { ok: false, grund: "abgleich_aus" };
   const anschluss = anschlussVon(deps.db, deps.schluessel, kontext.betriebId, deps.holen);
   if (!anschluss.ok) {
     fehlerMerken(deps, kontext, anschluss.grund);
@@ -41,12 +46,11 @@ export const abgleichen = async (
   const antwort = await kontakteLesen(anschluss.wert, true);
   if (!(await darfNoch())) return { ok: false, grund: "keine_berechtigung" };
   const nachher = zugangZeile(deps.db, kontext.betriebId);
-  if (
-    nachher?.token !== vorher.token ||
-    nachher.adresse !== vorher.adresse ||
-    !abgleichZeile(deps.db, kontext.betriebId)?.aktiv
-  )
+  const stand = abgleichZeile(deps.db, kontext.betriebId);
+  if (nachher?.token !== vorher.token || nachher.adresse !== vorher.adresse || !stand?.aktiv)
     return { ok: false, grund: "abgleich_aus" };
+  if (ueberholt(standVorher.abgeglichenAm, stand.abgeglichenAm, kontext.jetzt))
+    return { ok: true, neu: 0 };
   if (!antwort.ok) {
     fehlerMerken(deps, kontext, antwort.fehler);
     return { ok: false, grund: "haben", fehler: antwort.fehler, meldung: antwort.meldung };

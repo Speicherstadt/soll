@@ -36,7 +36,7 @@ Planer). Nach Haben schreibt der Abgleich nie.
 | In Haben | In Soll |
 | --- | --- |
 | neuer Kunde | neuer Kunde, verbunden |
-| Name oder Kundennummer geändert | wird übernommen |
+| Name oder Kundennummer geändert | wird übernommen; hat der Kontakt keine Nummer, bleibt die in Soll |
 | archiviert bzw. wieder aktiv | ebenso, auch wenn er in Soll von Hand anders steht; gelöscht wird nie |
 
 - **Gleiche Nummer oder gleicher Name:** Gibt es in Soll schon einen solchen Kunden ohne Verbindung, oder nennt Haben

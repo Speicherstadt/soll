@@ -47,8 +47,10 @@ export const kundenSpiegeln = (
   const neu: string[] = [];
   // by id: a list that moved between two pages may name a row twice
   for (const vorbild of new Map(vorbilder.map((v) => [v.externId, v])).values()) {
-    const { externId, name, nummer, archiviert } = vorbild;
+    const { externId, name, archiviert } = vorbild;
     const kunde = verbunden.get(externId);
+    // a source without a number does not take the one entered here
+    const nummer = vorbild.nummer || (kunde?.nummer ?? "");
     if (kunde) {
       const umarchiviert = (kunde.archiviertAm !== null) !== archiviert;
       if (kunde.name !== name || kunde.nummer !== nummer || umarchiviert)

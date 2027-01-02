@@ -30,8 +30,7 @@ export type Buchung = {
 };
 
 export type SatzErgebnis =
-  | { art: "satz"; satzId: string; centProStunde: number }
-  | { art: "nicht_hinterlegt" };
+  { art: "satz"; satzId: string; centProStunde: number } | { art: "nicht_hinterlegt" };
 
 const passt = (satz: Satz, buchung: Buchung): boolean =>
   satz.gueltigAb <= buchung.tag &&

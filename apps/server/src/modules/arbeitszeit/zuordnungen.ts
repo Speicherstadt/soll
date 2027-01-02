@@ -88,8 +88,7 @@ export const lohnmodelle = (db: Db, betriebId: string, nutzerId: string): Lohnmo
   }));
 
 export type ZuordnungErgebnis =
-  | { ok: true }
-  | { ok: false; grund: "modell_unbekannt" | "abgeschlossen" };
+  { ok: true } | { ok: false; grund: "modell_unbekannt" | "abgeschlossen" };
 
 /** The day of the next assignment after `tag`, or null: an assignment holds until then */
 const naechsteZuordnung = (db: Db, betriebId: string, nutzerId: string, tag: Tag): Tag | null =>

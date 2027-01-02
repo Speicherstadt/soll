@@ -40,8 +40,7 @@ export const kopplungAnlegen = (
 };
 
 export type Kopplung =
-  | { ok: true; token: string; terminal: Terminal }
-  | { ok: false; grund: "ungueltig" | "modul_aus" };
+  { ok: true; token: string; terminal: Terminal } | { ok: false; grund: "ungueltig" | "modul_aus" };
 
 /**
  * The tablet trades a pairing code for its device token. An unknown, used, expired or revoked code

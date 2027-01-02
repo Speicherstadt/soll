@@ -10,11 +10,11 @@
     "./zeiterfasser-fixtures": "./src/zeiterfasser/fixtures/index.ts"
   },
   "dependencies": {
-    "@noble/hashes": "2.4.0",
+    "@noble/hashes": "2.5.1",
     "@soll/arbeitszeit": "workspace:*",
-    "fflate": "0.8.3"
+    "fflate": "0.8.4"
   },
   "devDependencies": {
-    "fast-check": "4.11.0"
+    "fast-check": "4.11.1"
   }
 }

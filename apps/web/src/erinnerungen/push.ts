@@ -31,8 +31,7 @@ export type Umgebung = {
 
 export type Stand = "nicht_verfuegbar" | "aus" | "an";
 export type Ergebnis =
-  | { ok: true }
-  | { ok: false; grund: "nicht_verfuegbar" | "abgelehnt" | "server" };
+  { ok: true } | { ok: false; grund: "nicht_verfuegbar" | "abgelehnt" | "server" };
 
 export const PFAD = "/api/v1/arbeitszeit/erinnerungen";
 

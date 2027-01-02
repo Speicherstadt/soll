@@ -34,8 +34,7 @@ import { type Terminal, terminalAkteur, terminalLesen } from "./terminals.ts";
  */
 
 export type SchluesselErgebnis =
-  | { ok: true; neu: boolean }
-  | { ok: false; grund: "schluessel_ungueltig" | "vergeben" };
+  { ok: true; neu: boolean } | { ok: false; grund: "schluessel_ungueltig" | "vergeben" };
 
 /**
  * Registers the tablet's public key, once: again with the same key changes nothing, another key is
@@ -80,11 +79,7 @@ export type OfflineEingabe = {
 
 /** Why an entry with a valid signature made no stamp; it is kept, the owner sees it */
 export type Ablehnung =
-  | "ausweis_unlesbar"
-  | "ausweis_unbekannt"
-  | "gesperrt"
-  | "zukunft"
-  | "abgeschlossen";
+  "ausweis_unlesbar" | "ausweis_unbekannt" | "gesperrt" | "zukunft" | "abgeschlossen";
 
 export type OfflineErgebnis =
   /** `vorhanden`: the same entry came before; this is its answer again */

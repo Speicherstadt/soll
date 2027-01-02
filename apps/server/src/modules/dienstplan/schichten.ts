@@ -160,8 +160,7 @@ export const schichtAendern = (
 };
 
 export type EntfernenErgebnis =
-  | { ok: true; meldungen: Meldung[] }
-  | { ok: false; grund: "unbekannt" | "monat_abgeschlossen" };
+  { ok: true; meldungen: Meldung[] } | { ok: false; grund: "unbekannt" | "monat_abgeschlossen" };
 
 /**
  * Removes a shift; refused if removing a published shift would alter the plan-based Soll of a

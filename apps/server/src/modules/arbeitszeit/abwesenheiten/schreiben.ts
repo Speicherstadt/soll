@@ -20,12 +20,7 @@ import { abwesenheitGesperrt } from "./sperre.ts";
  */
 
 export type AbwesenheitFehler =
-  | "ungueltig"
-  | "unbekannt"
-  | "keine_berechtigung"
-  | "status"
-  | "ueberschneidung"
-  | "abgeschlossen";
+  "ungueltig" | "unbekannt" | "keine_berechtigung" | "status" | "ueberschneidung" | "abgeschlossen";
 
 export type AbwesenheitErgebnis =
   | { ok: true; zeile: AbwesenheitZeile; vorher: AbwesenheitZeile | null }

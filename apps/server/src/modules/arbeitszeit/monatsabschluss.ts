@@ -164,8 +164,7 @@ export type AbschlussFehler =
   | "schicht_kann_weiterlaufen";
 
 export type SchrittErgebnis =
-  | { ok: true; status: MonatStatus }
-  | { ok: false; grund: AbschlussFehler; ab?: number };
+  { ok: true; status: MonatStatus } | { ok: false; grund: AbschlussFehler; ab?: number };
 
 const schrittEinfuegen = (
   schreibDb: SchreibDb,

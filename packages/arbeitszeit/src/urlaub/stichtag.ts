@@ -9,8 +9,7 @@ import type { UrlaubskontoEingaben } from "./verfall.ts";
 export type UrlaubStichtag = { tag: Tag; halbtage: Halbtage };
 
 export type StichtagErgebnis =
-  | { ok: true; wert: UrlaubskontoEingaben }
-  | { ok: false; grund: "ungueltig" };
+  { ok: true; wert: UrlaubskontoEingaben } | { ok: false; grund: "ungueltig" };
 
 /** The first day of a month, as Soll counts accounts by months */
 export const istStichtag = (tag: string): boolean => istTag(tag) && tag.endsWith("-01");

@@ -171,7 +171,11 @@ export const TagesAnsicht = (props: {
         </For>
       </fieldset>
 
-      <div tabindex={0} class={SCROLL_RAHMEN}>
+      <div
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls this area sideways
+        tabindex={0}
+        class={SCROLL_RAHMEN}
+      >
         <div class="min-w-[780px]">
           <div class="grid grid-cols-[170px_1fr] border-border border-b bg-muted/40">
             <div class="px-3 py-2 font-semibold text-[12px] text-muted-foreground">

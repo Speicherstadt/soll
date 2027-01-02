@@ -19,7 +19,7 @@ Was der Inhaber hier ändert, geht nur mit der Sitzung in der App, nicht mit ein
 | `GET /api/v1/terminal/karten` | Inhaber | Karten mit Person, Art und Datum, ohne UID und Schlüssel |
 | `POST /api/v1/terminal/karten` | Inhaber | Karte eintragen: `{ nutzerId, art: "uid", uid }` (auch die Nummer aus einem USB-Leser) oder `{ nutzerId, art: "ntag424", uid, meta, datei }` (409 `karte_vergeben`) |
 | `DELETE /api/v1/terminal/karten/:karteId` | Inhaber | Karte entziehen |
-| `POST /api/v1/kiosk/koppeln` | Tablet | Code gegen Geräte-Token (`{ code }`) |
+| `POST /api/v1/kiosk/koppeln` | Tablet | Code gegen Geräte-Token (`{ code }`), höchstens 60 Aufrufe in der Minute je Adresse (429 `zu_viele`) |
 | `GET /api/v1/kiosk` | Tablet mit Token | Name, Betrieb, Sperre, Schlüssel des Servers für Ausweise ohne Netz (`ausweisSchluessel`) |
 | `POST /api/v1/kiosk/erkennen` | Tablet mit Token | `{ pin }`, `{ qr }`, `{ karte, pin }`, `{ sun: { e, c } }` oder `{ beleg }`: Person und Tag, nach `sun` mit `beleg`; 401 mit den übrigen Versuchen, 423 mit dem Ende der Sperre |
 | `POST /api/v1/kiosk/stempeln` | Tablet mit Token | `{ ausweis, art }`: erkennt und stempelt |

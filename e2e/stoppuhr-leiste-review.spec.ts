@@ -31,10 +31,11 @@ test("without a network the bar goes on counting after two hours on Heute @phone
   await laeuft(page);
   await page.goto("/");
   await expect(page.getByTestId("stoppuhr-zeit")).toHaveText(/^0:0\d:\d{2}$/);
+  // the cellar of a site: no network from here on. Cut before the clock moves: over midnight the page
+  // loads the stopwatch again, and the server, whose clock has not moved, would set it back to 0
+  await page.route("**/api/v1/**", (route) => route.abort());
   await page.clock.fastForward("02:00:00");
   await expect(page.getByTestId("stoppuhr-zeit")).toHaveText(/^2:0\d:\d{2}$/);
-  // the cellar of a site: the load again when the bar appears finds no network
-  await page.route("**/api/v1/**", (route) => route.abort());
   const gescheitert = page.waitForEvent("requestfailed", (a) => a.url().endsWith(`${PZ}/stoppuhr`));
   await bereich(page, "nav_projekte").or(bereich(page, "nav_mehr")).first().click();
   await gescheitert;
@@ -47,9 +48,9 @@ test("without a network Heute shows the running time the bar showed @phone", asy
   await laeuft(page);
   await page.goto("/projekte");
   await expect(leiste(page)).toContainText(/0:0\d:\d{2}/);
+  await page.route("**/api/v1/**", (route) => route.abort());
   await page.clock.fastForward("02:00:00");
   await expect(leiste(page)).toContainText(/2:0\d:\d{2}/);
-  await page.route("**/api/v1/**", (route) => route.abort());
   await leiste(page)
     .getByRole("link", { name: /Bad Elbhof/ })
     .click();

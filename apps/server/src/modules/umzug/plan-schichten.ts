@@ -33,9 +33,7 @@ const gleich = (
   da.nutzerId === nutzerId;
 
 type Ergebnis =
-  | { art: "neu"; schicht: NeueSchicht }
-  | { art: "vorhanden" | "ausgelassen" }
-  | PlanGrund;
+  { art: "neu"; schicht: NeueSchicht } | { art: "vorhanden" | "ausgelassen" } | PlanGrund;
 
 /** The person of a shift: null for an open one, undefined when it is not taken over */
 const personVon = (

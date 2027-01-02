@@ -77,8 +77,7 @@ export type Urlaubskonto = {
 };
 
 export type UrlaubskontoErgebnis =
-  | { ok: true; wert: Urlaubskonto }
-  | { ok: false; grund: "ungueltig" };
+  { ok: true; wert: Urlaubskonto } | { ok: false; grund: "ungueltig" };
 
 const jahrText = (jahr: number): string => String(jahr).padStart(4, "0");
 

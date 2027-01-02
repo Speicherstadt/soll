@@ -26,7 +26,6 @@ export const reiterPfeile = (leiste: () => HTMLDivElement | undefined) => {
   };
   const pfeil = (richtung: -1 | 1) => (
     // a touch aid only: the arrow keys and screen readers reach every tab anyway
-    // biome-ignore lint/a11y/noAriaHiddenOnFocusable: tabindex -1, never focused by keyboard
     <button
       type="button"
       aria-hidden="true"

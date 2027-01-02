@@ -10,8 +10,7 @@ import {
 } from "./werte.ts";
 
 export type Jahreswert<T> =
-  | { ok: true; wert: T; quelle: string }
-  | { ok: false; grund: "nicht_hinterlegt" | "kein_tag" };
+  { ok: true; wert: T; quelle: string } | { ok: false; grund: "nicht_hinterlegt" | "kein_tag" };
 
 const NICHT_HINTERLEGT = { ok: false, grund: "nicht_hinterlegt" } as const;
 

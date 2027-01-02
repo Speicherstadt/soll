@@ -17,10 +17,7 @@ export const MAX_ANTWORT = 10 * 1024 * 1024;
 
 export type Antwort = { status: number; kopf: (name: string) => string | null; text: string };
 export type VerbindungsFehler =
-  | "adresse_intern"
-  | "nicht_erreichbar"
-  | "weiterleitung"
-  | "zu_gross";
+  "adresse_intern" | "nicht_erreichbar" | "weiterleitung" | "zu_gross";
 export type Abgerufen = { ok: true; wert: Antwort } | { ok: false; grund: VerbindungsFehler };
 
 /**

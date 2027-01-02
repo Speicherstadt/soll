@@ -4,8 +4,7 @@ import { type Kontext, schreiben } from "../audit/index.ts";
 import { abgeschlosseneMonate } from "./abschluss.ts";
 
 export type GegeneintragErgebnis =
-  | { ok: true; korrekturId: string }
-  | { ok: false; grund: "offen" | "abgeschlossen" };
+  { ok: true; korrekturId: string } | { ok: false; grund: "offen" | "abgeschlossen" };
 
 /**
  * A counter-entry to a day of a closed month: whole minutes with a sign and a reason, counted

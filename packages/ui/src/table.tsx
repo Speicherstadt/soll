@@ -13,7 +13,11 @@ const weitere = <T,>(props: Teil<T>) => omit(props, "class", "children");
 /** A native table, dense and quiet (DESIGN.md); numbers and times line up with tabular-nums */
 export const Table = (props: Teil<HTMLTableElement> & { beschriftung: string }) => (
   // relative: a visually hidden header inside scrolls with the table instead of widening the page
-  <div class="relative w-full overflow-x-auto" tabindex={0}>
+  <div
+    class="relative w-full overflow-x-auto"
+    // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls this area sideways
+    tabindex={0}
+  >
     <table
       {...omit(props, "class", "children", "beschriftung")}
       class={cn("w-full border-collapse text-start tabular-nums", props.class)}

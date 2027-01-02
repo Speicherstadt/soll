@@ -44,8 +44,7 @@ export type TagesSoll = {
 };
 
 export type TagesSollErgebnis =
-  | { ok: true; wert: TagesSoll }
-  | { ok: false; grund: "nicht_hinterlegt" | "ungueltig" };
+  { ok: true; wert: TagesSoll } | { ok: false; grund: "nicht_hinterlegt" | "ungueltig" };
 
 const beschaeftigtAm = (beschaeftigung: Beschaeftigung, tag: Tag): boolean =>
   beschaeftigung.eintritt <= tag &&

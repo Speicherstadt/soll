@@ -203,7 +203,11 @@ export const MonatsAnsicht = (props: {
       </div>
       <Loading>
         <Fehler text={aktiveWochen().every((w) => w.data.ok) ? "" : m.laden_fehler()} />
-        <div tabindex={0} class={SCROLL_RAHMEN}>
+        <div
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls this area sideways
+          tabindex={0}
+          class={SCROLL_RAHMEN}
+        >
           <div class="grid min-w-[720px] grid-cols-7">
             <For each={wochentage()}>
               {(tag, idx) => (

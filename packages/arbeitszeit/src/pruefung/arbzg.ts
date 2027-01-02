@@ -9,10 +9,7 @@ import { type RuhezeitBefund, type RuhezeitOptionen, ruhezeit } from "./ruhezeit
 import { nachTag, type Pruefergebnis, type PruefTag, sortiert } from "./typen.ts";
 
 export type ArbzgBefund =
-  | HoechstarbeitszeitBefund
-  | AusgleichBefund
-  | RuhepausenBefund
-  | RuhezeitBefund;
+  HoechstarbeitszeitBefund | AusgleichBefund | RuhepausenBefund | RuhezeitBefund;
 
 /** What the checks of §§ 3 to 5 ArbZG need besides the working days; see each rule for defaults */
 export type ArbzgOptionen = AusgleichOptionen & Omit<RuhezeitOptionen, "jetzt">;

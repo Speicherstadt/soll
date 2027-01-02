@@ -116,6 +116,7 @@ export const Tabs = (props: TabsProps) => {
             id={`${id}-${tab.id}-panel`}
             aria-labelledby={`${id}-${tab.id}-tab`}
             hidden={gewaehlt() !== tab.id}
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: a tab panel takes the focus (ARIA tabs pattern)
             tabindex="0"
           >
             {gewaehlt() === tab.id ? tab.inhalt() : null}

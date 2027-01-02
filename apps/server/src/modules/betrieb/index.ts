@@ -152,8 +152,7 @@ export const moduleSetzen = (
 };
 
 export type EinrichtenErgebnis =
-  | { ok: true; betrieb: Betrieb }
-  | { ok: false; grund: "arbeitszeit_pflicht" | "kein_betrieb" };
+  { ok: true; betrieb: Betrieb } | { ok: false; grund: "arbeitszeit_pflicht" | "kein_betrieb" };
 
 /**
  * The first step of the setup: name, Land and the modules the four questions switch, in one

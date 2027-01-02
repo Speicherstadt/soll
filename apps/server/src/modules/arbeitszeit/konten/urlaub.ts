@@ -183,8 +183,7 @@ export const urlaubsGrundlage = (
 };
 
 export type UrlaubskontoStand =
-  | { ok: true; startJahr: number; geplantHalbtage: number; konto: Urlaubskonto }
-  | KontoLuecke;
+  { ok: true; startJahr: number; geplantHalbtage: number; konto: Urlaubskonto } | KontoLuecke;
 
 /** The leave account of a person on `heute` */
 export const urlaubskontoVon = (

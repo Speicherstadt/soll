@@ -1,15 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { kettePruefen } from "../modules/audit/index.ts";
 import { entschluesseln } from "../modules/geheim/index.ts";
-import {
-  ELBHOF,
-  HAFEN,
-  HB,
-  LIEFERANT,
-  mitHaben,
-  neuesHaben,
-  zugangSetzen,
-} from "./haben-testhilfen.ts";
+import { ELBHOF, HAFEN, HB, mitHaben, neuesHaben, zugangSetzen } from "./haben-testhilfen.ts";
 import { anlegen, json } from "./projektzeit-testhilfen.ts";
 import { baustelle } from "./stundennachweis-testhilfen.ts";
 
@@ -26,10 +18,31 @@ describe("the access to Haben: address and token, the token encrypted", () => {
         adresse: "https://haben.test",
         tokenGesetzt: true,
         geaendertAm: expect.any(Number),
+        abgleich: false,
+        abgeglichenAm: null,
+        abgleichFehler: null,
       },
     });
     const gelesen = await w.weber.anfrage(`${HB}/zugang`);
     expect(await gelesen.text()).not.toContain(haben.token);
+  });
+
+  it("keeps only the current token in the audit chain, and none once removed", async () => {
+    const haben = neuesHaben();
+    const w = await baustelle({ habenFetch: haben.fetch });
+    const inKette = () =>
+      (w.server.sqlite.query("SELECT inhalt FROM audit_inhalte").all() as { inhalt: string }[])
+        .map((g) => (JSON.parse(g.inhalt) as { token?: string } | null)?.token)
+        .filter((token) => token !== undefined);
+    await zugangSetzen(w.weber, haben);
+    await zugangSetzen(w.weber, haben);
+    const zeile = w.server.sqlite.query("SELECT token FROM haben_zugaenge").get() as {
+      token: string;
+    };
+    expect(inKette()).toEqual([zeile.token]);
+    await w.weber.anfrage(`${HB}/zugang`, { method: "DELETE" });
+    expect(inKette()).toEqual([]);
+    expect(kettePruefen(w.server.db, w.weber.betriebId)).toEqual([]);
   });
 
   it("stores the token encrypted with SOLL_SECRET_KEY, also in the audit chain", async () => {
@@ -133,9 +146,15 @@ describe("customers from Haben (Kunden lesen)", () => {
         name: "Elbhof Immobilien GmbH",
         kundennummer: "K-1001",
         kundeId: w.kunde.kundeId,
+        vorschlag: null,
       },
-      { id: LIEFERANT, name: "Großhandel Nord", kundennummer: null, kundeId: null },
-      { id: HAFEN, name: "Hafenfest e. V.", kundennummer: "K-2001", kundeId: null },
+      {
+        id: HAFEN,
+        name: "Hafenfest e. V.",
+        kundennummer: "K-2001",
+        kundeId: null,
+        vorschlag: null,
+      },
     ]);
   });
 

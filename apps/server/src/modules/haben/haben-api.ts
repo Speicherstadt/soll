@@ -34,10 +34,18 @@ const kontaktSchema = z.object({
   name: z.string(),
   kundennummer: z.string().nullable(),
   archived: z.boolean().optional(),
+  isCustomer: z.boolean().optional(),
 });
 export type HabenKontakt = z.infer<typeof kontaktSchema>;
 
-const kontaktListe = z.object({ data: z.array(kontaktSchema), total: z.number().int() });
+/** Haben lists at most 500 per page; more than 20 pages (10,000 contacts) Soll does not read */
+const SEITE = 500;
+const SEITEN = 20;
+
+const kontaktListe = z.object({
+  data: z.array(kontaktSchema).max(SEITE),
+  total: z.number().int(),
+});
 
 /**
  * A Leistung for `POST /leistungen` (serviceEntryCreateSchema in Haben): customer, working day,
@@ -107,26 +115,29 @@ const aufrufen = async <T>(
     : { ok: false, fehler: "haben_fehler", meldung: "" };
 };
 
-/** Haben lists at most 500 per page; more than 20 pages (10,000 contacts) Soll does not read */
-const SEITE = 500;
-const SEITEN = 20;
-
-/** The contacts that are not archived, page by page (`limit`, `offset`, `total`) */
+/**
+ * The customers among the contacts, not archived unless `archivierte`, page by page (`limit`,
+ * `offset`, `total`). Soll sorts out suppliers itself: released Haben (0.19.1) has no `role` filter
+ * and refuses unknown parameters. A list Soll could not read to its end is a failure, not a shorter list.
+ */
 export const kontakteLesen = async (
   anschluss: HabenAnschluss,
+  archivierte = false,
 ): Promise<HabenAntwort<HabenKontakt[]>> => {
   const alle: HabenKontakt[] = [];
   for (let seite = 0; seite < SEITEN; seite++) {
     const antwort = await aufrufen(
       anschluss,
-      `/kontakte?limit=${SEITE}&offset=${seite * SEITE}`,
+      `/kontakte?${archivierte ? "archived=true&" : ""}limit=${SEITE}&offset=${seite * SEITE}`,
       kontaktListe,
     );
     if (!antwort.ok) return antwort;
     alle.push(...antwort.wert.data);
-    if (antwort.wert.data.length === 0 || alle.length >= antwort.wert.total) break;
+    if (alle.length >= antwort.wert.total)
+      return { ok: true, wert: alle.filter((k) => k.isCustomer !== false), status: 200 };
+    if (antwort.wert.data.length === 0) break;
   }
-  return { ok: true, wert: alle, status: 200 };
+  return { ok: false, fehler: "haben_fehler", meldung: "" };
 };
 
 /** One contact by its id (404 is `abgelehnt`) */

@@ -3,6 +3,7 @@ import { createUniqueId, Loading, Show } from "solid-js";
 import { m } from "../paraglide/messages.js";
 import type { ProjektQuelle } from "../projekte/quelle.ts";
 import { Fehler } from "../rahmen/karte.tsx";
+import { Abgleich } from "./abgleich.tsx";
 import { KontaktListe } from "./kontakte.tsx";
 import { habenQuelle } from "./quelle.ts";
 import { Uebergabe } from "./uebergabe.tsx";
@@ -39,6 +40,9 @@ export const Haben = (props: { projekte: ProjektQuelle; inhaber: boolean }) => {
         </Abschnitt>
         <Show when={quelle.zugang()}>
           <Abschnitt titel={m.haben_kontakte()} text={m.haben_kontakte_text()}>
+            <Show when={quelle.zugang()}>
+              {(zugang) => <Abgleich zugang={zugang()} inhaber={props.inhaber} />}
+            </Show>
             <Loading>
               <KontaktListe kunden={props.projekte.kunden()} />
             </Loading>

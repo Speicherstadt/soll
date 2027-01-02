@@ -41,13 +41,15 @@ Betreiber nicht mehr ändern kann.
 
 Jeder Betrieb hat seine eigene Kette. Der Inhalt selbst liegt getrennt vom Glied. Nach Ablauf der
 Aufbewahrungsfrist kann er entfernt werden, ohne dass die Kette bricht, denn das Glied enthält nur
-seinen Hash (Art. 5 Abs. 1 lit. e und Art. 17 DSGVO, GoBD Rz. 107 ff.). Entfernt wird in drei Fällen:
+seinen Hash (Art. 5 Abs. 1 lit. e und Art. 17 DSGVO, GoBD Rz. 107 ff.). Entfernt wird in vier Fällen:
 
 - **Aussonderung** ([Monatsabschluss](monatsabschluss.md#aufbewahrung-und-aussonderung)): Sie löscht die Zeile mit
   einem eigenen Glied und entfernt den gespeicherten Inhalt jedes Glieds, das sie geschrieben hat; die Glieder
   bleiben, und die Prüfung findet danach nichts.
 - **Entzogene [NFC-Karte](terminal.md):** Die Inhalte ihrer Glieder gehen, weil jeder die verschlüsselten Schlüssel
   der Karte enthält; die Zeile der Karte bleibt.
+- **Zugang zu [Haben](haben.md#kunden-abgleichen):** Beim Trennen und bei einem neuen Token gehen die Inhalte, die
+  das bisherige Token enthalten.
 - **[Abgelaufene Einladungen und Zugänge zur API](loeschkonzept.md#abgelaufene-zugangsmittel):** Soll löscht sie samt
   Inhalten; wer sie wann angelegt hat, steht weiter in den Gliedern.
 

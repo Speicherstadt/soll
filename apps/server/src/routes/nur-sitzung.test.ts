@@ -27,6 +27,7 @@ const NUR_SITZUNG: [methode: string, pfad: string, body?: unknown][] = [
   ["DELETE", "/api/v1/arbeitszeit/erinnerungen/abos", { endpoint: "https://fcm.googleapis.com/x" }],
   ["PUT", "/api/v1/projektzeit/haben/zugang", { adresse: "https://haben.test", token: "t" }],
   ["DELETE", "/api/v1/projektzeit/haben/zugang"],
+  ["PUT", "/api/v1/projektzeit/haben/abgleich", { aktiv: true }],
 ];
 
 describe("what only a signed-in person may do", () => {

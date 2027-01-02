@@ -22,9 +22,21 @@ export const HABEN: readonly Operation[] = unter("/api/v1/projektzeit/haben", "P
     zusammenfassung: "Den Zugang zu Haben entfernen (Inhaber, nur mit Sitzung)",
   },
   {
+    methode: "put",
+    pfad: "/abgleich",
+    zusammenfassung:
+      "Den Abgleich der Kunden aus Haben ein- oder ausschalten; eingeschaltet läuft er sofort und dann alle sechs Stunden (Inhaber, nur mit Sitzung)",
+    koerper: haben.abgleichSchema,
+  },
+  {
+    methode: "post",
+    pfad: "/abgleich",
+    zusammenfassung: "Die Kunden jetzt aus Haben abgleichen (Inhaber, Planer)",
+  },
+  {
     methode: "get",
     pfad: "/kontakte",
-    zusammenfassung: "Die Kontakte in Haben mit dem Kunden, mit dem jeder verbunden ist",
+    zusammenfassung: "Die Kunden in Haben mit dem Kunden, mit dem jeder verbunden ist",
   },
   {
     methode: "post",

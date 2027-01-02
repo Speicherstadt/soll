@@ -151,5 +151,9 @@ export const migrationen: readonly { tag: string; sql: string }[] = [
   {
     "tag": "0037_urlaub_je_modell",
     "sql": "ALTER TABLE `arbeitszeitmodelle` ADD `urlaub_halbtage` integer;"
+  },
+  {
+    "tag": "0038_haben_abgleich",
+    "sql": "CREATE TABLE `haben_abgleiche` (\n\t`betrieb_id` text PRIMARY KEY NOT NULL,\n\t`aktiv` integer NOT NULL,\n\t`abgeglichen_am` integer,\n\t`fehler` text\n);\n"
   }
 ];

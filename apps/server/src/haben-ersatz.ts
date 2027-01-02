@@ -97,6 +97,7 @@ const alsKontakt = (k: ErsatzKontakt, basis: string) => ({
   email: "",
   hourlyRateCents: k.hourlyRateCents ?? null,
   archived: k.archived ?? false,
+  isCustomer: k.isCustomer !== false,
   version: 1,
   url: `${basis}/kontakte/${k.id}`,
 });

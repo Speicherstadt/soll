@@ -13,7 +13,7 @@ import {
   vapidKontakt,
   vapidLaden,
 } from "./modules/erinnerungen/index.ts";
-import { habenHolen } from "./modules/haben/index.ts";
+import { abgleichSchleife, habenHolen } from "./modules/haben/index.ts";
 import { smtpMailer } from "./modules/mail/index.ts";
 import { DATENBANK } from "./modules/sicherung/index.ts";
 import { sicherungsSchleife } from "./modules/sicherung/taeglich.ts";
@@ -87,6 +87,8 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   const papierkorb = dateispeicher({
     verzeichnis: () => join(env.dataDir, "dateien", "papierkorb"),
   });
+  // a business's Haben: public https only, unless the operator allows an origin
+  const habenFetch = habenHolen(env.importErlaubt);
   const app = createApp({
     log: (line) => console.log(line),
     now: Date.now,
@@ -102,8 +104,7 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
     // messages about the plan go the same way as the reminders
     push: { vapid, kontakt, senden: pushPerFetch },
     dateien,
-    // a business's Haben: public https only, unless the operator allows an origin
-    habenFetch: habenHolen(env.importErlaubt),
+    habenFetch,
     // Clockodo's API for imports; another address only for a stand-in in the e2e tests
     clockodo: { fetch, basis: env.clockodoApi ?? CLOCKODO_API },
     // Kimai instances for imports: public https only, unless the operator allows an origin
@@ -149,6 +150,13 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
       );
     },
   });
+
+  // Customers from Haben, where the owner switched the sync on: at the start and every 6 hours
+  abgleichSchleife(
+    { db, schreibDb, schluessel: env.geheimerSchluessel, holen: habenFetch },
+    Date.now,
+    log,
+  );
 
   // A checked backup a day, only when the operator asks for it (#218)
   if (env.sicherungenBehalten !== null)

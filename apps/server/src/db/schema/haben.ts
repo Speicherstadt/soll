@@ -18,6 +18,18 @@ export const habenZugaenge = sqliteTable("haben_zugaenge", {
 });
 
 /**
+ * "Kunden abgleichen" of a business: whether the owner switched it on, the last run that succeeded
+ * and why the latest one did not. Its own table, as every run writes it and the audit chain keeps the
+ * whole row: the access's row would copy the token into the chain each time.
+ */
+export const habenAbgleiche = sqliteTable("haben_abgleiche", {
+  betriebId: text("betrieb_id").primaryKey(),
+  aktiv: integer("aktiv", { mode: "boolean" }).notNull(),
+  abgeglichenAm: integer("abgeglichen_am"),
+  fehler: text("fehler"),
+});
+
+/**
  * A booking handed over to Haben as a Leistung (`POST /api/v1/leistungen` with `source` "soll" and the
  * booking's id as `externalId`, docs/api.md of Haben). The row is written together with "abgerechnet"
  * and locks the booking; `inhalt` is the booking as billed (canonical JSON: day, minutes, activity,

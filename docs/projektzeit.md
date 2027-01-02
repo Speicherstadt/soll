@@ -30,9 +30,9 @@ beschreibt. Das Terminal sieht nichts davon.
 | [Auswertung](auswertung.md) | alle, mit Beträgen | eigene, ohne Geld |
 | [Auslastung](auswertung.md#auslastung) | Team; Person, wenn an | eigene, wenn an |
 | [Stundennachweise](auswertung.md#stundennachweis) | alle | eigene |
-| [Haben](haben.md) | verbinden, übergeben | nichts |
+| [Haben](haben.md) | verbinden, abgleichen, übergeben | nichts |
 
-- **Nur der Inhaber** trägt den Zugang zu Haben ein und schaltet die Auswertung je Person ein.
+- **Nur der Inhaber** trägt den Zugang zu Haben ein, schaltet den Kundenabgleich ein oder aus und schaltet die Auswertung je Person ein.
 - **Andere** heißt Mitarbeiter, Lohnbüro, Betriebsrat und Externe.
 - **Ohne Modul Arbeitszeit** gibt es keine Auslastung. Jede Person, auch du als Inhaber, sieht dann nur die
   [eigenen gebuchten Stunden](auswertung.md#ohne-arbeitszeit).

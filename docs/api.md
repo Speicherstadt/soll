@@ -36,7 +36,8 @@ Zugänge.
 - **Verwalten nur angemeldet**: Zugänge legt man mit der Sitzung in der App an und widerruft sie
   dort; ein Token kann keinen weiteren Zugang anlegen (403 `nur_sitzung`).
     - Dasselbe gilt für alles andere, womit jemand hineinkommt: Einladungen, Rollen, Links zum Zurücksetzen des
-      Passworts, Terminals, PINs, QR-Codes und NFC-Karten, Geräte für Erinnerungen und der Zugang zu Haben.
+      Passworts, Terminals, PINs, QR-Codes und NFC-Karten, Geräte für Erinnerungen und der Zugang zu Haben
+      samt dem Ein- und Ausschalten des Kundenabgleichs.
     - Deren Listen darf ein Token weiter lesen, die der Zugänge selbst nicht.
 
 ## REST-API

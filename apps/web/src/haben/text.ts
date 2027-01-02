@@ -9,6 +9,7 @@ const FEHLER: Record<string, () => string> = {
   kunde_ohne_haben: m.haben_fehler_kunde,
   zu_lang: m.haben_fehler_zu_lang,
   kontakt_unbekannt: m.haben_fehler_kontakt,
+  abgleich_aus: m.haben_fehler_abgleich_aus,
   abgerechnet: m.haben_fehler_abgerechnet,
   doppelt: m.haben_fehler_doppelt,
   adresse_intern: m.haben_fehler_intern,

@@ -38,13 +38,10 @@ const leistung: Leistung = {
 };
 
 describe("Haben's REST API as docs/api.md describes it", () => {
-  it("reads the contacts that are not archived, with the Bearer token", async () => {
+  it("reads the customers that are not archived, with the Bearer token", async () => {
     const h = haben();
     const antwort = await kontakteLesen(anschluss(h));
-    expect(antwort.ok && antwort.wert.map((k) => k.name)).toEqual([
-      "Elbhof Immobilien GmbH",
-      "Großhandel Nord",
-    ]);
+    expect(antwort.ok && antwort.wert.map((k) => k.name)).toEqual(["Elbhof Immobilien GmbH"]);
     expect(h.anfragen()[0]?.pfad).toBe("/api/v1/kontakte?limit=500&offset=0");
   });
 
@@ -62,6 +59,18 @@ describe("Haben's REST API as docs/api.md describes it", () => {
       "/api/v1/kontakte?limit=500&offset=500",
       "/api/v1/kontakte?limit=500&offset=1000",
     ]);
+  });
+
+  it("refuses a page with more entries than it asked for", async () => {
+    const data = Array.from({ length: 501 }, (_, i) => ({
+      id: `k-${i}`,
+      name: `Kunde ${i}`,
+      kundennummer: null,
+    }));
+    const fetch = (async () =>
+      Response.json({ data, total: data.length })) as unknown as typeof globalThis.fetch;
+    const antwort = await kontakteLesen({ ...anschluss(haben()), fetch });
+    expect(antwort).toMatchObject({ ok: false, fehler: "haben_fehler" });
   });
 
   it("reads one contact, and an unknown one is refused", async () => {

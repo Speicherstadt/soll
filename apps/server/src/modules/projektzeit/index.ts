@@ -52,6 +52,7 @@ export {
   satzEntfernen,
   satzFuer,
 } from "./saetze.ts";
+export { kundenSpiegeln, moeglicherDoppelter, type Vorbild } from "./spiegeln.ts";
 export { type Gestartet, stoppuhrStarten, stoppuhrStoppen } from "./stoppuhr.ts";
 export { type StoppuhrTag, stoppuhrTag } from "./stoppuhr-tag.ts";
 export {

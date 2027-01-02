@@ -127,6 +127,14 @@ Details, die auf den Bedienseiten fehlen, im Wortlaut.
 - Liegt Haben im eigenen Netz oder läuft es über `http`, gibt der Betreiber die Adresse mit `SOLL_IMPORT_ALLOWED_ORIGINS` frei (Installation). Kunden lesen.
 - Soll zeigt die beendeten Buchungen mit ihrem Stand und übergibt auf Knopfdruck alle, die noch fehlen, höchstens 100 auf einmal (Haben nimmt 120 Aufrufe in der Minute je Token an).
 
+**haben, Kunden abgleichen**
+
+- In der [Audit-Kette](../audit-kette.md) stehen die Änderungen eines Laufs zusammen mit dem Eintrag `habenAbgleiche`,
+  der den Zeitpunkt des Abgleichs vermerkt, mit demselben Zeitstempel. Der automatische Lauf handelt als `system`, der
+  Knopf unter der Person, die ihn drückt.
+- Bei eingeschaltetem Abgleich beantwortet Soll das Ändern von Name oder Kundennummer eines verbundenen Kunden mit
+  `409 abgeglichen`.
+
 **haben, Was übergeben wird**
 
 - Je Buchung eine Leistung (`POST /api/v1/leistungen`):

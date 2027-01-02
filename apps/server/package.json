@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@better-auth/passkey": "1.7.28",
-    "@modelcontextprotocol/server": "2.4.0",
+    "@modelcontextprotocol/server": "2.6.0",
     "@soll/arbeitszeit": "workspace:*",
     "@soll/export": "workspace:*",
     "@soll/import": "workspace:*",

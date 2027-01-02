@@ -9,17 +9,19 @@ export type Vorbild = { externId: string; name: string; nummer: string; archivie
 const gleich = (name: string) => name.trim().toLocaleLowerCase("de");
 
 /**
- * The customer not linked with `quelle` that has the same number or name: probably the same one,
- * so it is shown to be linked instead of created a second time
+ * The customer not linked with an entry of `quelle` that has the same number or name: probably the
+ * same one, so it is shown to be linked instead of created a second time. `bekannt` are the ids
+ * `quelle` lists: a link to another one leads nowhere, as after the customer was entered there again
  */
 export const moeglicherDoppelter = (
   kunden: readonly Kunde[],
   quelle: string,
+  bekannt: ReadonlySet<string>,
   { name, nummer }: Pick<Vorbild, "name" | "nummer">,
 ): Kunde | undefined =>
   kunden.find(
     (k) =>
-      k.externQuelle !== quelle &&
+      (k.externQuelle !== quelle || k.externId === null || !bekannt.has(k.externId)) &&
       ((nummer !== "" && k.nummer === nummer) || gleich(k.name) === gleich(name)),
   );
 
@@ -41,6 +43,7 @@ export const kundenSpiegeln = (
       k.externQuelle === quelle && k.externId !== null ? [[k.externId, k] as const] : [],
     ),
   );
+  const bekannt = new Set(vorbilder.map((v) => v.externId));
   const neu: string[] = [];
   // by id: a list that moved between two pages may name a row twice
   for (const vorbild of new Map(vorbilder.map((v) => [v.externId, v])).values()) {
@@ -54,7 +57,7 @@ export const kundenSpiegeln = (
           { kundeId: kunde.kundeId },
           { name, nummer, ...archivWert(umarchiviert ? archiviert : undefined, kontext.jetzt) },
         );
-    } else if (!archiviert && !moeglicherDoppelter(kunden, quelle, vorbild)) {
+    } else if (!archiviert && !moeglicherDoppelter(kunden, quelle, bekannt, vorbild)) {
       neu.push(externId);
       s.einfuegen("kunden", {
         betriebId: kontext.betriebId,

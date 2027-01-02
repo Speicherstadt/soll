@@ -63,7 +63,8 @@ export const habenKontakte = async (
 ): Promise<{ ok: true; wert: Kontakt[] } | KontaktFehler> => {
   const anschluss = anschlussVon(deps.db, deps.schluessel, betriebId, deps.holen);
   if (!anschluss.ok) return anschluss;
-  const antwort = await kontakteLesen(anschluss.wert);
+  // the archived ones too: a customer linked to one of them is no possible double
+  const antwort = await kontakteLesen(anschluss.wert, true);
   if (!antwort.ok)
     return { ok: false, grund: "haben", fehler: antwort.fehler, meldung: antwort.meldung };
   if (!(await darfNoch())) return { ok: false, grund: "keine_berechtigung" };
@@ -73,9 +74,11 @@ export const habenKontakte = async (
       .filter((k) => k.externQuelle === HABEN && k.externId !== null)
       .map((k) => [k.externId, k.kundeId]),
   );
+  const bekannt = new Set(antwort.wert.map((k) => k.id));
   return {
     ok: true,
-    wert: antwort.wert.map((k) => {
+    wert: antwort.wert.flatMap((k) => {
+      if (k.archived) return [];
       const kundeId = verbunden.get(k.id) ?? null;
       return {
         id: k.id,
@@ -84,7 +87,7 @@ export const habenKontakte = async (
         kundeId,
         vorschlag:
           kundeId === null
-            ? (moeglicherDoppelter(kunden, HABEN, alsKunde(k))?.kundeId ?? null)
+            ? (moeglicherDoppelter(kunden, HABEN, bekannt, alsKunde(k))?.kundeId ?? null)
             : null,
       };
     }),

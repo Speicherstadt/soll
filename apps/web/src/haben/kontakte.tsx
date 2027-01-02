@@ -74,10 +74,10 @@ export const KontaktListe = (props: { kunden: Kunde[] }) => {
   const kundeName = (kundeId: string) =>
     props.kunden.find((k) => k.kundeId === kundeId)?.name ?? "";
   // also a customer imported from another tool (the import remembers where it came from), and a
-  // possible double even when archived
+  // possible double even when archived or linked to a contact Haben no longer has
   const frei = (vorschlag: string | null) =>
     props.kunden.filter(
-      (k) => k.externQuelle !== "haben" && (k.archiviertAm === null || k.kundeId === vorschlag),
+      (k) => k.kundeId === vorschlag || (k.externQuelle !== "haben" && k.archiviertAm === null),
     );
   const offen = () => quelle.kontakte().filter((k) => !k.kundeId).length;
   return (

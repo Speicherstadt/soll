@@ -300,7 +300,9 @@ describe("the run in the background", () => {
     expect((await w.weber.anfrage(`${HB}/kontakte/${neueId}`, { body })).status).toBe(200);
     w.kontaktIn(neueId).name = "Hafenfest gGmbH";
     await w.lauf();
-    expect(await w.vonHaben()).toMatchObject([{ kundeId: hafen?.kundeId, name: "Hafenfest gGmbH" }]);
+    expect(await w.vonHaben()).toMatchObject([
+      { kundeId: hafen?.kundeId, name: "Hafenfest gGmbH" },
+    ]);
   });
 
   it("creates a contact with the name of a customer whose contact is archived in Haben", async () => {

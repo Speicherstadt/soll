@@ -5,10 +5,9 @@ import { alsKunde, type KontaktFehler } from "./kontakte.ts";
 import { type DarfNoch, HABEN, type HabenDeps } from "./uebergabe.ts";
 import { abgleichZeile, anschlussVon, zugangZeile } from "./zugang.ts";
 
-export type AbgleichErgebnis =
-  | { ok: true; neu: number }
-  | KontaktFehler
-  | { ok: false; grund: "abgleich_aus" };
+/** `neu`: how many customers the run created */
+type Gelaufen = { ok: true; neu: number };
+export type AbgleichErgebnis = Gelaufen | KontaktFehler | { ok: false; grund: "abgleich_aus" };
 
 /** Keeps why the sync did not run, once per reason: a Haben down for weeks does not fill the chain */
 const fehlerMerken = (deps: HabenDeps, kontext: Kontext, fehler: string) => {

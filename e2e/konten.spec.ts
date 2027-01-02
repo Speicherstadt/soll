@@ -76,8 +76,10 @@ test("Sandra sees apart what a notice lets expire and the leave no notice named 
   page,
   browser,
 }) => {
-  const { jonas, nutzerId } = await weberMitSandra(page, browser, test.info());
   const heute = inTagen(0);
+  // employed since this year only, so there is one year of leave and the notice names one expiry
+  const jahresbeginn = `${heute.slice(0, 4)}-01-01`;
+  const { jonas, nutzerId } = await weberMitSandra(page, browser, test.info(), jahresbeginn);
   const pfad = `/api/v1/arbeitszeit/konten/${nutzerId}`;
   await senden(jonas, "POST", `${pfad}/hinweise`, { tag: heute });
   // one more day of this year after the notice: no notice names it (review)

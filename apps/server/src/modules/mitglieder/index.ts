@@ -232,8 +232,7 @@ export const offeneEinladungen = (db: Db, betriebId: string, jetzt: number): Ein
     .filter((einladung) => nochEingeladen(db, einladung, jetzt));
 
 export type WiderrufErgebnis =
-  | { ok: true }
-  | { ok: false; grund: "unbekannt" | "angenommen" | "keine_berechtigung" };
+  { ok: true } | { ok: false; grund: "unbekannt" | "angenommen" | "keine_berechtigung" };
 
 /**
  * Revokes an open invitation: the row goes, so its link names nothing any more. Caller and

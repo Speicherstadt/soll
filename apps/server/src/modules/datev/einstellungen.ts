@@ -43,8 +43,7 @@ export type NeueEinstellungen = {
 };
 
 export type SetzenErgebnis =
-  | { ok: true; wert: DatevEinstellungen }
-  | { ok: false; grund: "unbekannt" | "doppelt" };
+  { ok: true; wert: DatevEinstellungen } | { ok: false; grund: "unbekannt" | "doppelt" };
 
 /** The personnel numbers as they would stand after the change */
 const nachher = (

@@ -44,8 +44,7 @@ export type Fehlend =
 export type DatevDatei = { dateiname: string; text: string; bytes: Uint8Array<ArrayBuffer> };
 
 export type DatevExportErgebnis =
-  | { ok: true; datei: DatevDatei }
-  | { ok: false; fehlend: Fehlend[] };
+  { ok: true; datei: DatevDatei } | { ok: false; fehlend: Fehlend[] };
 
 export type DatevExportEingabe = {
   ziel: DatevZiel;

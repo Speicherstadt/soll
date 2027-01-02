@@ -76,8 +76,7 @@ const geraetLesen = (db: Db, betriebId: string, geraetId: string) =>
     .get();
 
 export type AnmeldeErgebnis =
-  | { ok: true; neu: boolean }
-  | { ok: false; grund: "schluessel_ungueltig" | "vergeben" };
+  { ok: true; neu: boolean } | { ok: false; grund: "schluessel_ungueltig" | "vergeben" };
 
 /**
  * Registers a device's public key for the person signed in. Again with the same key it changes

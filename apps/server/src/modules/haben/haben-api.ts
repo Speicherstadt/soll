@@ -26,8 +26,7 @@ export type HabenFehler =
   | "haben_fehler";
 
 export type HabenAntwort<T> =
-  | { ok: true; wert: T; status: number }
-  | { ok: false; fehler: HabenFehler; meldung: string };
+  { ok: true; wert: T; status: number } | { ok: false; fehler: HabenFehler; meldung: string };
 
 /** A contact as `GET /kontakte` lists it; only what Soll needs */
 const kontaktSchema = z.object({

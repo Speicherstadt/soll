@@ -27,6 +27,7 @@ import {
   sicherHolen,
   TOGGL_API,
 } from "./modules/umzug/index.ts";
+import { MAX_KOERPER_SERVER } from "./routes/koerper.ts";
 
 const lesen = () => {
   try {
@@ -169,6 +170,8 @@ export const serverStarten = (optionen: { ratenGrenze?: boolean } = {}) => {
   const server = Bun.serve({
     port: env.port,
     hostname: env.host,
+    // before any route, also for those that never read the body
+    maxRequestBodySize: MAX_KOERPER_SERVER,
     fetch: (request, srv) =>
       app.fetch(mitClientIp(request, clientIp(request.headers, srv.requestIP(request)?.address))),
   });

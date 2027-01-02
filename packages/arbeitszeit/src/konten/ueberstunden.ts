@@ -34,8 +34,7 @@ export type Ueberstundenkonto = {
 };
 
 export type KontoErgebnis =
-  | { ok: true; wert: Ueberstundenkonto }
-  | { ok: false; grund: "ungueltig" };
+  { ok: true; wert: Ueberstundenkonto } | { ok: false; grund: "ungueltig" };
 
 const auszahlungenGueltig = (anpassungen: readonly KontoAnpassung[]): boolean => {
   const auszahlungen = anpassungen.filter((a) => a.art === "auszahlung");

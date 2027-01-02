@@ -73,8 +73,7 @@ export const kalenderWiderrufen = (db: Db, schreibDb: SchreibDb, kontext: Kontex
 };
 
 export type FeedErgebnis =
-  | { ok: true; ics: string }
-  | { ok: false; grund: "unbekannt" | "modul_aus" };
+  { ok: true; ics: string } | { ok: false; grund: "unbekannt" | "modul_aus" };
 
 /** The published shifts of a person from a day on, every site of the business */
 const veroeffentlichteVon = (db: Db, betriebId: string, nutzerId: string, von: Tag) =>

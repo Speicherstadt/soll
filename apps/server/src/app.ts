@@ -43,8 +43,9 @@ import { habenRouten } from "./routes/haben.ts";
 import { importRouten } from "./routes/importe.ts";
 import { kartenRouten } from "./routes/karten.ts";
 import { kioskRouten } from "./routes/kiosk.ts";
+import { MAX_KOERPER_OEFFENTLICH } from "./routes/koerper.ts";
 import { kontenRouten } from "./routes/konten.ts";
-import { type Anfrage, angemeldet } from "./routes/kontext.ts";
+import { type Anfrage, angemeldet, koerperBis } from "./routes/kontext.ts";
 import { kundenRouten } from "./routes/kunden.ts";
 import { mcpRouten } from "./routes/mcp.ts";
 import { mitgliederRouten } from "./routes/mitglieder.ts";
@@ -75,6 +76,16 @@ import { verfahrensdokuRouten } from "./routes/verfahrensdoku.ts";
 import { zeitRouten } from "./routes/zeiten.ts";
 import { zugangRouten } from "./routes/zugaenge.ts";
 import { webAuslieferung } from "./web.ts";
+
+/** The routes that read a body without a sign-in; a new one belongs here */
+const OHNE_ANMELDUNG = [
+  "/api/auth/*",
+  "/api/v1/einladung/*",
+  "/api/v1/passwort/*",
+  "/api/v1/passwort-vergessen",
+  "/api/v1/pruefen",
+  "/api/v1/kiosk/koppeln",
+];
 
 export type AppDeps = {
   /** Where log lines go; stdout in production, a list in tests */
@@ -193,6 +204,18 @@ const modulGruppen = ({
   });
 };
 
+/** The routes without a sign-in; one that reads a body also goes into `OHNE_ANMELDUNG` */
+const oeffentlicheRouten = (app: Hono, { db, auth, now, url, mail, log, version }: AppDeps) => {
+  for (const pfad of OHNE_ANMELDUNG) app.use(pfad, koerperBis(MAX_KOERPER_OEFFENTLICH));
+  app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
+  app.route("/api/v1/anmeldung", anmeldungRouten(auth, mail !== null));
+  app.route("/api/v1/einladung", oeffentlicheEinladungRouten(db, auth, now));
+  app.route("/api/v1/passwort", passwortLinkRouten(auth, now));
+  app.route("/api/v1/passwort-vergessen", passwortVergessenRouten(auth, now, { url, mail, log }));
+  app.route("/api/v1/pruefen", pruefRouten(db, now));
+  app.route("/api/v1/openapi.json", openapiRouten({ version, url }));
+};
+
 /** The HTTP app: routes stay thin and call into src/modules (CLAUDE.md) */
 export const createApp = (deps: AppDeps) => {
   const {
@@ -235,16 +258,7 @@ export const createApp = (deps: AppDeps) => {
   app.onError(fehlerAntwort(log));
 
   app.get("/health", (c) => c.json({ status: "ok", version }));
-  app.on(["GET", "POST"], "/api/auth/*", (c) => auth.handler(c.req.raw));
-  app.route("/api/v1/anmeldung", anmeldungRouten(auth, deps.mail !== null));
-  app.route("/api/v1/einladung", oeffentlicheEinladungRouten(db, auth, now));
-  app.route("/api/v1/passwort", passwortLinkRouten(auth, now));
-  app.route(
-    "/api/v1/passwort-vergessen",
-    passwortVergessenRouten(auth, now, { url, mail: deps.mail, log }),
-  );
-  app.route("/api/v1/pruefen", pruefRouten(db, now));
-  app.route("/api/v1/openapi.json", openapiRouten({ version, url }));
+  oeffentlicheRouten(app, deps);
 
   // one limit per token for the REST API and the MCP server together
   const zugang = { schreibDb, jetzt: now, grenze: ratenGrenze() };

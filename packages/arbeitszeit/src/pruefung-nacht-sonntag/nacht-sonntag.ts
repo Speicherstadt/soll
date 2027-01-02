@@ -13,10 +13,7 @@ import {
 import { nachTag, type Pruefergebnis, type PruefTag, sortiert } from "./typen.ts";
 
 export type NachtSonntagBefund =
-  | NachtarbeitnehmerBefund
-  | SonntagsruheBefund
-  | FreieSonntageBefund
-  | ErsatzruhetagBefund;
+  NachtarbeitnehmerBefund | SonntagsruheBefund | FreieSonntageBefund | ErsatzruhetagBefund;
 
 /** What the checks of §§ 2, 6, 9 to 11 ArbZG need besides the working days; see each rule for defaults */
 export type NachtSonntagOptionen = NachtarbeitnehmerOptionen & SonntagsruheOptionen;

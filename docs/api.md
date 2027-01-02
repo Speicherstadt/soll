@@ -55,7 +55,7 @@ curl -H "Authorization: Bearer soll_…" https://soll.example/api/v1/arbeitszeit
 | 403 `kein_mitglied` | die Person gehört nicht mehr zum Betrieb |
 | 403 `keine_berechtigung` | die Rolle darf das nicht |
 | 403 `modul_aus` | das Modul der Route ist im Betrieb abgeschaltet |
-| 413 `zu_gross` | der Inhalt der Anfrage ist größer als etwa 6,7 MiB (eine Import-Datei darf 5 MiB haben) |
+| 413 `zu_gross` | der Inhalt der Anfrage ist größer als etwa 6,7 MiB (eine Import-Datei darf 5 MiB haben); ab etwa 7,7 MiB lehnt schon der Server ab, mit leerer Antwort |
 | 429 `zu_viele_anfragen` | mehr als 120 Aufrufe in der Minute mit diesem Token; `Retry-After` nennt die Sekunden |
 | 500 `server_fehler` | unerwarteter Fehler; die Stelle steht im Log des Servers, nicht in der Antwort |
 
@@ -64,6 +64,9 @@ gestempelt wird, trägt die Quelle `api` statt `app`. Zustandsändernde Aufrufe 
 `/api/v1`-Routen ohne `Bearer`-Token prüft der Server vorab gegen `Sec-Fetch-Site` (nur
 `same-origin`) oder, wenn der Header fehlt, gegen `Origin` beziehungsweise `Referer` auf
 `SOLL_URL` (sonst `403` `herkunft_verboten`).
+
+Ohne Anmeldung (Anmelden unter `/api/auth`, Einladung, Passwort-Links, Prüfseite, Koppeln eines Terminals)
+nimmt der Server höchstens 64 KiB an (`413` `zu_gross`), unter `/api/auth` auch mit Sitzung.
 
 ### OpenAPI
 

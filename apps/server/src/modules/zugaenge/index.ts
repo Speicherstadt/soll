@@ -80,8 +80,7 @@ export const zugangWiderrufen = (
 };
 
 export type Gefunden =
-  | { ok: true; zugang: Zugang }
-  | { ok: false; grund: "ungueltig" | "abgelaufen" };
+  { ok: true; zugang: Zugang } | { ok: false; grund: "ungueltig" | "abgelaufen" };
 
 /** The token's row by the hash of the token, if it exists and has not expired */
 export const zugangFinden = (db: Db, token: string, jetzt: number): Gefunden => {

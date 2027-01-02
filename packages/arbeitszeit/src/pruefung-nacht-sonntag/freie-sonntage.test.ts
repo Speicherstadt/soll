@@ -45,6 +45,17 @@ describe("R-08: Beschäftigungsfreie Sonntage (§ 11 Abs. 1 ArbZG)", () => {
     ]);
   });
 
+  it("53 Sonntage im Jahr 2028: der 38. ist die Grenze (53 − 15), der 39. ein Verstoß", () => {
+    const liste = tageVonBis("2028-01-01", "2028-12-31", istSonntag)
+      .slice(0, 39)
+      .map((tag) => tagAb(tag, "10:00", 360));
+    const { befunde } = freieSonntage(liste, { standort: HAMBURG });
+    expect(befunde.map(({ schwere, art, tage }) => ({ schwere, art, tage }))).toEqual([
+      { schwere: "hinweis", art: "kein_sonntag_mehr", tage: ["2028-09-17"] },
+      { schwere: "verstoss", art: "zu_wenig_freie_sonntage", tage: ["2028-09-24"] },
+    ]);
+  });
+
   it("counts a Sunday touched by a night shift from Saturday, and each year on its own", () => {
     const liste = [
       ...SONNTAGE_2026.slice(0, 36).map((tag) => tagAb(tag, "10:00", 360)),

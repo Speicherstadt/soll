@@ -16,10 +16,7 @@ import { type Ausblick, ausblickBeiArbeit, pauseBeiArbeit, ruheAusblick } from "
 export type Stempelzustand = "aus" | "arbeit" | "pause";
 
 export type TagesBefund =
-  | Stempelbefund
-  | HoechstarbeitszeitBefund
-  | RuhepausenBefund
-  | RuhezeitBefund;
+  Stempelbefund | HoechstarbeitszeitBefund | RuhepausenBefund | RuhezeitBefund;
 
 /**
  * A working day as Heute and the times of a day show it: the person's state now,

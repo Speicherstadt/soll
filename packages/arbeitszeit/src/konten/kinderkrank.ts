@@ -22,8 +22,7 @@ export type Kinderkrankstand = {
 };
 
 export type KinderkrankErgebnis =
-  | { ok: true; wert: Kinderkrankstand }
-  | { ok: false; grund: "nicht_hinterlegt" | "ungueltig" };
+  { ok: true; wert: Kinderkrankstand } | { ok: false; grund: "nicht_hinterlegt" | "ungueltig" };
 
 /** The norm of the year's value, as its source names it: § 45 Abs. 2a Satz 1 SGB V for 2026 */
 const normAus = (quelle: string): string =>

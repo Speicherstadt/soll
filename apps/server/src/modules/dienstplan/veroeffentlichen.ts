@@ -15,8 +15,7 @@ import { meldungTag, meldungText, meldungZiel } from "./texte.ts";
  */
 
 export type VeroeffentlichenErgebnis =
-  | { ok: true; anzahl: number; meldungen: Meldung[] }
-  | { ok: false; grund: "monat_abgeschlossen" };
+  { ok: true; anzahl: number; meldungen: Meldung[] } | { ok: false; grund: "monat_abgeschlossen" };
 
 /**
  * Publishes every draft of the week around `tag` at a site in one transaction, each through the

@@ -14,8 +14,7 @@ export const auswertungJePersonSeit = (db: Db, betrieb: Betrieb): number | null 
     : null;
 
 export type AuswertungErgebnis =
-  | { ok: true; jePersonSeit: number | null }
-  | { ok: false; grund: "kein_betrieb" };
+  { ok: true; jePersonSeit: number | null } | { ok: false; grund: "kein_betrieb" };
 
 /**
  * Switches the utilisation per person on or off (§ 87 Abs. 1 Nr. 6 BetrVG): through the audit

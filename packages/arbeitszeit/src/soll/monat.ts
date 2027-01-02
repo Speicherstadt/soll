@@ -88,8 +88,7 @@ const tageSoll = (
 export type Zeitraumstand = Omit<Monatsstand, "monat">;
 
 export type ZeitraumstandErgebnis =
-  | { ok: true; wert: Zeitraumstand }
-  | Exclude<MonatsstandErgebnis, { ok: true }>;
+  { ok: true; wert: Zeitraumstand } | Exclude<MonatsstandErgebnis, { ok: true }>;
 
 /**
  * Soll, Ist and balance of the days given, by the rule of the month (R-33): only the work of

@@ -7,8 +7,7 @@ import { type UrlaubskontoEingaben, urlaubskonto } from "./verfall.ts";
 export type HinweisPosten = { jahr: number; halbtage: Halbtage; verfaelltAm: Tag };
 
 export type HinweisErgebnis =
-  | { ok: true; wert: HinweisPosten[] }
-  | { ok: false; grund: "ungueltig" };
+  { ok: true; wert: HinweisPosten[] } | { ok: false; grund: "ungueltig" };
 
 /**
  * What a notice on leave expiring given on `tag` names: all leave open on that

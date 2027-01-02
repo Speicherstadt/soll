@@ -43,16 +43,20 @@ const Auswahl = (props: {
   );
 };
 
-/** Reads one card's UID on this device, where the browser has Web NFC (Chrome on Android) */
+/**
+ * Reads one card's UID on this device, where the browser has Web NFC (Chrome on Android); returns
+ * the cleanup that ends the reading before a card came
+ */
 const uidLesen = (onUid: (uid: string) => void) => {
   const Leser = nfcLeser();
-  if (!Leser) return;
+  if (!Leser) return undefined;
   const abbruch = new AbortController();
   nfcLesen(Leser, abbruch.signal, (karte) => {
     if (!karte.uid) return;
     onUid(karte.uid);
     abbruch.abort();
   }).catch(() => abbruch.abort());
+  return () => abbruch.abort();
 };
 
 /**
@@ -69,6 +73,8 @@ export const KarteDialog = (props: {
   const [uid, setUid] = createSignal("");
   const [fehler, setFehler] = createSignal("");
   const [gelesen, setGelesen] = createSignal(false);
+  /** Taps on "read on this device" since the dialog opened; each one starts the reading afresh */
+  const [leseversuch, setLeseversuch] = createSignal(0);
   /** A number typed by hand or read from a card; what the server said about the one before is over */
   const neueUid = (wert: string, vonKarte: boolean) => {
     setUid(wert);
@@ -80,6 +86,11 @@ export const KarteDialog = (props: {
     () => props.offen,
     (offen) => (offen ? kartenleser("uid", karteGelesen) : undefined),
   );
+  // over with the dialog: a card held to the device later must not wait for the next person (#237)
+  createEffect(
+    () => (props.offen ? leseversuch() : 0),
+    (versuch) => (versuch ? uidLesen(karteGelesen) : undefined),
+  );
   const eintragen = aenderung(
     (body: Record<string, string>) => api(PFAD.terminalKarten, { body }),
     () => [alle(PFAD.terminalKarten)],
@@ -87,6 +98,7 @@ export const KarteDialog = (props: {
   const schliessen = () => {
     neueUid("", false);
     setArt("uid");
+    setLeseversuch(0);
     props.onSchliessen();
   };
   const absenden = async (event: SubmitEvent) => {
@@ -136,7 +148,7 @@ export const KarteDialog = (props: {
           </p>
         </div>
         <Show when={nfcLeser()}>
-          <Button variant="outline" onClick={() => uidLesen(karteGelesen)}>
+          <Button variant="outline" onClick={() => setLeseversuch((n) => n + 1)}>
             {m.terminal_karte_lesen()}
           </Button>
         </Show>

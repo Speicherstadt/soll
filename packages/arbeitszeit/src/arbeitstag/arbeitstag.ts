@@ -35,8 +35,7 @@ export type Arbeitstag = {
 };
 
 export type ArbeitstageErgebnis =
-  | { ok: true; wert: Arbeitstag[] }
-  | { ok: false; grund: "ungueltig" };
+  { ok: true; wert: Arbeitstag[] } | { ok: false; grund: "ungueltig" };
 
 /** The instants a Tag can name: before 0000-01-01 and past 9999-12-31 there is no day */
 const ERSTER = beginnInBerlin("0000-01-01");

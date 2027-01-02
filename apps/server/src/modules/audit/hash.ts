@@ -2,12 +2,7 @@ import { createHash } from "node:crypto";
 
 /** A value as Soll stores it: no floats (CLAUDE.md), so JSON is exact */
 export type Wert =
-  | string
-  | number
-  | boolean
-  | null
-  | readonly Wert[]
-  | { readonly [key: string]: Wert };
+  string | number | boolean | null | readonly Wert[] | { readonly [key: string]: Wert };
 
 /** JSON with sorted keys, so the same content always gives the same text and hash */
 export const kanonisch = (wert: unknown): string => JSON.stringify(sortiert(wert));

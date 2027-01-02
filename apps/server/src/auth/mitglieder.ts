@@ -26,8 +26,7 @@ import { darf, darfEinladen, type Rolle, rollenVon } from "./rollen.ts";
  */
 
 export type MitgliedErgebnis =
-  | { ok: true }
-  | { ok: false; grund: "unbekannt" | "keine_berechtigung" | "letzter_inhaber" };
+  { ok: true } | { ok: false; grund: "unbekannt" | "keine_berechtigung" | "letzter_inhaber" };
 
 /** Who asks, with the session they ask in; null for a token, which none of the routes here takes */
 export type Aufrufer = Kontext & { sitzungId: string | null };

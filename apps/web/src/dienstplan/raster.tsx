@@ -80,6 +80,7 @@ export const WochenRaster = (props: RasterProps) => {
   };
   return (
     <div
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the keyboard scrolls this area sideways
       tabindex={0}
       class="overflow-x-auto rounded-xl border border-border focus-visible:outline-2 focus-visible:outline-foreground"
     >

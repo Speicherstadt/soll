@@ -282,6 +282,65 @@ describe("the run in the background", () => {
     expect(namen).toEqual([{ name: "Elbhof" }, { name: "Hafenfest e. V." }]);
   });
 
+  it("shows a customer whose contact Haben has under another id now, creates no second", async () => {
+    const w = await bereit();
+    await w.schalten(true);
+    const [hafen] = await w.vonHaben();
+    // entered again in Haben, or another Haben with the same customers
+    const neueId = crypto.randomUUID();
+    w.kontaktIn(HAFEN).id = neueId;
+    expect(await (await w.jetzt()).json()).toMatchObject({ neu: 0 });
+    expect(await w.vonHaben()).toEqual([hafen]);
+    const kontakte = (await json(await w.weber.anfrage(`${HB}/kontakte`))).kontakte;
+    expect(kontakte).toMatchObject([
+      { id: ELBHOF },
+      { id: neueId, kundeId: null, vorschlag: hafen?.kundeId },
+    ]);
+    const body = { kundeId: hafen?.kundeId };
+    expect((await w.weber.anfrage(`${HB}/kontakte/${neueId}`, { body })).status).toBe(200);
+    w.kontaktIn(neueId).name = "Hafenfest gGmbH";
+    await w.lauf();
+    expect(await w.vonHaben()).toMatchObject([{ kundeId: hafen?.kundeId, name: "Hafenfest gGmbH" }]);
+  });
+
+  it("creates a contact with the name of a customer whose contact is archived in Haben", async () => {
+    const w = await bereit();
+    await w.schalten(true);
+    w.kontaktIn(HAFEN).archived = true;
+    const neueId = crypto.randomUUID();
+    w.haben.kontakte.push({ id: neueId, name: "Hafenfest e. V.", kundennummer: "K-2005" });
+    const kontakte = (await json(await w.weber.anfrage(`${HB}/kontakte`))).kontakte;
+    expect(kontakte).toMatchObject([{ id: ELBHOF }, { id: neueId, vorschlag: null }]);
+    expect(await (await w.jetzt()).json()).toMatchObject({ neu: 1 });
+  });
+
+  it("keeps what a run started later wrote when an earlier one answers last", async () => {
+    const halt: { warten: Promise<void> | null } = { warten: null };
+    const w = await bereit({
+      holen: (haben) =>
+        (async (...frage: Parameters<typeof fetch>) => {
+          const text = await (await haben.fetch(...frage)).text();
+          const { warten } = halt;
+          halt.warten = null;
+          await warten;
+          return new Response(text);
+        }) as typeof fetch,
+    });
+    await w.schalten(true);
+    const los = Promise.withResolvers<void>();
+    halt.warten = los.promise;
+    w.server.stelleUhr(um("19:00"));
+    const frueher = w.jetzt();
+    await expect.poll(() => halt.warten === null).toBe(true);
+    w.kontaktIn(HAFEN).name = "Neu";
+    w.server.stelleUhr(um("19:01"));
+    expect((await w.jetzt()).status).toBe(200);
+    los.resolve();
+    expect((await frueher).status).toBe(200);
+    expect(await w.vonHaben()).toMatchObject([{ name: "Neu" }]);
+    expect(await w.zugang()).toMatchObject({ abgeglichenAm: um("19:01") });
+  });
+
   it("takes a contact named on two pages once", async () => {
     const w = await bereit();
     w.haben.kontakte.push({ ...w.kontaktIn(HAFEN) });
